@@ -1394,9 +1394,9 @@ let test_builder () =
      * CHECK: %build_array_alloca = alloca i32, i32 %P2
      * CHECK: %build_load = load volatile i32, ptr %build_array_alloca, align 4
      * CHECK: store volatile i32 %P2, ptr %build_alloca, align 4
-     * CHECK: %build_gep = getelementptr i32, ptr %build_array_alloca, i32 %P2
-     * CHECK: %build_in_bounds_gep = getelementptr inbounds i32, ptr %build_array_alloca, i32 %P2
-     * CHECK: %build_struct_gep = getelementptr inbounds{{.*}}%build_alloca2, i32 0, i32 1
+     * CHECK: %build_gep = getelementptr [4 x i8], ptr %build_array_alloca, i32 %P2
+     * CHECK: %build_in_bounds_gep = getelementptr inbounds [4 x i8], ptr %build_array_alloca, i32 %P2
+     * CHECK: %build_struct_gep = getelementptr inbounds nuw i8, ptr %build_alloca2, i32 4
      * CHECK: %build_atomicrmw = atomicrmw xchg ptr %p, i8 42 seq_cst
      * CHECK: %build_atomicrmw_fmaximumnum = atomicrmw fmaximumnum ptr %pf, float 1.000000e+00 seq_cst
      * CHECK: %build_atomicrmw_fminimumnum = atomicrmw fminimumnum ptr %pf, float 1.000000e+00 seq_cst
