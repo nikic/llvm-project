@@ -60035,6 +60035,16 @@ static SDValue combineGatherScatter(SDNode *N, SelectionDAG &DAG,
       }
     }
 
+    // With 32-bit pointers the address computation wraps at 32 bits, so a
+    // truncation of the index from i64 is implied by the gather/scatter.
+    // Use the wider index if its type is legal, to avoid the truncation.
+    if (PtrVT == MVT::i32 && IndexSVT == MVT::i32 &&
+        Index.getOpcode() == ISD::TRUNCATE &&
+        Index.getOperand(0).getScalarValueSizeInBits() == 64 &&
+        TLI.isTypeLegal(Index.getOperand(0).getValueType()))
+      return rebuildGatherScatter(GorS, Index.getOperand(0), Base, Mask, Scale,
+                                  DAG);
+
     // Shrink indices if they are larger than 32-bits.
     // Only do this before legalize types since v2i64 could become v2i32.
     // FIXME: We could check that the type is legal if we're after legalize
