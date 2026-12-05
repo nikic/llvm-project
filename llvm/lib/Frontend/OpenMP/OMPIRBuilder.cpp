@@ -9745,9 +9745,15 @@ static Function *emitTargetTaskProxyFunction(
   return ProxyFn;
 }
 static Type *getOffloadingArrayType(Value *V) {
-
-  if (auto *GEP = dyn_cast<GetElementPtrInst>(V))
+  if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+    // The array is usually passed as a pointer to its first element. Look
+    // through the zero-offset GEP to the alloca, as the GEP source element type
+    // need not be the array type.
+    if (GEP->hasAllZeroIndices())
+      if (auto *Alloca = dyn_cast<AllocaInst>(GEP->getPointerOperand()))
+        return Alloca->getAllocatedType();
     return GEP->getSourceElementType();
+  }
   if (auto *Alloca = dyn_cast<AllocaInst>(V))
     return Alloca->getAllocatedType();
 
