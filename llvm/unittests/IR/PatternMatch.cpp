@@ -2757,8 +2757,9 @@ TEST_F(PatternMatchTest, PtrAdd) {
   Constant *Null = Constant::getNullValue(PtrTy);
   Constant *Offset = ConstantInt::get(IdxTy, 42);
   Value *PtrAdd = IRB.CreatePtrAdd(Null, Offset);
-  IRB.disableGEPCanonicalization();
-  Value *OtherGEP = IRB.CreateGEP(IdxTy, Null, Offset);
+  LLVM_SUPPRESS_DEPRECATED_DECLARATIONS_PUSH
+  Value *OtherGEP = ConstantExpr::getGetElementPtr(IdxTy, Null, Offset);
+  LLVM_SUPPRESS_DEPRECATED_DECLARATIONS_POP
   Value *PtrAddConst = ConstantExpr::getPtrAdd(Null, Offset);
 
   Value *A, *B;
