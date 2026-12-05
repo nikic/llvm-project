@@ -3212,10 +3212,12 @@ define <8 x i32> @test_global_array(<8 x i64> %indxs) {
 ;
 ; X86-KNL-LABEL: test_global_array:
 ; X86-KNL:       # %bb.0:
-; X86-KNL-NEXT:    kxnorw %k0, %k0, %k1
-; X86-KNL-NEXT:    vpxor %xmm1, %xmm1, %xmm1
-; X86-KNL-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-KNL-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-KNL-NEXT:    vpmovqd %zmm0, %ymm1
+; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
+; X86-KNL-NEXT:    movw $255, %ax
+; X86-KNL-NEXT:    kmovw %eax, %k1
+; X86-KNL-NEXT:    vpgatherdd glob_array(,%zmm1,4), %zmm0 {%k1}
+; X86-KNL-NEXT:    # kill: def $ymm0 killed $ymm0 killed $zmm0
 ; X86-KNL-NEXT:    retl
 ;
 ; X64-SKX-SMALL-LABEL: test_global_array:
@@ -3237,10 +3239,10 @@ define <8 x i32> @test_global_array(<8 x i64> %indxs) {
 ;
 ; X86-SKX-LABEL: test_global_array:
 ; X86-SKX:       # %bb.0:
-; X86-SKX-NEXT:    vpxor %xmm1, %xmm1, %xmm1
+; X86-SKX-NEXT:    vpmovqd %zmm0, %ymm1
+; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    kxnorb %k0, %k0, %k1
-; X86-SKX-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-SKX-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-SKX-NEXT:    vpgatherdd glob_array(,%ymm1,4), %ymm0 {%k1}
 ; X86-SKX-NEXT:    retl
   %p = getelementptr inbounds [16 x i32], ptr @glob_array, i64 0, <8 x i64> %indxs
   %g = call <8 x i32> @llvm.masked.gather.v8i32.v8p0(<8 x ptr> %p, i32 8, <8 x i1> <i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true>, <8 x i32> undef)
@@ -3258,10 +3260,12 @@ define <8 x i32> @test_global_array_zeroinitializer_index(<8 x i64> %indxs) {
 ;
 ; X86-KNL-LABEL: test_global_array_zeroinitializer_index:
 ; X86-KNL:       # %bb.0:
-; X86-KNL-NEXT:    kxnorw %k0, %k0, %k1
-; X86-KNL-NEXT:    vpxor %xmm1, %xmm1, %xmm1
-; X86-KNL-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-KNL-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-KNL-NEXT:    vpmovqd %zmm0, %ymm1
+; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
+; X86-KNL-NEXT:    movw $255, %ax
+; X86-KNL-NEXT:    kmovw %eax, %k1
+; X86-KNL-NEXT:    vpgatherdd glob_array(,%zmm1,4), %zmm0 {%k1}
+; X86-KNL-NEXT:    # kill: def $ymm0 killed $ymm0 killed $zmm0
 ; X86-KNL-NEXT:    retl
 ;
 ; X64-SKX-SMALL-LABEL: test_global_array_zeroinitializer_index:
@@ -3283,10 +3287,10 @@ define <8 x i32> @test_global_array_zeroinitializer_index(<8 x i64> %indxs) {
 ;
 ; X86-SKX-LABEL: test_global_array_zeroinitializer_index:
 ; X86-SKX:       # %bb.0:
-; X86-SKX-NEXT:    vpxor %xmm1, %xmm1, %xmm1
+; X86-SKX-NEXT:    vpmovqd %zmm0, %ymm1
+; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    kxnorb %k0, %k0, %k1
-; X86-SKX-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-SKX-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-SKX-NEXT:    vpgatherdd glob_array(,%ymm1,4), %ymm0 {%k1}
 ; X86-SKX-NEXT:    retl
   %p = getelementptr inbounds [16 x i32], ptr @glob_array, <8 x i64> zeroinitializer, <8 x i64> %indxs
   %g = call <8 x i32> @llvm.masked.gather.v8i32.v8p0(<8 x ptr> %p, i32 8, <8 x i1> <i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true>, <8 x i32> undef)
@@ -3934,8 +3938,8 @@ define <16 x float> @test_sext_cse(ptr %base, <16 x i32> %ind, ptr %foo) {
 ; X64-LABEL: test_sext_cse:
 ; X64:       # %bb.0:
 ; X64-NEXT:    vmovaps %zmm0, (%rsi)
-; X64-NEXT:    kxnorw %k0, %k0, %k1
 ; X64-NEXT:    vxorps %xmm1, %xmm1, %xmm1
+; X64-NEXT:    kxnorw %k0, %k0, %k1
 ; X64-NEXT:    vgatherdps (%rdi,%zmm0,4), %zmm1 {%k1}
 ; X64-NEXT:    vaddps %zmm1, %zmm1, %zmm0
 ; X64-NEXT:    retq
@@ -3945,8 +3949,8 @@ define <16 x float> @test_sext_cse(ptr %base, <16 x i32> %ind, ptr %foo) {
 ; X86-NEXT:    movl {{[0-9]+}}(%esp), %eax
 ; X86-NEXT:    movl {{[0-9]+}}(%esp), %ecx
 ; X86-NEXT:    vmovaps %zmm0, (%ecx)
-; X86-NEXT:    kxnorw %k0, %k0, %k1
 ; X86-NEXT:    vxorps %xmm1, %xmm1, %xmm1
+; X86-NEXT:    kxnorw %k0, %k0, %k1
 ; X86-NEXT:    vgatherdps (%eax,%zmm0,4), %zmm1 {%k1}
 ; X86-NEXT:    vaddps %zmm1, %zmm1, %zmm0
 ; X86-NEXT:    retl
