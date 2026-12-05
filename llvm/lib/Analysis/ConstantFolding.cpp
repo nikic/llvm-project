@@ -2285,11 +2285,6 @@ static bool anyTypeContainsFP(Type *RetTy, ArrayRef<Value *> Ops) {
 
 bool llvm::canConstantFoldCallTo(const CallBase *Call, const Function *F,
                                  const TargetLibraryInfo *TLI) {
-  if (Call->isNoBuiltin())
-    return false;
-  if (Call->getFunctionType() != F->getFunctionType())
-    return false;
-
   // Allow FP calls (both libcalls and intrinsics) to avoid being folded.
   // This can be useful for GPU targets or in cross-compilation scenarios
   // when the exact target FP behaviour is required, and the host compiler's
@@ -2303,11 +2298,14 @@ bool llvm::canConstantFoldCallTo(const CallBase *Call, const Function *F,
   if (F->getIntrinsicID() != Intrinsic::not_intrinsic)
     return canConstantFoldIntrinsic(F->getIntrinsicID(), Call->isStrictFP());
 
-  if (!TLI || Call->isStrictFP())
+  if (!TLI || Call->getFunctionType() != F->getFunctionType())
     return false;
 
   LibFunc Func = TLI->getLibFunc(*F);
   if (Func == NotLibFunc)
+    return false;
+
+  if (Call->isNoBuiltin() || Call->isStrictFP())
     return false;
 
   switch (Func) {
