@@ -522,6 +522,10 @@ Makes programs 10x faster by doing Special New Thing.
 * Bindings operating on data layout (`LLVMTargetDataRef`) have been moved
   from `Target.h` (`Target` library) to `Core.h` (`IR` library).
 
+* `LLVMBuildGEP2()`, `LLVMBuildInBoundsGEP2()`, `LLVMBuildStructGEP2()` and
+  `LLVMBuildGEPWithNoWrapFlags()` now produce GEPs in the same
+  ptradd-compatible representation as `IRBuilder::CreateGEP()`.
+
 * `LLVMConstGEP2()`, `LLVMConstInBoundsGEP2()` and
   `LLVMConstGEPWithNoWrapFlags()` have been deprecated.
   `LLVMConstPtrAdd()` and `LLVMConstPtrAddFromIndices()` can be used instead.
