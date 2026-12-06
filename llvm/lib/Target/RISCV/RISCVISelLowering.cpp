@@ -31384,12 +31384,12 @@ bool RISCVTargetLowering::preferScalarizeSplat(SDNode *N) const {
   return true;
 }
 
-static Value *useTpOffset(IRBuilderBase &IRB, unsigned Offset) {
+static Value *useTpOffset(IRBuilderBase &IRB, int Offset) {
   Module *M = IRB.getModule();
   Function *ThreadPointerFunc = Intrinsic::getOrInsertDeclaration(
       M, Intrinsic::thread_pointer, IRB.getPtrTy());
-  return IRB.CreateConstGEP1_32(IRB.getInt8Ty(),
-                                IRB.CreateCall(ThreadPointerFunc), Offset);
+  return IRB.CreatePtrAddWithSignedOffset(IRB.CreateCall(ThreadPointerFunc),
+                                          Offset);
 }
 
 Value *RISCVTargetLowering::getIRStackGuard(
