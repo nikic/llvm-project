@@ -127,7 +127,7 @@ static Value *getStrlenWithNull(IRBuilder<> &Builder, Value *Str) {
 
   auto PtrPhi = Builder.CreatePHI(Str->getType(), 2);
   PtrPhi->addIncoming(Str, Prev);
-  auto PtrNext = Builder.CreateGEP(Builder.getInt8Ty(), PtrPhi, One);
+  auto PtrNext = Builder.CreatePtrAddWithUnsignedOffset(PtrPhi, 1);
   PtrPhi->addIncoming(PtrNext, While);
 
   // Condition for the while loop.
@@ -412,9 +412,9 @@ callBufferedPrintfArgPush(IRBuilder<> &Builder, ArrayRef<Value *> Args,
                              /*SrcAlign*/ Args[i]->getPointerAlignment(DL),
                              StrIt->RealSize);
 
-        PtrToStore =
-            Builder.CreateInBoundsGEP(Builder.getInt8Ty(), PtrToStore,
-                                      {StrIt->AlignedSize}, "PrintBuffNextPtr");
+        PtrToStore = Builder.CreatePtrAddWithZExtOrTrunc(
+            PtrToStore, StrIt->AlignedSize, "PrintBuffNextPtr",
+            GEPNoWrapFlags::inBounds());
         LLVM_DEBUG(dbgs() << "inserting gep to the printf buffer:"
                           << *PtrToStore << '\n');
 
@@ -431,10 +431,9 @@ callBufferedPrintfArgPush(IRBuilder<> &Builder, ArrayRef<Value *> Args,
       LLVM_DEBUG(dbgs() << "inserting store to printf buffer:" << *StBuff
                         << '\n');
       (void)StBuff;
-      PtrToStore = Builder.CreateConstInBoundsGEP1_32(
-          Builder.getInt8Ty(), PtrToStore,
-          M->getDataLayout().getTypeAllocSize(toStore->getType()),
-          "PrintBuffNextPtr");
+      PtrToStore = Builder.CreatePtrAddWithUnsignedOffset(
+          PtrToStore, M->getDataLayout().getTypeAllocSize(toStore->getType()),
+          "PrintBuffNextPtr", GEPNoWrapFlags::inBounds());
       LLVM_DEBUG(dbgs() << "inserting gep to the printf buffer:" << *PtrToStore
                         << '\n');
     }
@@ -457,7 +456,6 @@ Value *llvm::emitAMDGPUPrintfCall(IRBuilder<> &Builder, ArrayRef<Value *> Args,
     SmallVector<StringData, 8> StringContents;
     Module *M = Builder.getModule();
     LLVMContext &Ctx = Builder.getContext();
-    auto Int8Ty = Builder.getInt8Ty();
     auto Int32Ty = Builder.getInt32Ty();
     bool IsConstFmtStr = !FmtStr.empty();
 
@@ -492,7 +490,8 @@ Value *llvm::emitAMDGPUPrintfCall(IRBuilder<> &Builder, ArrayRef<Value *> Args,
 
     Builder.CreateStore(ControlDWord, Ptr);
 
-    Ptr = Builder.CreateConstInBoundsGEP1_32(Int8Ty, Ptr, 4);
+    Ptr = Builder.CreatePtrAddWithUnsignedOffset(Ptr, 4, "",
+                                                 GEPNoWrapFlags::inBounds());
 
     // Create MD5 hash for constant format string, push low 64 bits of the
     // same onto buffer and metadata.
@@ -505,7 +504,8 @@ Value *llvm::emitAMDGPUPrintfCall(IRBuilder<> &Builder, ArrayRef<Value *> Args,
 
       Builder.CreateStore(Builder.getInt64(getAMDGPUPrintfFormatHash(FmtStr)),
                           Ptr);
-      Ptr = Builder.CreateConstInBoundsGEP1_32(Int8Ty, Ptr, 8);
+      Ptr = Builder.CreatePtrAddWithUnsignedOffset(Ptr, 8, "",
+                                                   GEPNoWrapFlags::inBounds());
     } else {
       // Include a dummy metadata instance in case of only non constant
       // format string usage, This might be an absurd usecase but needs to
