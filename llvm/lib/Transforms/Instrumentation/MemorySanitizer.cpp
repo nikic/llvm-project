@@ -8810,13 +8810,13 @@ struct VarArgAMD64Helper : public VarArgHelperBase {
       std::tie(OverflowArgAreaShadowPtr, OverflowArgAreaOriginPtr) =
           MSV.getShadowOriginPtr(OverflowArgAreaPtr, IRB, IRB.getInt8Ty(),
                                  Alignment, /*isStore*/ true);
-      Value *SrcPtr = IRB.CreateConstGEP1_32(IRB.getInt8Ty(), VAArgTLSCopy,
-                                             AMD64FpEndOffset);
+      Value *SrcPtr =
+          IRB.CreatePtrAddWithUnsignedOffset(VAArgTLSCopy, AMD64FpEndOffset);
       IRB.CreateMemCpy(OverflowArgAreaShadowPtr, Alignment, SrcPtr, Alignment,
                        VAArgOverflowSize);
       if (MS.TrackOrigins) {
-        SrcPtr = IRB.CreateConstGEP1_32(IRB.getInt8Ty(), VAArgTLSOriginCopy,
-                                        AMD64FpEndOffset);
+        SrcPtr = IRB.CreatePtrAddWithUnsignedOffset(VAArgTLSOriginCopy,
+                                                    AMD64FpEndOffset);
         IRB.CreateMemCpy(OverflowArgAreaOriginPtr, Alignment, SrcPtr, Alignment,
                          VAArgOverflowSize);
       }
@@ -9568,13 +9568,13 @@ struct VarArgSystemZHelper : public VarArgHelperBase {
     std::tie(OverflowArgAreaShadowPtr, OverflowArgAreaOriginPtr) =
         MSV.getShadowOriginPtr(OverflowArgAreaPtr, IRB, IRB.getInt8Ty(),
                                Alignment, /*isStore*/ true);
-    Value *SrcPtr = IRB.CreateConstGEP1_32(IRB.getInt8Ty(), VAArgTLSCopy,
-                                           SystemZOverflowOffset);
+    Value *SrcPtr =
+        IRB.CreatePtrAddWithUnsignedOffset(VAArgTLSCopy, SystemZOverflowOffset);
     IRB.CreateMemCpy(OverflowArgAreaShadowPtr, Alignment, SrcPtr, Alignment,
                      VAArgOverflowSize);
     if (MS.TrackOrigins) {
-      SrcPtr = IRB.CreateConstGEP1_32(IRB.getInt8Ty(), VAArgTLSOriginCopy,
-                                      SystemZOverflowOffset);
+      SrcPtr = IRB.CreatePtrAddWithUnsignedOffset(VAArgTLSOriginCopy,
+                                                  SystemZOverflowOffset);
       IRB.CreateMemCpy(OverflowArgAreaOriginPtr, Alignment, SrcPtr, Alignment,
                        VAArgOverflowSize);
     }
