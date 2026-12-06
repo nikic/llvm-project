@@ -53,7 +53,7 @@ define amdgpu_kernel void @k0() sanitize_address {
 ; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @llvm.amdgcn.sw.lds.k0, i32 [[TMP10]]
 ; CHECK-NEXT:    call void @llvm.donothing() [ "ExplicitUse"(ptr addrspace(3) @llvm.amdgcn.k0.dynlds) ]
 ; CHECK-NEXT:    [[TMP45:%.*]] = ptrtoint ptr addrspace(3) [[TMP11]] to i32
-; CHECK-NEXT:    [[TMP43:%.*]] = sext i32 [[TMP45]] to i64
+; CHECK-NEXT:    [[TMP43:%.*]] = zext i32 [[TMP45]] to i64
 ; CHECK-NEXT:    [[TMP46:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP28]], i64 [[TMP43]]
 ; CHECK-NEXT:    [[TMP29:%.*]] = ptrtoint ptr addrspace(1) [[TMP46]] to i64
 ; CHECK-NEXT:    [[TMP30:%.*]] = lshr i64 [[TMP29]], 3

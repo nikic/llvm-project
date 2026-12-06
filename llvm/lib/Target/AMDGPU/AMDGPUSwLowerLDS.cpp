@@ -612,8 +612,8 @@ void AMDGPUSwLowerLDS::replaceKernelLDSAccesses(Function *Func) {
           Func->getDataLayout(), SwLDSMetadataStructType, SwLDSMetadata, GEPIdx,
           GEPNoWrapFlags::inBounds());
       Value *Offset = IRB.CreateLoad(Int32Ty, GEP);
-      Value *BasePlusOffset =
-          IRB.CreateInBoundsGEP(IRB.getInt8Ty(), SwLDS, {Offset});
+      Value *BasePlusOffset = IRB.CreatePtrAddWithZExtOrTrunc(
+          SwLDS, Offset, "", GEPNoWrapFlags::inBounds());
       LLVM_DEBUG(GV->printAsOperand(dbgs() << "Sw LDS Lowering, Replacing LDS ",
                                     false));
       replacesUsesOfGlobalInFunction(Func, GV, BasePlusOffset);
@@ -697,13 +697,16 @@ Value *AMDGPUSwLowerLDS::getTranslatedGlobalMemoryPtrOfLDS(Value *LoadMallocPtr,
   LLVMContext &Ctx = M.getContext();
   const DataLayout &DL = M.getDataLayout();
   Type *IntTy = DL.getIntPtrType(Ctx, AMDGPUAS::LOCAL_ADDRESS);
+  Type *IdxTy = DL.getIndexType(LoadMallocPtr->getType());
   if (auto *VecPtrTy = dyn_cast<VectorType>(LDSPtrType)) {
     // Handle vector of pointers
     ElementCount NumElements = VecPtrTy->getElementCount();
     IntTy = VectorType::get(IntTy, NumElements);
+    IdxTy = VectorType::get(IdxTy, NumElements);
   }
-  Value *GepIndex = IRB.CreatePtrToInt(LDSPtr, IntTy);
-  return IRB.CreateInBoundsGEP(IRB.getInt8Ty(), LoadMallocPtr, {GepIndex});
+  Value *GepIndex =
+      IRB.CreateZExtOrTrunc(IRB.CreatePtrToInt(LDSPtr, IntTy), IdxTy);
+  return IRB.CreateInBoundsPtrAdd(LoadMallocPtr, GepIndex);
 }
 
 // A flat pointer to lowered LDS holds a global address inside the malloc
@@ -853,8 +856,8 @@ void AMDGPUSwLowerLDS::poisonRedzones(Function *Func, Value *MallocPtr) {
     auto &RedzonePair = RedzonesVec[i];
     uint64_t RedzoneOffset = RedzonePair.first;
     uint64_t RedzoneSize = RedzonePair.second;
-    Value *RedzoneAddrOffset = IRB.CreateInBoundsGEP(
-        IRB.getInt8Ty(), MallocPtr, {IRB.getInt64(RedzoneOffset)});
+    Value *RedzoneAddrOffset = IRB.CreatePtrAddWithUnsignedOffset(
+        MallocPtr, RedzoneOffset, "", GEPNoWrapFlags::inBounds());
     Value *RedzoneAddress = IRB.CreatePtrToInt(RedzoneAddrOffset, Int64Ty);
     IRB.CreateCall(AsanPoisonRegion,
                    {RedzoneAddress, IRB.getInt64(RedzoneSize)});
@@ -1202,8 +1205,8 @@ void AMDGPUSwLowerLDS::lowerNonKernelLDSAccesses(
     Value *OffsetLoad =
         IRB.CreateLoad(IRB.getPtrTy(AMDGPUAS::GLOBAL_ADDRESS), OffsetGEP);
     Value *Offset = IRB.CreateLoad(IRB.getInt32Ty(), OffsetLoad);
-    Value *BasePlusOffset =
-        IRB.CreateInBoundsGEP(IRB.getInt8Ty(), BaseLoad, {Offset});
+    Value *BasePlusOffset = IRB.CreatePtrAddWithZExtOrTrunc(
+        BaseLoad, Offset, "", GEPNoWrapFlags::inBounds());
     LLVM_DEBUG(dbgs() << "Sw LDS Lowering, Replace non-kernel LDS for "
                       << GV->getName());
     replacesUsesOfGlobalInFunction(Func, GV, BasePlusOffset);

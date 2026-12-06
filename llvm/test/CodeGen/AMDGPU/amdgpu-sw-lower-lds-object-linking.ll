@@ -27,7 +27,7 @@ define void @use_lds() sanitize_address {
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i32, ptr addrspace(1) [[TMP8]], align 4
 ; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP4]], i32 [[TMP9]]
 ; CHECK-NEXT:    [[TMP11:%.*]] = ptrtoint ptr addrspace(3) [[TMP10]] to i32
-; CHECK-NEXT:    [[TMP12:%.*]] = sext i32 [[TMP11]] to i64
+; CHECK-NEXT:    [[TMP12:%.*]] = zext i32 [[TMP11]] to i64
 ; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP5]], i64 [[TMP12]]
 ; CHECK-NEXT:    [[TMP14:%.*]] = ptrtoint ptr addrspace(1) [[TMP13]] to i64
 ; CHECK-NEXT:    [[TMP15:%.*]] = lshr i64 [[TMP14]], 3

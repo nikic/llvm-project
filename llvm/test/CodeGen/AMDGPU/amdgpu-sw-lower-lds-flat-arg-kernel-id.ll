@@ -33,7 +33,7 @@ define internal void @writer(ptr %p) #0 {
 ; CHECK-NEXT:    [[TMP12:%.*]] = icmp eq ptr [[P]], null
 ; CHECK-NEXT:    [[TMP13:%.*]] = select i1 [[TMP12]], ptr addrspace(3) addrspacecast (ptr null to ptr addrspace(3)), ptr addrspace(3) [[TMP9]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = ptrtoint ptr addrspace(3) [[TMP13]] to i32
-; CHECK-NEXT:    [[TMP14:%.*]] = sext i32 [[TMP10]] to i64
+; CHECK-NEXT:    [[TMP14:%.*]] = zext i32 [[TMP10]] to i64
 ; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP14]]
 ; CHECK-NEXT:    store i32 1, ptr addrspace(1) [[TMP11]], align 4
 ; CHECK-NEXT:    br label %[[EXIT:.*]]
@@ -105,7 +105,7 @@ define amdgpu_kernel void @k1() sanitize_address {
 ; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @llvm.amdgcn.sw.lds.k1, i32 [[TMP20]]
 ; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i32], ptr addrspace(3) [[TMP21]], i32 0, i32 2
 ; CHECK-NEXT:    [[TMP22:%.*]] = ptrtoint ptr addrspace(3) [[GEP]] to i32
-; CHECK-NEXT:    [[TMP28:%.*]] = sext i32 [[TMP22]] to i64
+; CHECK-NEXT:    [[TMP28:%.*]] = zext i32 [[TMP22]] to i64
 ; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP19]], i64 [[TMP28]]
 ; CHECK-NEXT:    [[TMP24:%.*]] = addrspacecast ptr addrspace(1) [[TMP23]] to ptr
 ; CHECK-NEXT:    call void @mid(ptr [[TMP24]])

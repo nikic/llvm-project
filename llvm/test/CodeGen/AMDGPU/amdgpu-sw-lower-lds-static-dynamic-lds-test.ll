@@ -75,19 +75,19 @@ define amdgpu_kernel void @k0() sanitize_address {
 ; CHECK-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @llvm.amdgcn.sw.lds.k0, i32 [[TMP33]]
 ; CHECK-NEXT:    call void @llvm.donothing() [ "ExplicitUse"(ptr addrspace(3) @llvm.amdgcn.k0.dynlds) ]
 ; CHECK-NEXT:    [[TMP42:%.*]] = ptrtoint ptr addrspace(3) [[TMP25]] to i32
-; CHECK-NEXT:    [[TMP44:%.*]] = sext i32 [[TMP42]] to i64
+; CHECK-NEXT:    [[TMP44:%.*]] = zext i32 [[TMP42]] to i64
 ; CHECK-NEXT:    [[TMP43:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP35]], i64 [[TMP44]]
 ; CHECK-NEXT:    store i8 7, ptr addrspace(1) [[TMP43]], align 4
 ; CHECK-NEXT:    [[TMP59:%.*]] = ptrtoint ptr addrspace(3) [[TMP27]] to i32
-; CHECK-NEXT:    [[TMP46:%.*]] = sext i32 [[TMP59]] to i64
+; CHECK-NEXT:    [[TMP46:%.*]] = zext i32 [[TMP59]] to i64
 ; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP35]], i64 [[TMP46]]
 ; CHECK-NEXT:    store i32 8, ptr addrspace(1) [[TMP60]], align 8
 ; CHECK-NEXT:    [[TMP77:%.*]] = ptrtoint ptr addrspace(3) [[TMP29]] to i32
-; CHECK-NEXT:    [[TMP49:%.*]] = sext i32 [[TMP77]] to i64
+; CHECK-NEXT:    [[TMP49:%.*]] = zext i32 [[TMP77]] to i64
 ; CHECK-NEXT:    [[TMP78:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP35]], i64 [[TMP49]]
 ; CHECK-NEXT:    store i8 7, ptr addrspace(1) [[TMP78]], align 4
 ; CHECK-NEXT:    [[TMP94:%.*]] = ptrtoint ptr addrspace(3) [[TMP34]] to i32
-; CHECK-NEXT:    [[TMP52:%.*]] = sext i32 [[TMP94]] to i64
+; CHECK-NEXT:    [[TMP52:%.*]] = zext i32 [[TMP94]] to i64
 ; CHECK-NEXT:    [[TMP95:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP35]], i64 [[TMP52]]
 ; CHECK-NEXT:    store i8 8, ptr addrspace(1) [[TMP95]], align 8
 ; CHECK-NEXT:    br label [[CONDFREE1:%.*]]

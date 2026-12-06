@@ -28,11 +28,11 @@ define void @use_variables_1() sanitize_address {
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i32, ptr addrspace(1) [[TMP12]], align 4
 ; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP4]], i32 [[TMP10]]
 ; CHECK-NEXT:    [[TMP13:%.*]] = ptrtoint ptr addrspace(3) [[TMP9]] to i32
-; CHECK-NEXT:    [[TMP19:%.*]] = sext i32 [[TMP13]] to i64
+; CHECK-NEXT:    [[TMP19:%.*]] = zext i32 [[TMP13]] to i64
 ; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP7]], i64 [[TMP19]]
 ; CHECK-NEXT:    store i8 3, ptr addrspace(1) [[TMP14]], align 4
 ; CHECK-NEXT:    [[TMP30:%.*]] = ptrtoint ptr addrspace(3) [[TMP15]] to i32
-; CHECK-NEXT:    [[TMP22:%.*]] = sext i32 [[TMP30]] to i64
+; CHECK-NEXT:    [[TMP22:%.*]] = zext i32 [[TMP30]] to i64
 ; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP7]], i64 [[TMP22]]
 ; CHECK-NEXT:    store i8 3, ptr addrspace(1) [[TMP31]], align 8
 ; CHECK-NEXT:    ret void
@@ -62,11 +62,11 @@ define void @use_variables_2() sanitize_address {
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i32, ptr addrspace(1) [[TMP12]], align 4
 ; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP4]], i32 [[TMP10]]
 ; CHECK-NEXT:    [[TMP13:%.*]] = ptrtoint ptr addrspace(3) [[TMP9]] to i32
-; CHECK-NEXT:    [[TMP18:%.*]] = sext i32 [[TMP13]] to i64
+; CHECK-NEXT:    [[TMP18:%.*]] = zext i32 [[TMP13]] to i64
 ; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP7]], i64 [[TMP18]]
 ; CHECK-NEXT:    store i8 7, ptr addrspace(1) [[TMP14]], align 1
 ; CHECK-NEXT:    [[TMP30:%.*]] = ptrtoint ptr addrspace(3) [[TMP15]] to i32
-; CHECK-NEXT:    [[TMP21:%.*]] = sext i32 [[TMP30]] to i64
+; CHECK-NEXT:    [[TMP21:%.*]] = zext i32 [[TMP30]] to i64
 ; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP7]], i64 [[TMP21]]
 ; CHECK-NEXT:    store i32 8, ptr addrspace(1) [[TMP31]], align 2
 ; CHECK-NEXT:    ret void
@@ -131,7 +131,7 @@ define amdgpu_kernel void @k0() sanitize_address {
 ; CHECK-NEXT:    call void @llvm.donothing() [ "ExplicitUse"(ptr addrspace(3) @llvm.amdgcn.k0.dynlds) ]
 ; CHECK-NEXT:    call void @use_variables_1()
 ; CHECK-NEXT:    [[TMP34:%.*]] = ptrtoint ptr addrspace(3) [[TMP23]] to i32
-; CHECK-NEXT:    [[TMP36:%.*]] = sext i32 [[TMP34]] to i64
+; CHECK-NEXT:    [[TMP36:%.*]] = zext i32 [[TMP34]] to i64
 ; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP29]], i64 [[TMP36]]
 ; CHECK-NEXT:    store i8 7, ptr addrspace(1) [[TMP35]], align 1
 ; CHECK-NEXT:    br label [[CONDFREE1:%.*]]
@@ -211,7 +211,7 @@ define amdgpu_kernel void @k1() sanitize_address {
 ; CHECK-NEXT:    call void @use_variables_1()
 ; CHECK-NEXT:    call void @use_variables_2()
 ; CHECK-NEXT:    [[TMP58:%.*]] = ptrtoint ptr addrspace(3) [[TMP32]] to i32
-; CHECK-NEXT:    [[TMP38:%.*]] = sext i32 [[TMP58]] to i64
+; CHECK-NEXT:    [[TMP38:%.*]] = zext i32 [[TMP58]] to i64
 ; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP29]], i64 [[TMP38]]
 ; CHECK-NEXT:    store i8 3, ptr addrspace(1) [[TMP59]], align 4
 ; CHECK-NEXT:    br label [[CONDFREE1:%.*]]

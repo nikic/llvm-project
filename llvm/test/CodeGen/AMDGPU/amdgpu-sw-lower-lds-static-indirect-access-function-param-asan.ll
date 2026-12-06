@@ -21,7 +21,7 @@ define void @my_function(ptr addrspace(3) %lds_arg) sanitize_address {
 ; CHECK-NEXT:    [[TMP3:%.*]] = load ptr addrspace(3), ptr addrspace(1) [[TMP2]], align 4
 ; CHECK-NEXT:    [[TMP4:%.*]] = load ptr addrspace(1), ptr addrspace(3) [[TMP3]], align 8
 ; CHECK-NEXT:    [[TMP5:%.*]] = ptrtoint ptr addrspace(3) [[LDS_ARG]] to i32
-; CHECK-NEXT:    [[TMP42:%.*]] = sext i32 [[TMP5]] to i64
+; CHECK-NEXT:    [[TMP42:%.*]] = zext i32 [[TMP5]] to i64
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP42]]
 ; CHECK-NEXT:    [[TMP7:%.*]] = ptrtoint ptr addrspace(1) [[TMP6]] to i64
 ; CHECK-NEXT:    [[TMP8:%.*]] = lshr i64 [[TMP7]], 3
@@ -49,7 +49,7 @@ define void @my_function(ptr addrspace(3) %lds_arg) sanitize_address {
 ; CHECK-NEXT:    [[LDS_VAL:%.*]] = load i32, ptr addrspace(1) [[TMP6]], align 4
 ; CHECK-NEXT:    [[NEW_LDS_VAL:%.*]] = add i32 [[LDS_VAL]], 1
 ; CHECK-NEXT:    [[TMP24:%.*]] = ptrtoint ptr addrspace(3) [[LDS_ARG]] to i32
-; CHECK-NEXT:    [[TMP43:%.*]] = sext i32 [[TMP24]] to i64
+; CHECK-NEXT:    [[TMP43:%.*]] = zext i32 [[TMP24]] to i64
 ; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP43]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = ptrtoint ptr addrspace(1) [[TMP25]] to i64
 ; CHECK-NEXT:    [[TMP27:%.*]] = lshr i64 [[TMP26]], 3

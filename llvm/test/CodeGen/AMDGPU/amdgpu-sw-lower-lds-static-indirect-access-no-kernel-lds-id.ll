@@ -34,16 +34,16 @@ define void @use_variables() sanitize_address {
 ; CHECK-NEXT:    [[TMP11:%.*]] = load i32, ptr addrspace(1) [[TMP10]], align 4
 ; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP3]], i32 [[TMP11]]
 ; CHECK-NEXT:    [[TMP18:%.*]] = ptrtoint ptr addrspace(3) [[TMP8]] to i32
-; CHECK-NEXT:    [[TMP27:%.*]] = sext i32 [[TMP18]] to i64
+; CHECK-NEXT:    [[TMP27:%.*]] = zext i32 [[TMP18]] to i64
 ; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP27]]
 ; CHECK-NEXT:    [[TMP20:%.*]] = addrspacecast ptr addrspace(1) [[TMP19]] to ptr
 ; CHECK-NEXT:    [[TMP16:%.*]] = ptrtoint ptr addrspace(3) [[TMP8]] to i32
-; CHECK-NEXT:    [[TMP22:%.*]] = sext i32 [[TMP16]] to i64
+; CHECK-NEXT:    [[TMP22:%.*]] = zext i32 [[TMP16]] to i64
 ; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP22]]
 ; CHECK-NEXT:    [[TMP13:%.*]] = addrspacecast ptr addrspace(1) [[TMP17]] to ptr
 ; CHECK-NEXT:    store i8 3, ptr [[TMP13]], align 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = ptrtoint ptr addrspace(3) [[TMP12]] to i32
-; CHECK-NEXT:    [[TMP26:%.*]] = sext i32 [[TMP14]] to i64
+; CHECK-NEXT:    [[TMP26:%.*]] = zext i32 [[TMP14]] to i64
 ; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 [[TMP26]]
 ; CHECK-NEXT:    store i8 3, ptr addrspace(1) [[TMP15]], align 8
 ; CHECK-NEXT:    ret void
@@ -101,11 +101,11 @@ define amdgpu_kernel void @k0() sanitize_address #1 {
 ; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @llvm.amdgcn.sw.lds.k0, i32 [[TMP28]]
 ; CHECK-NEXT:    call void @use_variables()
 ; CHECK-NEXT:    [[TMP30:%.*]] = ptrtoint ptr addrspace(3) [[TMP27]] to i32
-; CHECK-NEXT:    [[TMP37:%.*]] = sext i32 [[TMP30]] to i64
+; CHECK-NEXT:    [[TMP37:%.*]] = zext i32 [[TMP30]] to i64
 ; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP25]], i64 [[TMP37]]
 ; CHECK-NEXT:    store i8 7, ptr addrspace(1) [[TMP31]], align 1
 ; CHECK-NEXT:    [[TMP32:%.*]] = ptrtoint ptr addrspace(3) [[TMP29]] to i32
-; CHECK-NEXT:    [[TMP38:%.*]] = sext i32 [[TMP32]] to i64
+; CHECK-NEXT:    [[TMP38:%.*]] = zext i32 [[TMP32]] to i64
 ; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP25]], i64 [[TMP38]]
 ; CHECK-NEXT:    store i32 8, ptr addrspace(1) [[TMP33]], align 2
 ; CHECK-NEXT:    br label %[[CONDFREE:.*]]
