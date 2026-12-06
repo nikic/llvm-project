@@ -34339,14 +34339,13 @@ bool AArch64TargetLowering::shouldNormalizeToSelectSequence(LLVMContext &, EVT,
   return false;
 }
 
-static Value *UseTlsOffset(IRBuilderBase &IRB, unsigned Offset) {
+static Value *UseTlsOffset(IRBuilderBase &IRB, int Offset) {
   Module *M = IRB.getModule();
   Function *ThreadPointerFunc = Intrinsic::getOrInsertDeclaration(
       M, Intrinsic::thread_pointer, IRB.getPtrTy());
-  return IRB.CreatePointerCast(
-      IRB.CreateConstGEP1_32(IRB.getInt8Ty(), IRB.CreateCall(ThreadPointerFunc),
-                             Offset),
-      IRB.getPtrTy(0));
+  return IRB.CreatePointerCast(IRB.CreatePtrAddWithSignedOffset(
+                                   IRB.CreateCall(ThreadPointerFunc), Offset),
+                               IRB.getPtrTy(0));
 }
 
 Value *AArch64TargetLowering::getIRStackGuard(
