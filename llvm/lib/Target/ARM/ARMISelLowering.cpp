@@ -22071,8 +22071,8 @@ ARMTargetLowering::getIRStackGuard(IRBuilderBase &IRB,
     Module *M = IRB.getModule();
     Function *ThreadPointerFunc = Intrinsic::getOrInsertDeclaration(
         M, Intrinsic::thread_pointer, IRB.getPtrTy());
-    return IRB.CreateConstGEP1_32(IRB.getInt8Ty(),
-                                  IRB.CreateCall(ThreadPointerFunc), -0x10);
+    return IRB.CreatePtrAddWithSignedOffset(IRB.CreateCall(ThreadPointerFunc),
+                                            -0x10);
   }
 
   return TargetLowering::getIRStackGuard(IRB, Libcalls);
