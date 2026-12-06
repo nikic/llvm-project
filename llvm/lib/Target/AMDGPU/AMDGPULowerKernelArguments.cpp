@@ -258,9 +258,9 @@ static bool lowerKernelArguments(Function &F, const TargetMachine &TM,
     // If this is byval, the loads are already explicit in the function. We just
     // need to rewrite the pointer values.
     if (IsByRef) {
-      Value *ArgOffsetPtr = Builder.CreateConstInBoundsGEP1_64(
-          Builder.getInt8Ty(), KernArgSegment, EltOffset,
-          Arg.getName() + ".byval.kernarg.offset");
+      Value *ArgOffsetPtr = Builder.CreatePtrAddWithUnsignedOffset(
+          KernArgSegment, EltOffset, Arg.getName() + ".byval.kernarg.offset",
+          GEPNoWrapFlags::inBounds());
 
       Value *CastOffsetPtr =
           Builder.CreateAddrSpaceCast(ArgOffsetPtr, Arg.getType());
@@ -300,14 +300,15 @@ static bool lowerKernelArguments(Function &F, const TargetMachine &TM,
       //
       // Additionally widen any sub-dword load to i32 even if suitably aligned,
       // so that CSE between different argument loads works easily.
-      ArgPtr = Builder.CreateConstInBoundsGEP1_64(
-          Builder.getInt8Ty(), KernArgSegment, AlignDownOffset,
-          Arg.getName() + ".kernarg.offset.align.down");
+      ArgPtr = Builder.CreatePtrAddWithUnsignedOffset(
+          KernArgSegment, AlignDownOffset,
+          Arg.getName() + ".kernarg.offset.align.down",
+          GEPNoWrapFlags::inBounds());
       AdjustedArgTy = Builder.getInt32Ty();
     } else {
-      ArgPtr = Builder.CreateConstInBoundsGEP1_64(
-          Builder.getInt8Ty(), KernArgSegment, EltOffset,
-          Arg.getName() + ".kernarg.offset");
+      ArgPtr = Builder.CreatePtrAddWithUnsignedOffset(
+          KernArgSegment, EltOffset, Arg.getName() + ".kernarg.offset",
+          GEPNoWrapFlags::inBounds());
       AdjustedArgTy = ArgTy;
     }
 
