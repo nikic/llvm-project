@@ -981,7 +981,8 @@ static void readValuePack(const Range &R, Value &Pack,
     auto VSize = DL.getTypeAllocSize(V->getType());
     auto Padding = alignTo(VSize, 8) - VSize;
     Offset += Padding;
-    auto *Ptr = IIRB.IRB.CreateConstInBoundsGEP1_32(IIRB.Int8Ty, &Pack, Offset);
+    auto *Ptr = IIRB.IRB.CreatePtrAddWithUnsignedOffset(
+        &Pack, Offset, "", GEPNoWrapFlags::inBounds());
     auto *NewV = IIRB.IRB.CreateLoad(V->getType(), Ptr);
     SetterCB(Idx, NewV);
     Offset += VSize;

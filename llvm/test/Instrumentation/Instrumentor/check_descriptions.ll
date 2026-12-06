@@ -14,9 +14,9 @@ define i32 @test_i32(i32 %p1, i32 %p2) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw <{ i32, i32, [4 x i8], i32, i32, i32, [4 x i8], i32 }>, ptr [[TMP0]], i32 0, i32 7
 ; CHECK-NEXT:    store i32 [[P2]], ptr [[TMP2]], align 4
 ; CHECK-NEXT:    call void @__instrumentor_pre_function(ptr @test_i32, ptr @__instrumentor_.str.2, i32 2, ptr [[TMP0]], i8 0, i32 7) #[[ATTR1:[0-9]+]]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i32 12
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 12
 ; CHECK-NEXT:    [[TMP4:%.*]] = load i32, ptr [[TMP3]], align 4
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i32 28
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 28
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = zext i32 [[TMP4]] to i64
 ; CHECK-NEXT:    [[TMP8:%.*]] = zext i32 [[TMP6]] to i64
