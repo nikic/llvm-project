@@ -518,8 +518,7 @@ bool AMDGPULateCodeGenPrepare::visitLoadInst(LoadInst &LI) {
   unsigned LdBits = DL.getTypeStoreSizeInBits(LI.getType());
   auto *IntNTy = Type::getIntNTy(LI.getContext(), LdBits);
 
-  auto *NewPtr = IRB.CreateConstGEP1_64(
-      IRB.getInt8Ty(),
+  auto *NewPtr = IRB.CreatePtrAddWithSignedOffset(
       IRB.CreateAddrSpaceCast(Base, LI.getPointerOperand()->getType()),
       Offset - Adjust);
 
