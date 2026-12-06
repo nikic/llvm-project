@@ -1184,8 +1184,8 @@ bool LegalizeBufferContentTypesVisitor::visitLoadImpl(
           S.Length != 1 ? FixedVectorType::get(ElemType, S.Length) : ElemType;
       int64_t ByteOffset = AggByteOff + S.Index * ElemBytes;
       // You can't reasonably expect loads to wrap around the edge of memory.
-      Value *NewPtr = IRB.CreateGEP(
-          IRB.getInt8Ty(), OrigLI.getPointerOperand(), IRB.getInt32(ByteOffset),
+      Value *NewPtr = IRB.CreatePtrAddWithUnsignedOffset(
+          OrigLI.getPointerOperand(), ByteOffset,
           OrigPtr->getName() + ".off.ptr." + Twine(ByteOffset),
           ST->hasRelaxedBufferOOBMode() ? GEPNoWrapFlags::noUnsignedWrap()
                                         : GEPNoWrapFlags::none());
@@ -1313,9 +1313,8 @@ std::pair<bool, bool> LegalizeBufferContentTypesVisitor::visitStoreImpl(
     Type *SliceType =
         S.Length != 1 ? FixedVectorType::get(ElemType, S.Length) : ElemType;
     int64_t ByteOffset = AggByteOff + S.Index * ElemBytes;
-    Value *NewPtr = IRB.CreateGEP(
-        IRB.getInt8Ty(), OrigPtr, IRB.getInt32(ByteOffset),
-        OrigPtr->getName() + ".part." + Twine(S.Index),
+    Value *NewPtr = IRB.CreatePtrAddWithUnsignedOffset(
+        OrigPtr, ByteOffset, OrigPtr->getName() + ".part." + Twine(S.Index),
         ST->hasRelaxedBufferOOBMode() ? GEPNoWrapFlags::noUnsignedWrap()
                                       : GEPNoWrapFlags::none());
     Value *DataSlice = extractSlice(NewData, S, Name);
