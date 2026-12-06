@@ -198,9 +198,9 @@ Value *InstCombinerImpl::EmitGEPOffset(GEPOperator *GEP, bool RewriteGEP) {
   // Rewrite non-trivial GEPs to avoid duplicating the offset arithmetic.
   if (Inst && !GEP->hasAllConstantIndices() &&
       !GEP->getSourceElementType()->isIntegerTy(8)) {
-    replaceInstUsesWith(
-        *Inst, Builder.CreateGEP(Builder.getInt8Ty(), GEP->getPointerOperand(),
-                                 Offset, "", GEP->getNoWrapFlags()));
+    replaceInstUsesWith(*Inst,
+                        Builder.CreatePtrAdd(GEP->getPointerOperand(), Offset,
+                                             "", GEP->getNoWrapFlags()));
     eraseInstFromFunction(*Inst);
   }
   return Offset;
