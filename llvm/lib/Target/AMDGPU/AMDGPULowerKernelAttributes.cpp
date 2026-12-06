@@ -430,10 +430,9 @@ static bool processUse(CallInst *CI, bool IsV5OrAbove) {
 
         IRBuilder<> Builder(Inst);
 
-        Value *GEP = Builder.CreateInBoundsGEP(
-            Builder.getInt8Ty(), CI,
-            {ConstantInt::get(Type::getInt64Ty(CI->getContext()),
-                              HIDDEN_BLOCK_COUNT_X + I * sizeof(uint32_t))});
+        Value *GEP = Builder.CreatePtrAddWithUnsignedOffset(
+            CI, HIDDEN_BLOCK_COUNT_X + I * sizeof(uint32_t), "",
+            GEPNoWrapFlags::inBounds());
         Instruction *BlockCount = Builder.CreateLoad(Builder.getInt32Ty(), GEP);
         BlockCount->setMetadata(LLVMContext::MD_invariant_load,
                                 MDNode::get(CI->getContext(), {}));
