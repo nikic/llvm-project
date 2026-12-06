@@ -267,8 +267,7 @@ Value *getDarwinSlotPtr(IRBuilder<> &IRB, int Slot) {
   MDNode *MD = MDNode::get(M->getContext(),
                            {MDString::get(M->getContext(), "TPIDRRO_EL0")});
   Value *Args[] = {MetadataAsValue::get(M->getContext(), MD)};
-  return IRB.CreateConstGEP1_32(
-      IRB.getInt8Ty(),
+  return IRB.CreatePtrAddWithSignedOffset(
       IRB.CreateIntToPtr(
           IRB.CreateIntrinsic(Intrinsic::read_register,
                               {IRB.getIntPtrTy(M->getDataLayout())}, Args),
@@ -283,8 +282,8 @@ Value *getAndroidSlotPtr(IRBuilder<> &IRB, int Slot) {
   Function *ThreadPointerFunc = Intrinsic::getOrInsertDeclaration(
       M, Intrinsic::thread_pointer,
       IRB.getPtrTy(M->getDataLayout().getDefaultGlobalsAddressSpace()));
-  return IRB.CreateConstGEP1_32(IRB.getInt8Ty(),
-                                IRB.CreateCall(ThreadPointerFunc), 8 * Slot);
+  return IRB.CreatePtrAddWithSignedOffset(IRB.CreateCall(ThreadPointerFunc),
+                                          8 * Slot);
 }
 
 static DbgVariableRecord *DynCastToDbgAssign(DbgVariableRecord *DVR) {
