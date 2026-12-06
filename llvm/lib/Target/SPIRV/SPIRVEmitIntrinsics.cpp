@@ -225,8 +225,7 @@ static void foldConstantOffsetIntoArrayIndex(Function &F) {
     Value *Ptr = B.CreateGEP(Inner->getSourceElementType(),
                              Inner->getPointerOperand(), NewIndex, "", NW);
     if (int64_t Remainder = mod(Bytes, Size))
-      Ptr = B.CreateGEP(B.getInt8Ty(), Ptr, ConstantInt::get(IdxTy, Remainder),
-                        "", NW);
+      Ptr = B.CreatePtrAddWithSignedOffset(Ptr, Remainder, "", NW);
     Ptr->takeName(Outer);
     Outer->replaceAllUsesWith(Ptr);
     Outer->eraseFromParent();
