@@ -951,7 +951,7 @@ Value *LowerTypeTestsModule::createBitSetTest(IRBuilder<> &B,
                                       "bits_use", ByteArray, &M);
     }
 
-    Value *ByteAddr = B.CreateGEP(Int8Ty, ByteArray, BitOffset);
+    Value *ByteAddr = B.CreatePtrAddWithZExtOrTrunc(ByteArray, BitOffset);
     Value *Byte = B.CreateLoad(Int8Ty, ByteAddr);
 
     Value *ByteAndMask =
