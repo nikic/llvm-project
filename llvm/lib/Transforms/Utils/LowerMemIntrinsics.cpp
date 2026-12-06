@@ -406,13 +406,11 @@ void llvm::createMemCpyLoopKnownSize(Instruction *InsertBefore, Value *SrcAddr,
   unsigned SrcAS = cast<PointerType>(SrcAddr->getType())->getAddressSpace();
   unsigned DstAS = cast<PointerType>(DstAddr->getType())->getAddressSpace();
 
-  Type *TypeOfCopyLen = CopyLen->getType();
   Type *LoopOpType = TTI.getMemcpyLoopLoweringType(
       Ctx, CopyLen, SrcAS, DstAS, SrcAlign, DstAlign, AtomicElementSize);
   assert((!AtomicElementSize || !LoopOpType->isVectorTy()) &&
          "Atomic memcpy lowering is not supported for vector operand type");
 
-  Type *Int8Type = Type::getInt8Ty(Ctx);
   TypeSize LoopOpSize = DL.getTypeStoreSize(LoopOpType);
   assert(LoopOpSize.isFixed() && "LoopOpType cannot be a scalable vector type");
   assert((!AtomicElementSize || LoopOpSize % *AtomicElementSize == 0) &&
@@ -438,8 +436,8 @@ void llvm::createMemCpyLoopKnownSize(Instruction *InsertBefore, Value *SrcAddr,
     // buffers in TypeStoreSize strides while copying TypeAllocSize bytes, i.e.,
     // we would miss bytes if TypeStoreSize != TypeAllocSize. Therefore, use
     // byte offsets computed from the TypeStoreSize.
-    Value *SrcGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, LEI.MainLoopIndex);
+    Value *SrcGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        SrcAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
     LoadInst *Load = MainLoopBuilder.CreateAlignedLoad(
         LoopOpType, SrcGEP, PartSrcAlign, SrcIsVolatile);
     if (!CanOverlap) {
@@ -447,8 +445,8 @@ void llvm::createMemCpyLoopKnownSize(Instruction *InsertBefore, Value *SrcAddr,
       Load->setMetadata(LLVMContext::MD_alias_scope,
                         MDNode::get(Ctx, NewScope));
     }
-    Value *DstGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, LEI.MainLoopIndex);
+    Value *DstGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
     StoreInst *Store = MainLoopBuilder.CreateAlignedStore(
         Load, DstGEP, PartDstAlign, DstIsVolatile);
     if (!CanOverlap) {
@@ -483,8 +481,8 @@ void llvm::createMemCpyLoopKnownSize(Instruction *InsertBefore, Value *SrcAddr,
     assert((!AtomicElementSize || OperandSize % *AtomicElementSize == 0) &&
            "Atomic memcpy lowering is not supported for selected operand size");
 
-    Value *SrcGEP = RBuilder.CreateInBoundsGEP(
-        Int8Type, SrcAddr, ConstantInt::get(TypeOfCopyLen, BytesCopied));
+    Value *SrcGEP = RBuilder.CreatePtrAddWithUnsignedOffset(
+        SrcAddr, BytesCopied, "", GEPNoWrapFlags::inBounds());
     LoadInst *Load =
         RBuilder.CreateAlignedLoad(OpTy, SrcGEP, PartSrcAlign, SrcIsVolatile);
     if (!CanOverlap) {
@@ -492,8 +490,8 @@ void llvm::createMemCpyLoopKnownSize(Instruction *InsertBefore, Value *SrcAddr,
       Load->setMetadata(LLVMContext::MD_alias_scope,
                         MDNode::get(Ctx, NewScope));
     }
-    Value *DstGEP = RBuilder.CreateInBoundsGEP(
-        Int8Type, DstAddr, ConstantInt::get(TypeOfCopyLen, BytesCopied));
+    Value *DstGEP = RBuilder.CreatePtrAddWithUnsignedOffset(
+        DstAddr, BytesCopied, "", GEPNoWrapFlags::inBounds());
     StoreInst *Store =
         RBuilder.CreateAlignedStore(Load, DstGEP, PartDstAlign, DstIsVolatile);
     if (!CanOverlap) {
@@ -560,16 +558,16 @@ void llvm::createMemCpyLoopUnknownSize(
   // buffers in TypeStoreSize strides while copying TypeAllocSize bytes, i.e.,
   // we would miss bytes if TypeStoreSize != TypeAllocSize. Therefore, use byte
   // offsets computed from the TypeStoreSize.
-  Value *SrcGEP =
-      MainLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, LEI.MainLoopIndex);
+  Value *SrcGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      SrcAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
   LoadInst *Load = MainLoopBuilder.CreateAlignedLoad(
       LoopOpType, SrcGEP, PartSrcAlign, SrcIsVolatile);
   if (!CanOverlap) {
     // Set alias scope for loads.
     Load->setMetadata(LLVMContext::MD_alias_scope, MDNode::get(Ctx, NewScope));
   }
-  Value *DstGEP =
-      MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, LEI.MainLoopIndex);
+  Value *DstGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      DstAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
   StoreInst *Store = MainLoopBuilder.CreateAlignedStore(
       Load, DstGEP, PartDstAlign, DstIsVolatile);
   if (!CanOverlap) {
@@ -589,8 +587,8 @@ void llvm::createMemCpyLoopUnknownSize(
   Align ResDstAlign(commonAlignment(PartDstAlign, ResidualLoopOpSize));
 
   IRBuilder<> ResLoopBuilder(LEI.ResidualLoopIP);
-  Value *ResSrcGEP = ResLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr,
-                                                      LEI.ResidualLoopIndex);
+  Value *ResSrcGEP = ResLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      SrcAddr, LEI.ResidualLoopIndex, "", GEPNoWrapFlags::inBounds());
   LoadInst *ResLoad = ResLoopBuilder.CreateAlignedLoad(
       ResidualLoopOpType, ResSrcGEP, ResSrcAlign, SrcIsVolatile);
   if (!CanOverlap) {
@@ -598,8 +596,8 @@ void llvm::createMemCpyLoopUnknownSize(
     ResLoad->setMetadata(LLVMContext::MD_alias_scope,
                          MDNode::get(Ctx, NewScope));
   }
-  Value *ResDstGEP = ResLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr,
-                                                      LEI.ResidualLoopIndex);
+  Value *ResDstGEP = ResLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      DstAddr, LEI.ResidualLoopIndex, "", GEPNoWrapFlags::inBounds());
   StoreInst *ResStore = ResLoopBuilder.CreateAlignedStore(
       ResLoad, ResDstGEP, ResDstAlign, DstIsVolatile);
   if (!CanOverlap) {
@@ -792,13 +790,13 @@ static void createMemMoveLoopUnknownSize(Instruction *InsertBefore,
       // buffers in TypeStoreSize strides while copying TypeAllocSize bytes,
       // i.e., we would miss bytes if TypeStoreSize != TypeAllocSize. Therefore,
       // use byte offsets computed from the TypeStoreSize.
-      Value *LoadGEP = ResidualLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr,
-                                                             ResidualIndex);
+      Value *LoadGEP = ResidualLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+          SrcAddr, ResidualIndex, "", GEPNoWrapFlags::inBounds());
       Value *Element = ResidualLoopBuilder.CreateAlignedLoad(
           ResidualLoopOpType, LoadGEP, ResidualSrcAlign, SrcIsVolatile,
           "element");
-      Value *StoreGEP = ResidualLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr,
-                                                              ResidualIndex);
+      Value *StoreGEP = ResidualLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+          DstAddr, ResidualIndex, "", GEPNoWrapFlags::inBounds());
       ResidualLoopBuilder.CreateAlignedStore(Element, StoreGEP,
                                              ResidualDstAlign, DstIsVolatile);
 
@@ -832,12 +830,12 @@ static void createMemMoveLoopUnknownSize(Instruction *InsertBefore,
     PHINode *MainLoopPhi = MainLoopBuilder.CreatePHI(ILengthType, 0);
     Value *MainIndex =
         MainLoopBuilder.CreateSub(MainLoopPhi, CILoopOpSize, "bwd_main_index");
-    Value *LoadGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, MainIndex);
+    Value *LoadGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        SrcAddr, MainIndex, "", GEPNoWrapFlags::inBounds());
     Value *Element = MainLoopBuilder.CreateAlignedLoad(
         LoopOpType, LoadGEP, PartSrcAlign, SrcIsVolatile, "element");
-    Value *StoreGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, MainIndex);
+    Value *StoreGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, MainIndex, "", GEPNoWrapFlags::inBounds());
     MainLoopBuilder.CreateAlignedStore(Element, StoreGEP, PartDstAlign,
                                        DstIsVolatile);
     MainLoopBuilder.CreateCondBr(MainLoopBuilder.CreateICmpEQ(MainIndex, Zero),
@@ -862,12 +860,12 @@ static void createMemMoveLoopUnknownSize(Instruction *InsertBefore,
     MainLoopBuilder.SetCurrentDebugLocation(DbgLoc);
     PHINode *MainLoopPhi =
         MainLoopBuilder.CreatePHI(ILengthType, 0, "fwd_main_index");
-    Value *LoadGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, MainLoopPhi);
+    Value *LoadGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        SrcAddr, MainLoopPhi, "", GEPNoWrapFlags::inBounds());
     Value *Element = MainLoopBuilder.CreateAlignedLoad(
         LoopOpType, LoadGEP, PartSrcAlign, SrcIsVolatile, "element");
-    Value *StoreGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, MainLoopPhi);
+    Value *StoreGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, MainLoopPhi, "", GEPNoWrapFlags::inBounds());
     MainLoopBuilder.CreateAlignedStore(Element, StoreGEP, PartDstAlign,
                                        DstIsVolatile);
     Value *MainIndex = MainLoopBuilder.CreateAdd(MainLoopPhi, CILoopOpSize);
@@ -906,13 +904,13 @@ static void createMemMoveLoopUnknownSize(Instruction *InsertBefore,
       ResidualLoopBuilder.SetCurrentDebugLocation(DbgLoc);
       PHINode *ResidualLoopPhi =
           ResidualLoopBuilder.CreatePHI(ILengthType, 0, "fwd_residual_index");
-      Value *LoadGEP = ResidualLoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr,
-                                                             ResidualLoopPhi);
+      Value *LoadGEP = ResidualLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+          SrcAddr, ResidualLoopPhi, "", GEPNoWrapFlags::inBounds());
       Value *Element = ResidualLoopBuilder.CreateAlignedLoad(
           ResidualLoopOpType, LoadGEP, ResidualSrcAlign, SrcIsVolatile,
           "element");
-      Value *StoreGEP = ResidualLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr,
-                                                              ResidualLoopPhi);
+      Value *StoreGEP = ResidualLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+          DstAddr, ResidualLoopPhi, "", GEPNoWrapFlags::inBounds());
       ResidualLoopBuilder.CreateAlignedStore(Element, StoreGEP,
                                              ResidualDstAlign, DstIsVolatile);
       Value *ResidualIndex =
@@ -951,7 +949,6 @@ static void createMemMoveLoopKnownSize(Instruction *InsertBefore,
                                                    SrcAlign, DstAlign);
   TypeSize LoopOpSize = DL.getTypeStoreSize(LoopOpType);
   assert(LoopOpSize.isFixed() && "LoopOpType cannot be a scalable vector type");
-  Type *Int8Type = Type::getInt8Ty(Ctx);
 
   // Calculate the loop trip count and remaining bytes to copy after the loop.
   uint64_t BytesCopiedInLoop =
@@ -996,12 +993,12 @@ static void createMemMoveLoopKnownSize(Instruction *InsertBefore,
     // buffers in TypeStoreSize strides while copying TypeAllocSize bytes, i.e.,
     // we would miss bytes if TypeStoreSize != TypeAllocSize. Therefore, use
     // byte offsets computed from the TypeStoreSize.
-    Value *SrcGEP = Builder.CreateInBoundsGEP(
-        Int8Type, SrcAddr, ConstantInt::get(TypeOfCopyLen, BytesCopied));
+    Value *SrcGEP = Builder.CreatePtrAddWithUnsignedOffset(
+        SrcAddr, BytesCopied, "", GEPNoWrapFlags::inBounds());
     LoadInst *Load =
         Builder.CreateAlignedLoad(OpTy, SrcGEP, ResSrcAlign, SrcIsVolatile);
-    Value *DstGEP = Builder.CreateInBoundsGEP(
-        Int8Type, DstAddr, ConstantInt::get(TypeOfCopyLen, BytesCopied));
+    Value *DstGEP = Builder.CreatePtrAddWithUnsignedOffset(
+        DstAddr, BytesCopied, "", GEPNoWrapFlags::inBounds());
     Builder.CreateAlignedStore(Load, DstGEP, ResDstAlign, DstIsVolatile);
     BytesCopied += OperandSize;
   };
@@ -1043,10 +1040,12 @@ static void createMemMoveLoopKnownSize(Instruction *InsertBefore,
     LoopBuilder.SetCurrentDebugLocation(DbgLoc);
     PHINode *LoopPhi = LoopBuilder.CreatePHI(ILengthType, 0);
     Value *Index = LoopBuilder.CreateSub(LoopPhi, CILoopOpSize, "bwd_index");
-    Value *LoadGEP = LoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, Index);
+    Value *LoadGEP = LoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        SrcAddr, Index, "", GEPNoWrapFlags::inBounds());
     Value *Element = LoopBuilder.CreateAlignedLoad(
         LoopOpType, LoadGEP, PartSrcAlign, SrcIsVolatile, "element");
-    Value *StoreGEP = LoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, Index);
+    Value *StoreGEP = LoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, Index, "", GEPNoWrapFlags::inBounds());
     LoopBuilder.CreateAlignedStore(Element, StoreGEP, PartDstAlign,
                                    DstIsVolatile);
 
@@ -1076,10 +1075,12 @@ static void createMemMoveLoopKnownSize(Instruction *InsertBefore,
     IRBuilder<> LoopBuilder(LoopBB->getTerminator());
     LoopBuilder.SetCurrentDebugLocation(DbgLoc);
     PHINode *LoopPhi = LoopBuilder.CreatePHI(ILengthType, 0, "fwd_index");
-    Value *LoadGEP = LoopBuilder.CreateInBoundsGEP(Int8Type, SrcAddr, LoopPhi);
+    Value *LoadGEP = LoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        SrcAddr, LoopPhi, "", GEPNoWrapFlags::inBounds());
     Value *Element = LoopBuilder.CreateAlignedLoad(
         LoopOpType, LoadGEP, PartSrcAlign, SrcIsVolatile, "element");
-    Value *StoreGEP = LoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, LoopPhi);
+    Value *StoreGEP = LoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, LoopPhi, "", GEPNoWrapFlags::inBounds());
     LoopBuilder.CreateAlignedStore(Element, StoreGEP, PartDstAlign,
                                    DstIsVolatile);
     Value *Index = LoopBuilder.CreateAdd(LoopPhi, CILoopOpSize);
@@ -1170,9 +1171,7 @@ createMemSetLoopKnownSize(Instruction *InsertBefore, Value *DstAddr,
 
   unsigned DstAS = cast<PointerType>(DstAddr->getType())->getAddressSpace();
 
-  Type *TypeOfLen = Len->getType();
-  Type *Int8Type = Type::getInt8Ty(Ctx);
-  assert(SetValue->getType() == Int8Type && "Can only set bytes");
+  assert(SetValue->getType()->isIntegerTy(8) && "Can only set bytes");
 
   // Use the same memory access type as for a memcpy with the same Dst and Src
   // alignment and address space.
@@ -1203,8 +1202,8 @@ createMemSetLoopKnownSize(Instruction *InsertBefore, Value *DstAddr,
     IRBuilder<> MainLoopBuilder(LEI.MainLoopIP);
     Align PartDstAlign(commonAlignment(DstAlign, LoopOpSize));
 
-    Value *DstGEP =
-        MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, LEI.MainLoopIndex);
+    Value *DstGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+        DstAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
 
     MainLoopBuilder.CreateAlignedStore(SplatSetValue, DstGEP, PartDstAlign,
                                        IsVolatile);
@@ -1238,8 +1237,8 @@ createMemSetLoopKnownSize(Instruction *InsertBefore, Value *DstAddr,
     if (OpTy != PreviousOpTy)
       SplatSetValue = createMemSetSplat(DL, RBuilder, SetValue, OpTy);
 
-    Value *DstGEP = RBuilder.CreateInBoundsGEP(
-        Int8Type, DstAddr, ConstantInt::get(TypeOfLen, BytesSet));
+    Value *DstGEP = RBuilder.CreatePtrAddWithUnsignedOffset(
+        DstAddr, BytesSet, "", GEPNoWrapFlags::inBounds());
     RBuilder.CreateAlignedStore(SplatSetValue, DstGEP, PartDstAlign,
                                 IsVolatile);
     BytesSet += OperandSize;
@@ -1288,8 +1287,8 @@ createMemSetLoopUnknownSize(Instruction *InsertBefore, Value *DstAddr,
   IRBuilder<> MainLoopBuilder(LEI.MainLoopIP);
   Align PartDstAlign(commonAlignment(DstAlign, LoopOpSize));
 
-  Value *DstGEP =
-      MainLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr, LEI.MainLoopIndex);
+  Value *DstGEP = MainLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      DstAddr, LEI.MainLoopIndex, "", GEPNoWrapFlags::inBounds());
   MainLoopBuilder.CreateAlignedStore(SplatSetValue, DstGEP, PartDstAlign,
                                      IsVolatile);
 
@@ -1301,8 +1300,8 @@ createMemSetLoopUnknownSize(Instruction *InsertBefore, Value *DstAddr,
 
   IRBuilder<> ResLoopBuilder(LEI.ResidualLoopIP);
 
-  Value *ResDstGEP = ResLoopBuilder.CreateInBoundsGEP(Int8Type, DstAddr,
-                                                      LEI.ResidualLoopIndex);
+  Value *ResDstGEP = ResLoopBuilder.CreatePtrAddWithZExtOrTrunc(
+      DstAddr, LEI.ResidualLoopIndex, "", GEPNoWrapFlags::inBounds());
   ResLoopBuilder.CreateAlignedStore(SetValue, ResDstGEP, ResDstAlign,
                                     IsVolatile);
 }
@@ -1686,7 +1685,8 @@ void llvm::expandBoundedMemSet(MemSetInst *MemSet, uint64_t MinLen,
     if (MaxLenForSize > Size) {
       Value *TailOff =
           B.CreateSub(Len, ConstantInt::get(LenTy, Size), "tail.off");
-      Value *TailPtr = B.CreateInBoundsGEP(B.getInt8Ty(), Dst, TailOff, "tail");
+      Value *TailPtr = B.CreatePtrAddWithZExtOrTrunc(
+          Dst, TailOff, "tail", GEPNoWrapFlags::inBounds());
       B.CreateAlignedStore(Val, TailPtr, TailAlign);
     }
 
