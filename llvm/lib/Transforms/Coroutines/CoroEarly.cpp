@@ -69,8 +69,8 @@ void Lowerer::lowerCoroPromise(CoroPromiseInst *Intrin) {
     Offset = -Offset;
 
   Builder.SetInsertPoint(Intrin);
-  Value *Replacement =
-      Builder.CreateConstInBoundsGEP1_32(Int8Ty, Operand, Offset);
+  Value *Replacement = Builder.CreatePtrAddWithSignedOffset(
+      Operand, Offset, "", GEPNoWrapFlags::inBounds());
 
   Intrin->replaceAllUsesWith(Replacement);
   Intrin->eraseFromParent();
