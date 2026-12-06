@@ -1093,11 +1093,12 @@ void HWAddressSanitizer::tagAlloca(IRBuilder<> &IRB, AllocaInst *AI, Value *Tag,
       IRB.CreateMemSet(ShadowPtr, Tag, ShadowSize, Align(1));
     if (Size != AlignedSize) {
       const uint8_t SizeRemainder = Size % Mapping.getObjectAlignment().value();
-      IRB.CreateStore(ConstantInt::get(Int8Ty, SizeRemainder),
-                      IRB.CreateConstGEP1_32(Int8Ty, ShadowPtr, ShadowSize));
       IRB.CreateStore(
-          Tag, IRB.CreateConstGEP1_32(Int8Ty, IRB.CreatePointerCast(AI, PtrTy),
-                                      AlignedSize - 1));
+          ConstantInt::get(Int8Ty, SizeRemainder),
+          IRB.CreatePtrAddWithUnsignedOffset(ShadowPtr, ShadowSize));
+      IRB.CreateStore(Tag,
+                      IRB.CreatePtrAddWithUnsignedOffset(
+                          IRB.CreatePointerCast(AI, PtrTy), AlignedSize - 1));
     }
   }
 }
