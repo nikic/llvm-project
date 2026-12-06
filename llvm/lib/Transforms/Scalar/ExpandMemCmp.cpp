@@ -410,9 +410,8 @@ MemCmpExpansion::LoadPair MemCmpExpansion::getLoadPair(Type *LoadSizeType,
   Align LhsAlign = getMemCmpArgAlignment(CI, 0, DL);
   Align RhsAlign = getMemCmpArgAlignment(CI, 1, DL);
   if (OffsetBytes > 0) {
-    auto *ByteType = Type::getInt8Ty(CI->getContext());
-    LhsSource = Builder.CreateConstGEP1_64(ByteType, LhsSource, OffsetBytes);
-    RhsSource = Builder.CreateConstGEP1_64(ByteType, RhsSource, OffsetBytes);
+    LhsSource = Builder.CreatePtrAddWithUnsignedOffset(LhsSource, OffsetBytes);
+    RhsSource = Builder.CreatePtrAddWithUnsignedOffset(RhsSource, OffsetBytes);
     LhsAlign = commonAlignment(LhsAlign, OffsetBytes);
     RhsAlign = commonAlignment(RhsAlign, OffsetBytes);
   }
