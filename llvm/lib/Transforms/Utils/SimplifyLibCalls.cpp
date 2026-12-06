@@ -265,9 +265,9 @@ static Value *convertStrToInt(CallInst *CI, StringRef &Str, Value *EndPtr,
 
   if (EndPtr) {
     // Store the pointer to the end.
-    Value *Off = B.getInt64(Offset + Str.size());
     Value *StrBeg = CI->getArgOperand(0);
-    Value *StrEnd = B.CreateInBoundsGEP(B.getInt8Ty(), StrBeg, Off, "endptr");
+    Value *StrEnd = B.CreatePtrAddWithUnsignedOffset(
+        StrBeg, Offset + Str.size(), "endptr", GEPNoWrapFlags::inBounds());
     B.CreateStore(StrEnd, EndPtr);
   }
 
@@ -443,7 +443,8 @@ Value *LibCallSimplifier::emitStrLenMemCpy(Value *Src, Value *Dst, uint64_t Len,
   // Now that we have the destination's length, we must index into the
   // destination's pointer to get the actual memcpy destination (end of
   // the string .. we're concatenating).
-  Value *CpyDst = B.CreateInBoundsGEP(B.getInt8Ty(), Dst, DstLen, "endptr");
+  Value *CpyDst = B.CreatePtrAddWithZExtOrTrunc(Dst, DstLen, "endptr",
+                                                GEPNoWrapFlags::inBounds());
 
   // We have enough information to now generate the memcpy call to do the
   // concatenation for us.  Make a memcpy to copy the nul byte with align = 1.
@@ -570,7 +571,8 @@ Value *LibCallSimplifier::optimizeStrChr(CallInst *CI, IRBuilderBase &B) {
   if (!getConstantStringInfo(SrcStr, Str)) {
     if (CharC->isZero()) // strchr(p, 0) -> p + strlen(p)
       if (Value *StrLen = emitStrLen(SrcStr, B, DL, TLI))
-        return B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr, StrLen, "strchr");
+        return B.CreatePtrAddWithZExtOrTrunc(SrcStr, StrLen, "strchr",
+                                             GEPNoWrapFlags::inBounds());
     return nullptr;
   }
 
@@ -583,7 +585,8 @@ Value *LibCallSimplifier::optimizeStrChr(CallInst *CI, IRBuilderBase &B) {
     return Constant::getNullValue(CI->getType());
 
   // strchr(s+n,c)  -> gep(s+n+i,c)
-  return B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr, B.getInt64(I), "strchr");
+  return B.CreatePtrAddWithUnsignedOffset(SrcStr, I, "strchr",
+                                          GEPNoWrapFlags::inBounds());
 }
 
 Value *LibCallSimplifier::optimizeStrRChr(CallInst *CI, IRBuilderBase &B) {
@@ -782,7 +785,9 @@ Value *LibCallSimplifier::optimizeStpCpy(CallInst *CI, IRBuilderBase &B) {
 
   if (Dst == Src) { // stpcpy(x,x)  -> x+strlen(x)
     Value *StrLen = emitStrLen(Src, B, DL, TLI);
-    return StrLen ? B.CreateInBoundsGEP(B.getInt8Ty(), Dst, StrLen) : nullptr;
+    return StrLen ? B.CreatePtrAddWithZExtOrTrunc(Dst, StrLen, "",
+                                                  GEPNoWrapFlags::inBounds())
+                  : nullptr;
   }
 
   // See if we can get the length of the input string.
@@ -793,8 +798,8 @@ Value *LibCallSimplifier::optimizeStpCpy(CallInst *CI, IRBuilderBase &B) {
     return nullptr;
 
   Value *LenV = TLI->getAsSizeT(Len, *CI->getModule());
-  Value *DstEnd = B.CreateInBoundsGEP(
-      B.getInt8Ty(), Dst, TLI->getAsSizeT(Len - 1, *CI->getModule()));
+  Value *DstEnd = B.CreatePtrAddWithUnsignedOffset(Dst, Len - 1, "",
+                                                   GEPNoWrapFlags::inBounds());
 
   // We have enough information to now generate the memcpy call to do the
   // copy for us.  Make a memcpy to copy the nul byte with align = 1.
@@ -869,8 +874,8 @@ Value *LibCallSimplifier::optimizeStrLCpy(CallInst *CI, IRBuilderBase &B) {
   mergeAttributesAndFlags(NewCI, *CI);
 
   if (!NulTerm) {
-    Value *EndOff = ConstantInt::get(CI->getType(), NBytes);
-    Value *EndPtr = B.CreateInBoundsGEP(B.getInt8Ty(), Dst, EndOff);
+    Value *EndPtr = B.CreatePtrAddWithUnsignedOffset(
+        Dst, NBytes, "", GEPNoWrapFlags::inBounds());
     B.CreateStore(B.getInt8(0), EndPtr);
   }
 
@@ -917,8 +922,8 @@ Value *LibCallSimplifier::optimizeStringNCpy(CallInst *CI, bool RetEnd,
     Value *ZeroChar = ConstantInt::get(CharTy, 0);
     Value *Cmp = B.CreateICmpEQ(CharVal, ZeroChar, "stpncpy.char0cmp");
 
-    Value *Off1 = B.getInt32(1);
-    Value *EndPtr = B.CreateInBoundsGEP(CharTy, Dst, Off1, "stpncpy.end");
+    Value *EndPtr = B.CreatePtrAddWithUnsignedOffset(
+        Dst, 1, "stpncpy.end", GEPNoWrapFlags::inBounds());
     return B.CreateSelect(Cmp, Dst, EndPtr, "stpncpy.sel");
   }
 
@@ -970,8 +975,8 @@ Value *LibCallSimplifier::optimizeStringNCpy(CallInst *CI, bool RetEnd,
 
   // stpncpy(D, S, N) returns the address of the first null in D if it writes
   // one, otherwise D + N.
-  Value *Off = B.getInt64(std::min(SrcLen, N));
-  return B.CreateInBoundsGEP(B.getInt8Ty(), Dst, Off, "endptr");
+  return B.CreatePtrAddWithUnsignedOffset(Dst, std::min(SrcLen, N), "endptr",
+                                          GEPNoWrapFlags::inBounds());
 }
 
 Value *LibCallSimplifier::optimizeStringLength(CallInst *CI, IRBuilderBase &B,
@@ -1139,8 +1144,8 @@ Value *LibCallSimplifier::optimizeStrPBrk(CallInst *CI, IRBuilderBase &B) {
     if (I == StringRef::npos) // No match.
       return Constant::getNullValue(CI->getType());
 
-    return B.CreateInBoundsGEP(B.getInt8Ty(), CI->getArgOperand(0),
-                               B.getInt64(I), "strpbrk");
+    return B.CreatePtrAddWithUnsignedOffset(CI->getArgOperand(0), I, "strpbrk",
+                                            GEPNoWrapFlags::inBounds());
   }
 
   // strpbrk(s, "a") -> strchr(s, 'a')
@@ -1248,8 +1253,8 @@ Value *LibCallSimplifier::optimizeStrStr(CallInst *CI, IRBuilderBase &B) {
       return Constant::getNullValue(CI->getType());
 
     // strstr("abcd", "bc") -> gep((char*)"abcd", 1)
-    return B.CreateConstInBoundsGEP1_64(B.getInt8Ty(), CI->getArgOperand(0),
-                                        Offset, "strstr");
+    return B.CreatePtrAddWithUnsignedOffset(
+        CI->getArgOperand(0), Offset, "strstr", GEPNoWrapFlags::inBounds());
   }
 
   // fold strstr(x, "y") -> strchr(x, 'y').
@@ -1314,7 +1319,8 @@ Value *LibCallSimplifier::optimizeMemRChr(CallInst *CI, IRBuilderBase &B) {
 
     if (LenC)
       // Fold memrchr(s, c, N) --> s + Pos for constant N > Pos.
-      return B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr, B.getInt64(Pos));
+      return B.CreatePtrAddWithUnsignedOffset(SrcStr, Pos, "",
+                                              GEPNoWrapFlags::inBounds());
 
     if (Str.find(Str[Pos]) == Pos) {
       // When there is just a single occurrence of C in S, i.e., the one
@@ -1323,8 +1329,8 @@ Value *LibCallSimplifier::optimizeMemRChr(CallInst *CI, IRBuilderBase &B) {
       // for nonconstant N.
       Value *Cmp = B.CreateICmpULE(Size, ConstantInt::get(Size->getType(), Pos),
                                    "memrchr.cmp");
-      Value *SrcPlus = B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr,
-                                           B.getInt64(Pos), "memrchr.ptr_plus");
+      Value *SrcPlus = B.CreatePtrAddWithUnsignedOffset(
+          SrcStr, Pos, "memrchr.ptr_plus", GEPNoWrapFlags::inBounds());
       return B.CreateSelectWithUnknownProfile(Cmp, NullPtr, SrcPlus, DEBUG_TYPE,
                                               "memrchr.sel");
     }
@@ -1349,8 +1355,8 @@ Value *LibCallSimplifier::optimizeMemRChr(CallInst *CI, IRBuilderBase &B) {
   if (auto *AndSI = dyn_cast<SelectInst>(And))
     setExplicitlyUnknownBranchWeightsIfProfiled(*AndSI, DEBUG_TYPE);
   Value *SizeM1 = B.CreateSub(Size, ConstantInt::get(SizeTy, 1));
-  Value *SrcPlus =
-      B.CreateInBoundsGEP(Int8Ty, SrcStr, SizeM1, "memrchr.ptr_plus");
+  Value *SrcPlus = B.CreatePtrAddWithZExtOrTrunc(
+      SrcStr, SizeM1, "memrchr.ptr_plus", GEPNoWrapFlags::inBounds());
   return B.CreateSelectWithUnknownProfile(And, SrcPlus, NullPtr, DEBUG_TYPE,
                                           "memrchr.sel");
 }
@@ -1406,8 +1412,8 @@ Value *LibCallSimplifier::optimizeMemChr(CallInst *CI, IRBuilderBase &B) {
     // position also fold the result to null.
     Value *Cmp = B.CreateICmpULE(Size, ConstantInt::get(Size->getType(), Pos),
                                  "memchr.cmp");
-    Value *SrcPlus = B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr, B.getInt64(Pos),
-                                         "memchr.ptr");
+    Value *SrcPlus = B.CreatePtrAddWithUnsignedOffset(
+        SrcStr, Pos, "memchr.ptr", GEPNoWrapFlags::inBounds());
     // The condition is dependent upon the value of n, which we cannot infer
     // without value profiling, so mark the profile unknown.
     return B.CreateSelectWithUnknownProfile(Cmp, NullPtr, SrcPlus, DEBUG_TYPE);
@@ -1448,7 +1454,8 @@ Value *LibCallSimplifier::optimizeMemChr(CallInst *CI, IRBuilderBase &B) {
       Value *CEqSPos = B.CreateICmpEQ(CharVal, StrPos);
       Value *NGtPos = B.CreateICmp(ICmpInst::ICMP_UGT, Size, PosVal);
       Value *And = B.CreateAnd(CEqSPos, NGtPos);
-      Value *SrcPlus = B.CreateInBoundsGEP(B.getInt8Ty(), SrcStr, PosVal);
+      Value *SrcPlus = B.CreatePtrAddWithUnsignedOffset(
+          SrcStr, Pos, "", GEPNoWrapFlags::inBounds());
       // The condition depends on the value of the query and size, neither of
       // which we know without value profiling, so mark the profile unknown.
       Sel1 = B.CreateSelectWithUnknownProfile(And, SrcPlus, NullPtr, DEBUG_TYPE,
@@ -1746,7 +1753,8 @@ Value *LibCallSimplifier::optimizeMemCCpy(CallInst *CI, IRBuilderBase &B) {
   // memccpy -> llvm.memcpy
   copyFlags(*CI, B.CreateMemCpy(Dst, Align(1), Src, Align(1), NewN));
   return Pos + 1 <= N->getZExtValue()
-             ? B.CreateInBoundsGEP(B.getInt8Ty(), Dst, NewN)
+             ? B.CreatePtrAddWithZExtOrTrunc(Dst, NewN, "",
+                                             GEPNoWrapFlags::inBounds())
              : Constant::getNullValue(CI->getType());
 }
 
@@ -1760,7 +1768,7 @@ Value *LibCallSimplifier::optimizeMemPCpy(CallInst *CI, IRBuilderBase &B) {
   // any return attributes are compliant.
   // TODO: Attach return value attributes to the 1st operand to preserve them?
   mergeAttributesAndFlags(NewCI, *CI);
-  return B.CreateInBoundsGEP(B.getInt8Ty(), Dst, N);
+  return B.CreatePtrAddWithZExtOrTrunc(Dst, N, "", GEPNoWrapFlags::inBounds());
 }
 
 Value *LibCallSimplifier::optimizeMemMove(CallInst *CI, IRBuilderBase &B) {
@@ -3699,7 +3707,8 @@ Value *LibCallSimplifier::optimizeSPrintFString(CallInst *CI,
     Value *V = B.CreateTrunc(CI->getArgOperand(2), B.getInt8Ty(), "char");
     Value *Ptr = Dest;
     B.CreateStore(V, Ptr);
-    Ptr = B.CreateInBoundsGEP(B.getInt8Ty(), Ptr, B.getInt32(1), "nul");
+    Ptr = B.CreatePtrAddWithUnsignedOffset(Ptr, 1, "nul",
+                                           GEPNoWrapFlags::inBounds());
     B.CreateStore(B.getInt8(0), Ptr);
 
     return ConstantInt::get(CI->getType(), 1);
@@ -3826,8 +3835,8 @@ Value *LibCallSimplifier::emitSnPrintfMemCpy(CallInst *CI, Value *StrArg,
 
   // Otherwise, when truncating the string append a terminating nul.
   Type *Int8Ty = B.getInt8Ty();
-  Value *NulOff = B.getIntN(IntBits, NCopy);
-  Value *DstEnd = B.CreateInBoundsGEP(Int8Ty, DstArg, NulOff, "endptr");
+  Value *DstEnd = B.CreatePtrAddWithUnsignedOffset(DstArg, NCopy, "endptr",
+                                                   GEPNoWrapFlags::inBounds());
   B.CreateStore(ConstantInt::get(Int8Ty, 0), DstEnd);
   return StrLen;
 }
@@ -3885,7 +3894,8 @@ Value *LibCallSimplifier::optimizeSnPrintFString(CallInst *CI,
     Value *V = B.CreateTrunc(CI->getArgOperand(3), B.getInt8Ty(), "char");
     Value *Ptr = DstArg;
     B.CreateStore(V, Ptr);
-    Ptr = B.CreateInBoundsGEP(B.getInt8Ty(), Ptr, B.getInt32(1), "nul");
+    Ptr = B.CreatePtrAddWithUnsignedOffset(Ptr, 1, "nul",
+                                           GEPNoWrapFlags::inBounds());
     B.CreateStore(B.getInt8(0), Ptr);
     return ConstantInt::get(CI->getType(), 1);
   }
@@ -4716,7 +4726,9 @@ Value *FortifiedLibCallSimplifier::optimizeStrpCpyChk(CallInst *CI,
   // __stpcpy_chk(x,x,...)  -> x+strlen(x)
   if (Func == LibFunc_stpcpy_chk && !OnlyLowerUnknownSize && Dst == Src) {
     Value *StrLen = emitStrLen(Src, B, DL, TLI);
-    return StrLen ? B.CreateInBoundsGEP(B.getInt8Ty(), Dst, StrLen) : nullptr;
+    return StrLen ? B.CreatePtrAddWithZExtOrTrunc(Dst, StrLen, "",
+                                                  GEPNoWrapFlags::inBounds())
+                  : nullptr;
   }
 
   // If a) we don't have any length information, or b) we know this will
@@ -4748,8 +4760,8 @@ Value *FortifiedLibCallSimplifier::optimizeStrpCpyChk(CallInst *CI,
   // If the function was an __stpcpy_chk, and we were able to fold it into
   // a __memcpy_chk, we still need to return the correct end pointer.
   if (Ret && Func == LibFunc_stpcpy_chk)
-    return B.CreateInBoundsGEP(B.getInt8Ty(), Dst,
-                               ConstantInt::get(SizeTTy, Len - 1));
+    return B.CreatePtrAddWithUnsignedOffset(Dst, Len - 1, "",
+                                            GEPNoWrapFlags::inBounds());
   return copyFlags(*CI, cast<CallInst>(Ret));
 }
 
