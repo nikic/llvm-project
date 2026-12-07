@@ -81,6 +81,7 @@
 #include "llvm/IR/IntrinsicsBPF.h"
 #include "llvm/IR/IntrinsicsWebAssembly.h"
 #include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/MDBuilder.h"
 #include "llvm/IR/MemCacheHint.h"
 #include "llvm/IR/MemoryModelRelaxationAnnotations.h"
 #include "llvm/IR/Metadata.h"
@@ -4915,7 +4916,18 @@ void SelectionDAGBuilder::visitAlloca(const AllocaInst &I) {
 }
 
 static const MDNode *getRangeMetadata(const Instruction &I) {
-  return I.getMetadata(LLVMContext::MD_range);
+  if (auto *MD = I.getMetadata(LLVMContext::MD_range))
+    return MD;
+
+  // Convert range attribute to range metadata, as that's what MMO stores.
+  if (auto *CB = dyn_cast<CallBase>(&I)) {
+    if (std::optional<ConstantRange> CR = CB->getRange()) {
+      MDBuilder MDB(I.getContext());
+      return MDB.createRange(CR->getLower(), CR->getUpper());
+    }
+  }
+
+  return nullptr;
 }
 
 static std::optional<ConstantRange> getRange(const Instruction &I) {
