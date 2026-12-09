@@ -62,18 +62,21 @@ class CGBuilderTy : public CGBuilderBaseTy {
     return Addr.getBasePointer();
   }
 
+  llvm::Value *createConstPtrAdd(llvm::Value *Ptr, CharUnits Offset,
+                                 const llvm::Twine &Name,
+                                 llvm::GEPNoWrapFlags NW) {
+    llvm::Type *IdxTy = getDataLayout().getIndexType(Ptr->getType());
+    return CreatePtrAdd(Ptr,
+                        llvm::ConstantInt::get(IdxTy, Offset.getQuantity(),
+                                               /*IsSigned=*/true,
+                                               /*ImplicitTrunc=*/true),
+                        Name, NW);
+  }
+
   template <bool IsInBounds>
   Address createConstGEP2_32(Address Addr, unsigned Idx0, unsigned Idx1,
                              const llvm::Twine &Name) {
     const llvm::DataLayout &DL = getDataLayout();
-    llvm::Value *V;
-    if (IsInBounds)
-      V = CreateConstInBoundsGEP2_32(Addr.getElementType(),
-                                     emitRawPointerFromAddress(Addr), Idx0,
-                                     Idx1, Name);
-    else
-      V = CreateConstGEP2_32(Addr.getElementType(),
-                             emitRawPointerFromAddress(Addr), Idx0, Idx1, Name);
     llvm::APInt Offset(
         DL.getIndexSizeInBits(Addr.getType()->getPointerAddressSpace()), 0,
         /*isSigned=*/true);
@@ -84,9 +87,13 @@ class CGBuilderTy : public CGBuilderBaseTy {
           "accumulateConstantOffset with constant indices should not fail.");
     llvm::Type *ElementTy = llvm::GetElementPtrInst::getIndexedType(
         Addr.getElementType(), {Idx0, Idx1});
+    CharUnits OffsetCU = CharUnits::fromQuantity(Offset.getSExtValue());
+    llvm::Value *V =
+        createConstPtrAdd(emitRawPointerFromAddress(Addr), OffsetCU, Name,
+                          IsInBounds ? llvm::GEPNoWrapFlags::inBounds()
+                                     : llvm::GEPNoWrapFlags::none());
     return Address(V, ElementTy,
-                   Addr.getAlignment().alignmentAtOffset(
-                       CharUnits::fromQuantity(Offset.getSExtValue())),
+                   Addr.getAlignment().alignmentAtOffset(OffsetCU),
                    IsInBounds ? Addr.isKnownNonNull() : NotKnownNonNull);
   }
 
@@ -235,11 +242,12 @@ public:
     const llvm::StructLayout *Layout = DL.getStructLayout(ElTy);
     auto Offset = CharUnits::fromQuantity(Layout->getElementOffset(Index));
 
-    return Address(CreateStructGEP(Addr.getElementType(), Addr.getBasePointer(),
-                                   Index, Name),
-                   ElTy->getElementType(Index),
-                   Addr.getAlignment().alignmentAtOffset(Offset),
-                   Addr.isKnownNonNull());
+    return Address(
+        createConstPtrAdd(Addr.getBasePointer(), Offset, Name,
+                          llvm::GEPNoWrapFlags::inBounds() |
+                              llvm::GEPNoWrapFlags::noUnsignedWrap()),
+        ElTy->getElementType(Index),
+        Addr.getAlignment().alignmentAtOffset(Offset), Addr.isKnownNonNull());
   }
 
   /// Given
@@ -257,12 +265,11 @@ public:
     CharUnits EltSize =
         CharUnits::fromQuantity(DL.getTypeAllocSize(ElTy->getElementType()));
 
-    return Address(
-        CreateInBoundsGEP(Addr.getElementType(), Addr.getBasePointer(),
-                          {getSize(CharUnits::Zero()), getSize(Index)}, Name),
-        ElTy->getElementType(),
-        Addr.getAlignment().alignmentAtOffset(Index * EltSize),
-        Addr.isKnownNonNull());
+    return Address(createConstPtrAdd(Addr.getBasePointer(), Index * EltSize,
+                                     Name, llvm::GEPNoWrapFlags::inBounds()),
+                   ElTy->getElementType(),
+                   Addr.getAlignment().alignmentAtOffset(Index * EltSize),
+                   Addr.isKnownNonNull());
   }
 
   /// Given
@@ -276,10 +283,10 @@ public:
     const llvm::DataLayout &DL = getDataLayout();
     CharUnits EltSize = CharUnits::fromQuantity(DL.getTypeAllocSize(ElTy));
 
-    return Address(
-        CreateInBoundsGEP(ElTy, Addr.getBasePointer(), getSize(Index), Name),
-        ElTy, Addr.getAlignment().alignmentAtOffset(Index * EltSize),
-        Addr.isKnownNonNull());
+    return Address(createConstPtrAdd(Addr.getBasePointer(), Index * EltSize,
+                                     Name, llvm::GEPNoWrapFlags::inBounds()),
+                   ElTy, Addr.getAlignment().alignmentAtOffset(Index * EltSize),
+                   Addr.isKnownNonNull());
   }
 
   /// Given
@@ -293,7 +300,8 @@ public:
     const llvm::DataLayout &DL = getDataLayout();
     CharUnits EltSize = CharUnits::fromQuantity(DL.getTypeAllocSize(ElTy));
 
-    return Address(CreateGEP(ElTy, Addr.getBasePointer(), getSize(Index), Name),
+    return Address(createConstPtrAdd(Addr.getBasePointer(), Index * EltSize,
+                                     Name, llvm::GEPNoWrapFlags::none()),
                    Addr.getElementType(),
                    Addr.getAlignment().alignmentAtOffset(Index * EltSize));
   }
@@ -317,18 +325,18 @@ public:
   Address CreateConstInBoundsByteGEP(Address Addr, CharUnits Offset,
                                      const llvm::Twine &Name = "") {
     assert(Addr.getElementType() == TypeCache.Int8Ty);
-    return Address(
-        CreateInBoundsGEP(Addr.getElementType(), Addr.getBasePointer(),
-                          getSize(Offset), Name),
-        Addr.getElementType(), Addr.getAlignment().alignmentAtOffset(Offset),
-        Addr.isKnownNonNull());
+    return Address(createConstPtrAdd(Addr.getBasePointer(), Offset, Name,
+                                     llvm::GEPNoWrapFlags::inBounds()),
+                   Addr.getElementType(),
+                   Addr.getAlignment().alignmentAtOffset(Offset),
+                   Addr.isKnownNonNull());
   }
 
   Address CreateConstByteGEP(Address Addr, CharUnits Offset,
                              const llvm::Twine &Name = "") {
     assert(Addr.getElementType() == TypeCache.Int8Ty);
-    return Address(CreateGEP(Addr.getElementType(), Addr.getBasePointer(),
-                             getSize(Offset), Name),
+    return Address(createConstPtrAdd(Addr.getBasePointer(), Offset, Name,
+                                     llvm::GEPNoWrapFlags::none()),
                    Addr.getElementType(),
                    Addr.getAlignment().alignmentAtOffset(Offset));
   }
