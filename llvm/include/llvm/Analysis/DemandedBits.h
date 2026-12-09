@@ -22,8 +22,8 @@
 #define LLVM_ANALYSIS_DEMANDEDBITS_H
 
 #include "llvm/ADT/APInt.h"
-#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/PassManager.h"
 #include "llvm/Support/Compiler.h"
 
@@ -92,9 +92,20 @@ private:
 
   bool Analyzed = false;
 
-  // The set of visited instructions (non-integer-typed only).
-  SmallPtrSet<Instruction*, 32> Visited;
-  DenseMap<Instruction *, APInt> AliveBits;
+  // Per-instruction state, indexed by Instruction::getNumber(): 0 if not
+  // reached, VisitedSlot for visited non-integer-typed instructions, otherwise
+  // 1 + the index of the instruction's entry in AliveBits. Instructions created
+  // after the analysis have numbers beyond the end and count as not reached.
+  static constexpr unsigned VisitedSlot = ~0u;
+  SmallVector<unsigned, 0> Slots;
+  // Alive bits of integer-typed instructions, in discovery order.
+  SmallVector<std::pair<Instruction *, APInt>, 0> AliveBits;
+  unsigned NumberEpoch = 0;
+
+  unsigned getSlot(const Instruction *I) const;
+  /// Return the alive bits of I, or null if none were recorded.
+  const APInt *getAliveBits(const Instruction *I) const;
+
   // Uses with no demanded bits. If the user also has no demanded bits, the use
   // might not be stored explicitly in this map, to save memory during analysis.
   SmallPtrSet<Use *, 16> DeadUses;

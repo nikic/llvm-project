@@ -20,7 +20,7 @@
 
 #include "llvm/Analysis/DemandedBits.h"
 #include "llvm/ADT/APInt.h"
-#include "llvm/ADT/SetVector.h"
+#include "llvm/ADT/BitVector.h"
 #include "llvm/Analysis/AssumptionCache.h"
 #include "llvm/Analysis/ValueTracking.h"
 #include "llvm/IR/DataLayout.h"
@@ -356,17 +356,52 @@ void DemandedBits::determineLiveOperandBits(
   }
 }
 
+unsigned DemandedBits::getSlot(const Instruction *I) const {
+  assert(I->getFunction() == &F &&
+         F.getInstructionNumberEpoch() == NumberEpoch &&
+         "instructions renumbered after demanded bits analysis");
+  unsigned N = I->getNumber();
+  return N < Slots.size() ? Slots[N] : 0;
+}
+
+const APInt *DemandedBits::getAliveBits(const Instruction *I) const {
+  unsigned S = getSlot(I);
+  return S && S != VisitedSlot ? &AliveBits[S - 1].second : nullptr;
+}
+
 void DemandedBits::performAnalysis() {
   if (Analyzed)
     // Analysis already completed for this function.
     return;
   Analyzed = true;
 
-  Visited.clear();
   AliveBits.clear();
   DeadUses.clear();
+  Slots.assign(F.getMaxInstructionNumber(), 0);
+  NumberEpoch = F.getInstructionNumberEpoch();
 
-  SmallSetVector<Instruction*, 16> Worklist;
+  // Work list of instructions; InWorklist is indexed by instruction number.
+  SmallVector<Instruction *, 16> Worklist;
+  BitVector InWorklist(Slots.size());
+  auto Enqueue = [&](Instruction *I) {
+    unsigned N = I->getNumber();
+    if (!InWorklist.test(N)) {
+      InWorklist.set(N);
+      Worklist.push_back(I);
+    }
+  };
+  // Return the alive bits slot of integer-typed I, creating it with the given
+  // bit width (all bits dead) if it does not exist yet. Second is true if the
+  // slot was created.
+  auto GetOrCreateAliveBits =
+      [&](Instruction *I, unsigned BitWidth) -> std::pair<APInt &, bool> {
+    unsigned &S = Slots[I->getNumber()];
+    if (S)
+      return {AliveBits[S - 1].second, false};
+    AliveBits.emplace_back(I, APInt(BitWidth, 0));
+    S = AliveBits.size();
+    return {AliveBits.back().second, true};
+  };
 
   // Collect the set of "root" instructions that are known live.
   for (Instruction &I : instructions(F)) {
@@ -380,8 +415,8 @@ void DemandedBits::performAnalysis() {
     // all bits as live).
     Type *T = I.getType();
     if (T->isIntOrIntVectorTy()) {
-      if (AliveBits.try_emplace(&I, T->getScalarSizeInBits(), 0).second)
-        Worklist.insert(&I);
+      if (GetOrCreateAliveBits(&I, T->getScalarSizeInBits()).second)
+        Enqueue(&I);
 
       continue;
     }
@@ -390,12 +425,12 @@ void DemandedBits::performAnalysis() {
     for (auto *J : make_isa_range<Instruction>(I.operands())) {
       Type *T = J->getType();
       if (T->isIntOrIntVectorTy())
-        AliveBits[J] = APInt::getAllOnes(T->getScalarSizeInBits());
+        GetOrCreateAliveBits(J, T->getScalarSizeInBits()).first.setAllBits();
       else
-        Visited.insert(J);
-      Worklist.insert(J);
+        Slots[J->getNumber()] = VisitedSlot;
+      Enqueue(J);
     }
-    // To save memory, we don't add I to the Visited set here. Instead, we
+    // To save memory, we don't mark I as visited here. Instead, we
     // check isAlwaysLive on every instruction when searching for dead
     // instructions later (we need to check isAlwaysLive for the
     // integer-typed instructions anyway).
@@ -404,12 +439,13 @@ void DemandedBits::performAnalysis() {
   // Propagate liveness backwards to operands.
   while (!Worklist.empty()) {
     Instruction *UserI = Worklist.pop_back_val();
+    InWorklist.reset(UserI->getNumber());
 
     LLVM_DEBUG(dbgs() << "DemandedBits: Visiting: " << *UserI);
     APInt AOut;
     bool InputIsKnownDead = false;
     if (UserI->getType()->isIntOrIntVectorTy()) {
-      AOut = AliveBits[UserI];
+      AOut = AliveBits[Slots[UserI->getNumber()] - 1].second;
       LLVM_DEBUG(dbgs() << " Alive Out: 0x"
                         << Twine::utohexstr(AOut.getLimitedValue()));
 
@@ -454,14 +490,15 @@ void DemandedBits::performAnalysis() {
           // If we've added to the set of alive bits (or the operand has not
           // been previously visited), then re-queue the operand to be visited
           // again.
-          auto Res = AliveBits.try_emplace(I);
-          if (Res.second || (AB |= Res.first->second) != Res.first->second) {
-            Res.first->second = std::move(AB);
-            Worklist.insert(I);
+          auto [Bits, Inserted] = GetOrCreateAliveBits(I, BitWidth);
+          if (Inserted || (AB |= Bits) != Bits) {
+            Bits = std::move(AB);
+            Enqueue(I);
           }
         }
-      } else if (I && Visited.insert(I).second) {
-        Worklist.insert(I);
+      } else if (I && !Slots[I->getNumber()]) {
+        Slots[I->getNumber()] = VisitedSlot;
+        Enqueue(I);
       }
     }
   }
@@ -470,9 +507,8 @@ void DemandedBits::performAnalysis() {
 APInt DemandedBits::getDemandedBits(Instruction *I) {
   performAnalysis();
 
-  auto Found = AliveBits.find(I);
-  if (Found != AliveBits.end())
-    return Found->second;
+  if (const APInt *Bits = getAliveBits(I))
+    return *Bits;
 
   const DataLayout &DL = I->getDataLayout();
   return APInt::getAllOnes(DL.getTypeSizeInBits(I->getType()->getScalarType()));
@@ -508,7 +544,7 @@ APInt DemandedBits::getDemandedBits(Use *U) {
 bool DemandedBits::isInstructionDead(Instruction *I) {
   performAnalysis();
 
-  return !Visited.count(I) && !AliveBits.contains(I) && !isAlwaysLive(I);
+  return !getSlot(I) && !isAlwaysLive(I);
 }
 
 bool DemandedBits::isUseDead(Use *U) {
@@ -528,8 +564,8 @@ bool DemandedBits::isUseDead(Use *U) {
   // If no output bits are demanded, no input bits are demanded and the use
   // is dead. These uses might not be explicitly present in the DeadUses map.
   if (UserI->getType()->isIntOrIntVectorTy()) {
-    auto Found = AliveBits.find(UserI);
-    if (Found != AliveBits.end() && Found->second.isZero())
+    const APInt *Bits = getAliveBits(UserI);
+    if (Bits && Bits->isZero())
       return true;
   }
 
@@ -549,9 +585,8 @@ void DemandedBits::print(raw_ostream &OS) {
 
   OS << "Printing analysis 'Demanded Bits Analysis' for function '" << F.getName() << "':\n";
   performAnalysis();
-  for (auto &KV : AliveBits) {
-    Instruction *I = KV.first;
-    PrintDB(I, KV.second);
+  for (auto &[I, Bits] : AliveBits) {
+    PrintDB(I, Bits);
 
     for (Use &OI : I->operands()) {
       PrintDB(I, getDemandedBits(&OI), OI);
