@@ -5324,7 +5324,7 @@ define amdgpu_kernel void @compute_mad(ptr addrspace(4) %i18, ptr addrspace(4) %
 ; GFX13-NEXT:    global_store_b32 v[1:2], v0, off
 ; GFX13-NEXT:    s_endpgm
 bb:
-  %i = tail call i32 @llvm.amdgcn.workitem.id.x(), !range !0
+  %i = tail call range(i32 0, 1024) i32 @llvm.amdgcn.workitem.id.x()
   %i2 = add i32 %arg1, 1
   %i3 = mul i32 %i2, %i
   %i4 = add i32 %i3, %i2
@@ -6190,4 +6190,3 @@ attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memor
 attributes #1 = { mustprogress nofree nosync nounwind willreturn memory(read, argmem: readwrite, inaccessiblemem: none) }
 attributes #2 = { mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none) }
 
-!0 = !{i32 0, i32 1024}

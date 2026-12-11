@@ -6334,8 +6334,8 @@ void Verifier::visitInstruction(Instruction &I) {
       }
       break;
     case LLVMContext::MD_range:
-      Check((isa<LoadInst, CallInst, InvokeInst, PHINode>(I)),
-            "Ranges are only for loads, calls, invokes and phi nodes!", &I);
+      Check((isa<LoadInst, PHINode>(I)),
+            "Ranges are only for loads and phi nodes!", &I);
       visitRangeMetadata(I, MD, I.getType());
       break;
     case LLVMContext::MD_nofpclass:

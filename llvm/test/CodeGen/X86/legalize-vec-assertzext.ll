@@ -11,7 +11,7 @@ define i64 @split_assertzext(ptr %x) nounwind {
 ; CHECK-NEXT:    popq %rcx
 ; CHECK-NEXT:    vzeroupper
 ; CHECK-NEXT:    retq
-  %e = call <16 x i64> @test(), !range !0
+  %e = call range(i64 0, 2) <16 x i64> @test()
   %d = extractelement <16 x i64> %e, i32 15
   ret i64 %d
 }
@@ -29,7 +29,7 @@ define i64 @widen_assertzext(ptr %x) nounwind {
 ; CHECK-NEXT:    popq %rcx
 ; CHECK-NEXT:    vzeroupper
 ; CHECK-NEXT:    retq
-  %e = call <7 x i64> @test2(), !range !0
+  %e = call range(i64 0, 2) <7 x i64> @test2()
   %d = extractelement <7 x i64> %e, i32 6
   ret i64 %d
 }
@@ -54,4 +54,3 @@ define i64 @widen_assertzext_range_attr(ptr %x) nounwind {
 
 declare  <16 x i64> @test()
 declare  <7 x i64> @test2()
-!0 = !{ i64 0, i64 2 }

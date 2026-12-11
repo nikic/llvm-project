@@ -1167,7 +1167,7 @@ define <2 x i8> @fshl_range_vec(<2 x i1> %x) {
 ;
   %zext = zext <2 x i1> %x to <2 x i32>
   %or = or disjoint <2 x i32> %zext, <i32 -2, i32 -2>
-  %fshl = call <2 x i32> @llvm.fshl.v2i32(<2 x i32> %or, <2 x i32> <i32 -2, i32 -2>, <2 x i32> <i32 1, i32 1>), !range !{i32 -4, i32 2}
+  %fshl = call range(i32 -4, 2) <2 x i32> @llvm.fshl.v2i32(<2 x i32> %or, <2 x i32> <i32 -2, i32 -2>, <2 x i32> <i32 1, i32 1>)
   %tr = trunc <2 x i32> %fshl to <2 x i8>
   ret <2 x i8> %tr
 }

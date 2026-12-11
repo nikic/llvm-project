@@ -139,7 +139,7 @@ define ptx_device i32 @test_nctaid_x() {
 define ptx_device i32 @test_already_has_range_md() {
 ; CHECK: mov.u32 %r{{[0-9]+}}, %nctaid.x;
 ; CHECK: ret;
-	%x = call i32 @llvm.nvvm.read.ptx.sreg.nctaid.x(), !range !0
+	%x = call range(i32 0, 19) i32 @llvm.nvvm.read.ptx.sreg.nctaid.x()
 	ret i32 %x
 }
 
@@ -299,4 +299,3 @@ declare i32 @llvm.nvvm.read.ptx.sreg.pm3()
 
 declare void @llvm.nvvm.bar.sync(i32 %i)
 
-!0 = !{i32 0, i32 19}

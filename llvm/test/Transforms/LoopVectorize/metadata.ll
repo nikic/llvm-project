@@ -134,7 +134,7 @@ define void @widen_call_range(ptr noalias %a, ptr readonly %b) {
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i64, ptr [[B]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <2 x i64>, ptr [[TMP0]], align 4, !tbaa [[CHAR_TBAA0]]
-; CHECK-NEXT:    [[TMP1:%.*]] = call <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD]])
+; CHECK-NEXT:    [[TMP1:%.*]] = call range(i64 0, 2) <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD]])
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i64, ptr [[A]], i64 [[INDEX]]
 ; CHECK-NEXT:    store <2 x i64> [[TMP1]], ptr [[TMP2]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2
@@ -157,8 +157,8 @@ define void @widen_call_range(ptr noalias %a, ptr readonly %b) {
 ; INTERLEAVE-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP0]], i64 16
 ; INTERLEAVE-NEXT:    [[WIDE_LOAD:%.*]] = load <2 x i64>, ptr [[TMP0]], align 4, !tbaa [[CHAR_TBAA0]]
 ; INTERLEAVE-NEXT:    [[WIDE_LOAD1:%.*]] = load <2 x i64>, ptr [[TMP1]], align 4, !tbaa [[CHAR_TBAA0]]
-; INTERLEAVE-NEXT:    [[TMP2:%.*]] = call <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD]])
-; INTERLEAVE-NEXT:    [[TMP3:%.*]] = call <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD1]])
+; INTERLEAVE-NEXT:    [[TMP2:%.*]] = call range(i64 0, 2) <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD]])
+; INTERLEAVE-NEXT:    [[TMP3:%.*]] = call range(i64 0, 2) <2 x i64> @foo_vector_fixed2_nomask(<2 x i64> [[WIDE_LOAD1]])
 ; INTERLEAVE-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i64, ptr [[A]], i64 [[INDEX]]
 ; INTERLEAVE-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 16
 ; INTERLEAVE-NEXT:    store <2 x i64> [[TMP2]], ptr [[TMP4]], align 4
@@ -178,7 +178,7 @@ loop:
   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ]
   %gep = getelementptr i64, ptr %b, i64 %iv
   %load = load i64, ptr %gep, !range !1, !tbaa !3
-  %call = call i64 @foo(i64 %load) #0, !range !1
+  %call = call range(i64 0, 2) i64 @foo(i64 %load) #0
   %arrayidx = getelementptr inbounds i64, ptr %a, i64 %iv
   store i64 %call, ptr %arrayidx
   %iv.next = add nuw nsw i64 %iv, 1
@@ -310,7 +310,7 @@ loop:
   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ]
   %gep = getelementptr i64, ptr %b, i64 %iv
   %load = load i64, ptr %gep
-  %call = call i64 @llvm.abs.i64(i64 %load, i1 true), !range !1
+  %call = call range(i64 0, 2) i64 @llvm.abs.i64(i64 %load, i1 true)
   %arrayidx = getelementptr inbounds i64, ptr %a, i64 %iv
   store i64 %call, ptr %arrayidx
   %iv.next = add nuw nsw i64 %iv, 1

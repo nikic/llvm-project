@@ -182,7 +182,7 @@ define void @call_range_md(ptr noalias %src, ptr noalias %dst.1, ptr noalias %ds
 ; CHECK-NEXT:    store <4 x i32> [[TMP13]], ptr [[TMP15]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[TMP16:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N_VEC]]
-; CHECK-NEXT:    br i1 [[TMP16]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP7:![0-9]+]]
+; CHECK-NEXT:    br i1 [[TMP16]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP6:![0-9]+]]
 ; CHECK:       [[MIDDLE_BLOCK]]:
 ; CHECK-NEXT:    [[CMP_N:%.*]] = icmp eq i64 [[N]], [[N_VEC]]
 ; CHECK-NEXT:    br i1 [[CMP_N]], label %[[EXIT:.*]], label %[[SCALAR_PH]]
@@ -193,7 +193,7 @@ define void @call_range_md(ptr noalias %src, ptr noalias %dst.1, ptr noalias %ds
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i64 [[IV]]
 ; CHECK-NEXT:    [[L:%.*]] = load i32, ptr [[GEP_SRC]], align 4
-; CHECK-NEXT:    [[C_1:%.*]] = call i32 @g(i32 [[L]]) #[[ATTR1]], !range [[RNG6:![0-9]+]]
+; CHECK-NEXT:    [[C_1:%.*]] = call range(i32 0, 10) i32 @g(i32 [[L]]) #[[ATTR1]]
 ; CHECK-NEXT:    [[GEP_DST_1:%.*]] = getelementptr inbounds i32, ptr [[DST_1]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[C_1]], ptr [[GEP_DST_1]], align 4
 ; CHECK-NEXT:    [[C_2:%.*]] = call i32 @g(i32 [[L]]) #[[ATTR1]]
@@ -201,7 +201,7 @@ define void @call_range_md(ptr noalias %src, ptr noalias %dst.1, ptr noalias %ds
 ; CHECK-NEXT:    store i32 [[C_2]], ptr [[GEP_DST_2]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]
-; CHECK-NEXT:    br i1 [[EC]], label %[[EXIT]], label %[[LOOP]], !llvm.loop [[LOOP8:![0-9]+]]
+; CHECK-NEXT:    br i1 [[EC]], label %[[EXIT]], label %[[LOOP]], !llvm.loop [[LOOP7:![0-9]+]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret void
 ;
@@ -212,7 +212,7 @@ loop:
   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ]
   %gep.src = getelementptr inbounds i32, ptr %src, i64 %iv
   %l = load i32, ptr %gep.src, align 4
-  %c.1 = call i32 @g(i32 %l) #0, !range !0
+  %c.1 = call range(i32 0, 10) i32 @g(i32 %l) #0
   %gep.dst.1 = getelementptr inbounds i32, ptr %dst.1, i64 %iv
   store i32 %c.1, ptr %gep.dst.1, align 4
   %c.2 = call i32 @g(i32 %l) #0
@@ -232,7 +232,6 @@ declare <2 x i32> @g_vec2(<2 x i32>) #1
 attributes #0 = { "vector-function-abi-variant"="_ZGV_LLVM_N2v_g(g_vec2)" }
 attributes #1 = { nounwind willreturn memory(none) }
 
-!0 = !{i32 0, i32 10}
 ;.
 ; CHECK: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]], [[META2:![0-9]+]]}
 ; CHECK: [[META1]] = !{!"llvm.loop.isvectorized", i32 1}
@@ -240,7 +239,6 @@ attributes #1 = { nounwind willreturn memory(none) }
 ; CHECK: [[LOOP3]] = distinct !{[[LOOP3]], [[META2]], [[META1]]}
 ; CHECK: [[LOOP4]] = distinct !{[[LOOP4]], [[META1]], [[META2]]}
 ; CHECK: [[LOOP5]] = distinct !{[[LOOP5]], [[META2]], [[META1]]}
-; CHECK: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]], [[META2]]}
-; CHECK: [[RNG6]] = !{i32 0, i32 10}
-; CHECK: [[LOOP8]] = distinct !{[[LOOP8]], [[META2]], [[META1]]}
+; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META2]]}
+; CHECK: [[LOOP7]] = distinct !{[[LOOP7]], [[META2]], [[META1]]}
 ;.

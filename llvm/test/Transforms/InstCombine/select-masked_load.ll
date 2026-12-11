@@ -164,7 +164,7 @@ define <vscale x 4 x i32> @fold_sel_into_masked_load_drop_metadata(ptr %loc, <vs
 ; CHECK-NEXT:    [[SEL:%.*]] = call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0(ptr align 1 [[LOC:%.*]], <vscale x 4 x i1> [[MASK:%.*]], <vscale x 4 x i32> [[PASSTHROUGH:%.*]])
 ; CHECK-NEXT:    ret <vscale x 4 x i32> [[SEL]]
 ;
-  %load = call <vscale x 4 x i32> @llvm.masked.load.v4i32.p0(ptr %loc, i32 1, <vscale x 4 x i1> %mask, <vscale x 4 x i32> zeroinitializer), !range !9
+  %load = call range(i32 0, 2) <vscale x 4 x i32> @llvm.masked.load.v4i32.p0(ptr %loc, i32 1, <vscale x 4 x i1> %mask, <vscale x 4 x i32> zeroinitializer)
   %sel = select <vscale x 4 x i1> %mask, <vscale x 4 x i32> %load, <vscale x 4 x i32> %passthrough
   ret <vscale x 4 x i32> %sel
 }
@@ -218,7 +218,6 @@ define <8 x i16> @fold_sel_into_masked_load_drop_attrs(ptr %ptr, <8 x i1> %mask,
 !6 = !{!7}
 !7 = distinct !{!7, !5, !"noscope"}
 !8 = !{!"Simple C/C++ TBAA"}
-!9 = !{i32 0, i32 2}
 
 
 declare <8 x float> @llvm.masked.load.v8f32.p0(ptr, i32 immarg, <8 x i1>, <8 x float>)

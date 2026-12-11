@@ -4,8 +4,11 @@ declare i8 @func()
 
 define void @test(ptr %x, i32 %i) {
 entry:
-  ; CHECK: Ranges are only for loads, calls, invokes and phi nodes!
+  ; CHECK: Ranges are only for loads and phi nodes!
   store i8 0, ptr %x, align 1, !range !{i8 0, i8 1}
+
+  ; CHECK: Ranges are only for loads and phi nodes!
+  call i8 @func(), !range !{i8 0, i8 1}
 
   ; CHECK: It should have at least one range!
   load i8, ptr %x, align 1, !range !{}
@@ -54,9 +57,6 @@ entry:
 
   ; CHECK: Intervals are not in order
   load i8, ptr %x, align 1, !range !{i8 1, i8 2, i8 -1, i8 0}
-
-  ; CHECK: It should have at least one range!
-  call i8 @func(), !range !{}
 
   ; CHECK: Range types must match instruction type!
   load <2 x i8>, ptr %x, !range !{i16 0, i16 10}
