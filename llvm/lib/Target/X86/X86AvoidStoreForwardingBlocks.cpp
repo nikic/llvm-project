@@ -478,8 +478,12 @@ bool X86AvoidSFBImpl::alias(const MachineMemOperand &Op1,
   int64_t Overlapb = Op2.getSize().getValue() + Op2.getOffset() - MinOffset;
 
   return !AA->isNoAlias(
-      MemoryLocation(Op1.getValue(), Overlapa, Op1.getAAInfo()),
-      MemoryLocation(Op2.getValue(), Overlapb, Op2.getAAInfo()));
+      MemoryLocation(Op1.getValue(),
+                     Op1.getAALocationSize(LocationSize::precise(Overlapa)),
+                     Op1.getAAInfo()),
+      MemoryLocation(Op2.getValue(),
+                     Op2.getAALocationSize(LocationSize::precise(Overlapb)),
+                     Op2.getAAInfo()));
 }
 
 void X86AvoidSFBImpl::findPotentiallylBlockedCopies(MachineFunction &MF) {

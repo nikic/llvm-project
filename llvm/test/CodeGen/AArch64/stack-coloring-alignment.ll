@@ -9,7 +9,7 @@ define <3 x float> @test_stack_coloring_maintains_alignment_metadata() {
   ; CHECK:       SU(0): STRWui $wzr, %stack.0.alloca.a, 1 :: (store (s32) into %ir.alloca.b.1)
   ; CHECK:         Successors:
   ; CHECK-NEXT:      SU(1): Ord  Latency=1 Memory
-  ; CHECK:       SU(1): %2:fpr128 = LDRQui %stack.0.alloca.a, 0 :: (dereferenceable load (s128) from %ir.alloca.a)
+  ; CHECK:       SU(1): %2:fpr128 = LDRQui %stack.0.alloca.a, 0 :: (dereferenceable widened load (s128) from %ir.alloca.a)
   ; CHECK:         Successors:
   ; CHECK-NEXT:      SU(2): Data Latency=2 Reg=%2
   %alloca.a = alloca [3 x float], align 4

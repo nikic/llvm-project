@@ -32991,9 +32991,11 @@ bool DAGCombiner::mayAlias(SDNode *Op0, SDNode *Op1) const {
     LocationSize Loc1 =
         Size1.isScalable() ? Size1 : LocationSize::precise(Overlap1);
     if (BatchAA->isNoAlias(
-            MemoryLocation(MUC0.MMO->getValue(), Loc0,
+            MemoryLocation(MUC0.MMO->getValue(),
+                           MUC0.MMO->getAALocationSize(Loc0),
                            UseTBAA ? MUC0.MMO->getAAInfo() : AAMDNodes()),
-            MemoryLocation(MUC1.MMO->getValue(), Loc1,
+            MemoryLocation(MUC1.MMO->getValue(),
+                           MUC1.MMO->getAALocationSize(Loc1),
                            UseTBAA ? MUC1.MMO->getAAInfo() : AAMDNodes())))
       return false;
   }

@@ -168,7 +168,13 @@ public:
     MOTargetFlag5 = 1u << 10,
     MOTargetFlag6 = 1u << 11,
 
-    LLVM_MARK_AS_BITMASK_ENUM(/* LargestFlag = */ MOTargetFlag6)
+    /// The memory access may extend past the end of the underlying IR object.
+    /// This happens if a load is widened beyond the original IR-level access,
+    /// which is valid if it is sufficiently aligned to not fault. The values
+    /// of the excess bytes are not used.
+    MOWidened = 1u << 12,
+
+    LLVM_MARK_AS_BITMASK_ENUM(/* LargestFlag = */ MOWidened)
   };
 
 private:
@@ -317,6 +323,18 @@ public:
   bool isNonTemporal() const { return FlagVals & MONonTemporal; }
   bool isDereferenceable() const { return FlagVals & MODereferenceable; }
   bool isInvariant() const { return FlagVals & MOInvariant; }
+  bool isWidened() const { return FlagVals & MOWidened; }
+
+  /// Return the location size to use for an IR-level alias analysis query
+  /// that covers \p Size bytes of this memory access, starting from the IR
+  /// value of the operand. If the access may extend past the end of the
+  /// underlying IR object, \p Size is only an upper bound on the number of
+  /// bytes accessed within the object.
+  LocationSize getAALocationSize(LocationSize Size) const {
+    if (isWidened() && Size.hasValue())
+      return LocationSize::upperBound(Size.getValue());
+    return Size;
+  }
 
   /// Returns true if this operation has an atomic ordering requirement of
   /// unordered or higher, false otherwise.

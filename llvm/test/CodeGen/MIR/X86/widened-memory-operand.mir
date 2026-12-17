@@ -1,0 +1,21 @@
+# RUN: llc -mtriple=x86_64 -run-pass none -o - %s | FileCheck %s
+# Test parsing and printing of the widened memory operand flag.
+
+--- |
+  define <3 x float> @widened_load(ptr %p) {
+    %v = load <3 x float>, ptr %p, align 16
+    ret <3 x float> %v
+  }
+...
+---
+name:            widened_load
+liveins:
+  - { reg: '$rdi' }
+body: |
+  bb.0:
+    liveins: $rdi
+  ; CHECK: name: widened_load
+  ; CHECK: $xmm0 = MOVAPSrm killed $rdi, 1, $noreg, 0, $noreg :: (dereferenceable widened load (s128) from %ir.p)
+    $xmm0 = MOVAPSrm killed $rdi, 1, _, 0, _ :: (dereferenceable widened load (s128) from %ir.p)
+    RET64 $xmm0
+...

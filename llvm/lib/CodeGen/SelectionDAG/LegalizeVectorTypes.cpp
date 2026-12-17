@@ -9509,6 +9509,19 @@ SDValue DAGTypeLegalizer::GenWidenVectorLoads(SmallVectorImpl<SDValue> &LdChain,
   if (!FirstVT)
     return SDValue();
 
+  // The loads may extend past the end of the original access, which is
+  // permitted if they are sufficiently aligned (so they cannot fault). Mark
+  // such loads as widened, as the excess bytes may lie outside the underlying
+  // IR object, which alias analysis needs to be aware of.
+  TypeSize LdStoreSize = LdVT.getStoreSize();
+  auto GetMMOFlags = [&](EVT MemVT, uint64_t ByteOffset) {
+    TypeSize MemSize = MemVT.getStoreSize();
+    if (!MemSize.isScalable() &&
+        ByteOffset + MemSize.getFixedValue() > LdStoreSize.getFixedValue())
+      return MMOFlags | MachineMemOperand::MOWidened;
+    return MMOFlags;
+  };
+
   SmallVector<EVT, 8> MemVTs;
   TypeSize FirstVTWidth = FirstVT->getSizeInBits();
 
@@ -9532,8 +9545,9 @@ SDValue DAGTypeLegalizer::GenWidenVectorLoads(SmallVectorImpl<SDValue> &LdChain,
     } while (TypeSize::isKnownGT(RemainingWidth, NewVTWidth));
   }
 
-  SDValue LdOp = DAG.getLoad(*FirstVT, dl, Chain, BasePtr, LD->getPointerInfo(),
-                             LD->getBaseAlign(), MMOFlags, Metadata);
+  SDValue LdOp =
+      DAG.getLoad(*FirstVT, dl, Chain, BasePtr, LD->getPointerInfo(),
+                  LD->getBaseAlign(), GetMMOFlags(*FirstVT, 0), Metadata);
   LdChain.push_back(LdOp.getValue(1));
 
   // Check if we can load the element with one instruction.
@@ -9546,6 +9560,9 @@ SDValue DAGTypeLegalizer::GenWidenVectorLoads(SmallVectorImpl<SDValue> &LdChain,
   LdOps.push_back(LdOp);
 
   uint64_t ScaledOffset = 0;
+  // Offset of the next load from the start of the original access. Only used
+  // for fixed-size loads, as scalable loads are never widened.
+  uint64_t ByteOffset = FirstVT->getStoreSize().getKnownMinValue();
   MachinePointerInfo MPI = LD->getPointerInfo();
 
   // First incremement past the first load.
@@ -9556,12 +9573,13 @@ SDValue DAGTypeLegalizer::GenWidenVectorLoads(SmallVectorImpl<SDValue> &LdChain,
     Align NewAlign = ScaledOffset == 0
                          ? LD->getBaseAlign()
                          : commonAlignment(LD->getAlign(), ScaledOffset);
-    SDValue L = DAG.getLoad(MemVT, dl, Chain, BasePtr, MPI, NewAlign, MMOFlags,
-                            Metadata);
+    SDValue L = DAG.getLoad(MemVT, dl, Chain, BasePtr, MPI, NewAlign,
+                            GetMMOFlags(MemVT, ByteOffset), Metadata);
 
     LdOps.push_back(L);
     LdChain.push_back(L.getValue(1));
     IncrementPointer(cast<LoadSDNode>(L), MemVT, MPI, BasePtr, &ScaledOffset);
+    ByteOffset += MemVT.getStoreSize().getKnownMinValue();
   }
 
   // Build the vector from the load operations.

@@ -257,9 +257,13 @@ bool VLIWPacketizerList::alias(const MachineMemOperand &Op1,
   int64_t Overlapb = Op2.getSize().getValue() + Op2.getOffset() - MinOffset;
 
   AliasResult AAResult =
-      AA->alias(MemoryLocation(Op1.getValue(), Overlapa,
+      AA->alias(MemoryLocation(Op1.getValue(),
+                               Op1.getAALocationSize(
+                                   LocationSize::precise(Overlapa)),
                                UseTBAA ? Op1.getAAInfo() : AAMDNodes()),
-                MemoryLocation(Op2.getValue(), Overlapb,
+                MemoryLocation(Op2.getValue(),
+                               Op2.getAALocationSize(
+                                   LocationSize::precise(Overlapb)),
                                UseTBAA ? Op2.getAAInfo() : AAMDNodes()));
 
   return AAResult != AliasResult::NoAlias;

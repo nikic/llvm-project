@@ -1541,8 +1541,13 @@ bool SystemZDAGToDAGISel::canUseBlockOperation(StoreSDNode *Store,
   if (V1 == V2 && End1 == End2)
     return false;
 
-  return BatchAA->isNoAlias(MemoryLocation(V1, End1, Load->getAAInfo()),
-                            MemoryLocation(V2, End2, Store->getAAInfo()));
+  const MachineMemOperand *MMO1 = Load->getMemOperand();
+  const MachineMemOperand *MMO2 = Store->getMemOperand();
+  return BatchAA->isNoAlias(
+      MemoryLocation(V1, MMO1->getAALocationSize(LocationSize::precise(End1)),
+                     Load->getAAInfo()),
+      MemoryLocation(V2, MMO2->getAALocationSize(LocationSize::precise(End2)),
+                     Store->getAAInfo()));
 }
 
 bool SystemZDAGToDAGISel::storeLoadCanUseMVC(SDNode *N) const {

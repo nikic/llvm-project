@@ -151,10 +151,7 @@ static bool isObjectSmallerThan(const Value *V, const Value &OtherV,
   if (!isIdentifiedObject(V))
     return false;
 
-  // This function needs to use the aligned object size because we allow
-  // reads a bit past the end given sufficient alignment.
-  std::optional<TypeSize> ObjectSize = getBaseObjectSize(V, DL, &TLI,
-                                                         /*RoundToAlign=*/true);
+  std::optional<TypeSize> ObjectSize = getBaseObjectSize(V, DL, &TLI);
   if (!ObjectSize)
     return false;
 

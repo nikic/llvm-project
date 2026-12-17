@@ -1571,8 +1571,10 @@ static bool MemOperandsHaveAlias(const MachineFrameInfo &MFI,
                           : LocationSize::precise(OverlapB);
 
   return !AA->isNoAlias(
-      MemoryLocation(ValA, LocA, UseTBAA ? MMOa->getAAInfo() : AAMDNodes()),
-      MemoryLocation(ValB, LocB, UseTBAA ? MMOb->getAAInfo() : AAMDNodes()));
+      MemoryLocation(ValA, MMOa->getAALocationSize(LocA),
+                     UseTBAA ? MMOa->getAAInfo() : AAMDNodes()),
+      MemoryLocation(ValB, MMOb->getAALocationSize(LocB),
+                     UseTBAA ? MMOb->getAAInfo() : AAMDNodes()));
 }
 
 bool MachineInstr::mayAlias(BatchAAResults *AA, const MachineInstr &Other,

@@ -375,9 +375,12 @@ bool GISelAddressing::instMayAlias(const MachineInstr &MI,
     LocationSize Loc1 =
         Size1.isScalable() ? Size1 : LocationSize::precise(Overlap1);
 
-    if (AA->isNoAlias(
-            MemoryLocation(MUC0.MMO->getValue(), Loc0, MUC0.MMO->getAAInfo()),
-            MemoryLocation(MUC1.MMO->getValue(), Loc1, MUC1.MMO->getAAInfo())))
+    if (AA->isNoAlias(MemoryLocation(MUC0.MMO->getValue(),
+                                     MUC0.MMO->getAALocationSize(Loc0),
+                                     MUC0.MMO->getAAInfo()),
+                      MemoryLocation(MUC1.MMO->getValue(),
+                                     MUC1.MMO->getAALocationSize(Loc1),
+                                     MUC1.MMO->getAAInfo())))
       return false;
   }
 

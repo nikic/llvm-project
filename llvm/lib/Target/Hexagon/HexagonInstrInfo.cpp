@@ -2173,8 +2173,14 @@ bool HexagonInstrInfo::areMemAccessesDependent(AAResults *AA,
   int64_t Overlapb = MMOb->getSize().getValue() + MMOb->getOffset() - MinOffset;
 
   AliasResult AAResult =
-      AA->alias(MemoryLocation(MMOa->getValue(), Overlapa, MMOa->getAAInfo()),
-                MemoryLocation(MMOb->getValue(), Overlapb, MMOb->getAAInfo()));
+      AA->alias(MemoryLocation(MMOa->getValue(),
+                               MMOa->getAALocationSize(
+                                   LocationSize::precise(Overlapa)),
+                               MMOa->getAAInfo()),
+                MemoryLocation(MMOb->getValue(),
+                               MMOb->getAALocationSize(
+                                   LocationSize::precise(Overlapb)),
+                               MMOb->getAAInfo()));
 
   return (AAResult != AliasResult::NoAlias);
 }
