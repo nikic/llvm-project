@@ -127,23 +127,13 @@ Align GEPOperator::getMaxPreservedAlignment(const DataLayout &DL) const {
   return Result;
 }
 
-bool GEPOperator::accumulateConstantOffset(
-    const DataLayout &DL, APInt &Offset,
-    function_ref<bool(Value &, APInt &)> ExternalAnalysis) const {
-  assert(Offset.getBitWidth() ==
-             DL.getIndexSizeInBits(getPointerAddressSpace()) &&
-         "The offset bit width does not match DL specification.");
-  SmallVector<const Value *> Index(llvm::drop_begin(operand_values()));
-  return GEPOperator::accumulateConstantOffset(getSourceElementType(), Index,
-                                               DL, Offset, ExternalAnalysis);
-}
-
-bool GEPOperator::accumulateConstantOffset(
-    Type *SourceType, ArrayRef<const Value *> Index, const DataLayout &DL,
-    APInt &Offset, function_ref<bool(Value &, APInt &)> ExternalAnalysis) {
+template <typename Iterator>
+bool accumulateConstantOffsetImpl(
+    Type *SourceType, Iterator Index, const DataLayout &DL, APInt &Offset,
+    function_ref<bool(Value &, APInt &)> ExternalAnalysis) {
   // Fast path for canonical getelementptr i8 form.
   if (SourceType->isIntegerTy(8) && !Index.empty() && !ExternalAnalysis) {
-    auto *CI = dyn_cast<ConstantInt>(Index.front());
+    auto *CI = dyn_cast<ConstantInt>(*Index.begin());
     if (CI && CI->getType()->isIntegerTy()) {
       Offset += CI->getValue().sextOrTrunc(Offset.getBitWidth());
       return true;
@@ -221,6 +211,23 @@ bool GEPOperator::accumulateConstantOffset(
       return false;
   }
   return true;
+}
+
+bool GEPOperator::accumulateConstantOffset(
+    const DataLayout &DL, APInt &Offset,
+    function_ref<bool(Value &, APInt &)> ExternalAnalysis) const {
+  assert(Offset.getBitWidth() ==
+             DL.getIndexSizeInBits(getPointerAddressSpace()) &&
+         "The offset bit width does not match DL specification.");
+  return accumulateConstantOffsetImpl(getSourceElementType(), indices(), DL,
+                                      Offset, ExternalAnalysis);
+}
+
+bool GEPOperator::accumulateConstantOffset(
+    Type *SourceType, ArrayRef<const Value *> Index, const DataLayout &DL,
+    APInt &Offset, function_ref<bool(Value &, APInt &)> ExternalAnalysis) {
+  return accumulateConstantOffsetImpl(SourceType, Index, DL, Offset,
+                                      ExternalAnalysis);
 }
 
 bool GEPOperator::collectOffset(
