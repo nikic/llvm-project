@@ -171,10 +171,63 @@ exit:
 define void @loop_contains_store_i8_iv(ptr dereferenceable(40) noalias %array, ptr dereferenceable(40) readonly %pred) {
 ; VF4IC2-LABEL: define void @loop_contains_store_i8_iv(
 ; VF4IC2-SAME: ptr noalias dereferenceable(40) [[ARRAY:%.*]], ptr readonly dereferenceable(40) [[PRED:%.*]]) {
-; VF4IC2-NEXT:  [[SCALAR_PH:.*]]:
+; VF4IC2-NEXT:  [[SCALAR_PH:.*:]]
 ; VF4IC2-NEXT:    br label %[[FOR_BODY:.*]]
 ; VF4IC2:       [[FOR_BODY]]:
-; VF4IC2-NEXT:    [[IV:%.*]] = phi i8 [ 0, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[FOR_INC:.*]] ]
+; VF4IC2-NEXT:    br label %[[VECTOR_BODY:.*]]
+; VF4IC2:       [[VECTOR_BODY]]:
+; VF4IC2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[FOR_BODY]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
+; VF4IC2-NEXT:    [[VEC_IND:%.*]] = phi <4 x i8> [ <i8 0, i8 1, i8 2, i8 3>, %[[FOR_BODY]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY_INTERIM]] ]
+; VF4IC2-NEXT:    [[STEP_ADD:%.*]] = add nuw nsw <4 x i8> [[VEC_IND]], splat (i8 4)
+; VF4IC2-NEXT:    [[TMP29:%.*]] = trunc i32 [[INDEX]] to i8
+; VF4IC2-NEXT:    [[TMP30:%.*]] = zext i8 [[TMP29]] to i64
+; VF4IC2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw i8, ptr [[PRED]], i64 [[TMP30]]
+; VF4IC2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP2]], i64 4
+; VF4IC2-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i8>, ptr [[TMP2]], align 1
+; VF4IC2-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x i8>, ptr [[TMP3]], align 1
+; VF4IC2-NEXT:    [[TMP4:%.*]] = icmp sgt <4 x i8> [[WIDE_LOAD]], splat (i8 50)
+; VF4IC2-NEXT:    [[TMP5:%.*]] = icmp sgt <4 x i8> [[WIDE_LOAD1]], splat (i8 50)
+; VF4IC2-NEXT:    [[TMP6:%.*]] = freeze <4 x i1> [[TMP4]]
+; VF4IC2-NEXT:    [[TMP7:%.*]] = freeze <4 x i1> [[TMP5]]
+; VF4IC2-NEXT:    [[TMP8:%.*]] = call <4 x i1> @llvm.mask.beforefirst.v4i1(<4 x i1> [[TMP6]])
+; VF4IC2-NEXT:    [[TMP9:%.*]] = xor <4 x i1> [[TMP8]], splat (i1 true)
+; VF4IC2-NEXT:    [[TMP10:%.*]] = call i1 @llvm.vector.reduce.or.v4i1(<4 x i1> [[TMP9]])
+; VF4IC2-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <4 x i1> poison, i1 [[TMP10]], i64 0
+; VF4IC2-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <4 x i1> [[BROADCAST_SPLATINSERT]], <4 x i1> poison, <4 x i32> zeroinitializer
+; VF4IC2-NEXT:    [[TMP11:%.*]] = or <4 x i1> [[TMP7]], [[BROADCAST_SPLAT]]
+; VF4IC2-NEXT:    [[TMP12:%.*]] = call <4 x i1> @llvm.mask.beforefirst.v4i1(<4 x i1> [[TMP11]])
+; VF4IC2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[ARRAY]], i64 [[TMP30]]
+; VF4IC2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP13]], i64 4
+; VF4IC2-NEXT:    call void @llvm.masked.store.v4i8.p0(<4 x i8> zeroinitializer, ptr align 1 [[TMP13]], <4 x i1> [[TMP8]])
+; VF4IC2-NEXT:    call void @llvm.masked.store.v4i8.p0(<4 x i8> zeroinitializer, ptr align 1 [[TMP14]], <4 x i1> [[TMP12]])
+; VF4IC2-NEXT:    [[TMP15:%.*]] = or <4 x i1> [[TMP6]], [[TMP7]]
+; VF4IC2-NEXT:    [[TMP16:%.*]] = call i1 @llvm.vector.reduce.or.v4i1(<4 x i1> [[TMP15]])
+; VF4IC2-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
+; VF4IC2-NEXT:    [[TMP17:%.*]] = icmp eq i32 [[INDEX_NEXT]], 16
+; VF4IC2-NEXT:    [[VEC_IND_NEXT]] = add nuw nsw <4 x i8> [[STEP_ADD]], splat (i8 4)
+; VF4IC2-NEXT:    br i1 [[TMP16]], label %[[VECTOR_EARLY_EXIT:.*]], label %[[VECTOR_BODY_INTERIM]]
+; VF4IC2:       [[VECTOR_BODY_INTERIM]]:
+; VF4IC2-NEXT:    br i1 [[TMP17]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP4:![0-9]+]]
+; VF4IC2:       [[MIDDLE_BLOCK]]:
+; VF4IC2-NEXT:    br label %[[SCALAR_PH1:.*]]
+; VF4IC2:       [[VECTOR_EARLY_EXIT]]:
+; VF4IC2-NEXT:    [[TMP18:%.*]] = call i64 @llvm.experimental.cttz.elts.i64.v4i1(<4 x i1> [[TMP7]], i1 false)
+; VF4IC2-NEXT:    [[TMP19:%.*]] = add i64 4, [[TMP18]]
+; VF4IC2-NEXT:    [[TMP20:%.*]] = call i64 @llvm.experimental.cttz.elts.i64.v4i1(<4 x i1> [[TMP6]], i1 false)
+; VF4IC2-NEXT:    [[TMP21:%.*]] = add i64 0, [[TMP20]]
+; VF4IC2-NEXT:    [[TMP22:%.*]] = icmp ne i64 [[TMP20]], 4
+; VF4IC2-NEXT:    [[TMP23:%.*]] = select i1 [[TMP22]], i64 [[TMP21]], i64 [[TMP19]]
+; VF4IC2-NEXT:    [[TMP24:%.*]] = trunc i64 [[TMP23]] to i8
+; VF4IC2-NEXT:    [[TMP25:%.*]] = extractelement <4 x i8> [[VEC_IND]], i64 0
+; VF4IC2-NEXT:    [[TMP26:%.*]] = extractelement <4 x i8> [[STEP_ADD]], i64 -4
+; VF4IC2-NEXT:    [[TMP27:%.*]] = select i1 false, i8 [[TMP26]], i8 [[TMP25]]
+; VF4IC2-NEXT:    [[TMP28:%.*]] = add i8 [[TMP27]], [[TMP24]]
+; VF4IC2-NEXT:    br label %[[SCALAR_PH1]]
+; VF4IC2:       [[SCALAR_PH1]]:
+; VF4IC2-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i8 [ 16, %[[MIDDLE_BLOCK]] ], [ [[TMP28]], %[[VECTOR_EARLY_EXIT]] ]
+; VF4IC2-NEXT:    br label %[[FOR_BODY1:.*]]
+; VF4IC2:       [[FOR_BODY1]]:
+; VF4IC2-NEXT:    [[IV:%.*]] = phi i8 [ [[BC_RESUME_VAL]], %[[SCALAR_PH1]] ], [ [[IV_NEXT:%.*]], %[[FOR_INC:.*]] ]
 ; VF4IC2-NEXT:    [[TMP0:%.*]] = zext nneg i8 [[IV]] to i64
 ; VF4IC2-NEXT:    [[ST_ADDR:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAY]], i64 [[TMP0]]
 ; VF4IC2-NEXT:    store i8 0, ptr [[ST_ADDR]], align 1
@@ -186,28 +239,83 @@ define void @loop_contains_store_i8_iv(ptr dereferenceable(40) noalias %array, p
 ; VF4IC2:       [[FOR_INC]]:
 ; VF4IC2-NEXT:    [[IV_NEXT]] = add nuw nsw i8 [[IV]], 1
 ; VF4IC2-NEXT:    [[COUNTED_COND:%.*]] = icmp eq i8 [[IV_NEXT]], 20
-; VF4IC2-NEXT:    br i1 [[COUNTED_COND]], label %[[EXIT]], label %[[FOR_BODY]]
+; VF4IC2-NEXT:    br i1 [[COUNTED_COND]], label %[[EXIT]], label %[[FOR_BODY1]], !llvm.loop [[LOOP5:![0-9]+]]
 ; VF4IC2:       [[EXIT]]:
 ; VF4IC2-NEXT:    ret void
 ;
 ; VF1IC2-LABEL: define void @loop_contains_store_i8_iv(
 ; VF1IC2-SAME: ptr noalias dereferenceable(40) [[ARRAY:%.*]], ptr readonly dereferenceable(40) [[PRED:%.*]]) {
-; VF1IC2-NEXT:  [[SCALAR_PH:.*]]:
+; VF1IC2-NEXT:  [[SCALAR_PH:.*:]]
 ; VF1IC2-NEXT:    br label %[[FOR_BODY:.*]]
 ; VF1IC2:       [[FOR_BODY]]:
-; VF1IC2-NEXT:    [[IV:%.*]] = phi i8 [ 0, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[FOR_INC:.*]] ]
+; VF1IC2-NEXT:    br label %[[VECTOR_BODY:.*]]
+; VF1IC2:       [[VECTOR_BODY]]:
+; VF1IC2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[FOR_BODY]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE_INTERIM:.*]] ]
+; VF1IC2-NEXT:    [[TMP3:%.*]] = trunc i32 [[INDEX]] to i8
+; VF1IC2-NEXT:    [[IV:%.*]] = add i8 [[TMP3]], 0
+; VF1IC2-NEXT:    [[TMP2:%.*]] = add i8 [[TMP3]], 1
 ; VF1IC2-NEXT:    [[TMP0:%.*]] = zext nneg i8 [[IV]] to i64
+; VF1IC2-NEXT:    [[TMP4:%.*]] = zext nneg i8 [[TMP2]] to i64
+; VF1IC2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw i8, ptr [[PRED]], i64 [[TMP0]]
+; VF1IC2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds nuw i8, ptr [[PRED]], i64 [[TMP4]]
+; VF1IC2-NEXT:    [[TMP7:%.*]] = load i8, ptr [[TMP5]], align 1
+; VF1IC2-NEXT:    [[TMP8:%.*]] = load i8, ptr [[TMP6]], align 1
+; VF1IC2-NEXT:    [[TMP9:%.*]] = icmp sgt i8 [[TMP7]], 50
+; VF1IC2-NEXT:    [[TMP10:%.*]] = icmp sgt i8 [[TMP8]], 50
+; VF1IC2-NEXT:    [[TMP11:%.*]] = freeze i1 [[TMP9]]
+; VF1IC2-NEXT:    [[TMP12:%.*]] = freeze i1 [[TMP10]]
+; VF1IC2-NEXT:    [[TMP13:%.*]] = icmp eq i1 [[TMP12]], false
+; VF1IC2-NEXT:    [[TMP14:%.*]] = zext i1 [[TMP13]] to i64
+; VF1IC2-NEXT:    [[TMP15:%.*]] = add i64 1, [[TMP14]]
+; VF1IC2-NEXT:    [[TMP16:%.*]] = icmp eq i1 [[TMP11]], false
+; VF1IC2-NEXT:    [[TMP17:%.*]] = zext i1 [[TMP16]] to i64
+; VF1IC2-NEXT:    [[TMP18:%.*]] = add i64 0, [[TMP17]]
+; VF1IC2-NEXT:    [[TMP19:%.*]] = icmp ne i64 [[TMP17]], 1
+; VF1IC2-NEXT:    [[TMP20:%.*]] = select i1 [[TMP19]], i64 [[TMP18]], i64 [[TMP15]]
+; VF1IC2-NEXT:    [[TMP21:%.*]] = trunc i64 [[TMP20]] to i32
+; VF1IC2-NEXT:    [[TMP22:%.*]] = icmp ult i32 0, [[TMP21]]
+; VF1IC2-NEXT:    [[TMP23:%.*]] = icmp ult i32 1, [[TMP21]]
+; VF1IC2-NEXT:    br i1 [[TMP22]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
+; VF1IC2:       [[PRED_STORE_IF]]:
 ; VF1IC2-NEXT:    [[ST_ADDR:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAY]], i64 [[TMP0]]
 ; VF1IC2-NEXT:    store i8 0, ptr [[ST_ADDR]], align 1
-; VF1IC2-NEXT:    [[TMP1:%.*]] = zext nneg i8 [[IV]] to i64
+; VF1IC2-NEXT:    br label %[[PRED_STORE_CONTINUE]]
+; VF1IC2:       [[PRED_STORE_CONTINUE]]:
+; VF1IC2-NEXT:    br i1 [[TMP23]], label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2:.*]]
+; VF1IC2:       [[PRED_STORE_IF1]]:
+; VF1IC2-NEXT:    [[TMP25:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAY]], i64 [[TMP4]]
+; VF1IC2-NEXT:    store i8 0, ptr [[TMP25]], align 1
+; VF1IC2-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
+; VF1IC2:       [[PRED_STORE_CONTINUE2]]:
+; VF1IC2-NEXT:    [[TMP26:%.*]] = or i1 [[TMP11]], [[TMP12]]
+; VF1IC2-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
+; VF1IC2-NEXT:    [[TMP27:%.*]] = icmp eq i32 [[INDEX_NEXT]], 20
+; VF1IC2-NEXT:    br i1 [[TMP26]], label %[[VECTOR_EARLY_EXIT:.*]], label %[[PRED_STORE_CONTINUE_INTERIM]]
+; VF1IC2:       [[PRED_STORE_CONTINUE_INTERIM]]:
+; VF1IC2-NEXT:    br i1 [[TMP27]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP4:![0-9]+]]
+; VF1IC2:       [[MIDDLE_BLOCK]]:
+; VF1IC2-NEXT:    br label %[[EXIT:.*]]
+; VF1IC2:       [[VECTOR_EARLY_EXIT]]:
+; VF1IC2-NEXT:    [[TMP28:%.*]] = trunc i64 [[TMP20]] to i8
+; VF1IC2-NEXT:    [[TMP29:%.*]] = select i1 false, i8 [[TMP2]], i8 [[IV]]
+; VF1IC2-NEXT:    [[TMP30:%.*]] = add i8 [[TMP29]], [[TMP28]]
+; VF1IC2-NEXT:    br label %[[SCALAR_PH1:.*]]
+; VF1IC2:       [[SCALAR_PH1]]:
+; VF1IC2-NEXT:    br label %[[FOR_BODY1:.*]]
+; VF1IC2:       [[FOR_BODY1]]:
+; VF1IC2-NEXT:    [[IV1:%.*]] = phi i8 [ [[TMP30]], %[[SCALAR_PH1]] ], [ [[IV_NEXT:%.*]], %[[FOR_INC:.*]] ]
+; VF1IC2-NEXT:    [[TMP31:%.*]] = zext nneg i8 [[IV1]] to i64
+; VF1IC2-NEXT:    [[ST_ADDR1:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAY]], i64 [[TMP31]]
+; VF1IC2-NEXT:    store i8 0, ptr [[ST_ADDR1]], align 1
+; VF1IC2-NEXT:    [[TMP1:%.*]] = zext nneg i8 [[IV1]] to i64
 ; VF1IC2-NEXT:    [[EE_ADDR:%.*]] = getelementptr inbounds nuw i8, ptr [[PRED]], i64 [[TMP1]]
 ; VF1IC2-NEXT:    [[EE_VAL:%.*]] = load i8, ptr [[EE_ADDR]], align 1
 ; VF1IC2-NEXT:    [[EE_COND:%.*]] = icmp sgt i8 [[EE_VAL]], 50
-; VF1IC2-NEXT:    br i1 [[EE_COND]], label %[[EXIT:.*]], label %[[FOR_INC]]
+; VF1IC2-NEXT:    br i1 [[EE_COND]], label %[[EXIT]], label %[[FOR_INC]]
 ; VF1IC2:       [[FOR_INC]]:
-; VF1IC2-NEXT:    [[IV_NEXT]] = add nuw nsw i8 [[IV]], 1
+; VF1IC2-NEXT:    [[IV_NEXT]] = add nuw nsw i8 [[IV1]], 1
 ; VF1IC2-NEXT:    [[COUNTED_COND:%.*]] = icmp eq i8 [[IV_NEXT]], 20
-; VF1IC2-NEXT:    br i1 [[COUNTED_COND]], label %[[EXIT]], label %[[FOR_BODY]]
+; VF1IC2-NEXT:    br i1 [[COUNTED_COND]], label %[[EXIT]], label %[[FOR_BODY1]], !llvm.loop [[LOOP5:![0-9]+]]
 ; VF1IC2:       [[EXIT]]:
 ; VF1IC2-NEXT:    ret void
 ;

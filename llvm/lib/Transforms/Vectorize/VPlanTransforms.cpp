@@ -3345,11 +3345,17 @@ getRecipesForUncountableExit(SmallVectorImpl<VPInstruction *> &Recipes,
       if (GepR->getNumOperands() != 2)
         return nullptr;
       // Matching a GEP with a loop-invariant base ptr.
+      VPValue *Idx;
       if (!match(GepR, m_VPInstruction<Instruction::GetElementPtr>(
-                           m_LiveIn(), m_VPValue())))
+                           m_LiveIn(), m_VPValue(Idx))))
         return nullptr;
       Recipes.push_back(cast<VPInstruction>(V->getDefiningRecipe()));
       Recipes.push_back(cast<VPInstruction>(GepR));
+      // The index may be a cast of the IV to the pointer index type.
+      if (!Idx->isDefinedOutsideLoopRegions() &&
+          match(Idx, m_CombineOr(m_ZExtOrSExt(m_VPValue()),
+                                 m_Trunc(m_VPValue()))))
+        Recipes.push_back(cast<VPInstruction>(Idx->getDefiningRecipe()));
     } else if (match(V, m_Freeze(m_VPValue(Op1)))) {
       Worklist.push_back(Op1);
       Recipes.push_back(cast<VPInstruction>(V->getDefiningRecipe()));
@@ -3496,12 +3502,20 @@ static bool handleUncountableExitsWithSideEffects(
 
   // Check for a single GEP for the condition load to see if we can link it to
   // a widen IV recipe with a step of 1; we're only interested in contiguous
-  // accesses for the condition load right now.
+  // accesses for the condition load right now. The index may be an extension
+  // or truncation of the IV, as GEPs index with the pointer index type. The
+  // condition is still computed per lane, and dereferenceability of the
+  // accessed addresses has been checked above.
   VPValue *Idx;
   VPWidenInductionRecipe *IV = nullptr;
   if (match(Ptr, m_VPInstruction<Instruction::GetElementPtr>(m_LiveIn(),
-                                                             m_VPValue(Idx))))
+                                                             m_VPValue(Idx)))) {
+    VPValue *CastSrc;
+    if (match(Idx, m_CombineOr(m_ZExtOrSExt(m_VPValue(CastSrc)),
+                               m_Trunc(m_VPValue(CastSrc)))))
+      Idx = CastSrc;
     IV = dyn_cast<VPWidenInductionRecipe>(Idx);
+  }
   if (!IV || !match(IV->getStartValue(), m_SpecificInt(0)) ||
       !match(IV->getStepValue(), m_SpecificInt(1))) {
     reportVectorizationFailure("Early exit loop with side effects contains "
