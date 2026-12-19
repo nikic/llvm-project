@@ -649,20 +649,17 @@ define i32 @phi_trans3(ptr %p, i32 %x, i32 %y, i32 %z) {
 ; CHECK-NEXT:    store i32 97, ptr [[P2]], align 4
 ; CHECK-NEXT:    br label %[[BLOCK4]]
 ; CHECK:       [[BLOCK4]]:
-; CHECK-NEXT:    [[A:%.*]] = phi i32 [ -1, %[[BLOCK2]] ], [ 42, %[[BLOCK3]] ]
+; CHECK-NEXT:    [[D:%.*]] = phi i32 [ 87, %[[BLOCK2]] ], [ 97, %[[BLOCK3]] ]
 ; CHECK-NEXT:    br i1 [[CMPXY]], label %[[BLOCK5:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[BLOCK5]]:
-; CHECK-NEXT:    [[B:%.*]] = add i32 [[A]], 1
 ; CHECK-NEXT:    br i1 true, label %[[BLOCK6:.*]], label %[[BLOCK5_EXIT_CRIT_EDGE:.*]]
 ; CHECK:       [[BLOCK5_EXIT_CRIT_EDGE]]:
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[BLOCK6]]:
-; CHECK-NEXT:    [[C:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[B]]
 ; CHECK-NEXT:    br i1 true, label %[[BLOCK7:.*]], label %[[BLOCK6_EXIT_CRIT_EDGE:.*]]
 ; CHECK:       [[BLOCK6_EXIT_CRIT_EDGE]]:
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[BLOCK7]]:
-; CHECK-NEXT:    [[D:%.*]] = load i32, ptr [[C]], align 4
 ; CHECK-NEXT:    ret i32 [[D]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret i32 -1

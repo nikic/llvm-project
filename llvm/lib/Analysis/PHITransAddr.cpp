@@ -125,6 +125,64 @@ static void RemoveInstInputs(Value *V,
     RemoveInstInputs(OpInst, InstInputs);
 }
 
+/// Byte offset of a GEP with a single constant index, plus whether the index
+/// times the type size overflows in the signed and unsigned sense. Only GEPs
+/// whose index already has the pointer index width are handled, so no implicit
+/// extension or truncation is involved.
+namespace {
+struct ConstGEPOffset {
+  APInt Offset;
+  bool SignedOverflow = false;
+  bool UnsignedOverflow = false;
+};
+} // namespace
+
+static std::optional<ConstGEPOffset>
+getSingleConstIndexOffset(Type *SrcTy, Value *Ptr, ArrayRef<Value *> Indices,
+                          const DataLayout &DL) {
+  if (Indices.size() != 1)
+    return std::nullopt;
+  auto *CI = dyn_cast<ConstantInt>(Indices[0]);
+  if (!CI || !Ptr->getType()->isPointerTy())
+    return std::nullopt;
+  unsigned IdxWidth = DL.getIndexTypeSizeInBits(Ptr->getType());
+  if (CI->getBitWidth() != IdxWidth || !SrcTy->isSized())
+    return std::nullopt;
+  TypeSize Size = DL.getTypeAllocSize(SrcTy);
+  if (Size.isScalable() || !isUIntN(IdxWidth - 1, Size.getFixedValue()))
+    return std::nullopt;
+  APInt SizeAP(IdxWidth, Size.getFixedValue());
+  ConstGEPOffset Res;
+  Res.Offset = CI->getValue().smul_ov(SizeAP, Res.SignedOverflow);
+  (void)CI->getValue().umul_ov(SizeAP, Res.UnsignedOverflow);
+  return Res;
+}
+
+/// Check whether GEPI, which must not have flags that GEP lacks, computes the
+/// same address as the single constant index GEP with offset TargetOff (based
+/// on the same pointer), and is not poison whenever that GEP is not.
+static bool matchesConstOffsetGEP(GetElementPtrInst *GEPI,
+                                  const ConstGEPOffset &TargetOff,
+                                  const DataLayout &DL) {
+  SmallVector<Value *, 1> Indices(GEPI->indices());
+  std::optional<ConstGEPOffset> Off = getSingleConstIndexOffset(
+      GEPI->getSourceElementType(), GEPI->getPointerOperand(), Indices, DL);
+  if (!Off || Off->Offset != TargetOff.Offset)
+    return false;
+  // Equal offsets modulo the index width give the same address. If GEPI has
+  // nusw (nuw), so does the target GEP, and if that one is not poison, its
+  // offset does not overflow and is the exact signed (unsigned) value of the
+  // offset. Then GEPI adds the same exact offset to the same base, so it is
+  // not poison either, provided its own multiplication does not overflow.
+  // inbounds only depends on the base and the resulting address.
+  GEPNoWrapFlags NW = GEPI->getNoWrapFlags();
+  if (NW.hasNoUnsignedSignedWrap() && Off->SignedOverflow)
+    return false;
+  if (NW.hasNoUnsignedWrap() && Off->UnsignedOverflow)
+    return false;
+  return true;
+}
+
 Value *PHITransAddr::translateSubExpr(Value *V, BasicBlock *CurBB,
                                       BasicBlock *PredBB,
                                       const DominatorTree *DT, Value *Cond,
@@ -245,16 +303,26 @@ Value *PHITransAddr::translateSubExpr(Value *V, BasicBlock *CurBB,
     if (isa<ConstantData>(APHIOp))
       return nullptr;
 
+    // An existing GEP with a different source element type or index may
+    // still compute the same constant offset, e.g. 'gep [4 x i8], p, 1' and
+    // 'gep i8, p, 4'.
+    std::optional<ConstGEPOffset> TargetOff =
+        getSingleConstIndexOffset(GEP->getSourceElementType(), APHIOp,
+                                  ArrayRef<Value *>(GEPOps).slice(1), DL);
+
     for (User *U : APHIOp->users()) {
       if (GetElementPtrInst *GEPI = dyn_cast<GetElementPtrInst>(U)) {
         bool FlagsAreSubset = (GEPI->getNoWrapFlags() &
                                GEP->getNoWrapFlags()) == GEPI->getNoWrapFlags();
-        if (GEPI->getType() == GEP->getType() &&
-            GEPI->getSourceElementType() == GEP->getSourceElementType() &&
-            GEPI->getNumOperands() == GEPOps.size() && FlagsAreSubset &&
+        if (GEPI->getType() == GEP->getType() && FlagsAreSubset &&
             GEPI->getParent()->getParent() == CurBB->getParent() &&
             (!DT || DT->dominates(GEPI->getParent(), PredBB))) {
-          if (std::equal(GEPOps.begin(), GEPOps.end(), GEPI->op_begin()))
+          if (GEPI->getSourceElementType() == GEP->getSourceElementType() &&
+              GEPI->getNumOperands() == GEPOps.size() &&
+              std::equal(GEPOps.begin(), GEPOps.end(), GEPI->op_begin()))
+            return GEPI;
+          if (TargetOff && GEPI->getPointerOperand() == APHIOp &&
+              matchesConstOffsetGEP(GEPI, *TargetOff, DL))
             return GEPI;
         }
       }
