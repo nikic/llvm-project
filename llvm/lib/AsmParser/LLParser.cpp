@@ -32,6 +32,7 @@
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/FunctionLocalMetadata.h"
+#include "llvm/IR/GetElementPtrTypeIterator.h"
 #include "llvm/IR/GlobalIFunc.h"
 #include "llvm/IR/GlobalObject.h"
 #include "llvm/IR/IRBuilder.h"
@@ -71,6 +72,17 @@ static cl::opt<bool> AllowIncompleteIR(
 static cl::opt<bool> CanonicalizeGEPs(
     "irparser-canonicalize-geps", cl::init(false), cl::Hidden,
     cl::desc("Canonicalize getelementptr to ptradd during IR parsing"));
+
+/// GEPs that index into a vector with non-byte-addressable elements are
+/// invalid. Leave them alone, so that the verifier can diagnose them.
+static bool isGEPCanonicalizable(const DataLayout &DL, Type *Ty,
+                                 ArrayRef<Value *> Indices) {
+  for (auto GTI = gep_type_begin(Ty, Indices), GTE = gep_type_end(Ty, Indices);
+       GTI != GTE; ++GTI)
+    if (GTI.isVector() && !DL.typeSizeEqualsStoreSize(GTI.getIndexedType()))
+      return false;
+  return true;
+}
 
 static std::string getTypeString(Type *T) {
   std::string Result;
@@ -4955,7 +4967,9 @@ bool LLParser::parseValID(ValID &ID, PerFunctionState *PFS, Type *ExpectedTy) {
       if (!GetElementPtrInst::getIndexedType(Ty, Indices))
         return error(ID.Loc, "invalid getelementptr indices");
 
-      if (CanonicalizeGEPs) {
+      if (CanonicalizeGEPs &&
+          isGEPCanonicalizable(M->getDataLayout(), Ty,
+                               SmallVector<Value *>(Indices))) {
         ID.ConstantVal = ConstantExpr::getGetElementPtr(
             M->getDataLayout(), Ty, Elts[0], Indices, NW, InRange);
         if (!ID.ConstantVal)
@@ -7562,9 +7576,13 @@ bool LLParser::parseFunctionHeader(Function *&Fn, bool IsDefine,
                          getTypeString(FwdFn->getType()) + "'");
       ForwardRefVals.erase(FRVI);
     } else if ((Fn = M->getFunction(FunctionName))) {
-      // Reject redefinitions.
-      return error(NameLoc,
-                   "invalid redefinition of function '" + FunctionName + "'");
+      // Reject redefinitions, unless this is the explicit declaration of an
+      // intrinsic that was already declared implicitly by GEP
+      // canonicalization, in which case the existing declaration is reused.
+      if (IsDefine || !ImplicitIntrinsicDecls.erase(Fn) ||
+          Fn->getFunctionType() != FT || Fn->getAddressSpace() != AddrSpace)
+        return error(NameLoc,
+                     "invalid redefinition of function '" + FunctionName + "'");
     } else if (M->getNamedValue(FunctionName)) {
       return error(NameLoc, "redefinition of function '@" + FunctionName + "'");
     }
@@ -7591,8 +7609,9 @@ bool LLParser::parseFunctionHeader(Function *&Fn, bool IsDefine,
     }
   }
 
-  Fn = Function::Create(FT, GlobalValue::ExternalLinkage, AddrSpace,
-                        FunctionName, M);
+  if (!Fn)
+    Fn = Function::Create(FT, GlobalValue::ExternalLinkage, AddrSpace,
+                          FunctionName, M);
 
   assert(Fn->getAddressSpace() == AddrSpace && "Created function in wrong AS");
 
@@ -9779,11 +9798,17 @@ int LLParser::parseGetElementPtr(Instruction *&Inst, BasicBlock *BB,
   if (!GetElementPtrInst::getIndexedType(Ty, Indices))
     return error(Loc, "invalid getelementptr indices");
 
-  if (CanonicalizeGEPs) {
+  if (CanonicalizeGEPs &&
+      isGEPCanonicalizable(M->getDataLayout(), Ty, Indices)) {
+    // Canonicalizing GEPs over scalable types may declare llvm.vscale. Such
+    // declarations are appended to the function list.
+    size_t NumFns = M->size();
     IRBuilder<NoFolder> Builder(BB->end());
     Inst = cast<Instruction>(Builder.CreateGEP(Ty, Ptr, Indices, "", NW));
     // Caller expects a non-inserted instruction.
     Inst->removeFromParent();
+    for (Function &F : make_range(std::next(M->begin(), NumFns), M->end()))
+      ImplicitIntrinsicDecls.insert(&F);
   } else {
     GetElementPtrInst *GEP = GetElementPtrInst::Create(Ty, Ptr, Indices);
     Inst = GEP;

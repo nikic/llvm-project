@@ -137,6 +137,11 @@ namespace llvm {
     // Global Value reference information.
     std::map<std::string, std::pair<GlobalValue*, LocTy> > ForwardRefVals;
     std::map<unsigned, std::pair<GlobalValue*, LocTy> > ForwardRefValIDs;
+
+    /// Intrinsic declarations that were created implicitly by GEP
+    /// canonicalization (e.g. llvm.vscale), rather than parsed from the input.
+    /// A later explicit declaration of the same intrinsic reuses them.
+    SmallPtrSet<Function *, 2> ImplicitIntrinsicDecls;
     NumberedValues<GlobalValue *> NumberedVals;
 
     // Comdat forward reference information.

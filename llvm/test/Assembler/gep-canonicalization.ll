@@ -41,3 +41,42 @@ define ptr @test_not_const_expr(ptr %p) {
   %gep = getelementptr i8, ptr @g1, i32 1
   ret ptr %gep
 }
+
+define ptr @test_no_indices(ptr %p) {
+; CHECK-LABEL: define ptr @test_no_indices(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[P]], i64 0
+; CHECK-NEXT:    ret ptr [[GEP]]
+;
+  %gep = getelementptr i8, ptr %p
+  ret ptr %gep
+}
+
+define <2 x ptr> @test_no_indices_vec(<2 x ptr> %p) {
+; CHECK-LABEL: define <2 x ptr> @test_no_indices_vec(
+; CHECK-SAME: <2 x ptr> [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, <2 x ptr> [[P]], <2 x i64> zeroinitializer
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, <2 x ptr> %p
+  ret <2 x ptr> %gep
+}
+
+; The llvm.vscale declaration created by the canonicalization is reused
+; by the explicit declaration below.
+define ptr @test_scalable(ptr %p, i64 %idx) {
+; CHECK-LABEL: define ptr @test_scalable(
+; CHECK-SAME: ptr [[P:%.*]], i64 [[IDX:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], [[IDX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP2]]
+; CHECK-NEXT:    ret ptr [[GEP]]
+;
+  %gep = getelementptr <vscale x 4 x i32>, ptr %p, i64 %idx
+  ret ptr %gep
+}
+
+declare i64 @llvm.vscale.i64()
+;.
+; CHECK: attributes #[[ATTR0:[0-9]+]] = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+;.
