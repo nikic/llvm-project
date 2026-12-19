@@ -94,8 +94,8 @@ define void @arm_q15_to_q31(ptr nocapture noundef readonly %pSrc, ptr nocapture 
 ; CHECK-NEXT:    str r5, [r1, #52]
 ; CHECK-NEXT:    lsls r4, r4, #16
 ; CHECK-NEXT:    str r4, [r1, #48]
-; CHECK-NEXT:    adds r1, #64
 ; CHECK-NEXT:    adds r0, #32
+; CHECK-NEXT:    adds r1, #64
 ; CHECK-NEXT:    subs r3, r3, #4
 ; CHECK-NEXT:    bne .LBB0_5
 ; CHECK-NEXT:  .LBB0_6: @ %while.end

@@ -163,7 +163,7 @@ define void @pointer_induction_used_as_vector(ptr noalias %start.1, ptr noalias 
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], [[LOOP_BODY]] ]
 ; CHECK-NEXT:    [[PTR_IV_1:%.*]] = phi ptr [ [[BC_RESUME_VAL1]], [[SCALAR_PH]] ], [ [[PTR_IV_1_NEXT:%.*]], [[LOOP_BODY]] ]
 ; CHECK-NEXT:    [[PTR_IV_2:%.*]] = phi ptr [ [[BC_RESUME_VAL2]], [[SCALAR_PH]] ], [ [[PTR_IV_2_NEXT:%.*]], [[LOOP_BODY]] ]
-; CHECK-NEXT:    [[PTR_IV_1_NEXT]] = getelementptr inbounds ptr, ptr [[PTR_IV_1]], i64 1
+; CHECK-NEXT:    [[PTR_IV_1_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV_1]], i64 8
 ; CHECK-NEXT:    [[PTR_IV_2_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV_2]], i64 1
 ; CHECK-NEXT:    store ptr [[PTR_IV_2_NEXT]], ptr [[PTR_IV_1]], align 8
 ; CHECK-NEXT:    [[LV:%.*]] = load i8, ptr [[PTR_IV_2]], align 1
@@ -206,8 +206,10 @@ define void @non_constant_vector_expansion(i32 %0, ptr %call) {
 ; DEFAULT:       for.cond:
 ; DEFAULT-NEXT:    [[TMP1:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[INC:%.*]], [[FOR_COND]] ]
 ; DEFAULT-NEXT:    [[P_0:%.*]] = phi ptr [ null, [[ENTRY]] ], [ [[ADD_PTR:%.*]], [[FOR_COND]] ]
-; DEFAULT-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i32 [[MUL]]
-; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr ptr, ptr [[CALL:%.*]], i32 [[TMP1]]
+; DEFAULT-NEXT:    [[TMP2:%.*]] = sext i32 [[MUL]] to i64
+; DEFAULT-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i64 [[TMP2]]
+; DEFAULT-NEXT:    [[TMP3:%.*]] = sext i32 [[TMP1]] to i64
+; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[CALL:%.*]], i64 [[TMP3]]
 ; DEFAULT-NEXT:    store ptr [[P_0]], ptr [[ARRAYIDX]], align 4
 ; DEFAULT-NEXT:    [[INC]] = add i32 [[TMP1]], 1
 ; DEFAULT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[TMP1]], 100
@@ -232,7 +234,8 @@ define void @non_constant_vector_expansion(i32 %0, ptr %call) {
 ; STRIDED-NEXT:    [[TMP4:%.*]] = mul <4 x i64> <i64 0, i64 1, i64 2, i64 3>, [[BROADCAST_SPLAT]]
 ; STRIDED-NEXT:    [[VECTOR_GEP:%.*]] = getelementptr i8, ptr [[POINTER_PHI]], <4 x i64> [[TMP4]]
 ; STRIDED-NEXT:    [[TMP5:%.*]] = trunc i64 [[INDEX]] to i32
-; STRIDED-NEXT:    [[TMP6:%.*]] = getelementptr ptr, ptr [[CALL:%.*]], i32 [[TMP5]]
+; STRIDED-NEXT:    [[TMP10:%.*]] = sext i32 [[TMP5]] to i64
+; STRIDED-NEXT:    [[TMP6:%.*]] = getelementptr [8 x i8], ptr [[CALL:%.*]], i64 [[TMP10]]
 ; STRIDED-NEXT:    store <4 x ptr> [[VECTOR_GEP]], ptr [[TMP6]], align 4
 ; STRIDED-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; STRIDED-NEXT:    [[TMP7:%.*]] = shl i64 [[TMP1]], 2
@@ -246,8 +249,10 @@ define void @non_constant_vector_expansion(i32 %0, ptr %call) {
 ; STRIDED:       for.cond:
 ; STRIDED-NEXT:    [[TMP9:%.*]] = phi i32 [ 100, [[SCALAR_PH]] ], [ [[INC:%.*]], [[FOR_COND]] ]
 ; STRIDED-NEXT:    [[P_0:%.*]] = phi ptr [ [[TMP3]], [[SCALAR_PH]] ], [ [[ADD_PTR:%.*]], [[FOR_COND]] ]
-; STRIDED-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i32 [[MUL]]
-; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr ptr, ptr [[CALL]], i32 [[TMP9]]
+; STRIDED-NEXT:    [[TMP11:%.*]] = sext i32 [[MUL]] to i64
+; STRIDED-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i64 [[TMP11]]
+; STRIDED-NEXT:    [[TMP12:%.*]] = sext i32 [[TMP9]] to i64
+; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[CALL]], i64 [[TMP12]]
 ; STRIDED-NEXT:    store ptr [[P_0]], ptr [[ARRAYIDX]], align 4
 ; STRIDED-NEXT:    [[INC]] = add i32 [[TMP9]], 1
 ; STRIDED-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[TMP9]], 100
@@ -300,9 +305,10 @@ define void @outside_lattice(ptr noalias %p, ptr noalias %q, i32 %n) {
 ; DEFAULT-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, [[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], [[VECTOR_BODY]] ]
 ; DEFAULT-NEXT:    [[VECTOR_GEP:%.*]] = getelementptr i8, ptr [[POINTER_PHI]], <4 x i64> <i64 0, i64 4, i64 8, i64 12>
 ; DEFAULT-NEXT:    [[TMP7:%.*]] = trunc i64 [[INDEX]] to i32
-; DEFAULT-NEXT:    [[TMP8:%.*]] = getelementptr inbounds ptr, ptr [[P]], i32 [[TMP7]]
+; DEFAULT-NEXT:    [[TMP11:%.*]] = sext i32 [[TMP7]] to i64
+; DEFAULT-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr [[P]], i64 [[TMP11]]
 ; DEFAULT-NEXT:    store <4 x ptr> [[VECTOR_GEP]], ptr [[TMP8]], align 8
-; DEFAULT-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i32, ptr [[Q:%.*]], i32 [[TMP7]]
+; DEFAULT-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q:%.*]], i64 [[TMP11]]
 ; DEFAULT-NEXT:    store <4 x i32> [[VEC_IND]], ptr [[TMP9]], align 4
 ; DEFAULT-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; DEFAULT-NEXT:    [[PTR_IND]] = getelementptr i8, ptr [[POINTER_PHI]], i64 16
@@ -319,12 +325,14 @@ define void @outside_lattice(ptr noalias %p, ptr noalias %q, i32 %n) {
 ; DEFAULT:       for.body:
 ; DEFAULT-NEXT:    [[IV_PTR:%.*]] = phi ptr [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ], [ [[IV_PTR_NEXT:%.*]], [[FOR_BODY]] ]
 ; DEFAULT-NEXT:    [[IV_INT:%.*]] = phi i32 [ [[BC_RESUME_VAL1]], [[SCALAR_PH]] ], [ [[IV_INT_NEXT:%.*]], [[FOR_BODY]] ]
-; DEFAULT-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds ptr, ptr [[P]], i32 [[IV_INT]]
+; DEFAULT-NEXT:    [[TMP13:%.*]] = sext i32 [[IV_INT]] to i64
+; DEFAULT-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[P]], i64 [[TMP13]]
 ; DEFAULT-NEXT:    store ptr [[IV_PTR]], ptr [[P_GEP]], align 8
-; DEFAULT-NEXT:    [[Q_GEP:%.*]] = getelementptr inbounds i32, ptr [[Q]], i32 [[IV_INT]]
+; DEFAULT-NEXT:    [[TMP14:%.*]] = sext i32 [[IV_INT]] to i64
+; DEFAULT-NEXT:    [[Q_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q]], i64 [[TMP14]]
 ; DEFAULT-NEXT:    store i32 [[IV_INT]], ptr [[Q_GEP]], align 4
 ; DEFAULT-NEXT:    [[IV_INT_NEXT]] = add i32 [[IV_INT]], 1
-; DEFAULT-NEXT:    [[IV_PTR_NEXT]] = getelementptr inbounds i32, ptr [[IV_PTR]], i32 1
+; DEFAULT-NEXT:    [[IV_PTR_NEXT]] = getelementptr inbounds i8, ptr [[IV_PTR]], i64 4
 ; DEFAULT-NEXT:    [[DONE:%.*]] = icmp ult i32 [[IV_INT_NEXT]], [[N]]
 ; DEFAULT-NEXT:    br i1 [[DONE]], label [[FOR_BODY]], label [[FOR_END]], !llvm.loop [[LOOP7:![0-9]+]]
 ; DEFAULT:       for.end:
@@ -353,9 +361,10 @@ define void @outside_lattice(ptr noalias %p, ptr noalias %q, i32 %n) {
 ; STRIDED-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, [[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], [[VECTOR_BODY]] ]
 ; STRIDED-NEXT:    [[VECTOR_GEP:%.*]] = getelementptr i8, ptr [[POINTER_PHI]], <4 x i64> <i64 0, i64 4, i64 8, i64 12>
 ; STRIDED-NEXT:    [[TMP7:%.*]] = trunc i64 [[INDEX]] to i32
-; STRIDED-NEXT:    [[TMP8:%.*]] = getelementptr inbounds ptr, ptr [[P]], i32 [[TMP7]]
+; STRIDED-NEXT:    [[TMP11:%.*]] = sext i32 [[TMP7]] to i64
+; STRIDED-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr [[P]], i64 [[TMP11]]
 ; STRIDED-NEXT:    store <4 x ptr> [[VECTOR_GEP]], ptr [[TMP8]], align 8
-; STRIDED-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i32, ptr [[Q:%.*]], i32 [[TMP7]]
+; STRIDED-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q:%.*]], i64 [[TMP11]]
 ; STRIDED-NEXT:    store <4 x i32> [[VEC_IND]], ptr [[TMP9]], align 4
 ; STRIDED-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; STRIDED-NEXT:    [[PTR_IND]] = getelementptr i8, ptr [[POINTER_PHI]], i64 16
@@ -372,12 +381,14 @@ define void @outside_lattice(ptr noalias %p, ptr noalias %q, i32 %n) {
 ; STRIDED:       for.body:
 ; STRIDED-NEXT:    [[IV_PTR:%.*]] = phi ptr [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ], [ [[IV_PTR_NEXT:%.*]], [[FOR_BODY]] ]
 ; STRIDED-NEXT:    [[IV_INT:%.*]] = phi i32 [ [[BC_RESUME_VAL1]], [[SCALAR_PH]] ], [ [[IV_INT_NEXT:%.*]], [[FOR_BODY]] ]
-; STRIDED-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds ptr, ptr [[P]], i32 [[IV_INT]]
+; STRIDED-NEXT:    [[TMP13:%.*]] = sext i32 [[IV_INT]] to i64
+; STRIDED-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[P]], i64 [[TMP13]]
 ; STRIDED-NEXT:    store ptr [[IV_PTR]], ptr [[P_GEP]], align 8
-; STRIDED-NEXT:    [[Q_GEP:%.*]] = getelementptr inbounds i32, ptr [[Q]], i32 [[IV_INT]]
+; STRIDED-NEXT:    [[TMP14:%.*]] = sext i32 [[IV_INT]] to i64
+; STRIDED-NEXT:    [[Q_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q]], i64 [[TMP14]]
 ; STRIDED-NEXT:    store i32 [[IV_INT]], ptr [[Q_GEP]], align 4
 ; STRIDED-NEXT:    [[IV_INT_NEXT]] = add i32 [[IV_INT]], 1
-; STRIDED-NEXT:    [[IV_PTR_NEXT]] = getelementptr inbounds i32, ptr [[IV_PTR]], i32 1
+; STRIDED-NEXT:    [[IV_PTR_NEXT]] = getelementptr inbounds i8, ptr [[IV_PTR]], i64 4
 ; STRIDED-NEXT:    [[DONE:%.*]] = icmp ult i32 [[IV_INT_NEXT]], [[N]]
 ; STRIDED-NEXT:    br i1 [[DONE]], label [[FOR_BODY]], label [[FOR_END]], !llvm.loop [[LOOP9:![0-9]+]]
 ; STRIDED:       for.end:
@@ -413,9 +424,9 @@ define i64 @ivopt_widen_ptr_indvar_1(ptr noalias %a, i64 %stride, i64 %n) {
 ; DEFAULT:       for.body:
 ; DEFAULT-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ 0, [[ENTRY:%.*]] ]
 ; DEFAULT-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ null, [[ENTRY]] ]
-; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDVAR]]
+; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDVAR]]
 ; DEFAULT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
-; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
+; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
 ; DEFAULT-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; DEFAULT-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N:%.*]]
 ; DEFAULT-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT:%.*]], label [[FOR_BODY]]
@@ -440,7 +451,7 @@ define i64 @ivopt_widen_ptr_indvar_1(ptr noalias %a, i64 %stride, i64 %n) {
 ; STRIDED-NEXT:    br label [[VECTOR_BODY:%.*]]
 ; STRIDED:       vector.body:
 ; STRIDED-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, [[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], [[VECTOR_BODY]] ]
-; STRIDED-NEXT:    [[TMP4:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDEX]]
+; STRIDED-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDEX]]
 ; STRIDED-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i64>, ptr [[TMP4]], align 8
 ; STRIDED-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; STRIDED-NEXT:    [[TMP5:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N_VEC]]
@@ -458,9 +469,9 @@ define i64 @ivopt_widen_ptr_indvar_1(ptr noalias %a, i64 %stride, i64 %n) {
 ; STRIDED:       for.body:
 ; STRIDED-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ]
 ; STRIDED-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL1]], [[SCALAR_PH]] ]
-; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A]], i64 [[INDVAR]]
+; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDVAR]]
 ; STRIDED-NEXT:    [[TMP8:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
-; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE]]
+; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE]]
 ; STRIDED-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; STRIDED-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N]]
 ; STRIDED-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT]], label [[FOR_BODY]], !llvm.loop [[LOOP11:![0-9]+]]
@@ -497,10 +508,10 @@ define i64 @ivopt_widen_ptr_indvar_2(ptr noalias %a, ptr noalias %start, i64 %st
 ; DEFAULT:       for.body:
 ; DEFAULT-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ 0, [[ENTRY:%.*]] ]
 ; DEFAULT-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ [[START:%.*]], [[ENTRY]] ]
-; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDVAR]]
+; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDVAR]]
 ; DEFAULT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
 ; DEFAULT-NEXT:    store i64 [[TMP0]], ptr [[PTR_IV]], align 8
-; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
+; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
 ; DEFAULT-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; DEFAULT-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N:%.*]]
 ; DEFAULT-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT:%.*]], label [[FOR_BODY]]
@@ -536,7 +547,7 @@ define i64 @ivopt_widen_ptr_indvar_2(ptr noalias %a, ptr noalias %start, i64 %st
 ; STRIDED-NEXT:    [[NEXT_GEP1:%.*]] = getelementptr i8, ptr [[START]], i64 [[TMP7]]
 ; STRIDED-NEXT:    [[NEXT_GEP2:%.*]] = getelementptr i8, ptr [[START]], i64 [[TMP9]]
 ; STRIDED-NEXT:    [[NEXT_GEP3:%.*]] = getelementptr i8, ptr [[START]], i64 [[TMP11]]
-; STRIDED-NEXT:    [[TMP12:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDEX]]
+; STRIDED-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDEX]]
 ; STRIDED-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i64>, ptr [[TMP12]], align 8
 ; STRIDED-NEXT:    [[TMP13:%.*]] = extractelement <4 x i64> [[WIDE_LOAD]], i64 0
 ; STRIDED-NEXT:    store i64 [[TMP13]], ptr [[NEXT_GEP]], align 8
@@ -562,10 +573,10 @@ define i64 @ivopt_widen_ptr_indvar_2(ptr noalias %a, ptr noalias %start, i64 %st
 ; STRIDED:       for.body:
 ; STRIDED-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ]
 ; STRIDED-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL4]], [[SCALAR_PH]] ]
-; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A]], i64 [[INDVAR]]
+; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDVAR]]
 ; STRIDED-NEXT:    [[TMP20:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
 ; STRIDED-NEXT:    store i64 [[TMP20]], ptr [[PTR_IV]], align 8
-; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE]]
+; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE]]
 ; STRIDED-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; STRIDED-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N]]
 ; STRIDED-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT]], label [[FOR_BODY]], !llvm.loop [[LOOP13:![0-9]+]]
@@ -603,9 +614,9 @@ define i64 @ivopt_widen_ptr_indvar_3(ptr noalias %a, i64 %stride, i64 %n) {
 ; DEFAULT:       for.body:
 ; DEFAULT-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ 0, [[ENTRY:%.*]] ]
 ; DEFAULT-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ null, [[ENTRY]] ]
-; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDVAR]]
+; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDVAR]]
 ; DEFAULT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
-; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
+; DEFAULT-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE:%.*]]
 ; DEFAULT-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; DEFAULT-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N:%.*]]
 ; DEFAULT-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT:%.*]], label [[FOR_BODY]]
@@ -630,7 +641,7 @@ define i64 @ivopt_widen_ptr_indvar_3(ptr noalias %a, i64 %stride, i64 %n) {
 ; STRIDED-NEXT:    br label [[VECTOR_BODY:%.*]]
 ; STRIDED:       vector.body:
 ; STRIDED-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, [[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], [[VECTOR_BODY]] ]
-; STRIDED-NEXT:    [[TMP4:%.*]] = getelementptr i64, ptr [[A:%.*]], i64 [[INDEX]]
+; STRIDED-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[INDEX]]
 ; STRIDED-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i64>, ptr [[TMP4]], align 8
 ; STRIDED-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; STRIDED-NEXT:    [[TMP5:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N_VEC]]
@@ -646,9 +657,9 @@ define i64 @ivopt_widen_ptr_indvar_3(ptr noalias %a, i64 %stride, i64 %n) {
 ; STRIDED:       for.body:
 ; STRIDED-NEXT:    [[INDVAR:%.*]] = phi i64 [ [[INDVAR_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL]], [[SCALAR_PH]] ]
 ; STRIDED-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[PTR_IV_NEXT:%.*]], [[FOR_BODY]] ], [ [[BC_RESUME_VAL1]], [[SCALAR_PH]] ]
-; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i64, ptr [[A]], i64 [[INDVAR]]
+; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDVAR]]
 ; STRIDED-NEXT:    [[TMP7:%.*]] = load i64, ptr [[ARRAYIDX]], align 8
-; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr i64, ptr [[PTR_IV]], i64 [[STRIDE]]
+; STRIDED-NEXT:    [[PTR_IV_NEXT]] = getelementptr [8 x i8], ptr [[PTR_IV]], i64 [[STRIDE]]
 ; STRIDED-NEXT:    [[INDVAR_NEXT]] = add i64 [[INDVAR]], 1
 ; STRIDED-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[INDVAR]], [[N]]
 ; STRIDED-NEXT:    br i1 [[EXITCOND_NOT]], label [[EXIT]], label [[FOR_BODY]], !llvm.loop [[LOOP15:![0-9]+]]
@@ -688,8 +699,9 @@ define void @strided_ptr_iv_runtime_stride(ptr %pIn, ptr %pOut, i32 %nCols, i32 
 ; DEFAULT-NEXT:    [[OUT_PTR:%.*]] = phi ptr [ [[POUT:%.*]], [[ENTRY]] ], [ [[OUT_NEXT:%.*]], [[LOOP]] ]
 ; DEFAULT-NEXT:    [[VAL:%.*]] = load float, ptr [[IN_PTR]], align 4
 ; DEFAULT-NEXT:    store float [[VAL]], ptr [[OUT_PTR]], align 4
-; DEFAULT-NEXT:    [[IN_NEXT]] = getelementptr inbounds float, ptr [[IN_PTR]], i32 1
-; DEFAULT-NEXT:    [[OUT_NEXT]] = getelementptr inbounds float, ptr [[OUT_PTR]], i32 [[STRIDE:%.*]]
+; DEFAULT-NEXT:    [[IN_NEXT]] = getelementptr inbounds i8, ptr [[IN_PTR]], i64 4
+; DEFAULT-NEXT:    [[TMP0:%.*]] = sext i32 [[STRIDE:%.*]] to i64
+; DEFAULT-NEXT:    [[OUT_NEXT]] = getelementptr inbounds [4 x i8], ptr [[OUT_PTR]], i64 [[TMP0]]
 ; DEFAULT-NEXT:    [[IV_NEXT]] = add nuw i32 [[IV]], 1
 ; DEFAULT-NEXT:    [[CMP:%.*]] = icmp ult i32 [[IV_NEXT]], [[NCOLS:%.*]]
 ; DEFAULT-NEXT:    br i1 [[CMP]], label [[LOOP]], label [[EXIT:%.*]]
@@ -744,8 +756,9 @@ define void @strided_ptr_iv_runtime_stride(ptr %pIn, ptr %pOut, i32 %nCols, i32 
 ; STRIDED-NEXT:    [[OUT_PTR:%.*]] = phi ptr [ [[BC_RESUME_VAL5]], [[SCALAR_PH]] ], [ [[OUT_NEXT:%.*]], [[LOOP]] ]
 ; STRIDED-NEXT:    [[VAL:%.*]] = load float, ptr [[IN_PTR]], align 4
 ; STRIDED-NEXT:    store float [[VAL]], ptr [[OUT_PTR]], align 4
-; STRIDED-NEXT:    [[IN_NEXT]] = getelementptr inbounds float, ptr [[IN_PTR]], i32 1
-; STRIDED-NEXT:    [[OUT_NEXT]] = getelementptr inbounds float, ptr [[OUT_PTR]], i32 [[STRIDE]]
+; STRIDED-NEXT:    [[IN_NEXT]] = getelementptr inbounds i8, ptr [[IN_PTR]], i64 4
+; STRIDED-NEXT:    [[TMP12:%.*]] = sext i32 [[STRIDE]] to i64
+; STRIDED-NEXT:    [[OUT_NEXT]] = getelementptr inbounds [4 x i8], ptr [[OUT_PTR]], i64 [[TMP12]]
 ; STRIDED-NEXT:    [[IV_NEXT]] = add nuw i32 [[IV]], 1
 ; STRIDED-NEXT:    [[CMP:%.*]] = icmp ult i32 [[IV_NEXT]], [[NCOLS]]
 ; STRIDED-NEXT:    br i1 [[CMP]], label [[LOOP]], label [[EXIT]], !llvm.loop [[LOOP17:![0-9]+]]

@@ -1285,8 +1285,9 @@ define amdgpu_kernel void @loads_addrspace_4_kernarg(ptr addrspace(4) %p, ptr ad
 ; GFX8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %9 = load <16 x i32>, ptr addrspace(6) %q, align 64
 ; GFX8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %10 = load <16 x i32>, ptr addrspace(4) @g, align 64
 ; GFX8-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %id = call i32 @llvm.amdgcn.workitem.id.x()
-; GFX8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds <16 x i32>, ptr addrspace(4) %p, i32 %id
-; GFX8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %11 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
+; GFX8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %11 = sext i32 %id to i64
+; GFX8-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds [64 x i8], ptr addrspace(4) %p, i64 %11
+; GFX8-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %12 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
 ; GFX8-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: ret void
 ;
 ; GFX90A-UNALIGNED-LABEL: 'loads_addrspace_4_kernarg'
@@ -1303,8 +1304,9 @@ define amdgpu_kernel void @loads_addrspace_4_kernarg(ptr addrspace(4) %p, ptr ad
 ; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %9 = load <16 x i32>, ptr addrspace(6) %q, align 64
 ; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %10 = load <16 x i32>, ptr addrspace(4) @g, align 64
 ; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %id = call i32 @llvm.amdgcn.workitem.id.x()
-; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds <16 x i32>, ptr addrspace(4) %p, i32 %id
-; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %11 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
+; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %11 = sext i32 %id to i64
+; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds [64 x i8], ptr addrspace(4) %p, i64 %11
+; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %12 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
 ; GFX90A-UNALIGNED-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: ret void
 ;
 ; GFX90A-NOUNALIGNED-LABEL: 'loads_addrspace_4_kernarg'
@@ -1321,8 +1323,9 @@ define amdgpu_kernel void @loads_addrspace_4_kernarg(ptr addrspace(4) %p, ptr ad
 ; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %9 = load <16 x i32>, ptr addrspace(6) %q, align 64
 ; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %10 = load <16 x i32>, ptr addrspace(4) @g, align 64
 ; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %id = call i32 @llvm.amdgcn.workitem.id.x()
-; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds <16 x i32>, ptr addrspace(4) %p, i32 %id
-; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %11 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
+; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %11 = sext i32 %id to i64
+; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds [64 x i8], ptr addrspace(4) %p, i64 %11
+; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %12 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
 ; GFX90A-NOUNALIGNED-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: ret void
 ;
 ; GFX10-LABEL: 'loads_addrspace_4_kernarg'
@@ -1339,8 +1342,9 @@ define amdgpu_kernel void @loads_addrspace_4_kernarg(ptr addrspace(4) %p, ptr ad
 ; GFX10-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %9 = load <16 x i32>, ptr addrspace(6) %q, align 64
 ; GFX10-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %10 = load <16 x i32>, ptr addrspace(4) @g, align 64
 ; GFX10-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %id = call i32 @llvm.amdgcn.workitem.id.x()
-; GFX10-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds <16 x i32>, ptr addrspace(4) %p, i32 %id
-; GFX10-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %11 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
+; GFX10-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %11 = sext i32 %id to i64
+; GFX10-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds [64 x i8], ptr addrspace(4) %p, i64 %11
+; GFX10-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %12 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
 ; GFX10-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: ret void
 ;
 ; GFX12-LABEL: 'loads_addrspace_4_kernarg'
@@ -1357,8 +1361,9 @@ define amdgpu_kernel void @loads_addrspace_4_kernarg(ptr addrspace(4) %p, ptr ad
 ; GFX12-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %9 = load <16 x i32>, ptr addrspace(6) %q, align 64
 ; GFX12-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %10 = load <16 x i32>, ptr addrspace(4) @g, align 64
 ; GFX12-NEXT:  Cost Model: Found an estimated cost of 0 for instruction: %id = call i32 @llvm.amdgcn.workitem.id.x()
-; GFX12-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds <16 x i32>, ptr addrspace(4) %p, i32 %id
-; GFX12-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %11 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
+; GFX12-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %11 = sext i32 %id to i64
+; GFX12-NEXT:  Cost Model: Found an estimated cost of 1 for instruction: %gep.id = getelementptr inbounds [64 x i8], ptr addrspace(4) %p, i64 %11
+; GFX12-NEXT:  Cost Model: Found an estimated cost of 4 for instruction: %12 = load <16 x i32>, ptr addrspace(4) %gep.id, align 64
 ; GFX12-NEXT:  Cost Model: Found an estimated cost of 10 for instruction: ret void
 ;
   load <3 x i16>, ptr addrspace(4) %p, align 8

@@ -77,6 +77,7 @@ for.end:                                          ; preds = %for.body
 define void @uncomputable_btc_crash(ptr %row, i32 %filter, ptr noalias %exits) local_unnamed_addr #0 {
 ; CHECK-LABEL: @uncomputable_btc_crash
 ; CHECK-NEXT:  entry:
+; CHECK-NEXT:    sext i32 %filter to i64
 ; CHECK-NEXT:    getelementptr
 ; CHECK-NEXT:    br label %loop
 ;

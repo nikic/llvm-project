@@ -36,8 +36,8 @@ entry:
 
 ; CHECK:      %[[a1:.*]] = call i32 (ptr, i1, i8, i8, i8, i1, ...)
 ; CHECK-SAME:    @llvm.bpf.getelementptr.and.load.i32
-; CHECK-SAME:      (ptr elementtype(%struct.foo) %[[p:.*]],
-;                   i1 false, i8 4, i8 1, i8 2, i1 true, i32 immarg 0, i32 immarg 1)
+; CHECK-SAME:      (ptr elementtype(i8) %[[p:.*]],
+;                   i1 false, i8 4, i8 1, i8 2, i1 true, i64 immarg 4)
 ;                             ^^^^
 ;                          atomic order
 ; CHECK-NOT:  #{{[0-9]+}}

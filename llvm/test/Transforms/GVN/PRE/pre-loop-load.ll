@@ -1305,7 +1305,8 @@ define i32 @test_aliasing_store_in_inner_loop(ptr %p, ptr %q, i32 %n, i32 %m) {
 ; CHECK-NEXT:    br i1 [[COND]], label [[INNER_LOOP:%.*]], label [[BACKEDGE]]
 ; CHECK:       inner_loop:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, [[LOOP]] ], [ [[J_NEXT:%.*]], [[INNER_LOOP]] ]
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr inbounds i32, ptr [[Q:%.*]], i32 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[QV:%.*]] = load i32, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[QV]], [[X]]
 ; CHECK-NEXT:    [[AND:%.*]] = and i32 [[ADD]], [[J]]

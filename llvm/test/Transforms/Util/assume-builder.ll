@@ -134,13 +134,13 @@ define i32 @test2(ptr %arg, ptr %arg1, ptr %arg2) {
 ; BASIC-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; BASIC-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; BASIC-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; BASIC-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; BASIC-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "nonnull"(ptr [[I17]]), "align"(ptr [[I17]], i64 4) ]
 ; BASIC-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 4
 ; BASIC-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; BASIC-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; BASIC-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; BASIC-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; BASIC-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "nonnull"(ptr [[I22]]), "align"(ptr [[I22]], i64 8) ]
 ; BASIC-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; BASIC-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -166,13 +166,13 @@ define i32 @test2(ptr %arg, ptr %arg1, ptr %arg2) {
 ; WITH-AC-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; WITH-AC-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; WITH-AC-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; WITH-AC-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; WITH-AC-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "nonnull"(ptr [[I17]]), "align"(ptr [[I17]], i64 4) ]
 ; WITH-AC-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 4
 ; WITH-AC-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; WITH-AC-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; WITH-AC-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; WITH-AC-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; WITH-AC-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "nonnull"(ptr [[I22]]), "align"(ptr [[I22]], i64 8) ]
 ; WITH-AC-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; WITH-AC-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -198,13 +198,13 @@ define i32 @test2(ptr %arg, ptr %arg1, ptr %arg2) {
 ; CROSS-BLOCK-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; CROSS-BLOCK-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; CROSS-BLOCK-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; CROSS-BLOCK-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; CROSS-BLOCK-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "nonnull"(ptr [[I17]]), "align"(ptr [[I17]], i64 4) ]
 ; CROSS-BLOCK-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 4
 ; CROSS-BLOCK-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; CROSS-BLOCK-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; CROSS-BLOCK-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; CROSS-BLOCK-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; CROSS-BLOCK-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "nonnull"(ptr [[I22]]), "align"(ptr [[I22]], i64 8) ]
 ; CROSS-BLOCK-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; CROSS-BLOCK-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -261,13 +261,13 @@ define i32 @test3(ptr %arg, ptr %arg1, ptr %arg2) #4 {
 ; BASIC-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; BASIC-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; BASIC-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; BASIC-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; BASIC-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "align"(ptr [[I17]], i64 4) ]
 ; BASIC-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 8
 ; BASIC-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; BASIC-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; BASIC-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; BASIC-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; BASIC-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "align"(ptr [[I22]], i64 8) ]
 ; BASIC-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; BASIC-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -294,13 +294,13 @@ define i32 @test3(ptr %arg, ptr %arg1, ptr %arg2) #4 {
 ; WITH-AC-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; WITH-AC-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; WITH-AC-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; WITH-AC-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; WITH-AC-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "align"(ptr [[I17]], i64 4) ]
 ; WITH-AC-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 8
 ; WITH-AC-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; WITH-AC-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; WITH-AC-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; WITH-AC-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; WITH-AC-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "align"(ptr [[I22]], i64 8) ]
 ; WITH-AC-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; WITH-AC-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -327,13 +327,13 @@ define i32 @test3(ptr %arg, ptr %arg1, ptr %arg2) #4 {
 ; CROSS-BLOCK-NEXT:    [[I14:%.*]] = load ptr, ptr [[I]], align 8
 ; CROSS-BLOCK-NEXT:    [[I16:%.*]] = load i32, ptr [[I14]], align 8
 ; CROSS-BLOCK-NEXT:    [[I17:%.*]] = load ptr, ptr [[I]], align 8
-; CROSS-BLOCK-NEXT:    [[I18:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I17]], i32 0, i32 1
+; CROSS-BLOCK-NEXT:    [[I18:%.*]] = getelementptr inbounds i8, ptr [[I17]], i64 4
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I17]], i64 5), "align"(ptr [[I17]], i64 4) ]
 ; CROSS-BLOCK-NEXT:    [[I19:%.*]] = load i8, ptr [[I18]], align 8
 ; CROSS-BLOCK-NEXT:    [[I20:%.*]] = sext i8 [[I19]] to i32
 ; CROSS-BLOCK-NEXT:    [[I21:%.*]] = add nsw i32 [[I16]], [[I20]]
 ; CROSS-BLOCK-NEXT:    [[I22:%.*]] = load ptr, ptr [[I]], align 8
-; CROSS-BLOCK-NEXT:    [[I23:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[I22]], i32 0, i32 2
+; CROSS-BLOCK-NEXT:    [[I23:%.*]] = getelementptr inbounds i8, ptr [[I22]], i64 8
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I22]], i64 16), "align"(ptr [[I22]], i64 8) ]
 ; CROSS-BLOCK-NEXT:    [[I24:%.*]] = load ptr, ptr [[I23]], align 8
 ; CROSS-BLOCK-NEXT:    [[I25:%.*]] = load i32, ptr [[I24]], align 4
@@ -611,12 +611,12 @@ define dso_local i32 @test5(ptr %arg, i32 %arg1) {
 ; BASIC-SAME: (ptr [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; BASIC-NEXT:  bb:
 ; BASIC-NEXT:    [[I3:%.*]] = sext i32 [[ARG1]] to i64
-; BASIC-NEXT:    [[I4:%.*]] = getelementptr inbounds i16, ptr [[ARG]], i64 [[I3]]
+; BASIC-NEXT:    [[I4:%.*]] = getelementptr inbounds [2 x i8], ptr [[ARG]], i64 [[I3]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I4]], i64 2), "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 8) ]
 ; BASIC-NEXT:    [[I5:%.*]] = load i16, ptr [[I4]], align 2
 ; BASIC-NEXT:    [[A:%.*]] = load i16, ptr [[I4]], align 4
 ; BASIC-NEXT:    [[I6:%.*]] = sext i16 [[I5]] to i64
-; BASIC-NEXT:    [[I7:%.*]] = getelementptr inbounds i64, ptr [[ARG]], i64 [[I6]]
+; BASIC-NEXT:    [[I7:%.*]] = getelementptr inbounds [8 x i8], ptr [[ARG]], i64 [[I6]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I7]], i64 8) ]
 ; BASIC-NEXT:    [[I8:%.*]] = load i64, ptr [[I7]], align 16
 ; BASIC-NEXT:    [[B:%.*]] = load i64, ptr [[I7]], align 32
@@ -627,12 +627,12 @@ define dso_local i32 @test5(ptr %arg, i32 %arg1) {
 ; WITH-AC-SAME: (ptr [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; WITH-AC-NEXT:  bb:
 ; WITH-AC-NEXT:    [[I3:%.*]] = sext i32 [[ARG1]] to i64
-; WITH-AC-NEXT:    [[I4:%.*]] = getelementptr inbounds i16, ptr [[ARG]], i64 [[I3]]
+; WITH-AC-NEXT:    [[I4:%.*]] = getelementptr inbounds [2 x i8], ptr [[ARG]], i64 [[I3]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I4]], i64 2), "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 8) ]
 ; WITH-AC-NEXT:    [[I5:%.*]] = load i16, ptr [[I4]], align 2
 ; WITH-AC-NEXT:    [[A:%.*]] = load i16, ptr [[I4]], align 4
 ; WITH-AC-NEXT:    [[I6:%.*]] = sext i16 [[I5]] to i64
-; WITH-AC-NEXT:    [[I7:%.*]] = getelementptr inbounds i64, ptr [[ARG]], i64 [[I6]]
+; WITH-AC-NEXT:    [[I7:%.*]] = getelementptr inbounds [8 x i8], ptr [[ARG]], i64 [[I6]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I7]], i64 8) ]
 ; WITH-AC-NEXT:    [[I8:%.*]] = load i64, ptr [[I7]], align 16
 ; WITH-AC-NEXT:    [[B:%.*]] = load i64, ptr [[I7]], align 32
@@ -643,12 +643,12 @@ define dso_local i32 @test5(ptr %arg, i32 %arg1) {
 ; CROSS-BLOCK-SAME: (ptr [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; CROSS-BLOCK-NEXT:  bb:
 ; CROSS-BLOCK-NEXT:    [[I3:%.*]] = sext i32 [[ARG1]] to i64
-; CROSS-BLOCK-NEXT:    [[I4:%.*]] = getelementptr inbounds i16, ptr [[ARG]], i64 [[I3]]
+; CROSS-BLOCK-NEXT:    [[I4:%.*]] = getelementptr inbounds [2 x i8], ptr [[ARG]], i64 [[I3]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I4]], i64 2), "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 8) ]
 ; CROSS-BLOCK-NEXT:    [[I5:%.*]] = load i16, ptr [[I4]], align 2
 ; CROSS-BLOCK-NEXT:    [[A:%.*]] = load i16, ptr [[I4]], align 4
 ; CROSS-BLOCK-NEXT:    [[I6:%.*]] = sext i16 [[I5]] to i64
-; CROSS-BLOCK-NEXT:    [[I7:%.*]] = getelementptr inbounds i64, ptr [[ARG]], i64 [[I6]]
+; CROSS-BLOCK-NEXT:    [[I7:%.*]] = getelementptr inbounds [8 x i8], ptr [[ARG]], i64 [[I6]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I7]], i64 8) ]
 ; CROSS-BLOCK-NEXT:    [[I8:%.*]] = load i64, ptr [[I7]], align 16
 ; CROSS-BLOCK-NEXT:    [[B:%.*]] = load i64, ptr [[I7]], align 32
@@ -680,12 +680,12 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; BASIC:       bb4:
 ; BASIC-NEXT:    [[I5:%.*]] = add nsw i32 [[ARG1]], [[DOT0]]
 ; BASIC-NEXT:    [[I6:%.*]] = sext i32 [[I5]] to i64
-; BASIC-NEXT:    [[I7:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I6]]
+; BASIC-NEXT:    [[I7:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I6]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 4) ]
 ; BASIC-NEXT:    [[I8:%.*]] = load i32, ptr [[I7]], align 4
 ; BASIC-NEXT:    [[I9:%.*]] = mul nsw i32 [[DOT0]], [[I8]]
 ; BASIC-NEXT:    [[I10:%.*]] = sext i32 [[DOT0]] to i64
-; BASIC-NEXT:    [[I11:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I10]]
+; BASIC-NEXT:    [[I11:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I10]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I11]], i64 4) ]
 ; BASIC-NEXT:    [[I12:%.*]] = load i32, ptr [[I11]], align 4
 ; BASIC-NEXT:    [[I13:%.*]] = add nsw i32 [[I12]], [[I9]]
@@ -694,7 +694,7 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; BASIC-NEXT:    br label [[BB3]]
 ; BASIC:       bb15:
 ; BASIC-NEXT:    [[I16:%.*]] = sext i32 [[ARG1]] to i64
-; BASIC-NEXT:    [[I17:%.*]] = getelementptr inbounds i32, ptr [[ARG2]], i64 [[I16]]
+; BASIC-NEXT:    [[I17:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG2]], i64 [[I16]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG2]]), "align"(ptr [[ARG2]], i64 4) ]
 ; BASIC-NEXT:    [[I18:%.*]] = load i32, ptr [[I17]], align 4
 ; BASIC-NEXT:    ret i32 [[I18]]
@@ -710,12 +710,12 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; WITH-AC:       bb4:
 ; WITH-AC-NEXT:    [[I5:%.*]] = add nsw i32 [[ARG1]], [[DOT0]]
 ; WITH-AC-NEXT:    [[I6:%.*]] = sext i32 [[I5]] to i64
-; WITH-AC-NEXT:    [[I7:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I6]]
+; WITH-AC-NEXT:    [[I7:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I6]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 4) ]
 ; WITH-AC-NEXT:    [[I8:%.*]] = load i32, ptr [[I7]], align 4
 ; WITH-AC-NEXT:    [[I9:%.*]] = mul nsw i32 [[DOT0]], [[I8]]
 ; WITH-AC-NEXT:    [[I10:%.*]] = sext i32 [[DOT0]] to i64
-; WITH-AC-NEXT:    [[I11:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I10]]
+; WITH-AC-NEXT:    [[I11:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I10]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I11]], i64 4) ]
 ; WITH-AC-NEXT:    [[I12:%.*]] = load i32, ptr [[I11]], align 4
 ; WITH-AC-NEXT:    [[I13:%.*]] = add nsw i32 [[I12]], [[I9]]
@@ -724,7 +724,7 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; WITH-AC-NEXT:    br label [[BB3]]
 ; WITH-AC:       bb15:
 ; WITH-AC-NEXT:    [[I16:%.*]] = sext i32 [[ARG1]] to i64
-; WITH-AC-NEXT:    [[I17:%.*]] = getelementptr inbounds i32, ptr [[ARG2]], i64 [[I16]]
+; WITH-AC-NEXT:    [[I17:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG2]], i64 [[I16]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG2]]), "align"(ptr [[ARG2]], i64 4) ]
 ; WITH-AC-NEXT:    [[I18:%.*]] = load i32, ptr [[I17]], align 4
 ; WITH-AC-NEXT:    ret i32 [[I18]]
@@ -740,12 +740,12 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; CROSS-BLOCK:       bb4:
 ; CROSS-BLOCK-NEXT:    [[I5:%.*]] = add nsw i32 [[ARG1]], [[DOT0]]
 ; CROSS-BLOCK-NEXT:    [[I6:%.*]] = sext i32 [[I5]] to i64
-; CROSS-BLOCK-NEXT:    [[I7:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I6]]
+; CROSS-BLOCK-NEXT:    [[I7:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I6]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG]]), "align"(ptr [[ARG]], i64 4) ]
 ; CROSS-BLOCK-NEXT:    [[I8:%.*]] = load i32, ptr [[I7]], align 4
 ; CROSS-BLOCK-NEXT:    [[I9:%.*]] = mul nsw i32 [[DOT0]], [[I8]]
 ; CROSS-BLOCK-NEXT:    [[I10:%.*]] = sext i32 [[DOT0]] to i64
-; CROSS-BLOCK-NEXT:    [[I11:%.*]] = getelementptr inbounds i32, ptr [[ARG]], i64 [[I10]]
+; CROSS-BLOCK-NEXT:    [[I11:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG]], i64 [[I10]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I11]], i64 4) ]
 ; CROSS-BLOCK-NEXT:    [[I12:%.*]] = load i32, ptr [[I11]], align 4
 ; CROSS-BLOCK-NEXT:    [[I13:%.*]] = add nsw i32 [[I12]], [[I9]]
@@ -754,7 +754,7 @@ define i32 @test6(ptr %arg, i32 %arg1, ptr %arg2) {
 ; CROSS-BLOCK-NEXT:    br label [[BB3]]
 ; CROSS-BLOCK:       bb15:
 ; CROSS-BLOCK-NEXT:    [[I16:%.*]] = sext i32 [[ARG1]] to i64
-; CROSS-BLOCK-NEXT:    [[I17:%.*]] = getelementptr inbounds i32, ptr [[ARG2]], i64 [[I16]]
+; CROSS-BLOCK-NEXT:    [[I17:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARG2]], i64 [[I16]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "nonnull"(ptr [[ARG2]]), "align"(ptr [[ARG2]], i64 4) ]
 ; CROSS-BLOCK-NEXT:    [[I18:%.*]] = load i32, ptr [[I17]], align 4
 ; CROSS-BLOCK-NEXT:    ret i32 [[I18]]
@@ -793,14 +793,16 @@ define i32 @test7(ptr nonnull %arg, i32 %arg1) {
 ; BASIC-SAME: (ptr nonnull [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; BASIC-NEXT:  bb:
 ; BASIC-NEXT:    [[I:%.*]] = sext i32 [[ARG1]] to i64
-; BASIC-NEXT:    [[I2:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[ARG]], i64 0, i32 3
+; BASIC-NEXT:    [[I2:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 272
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[ARG]], i64 280), "align"(ptr [[ARG]], i64 16) ]
 ; BASIC-NEXT:    [[I3:%.*]] = load i64, ptr [[I2]], align 8
-; BASIC-NEXT:    [[I4:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 2, i64 [[I]], i64 [[I3]], i32 0
+; BASIC-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 16
+; BASIC-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [64 x i8], ptr [[TMP0]], i64 [[I]]
+; BASIC-NEXT:    [[I4:%.*]] = getelementptr inbounds [16 x i8], ptr [[TMP1]], i64 [[I3]]
 ; BASIC-NEXT:    [[I5:%.*]] = load i64, ptr [[I4]], align 32
-; BASIC-NEXT:    [[I6:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 1
+; BASIC-NEXT:    [[I6:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 8
 ; BASIC-NEXT:    [[I7:%.*]] = load ptr, ptr [[I6]], align 8
-; BASIC-NEXT:    [[I8:%.*]] = getelementptr inbounds i64, ptr [[I7]], i64 [[I3]]
+; BASIC-NEXT:    [[I8:%.*]] = getelementptr inbounds [8 x i8], ptr [[I7]], i64 [[I3]]
 ; BASIC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I8]], i64 8), "nonnull"(ptr [[I7]]), "align"(ptr [[I7]], i64 8) ]
 ; BASIC-NEXT:    store i64 [[I5]], ptr [[I8]], align 8
 ; BASIC-NEXT:    store i64 [[I5]], ptr [[I8]], align 8
@@ -812,14 +814,16 @@ define i32 @test7(ptr nonnull %arg, i32 %arg1) {
 ; WITH-AC-SAME: (ptr nonnull [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; WITH-AC-NEXT:  bb:
 ; WITH-AC-NEXT:    [[I:%.*]] = sext i32 [[ARG1]] to i64
-; WITH-AC-NEXT:    [[I2:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[ARG]], i64 0, i32 3
+; WITH-AC-NEXT:    [[I2:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 272
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[ARG]], i64 280), "align"(ptr [[ARG]], i64 16) ]
 ; WITH-AC-NEXT:    [[I3:%.*]] = load i64, ptr [[I2]], align 8
-; WITH-AC-NEXT:    [[I4:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 2, i64 [[I]], i64 [[I3]], i32 0
+; WITH-AC-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 16
+; WITH-AC-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [64 x i8], ptr [[TMP0]], i64 [[I]]
+; WITH-AC-NEXT:    [[I4:%.*]] = getelementptr inbounds [16 x i8], ptr [[TMP1]], i64 [[I3]]
 ; WITH-AC-NEXT:    [[I5:%.*]] = load i64, ptr [[I4]], align 32
-; WITH-AC-NEXT:    [[I6:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 1
+; WITH-AC-NEXT:    [[I6:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 8
 ; WITH-AC-NEXT:    [[I7:%.*]] = load ptr, ptr [[I6]], align 8
-; WITH-AC-NEXT:    [[I8:%.*]] = getelementptr inbounds i64, ptr [[I7]], i64 [[I3]]
+; WITH-AC-NEXT:    [[I8:%.*]] = getelementptr inbounds [8 x i8], ptr [[I7]], i64 [[I3]]
 ; WITH-AC-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I8]], i64 8), "nonnull"(ptr [[I7]]), "align"(ptr [[I7]], i64 8) ]
 ; WITH-AC-NEXT:    store i64 [[I5]], ptr [[I8]], align 8
 ; WITH-AC-NEXT:    store i64 [[I5]], ptr [[I8]], align 8
@@ -831,14 +835,16 @@ define i32 @test7(ptr nonnull %arg, i32 %arg1) {
 ; CROSS-BLOCK-SAME: (ptr nonnull [[ARG:%.*]], i32 [[ARG1:%.*]]) {
 ; CROSS-BLOCK-NEXT:  bb:
 ; CROSS-BLOCK-NEXT:    [[I:%.*]] = sext i32 [[ARG1]] to i64
-; CROSS-BLOCK-NEXT:    [[I2:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[ARG]], i64 0, i32 3
+; CROSS-BLOCK-NEXT:    [[I2:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 272
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[ARG]], i64 280), "align"(ptr [[ARG]], i64 16) ]
 ; CROSS-BLOCK-NEXT:    [[I3:%.*]] = load i64, ptr [[I2]], align 8
-; CROSS-BLOCK-NEXT:    [[I4:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 2, i64 [[I]], i64 [[I3]], i32 0
+; CROSS-BLOCK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 16
+; CROSS-BLOCK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [64 x i8], ptr [[TMP0]], i64 [[I]]
+; CROSS-BLOCK-NEXT:    [[I4:%.*]] = getelementptr inbounds [16 x i8], ptr [[TMP1]], i64 [[I3]]
 ; CROSS-BLOCK-NEXT:    [[I5:%.*]] = load i64, ptr [[I4]], align 32
-; CROSS-BLOCK-NEXT:    [[I6:%.*]] = getelementptr inbounds [[STRUCT_A]], ptr [[ARG]], i64 0, i32 1
+; CROSS-BLOCK-NEXT:    [[I6:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 8
 ; CROSS-BLOCK-NEXT:    [[I7:%.*]] = load ptr, ptr [[I6]], align 8
-; CROSS-BLOCK-NEXT:    [[I8:%.*]] = getelementptr inbounds i64, ptr [[I7]], i64 [[I3]]
+; CROSS-BLOCK-NEXT:    [[I8:%.*]] = getelementptr inbounds [8 x i8], ptr [[I7]], i64 [[I3]]
 ; CROSS-BLOCK-NEXT:    call void @llvm.assume(i1 true) [ "dereferenceable"(ptr [[I8]], i64 8), "nonnull"(ptr [[I7]]), "align"(ptr [[I7]], i64 8) ]
 ; CROSS-BLOCK-NEXT:    store i64 [[I5]], ptr [[I8]], align 8
 ; CROSS-BLOCK-NEXT:    store i64 [[I5]], ptr [[I8]], align 8

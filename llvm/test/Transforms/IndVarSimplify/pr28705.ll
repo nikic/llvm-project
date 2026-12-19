@@ -24,7 +24,8 @@ define void @foo(i32 %sub.ptr.div.i, ptr %ref.i1174) local_unnamed_addr {
 ; CHECK:       for.body650:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, [[FOR_BODY650_LR_PH]] ], [ [[INC655:%.*]], [[FOR_BODY650]] ]
 ; CHECK-NEXT:    [[IV2:%.*]] = phi i32 [ 1, [[FOR_BODY650_LR_PH]] ], [ [[INC_I_I]], [[FOR_BODY650]] ]
-; CHECK-NEXT:    [[ARRAYIDX_I_I1105:%.*]] = getelementptr inbounds i8, ptr [[REF_I1174:%.*]], i32 [[IV2]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV2]] to i64
+; CHECK-NEXT:    [[ARRAYIDX_I_I1105:%.*]] = getelementptr inbounds i8, ptr [[REF_I1174:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 7, ptr [[ARRAYIDX_I_I1105]], align 1
 ; CHECK-NEXT:    [[INC_I_I]] = add nuw nsw i32 [[IV2]], 1
 ; CHECK-NEXT:    [[INC655]] = add nuw nsw i32 [[IV]], 1

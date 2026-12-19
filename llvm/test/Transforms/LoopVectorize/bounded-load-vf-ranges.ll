@@ -12,7 +12,8 @@ define i32 @bounded_load_reduction_bound4(ptr %A) {
 ; VF2-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF2-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF2-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF2-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF2-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -30,7 +31,8 @@ define i32 @bounded_load_reduction_bound4(ptr %A) {
 ; VF4-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF4-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF4-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF4-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF4-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -48,7 +50,8 @@ define i32 @bounded_load_reduction_bound4(ptr %A) {
 ; VF8-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF8-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF8-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF8-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF8-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -86,7 +89,8 @@ define i32 @bounded_load_reduction_bound8(ptr %A) {
 ; VF2-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF2-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF2-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF2-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF2-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -104,7 +108,8 @@ define i32 @bounded_load_reduction_bound8(ptr %A) {
 ; VF4-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF4-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF4-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF4-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF4-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -122,7 +127,8 @@ define i32 @bounded_load_reduction_bound8(ptr %A) {
 ; VF8-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF8-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; VF8-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; VF8-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[LV]]
 ; VF8-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
@@ -160,7 +166,8 @@ define i32 @bounded_load_reduction_bound8_i8(ptr %A) {
 ; VF2-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i32 [[BOUNDED]]
+; VF2-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[TMP0]]
 ; VF2-NEXT:    [[LV:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; VF2-NEXT:    [[EXT:%.*]] = zext i8 [[LV]] to i32
 ; VF2-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[EXT]]
@@ -179,7 +186,8 @@ define i32 @bounded_load_reduction_bound8_i8(ptr %A) {
 ; VF4-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i32 [[BOUNDED]]
+; VF4-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[TMP0]]
 ; VF4-NEXT:    [[LV:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; VF4-NEXT:    [[EXT:%.*]] = zext i8 [[LV]] to i32
 ; VF4-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[EXT]]
@@ -198,7 +206,8 @@ define i32 @bounded_load_reduction_bound8_i8(ptr %A) {
 ; VF8-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[SUM_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 8
-; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i32 [[BOUNDED]]
+; VF8-NEXT:    [[TMP0:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[TMP0]]
 ; VF8-NEXT:    [[LV:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; VF8-NEXT:    [[EXT:%.*]] = zext i8 [[LV]] to i32
 ; VF8-NEXT:    [[SUM_NEXT]] = add i32 [[SUM]], [[EXT]]
@@ -249,9 +258,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF2:       [[VECTOR_BODY]]:
 ; VF2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF2-NEXT:    [[TMP2:%.*]] = and i32 [[INDEX]], 3
-; VF2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP2]]
+; VF2-NEXT:    [[TMP7:%.*]] = sext i32 [[TMP2]] to i64
+; VF2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP7]]
 ; VF2-NEXT:    [[WIDE_LOAD:%.*]] = load <2 x i32>, ptr [[TMP3]], align 4
-; VF2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[INDEX]]
+; VF2-NEXT:    [[TMP8:%.*]] = sext i32 [[INDEX]] to i64
+; VF2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP8]]
 ; VF2-NEXT:    [[WIDE_LOAD1:%.*]] = load <2 x i32>, ptr [[TMP4]], align 4
 ; VF2-NEXT:    [[TMP5:%.*]] = add <2 x i32> [[WIDE_LOAD]], [[WIDE_LOAD1]]
 ; VF2-NEXT:    store <2 x i32> [[TMP5]], ptr [[TMP3]], align 4
@@ -267,9 +278,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF2:       [[LOOP]]:
 ; VF2-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF2-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF2-NEXT:    [[TMP10:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF2-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP10]]
 ; VF2-NEXT:    [[A_V:%.*]] = load i32, ptr [[GEP_A]], align 4
-; VF2-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[IV]]
+; VF2-NEXT:    [[TMP11:%.*]] = sext i32 [[IV]] to i64
+; VF2-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP11]]
 ; VF2-NEXT:    [[B_V:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; VF2-NEXT:    [[SUM:%.*]] = add i32 [[A_V]], [[B_V]]
 ; VF2-NEXT:    store i32 [[SUM]], ptr [[GEP_A]], align 4
@@ -295,9 +308,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[TMP2:%.*]] = and i32 [[INDEX]], 3
-; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP2]]
+; VF4-NEXT:    [[TMP7:%.*]] = sext i32 [[TMP2]] to i64
+; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP7]]
 ; VF4-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i32>, ptr [[TMP3]], align 4
-; VF4-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[INDEX]]
+; VF4-NEXT:    [[TMP8:%.*]] = sext i32 [[INDEX]] to i64
+; VF4-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP8]]
 ; VF4-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x i32>, ptr [[TMP4]], align 4
 ; VF4-NEXT:    [[TMP5:%.*]] = add <4 x i32> [[WIDE_LOAD]], [[WIDE_LOAD1]]
 ; VF4-NEXT:    store <4 x i32> [[TMP5]], ptr [[TMP3]], align 4
@@ -313,9 +328,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF4:       [[LOOP]]:
 ; VF4-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF4-NEXT:    [[TMP10:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP10]]
 ; VF4-NEXT:    [[A_V:%.*]] = load i32, ptr [[GEP_A]], align 4
-; VF4-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[IV]]
+; VF4-NEXT:    [[TMP11:%.*]] = sext i32 [[IV]] to i64
+; VF4-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP11]]
 ; VF4-NEXT:    [[B_V:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; VF4-NEXT:    [[SUM:%.*]] = add i32 [[A_V]], [[B_V]]
 ; VF4-NEXT:    store i32 [[SUM]], ptr [[GEP_A]], align 4
@@ -341,9 +358,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF8:       [[VECTOR_BODY]]:
 ; VF8-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF8-NEXT:    [[TMP2:%.*]] = and i32 [[INDEX]], 3
-; VF8-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP2]]
+; VF8-NEXT:    [[TMP7:%.*]] = sext i32 [[TMP2]] to i64
+; VF8-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP7]]
 ; VF8-NEXT:    [[WIDE_LOAD:%.*]] = load <8 x i32>, ptr [[TMP3]], align 4
-; VF8-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[INDEX]]
+; VF8-NEXT:    [[TMP8:%.*]] = sext i32 [[INDEX]] to i64
+; VF8-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP8]]
 ; VF8-NEXT:    [[WIDE_LOAD1:%.*]] = load <8 x i32>, ptr [[TMP4]], align 4
 ; VF8-NEXT:    [[TMP5:%.*]] = add <8 x i32> [[WIDE_LOAD]], [[WIDE_LOAD1]]
 ; VF8-NEXT:    store <8 x i32> [[TMP5]], ptr [[TMP3]], align 4
@@ -359,9 +378,11 @@ define void @bounded_rmw_vf_capped(ptr noalias %A, ptr noalias %B, i32 %n) {
 ; VF8:       [[LOOP]]:
 ; VF8-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; VF8-NEXT:    [[BOUNDED:%.*]] = urem i32 [[IV]], 4
-; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[BOUNDED]]
+; VF8-NEXT:    [[TMP10:%.*]] = sext i32 [[BOUNDED]] to i64
+; VF8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP10]]
 ; VF8-NEXT:    [[A_V:%.*]] = load i32, ptr [[GEP_A]], align 4
-; VF8-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[IV]]
+; VF8-NEXT:    [[TMP11:%.*]] = sext i32 [[IV]] to i64
+; VF8-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP11]]
 ; VF8-NEXT:    [[B_V:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; VF8-NEXT:    [[SUM:%.*]] = add i32 [[A_V]], [[B_V]]
 ; VF8-NEXT:    store i32 [[SUM]], ptr [[GEP_A]], align 4

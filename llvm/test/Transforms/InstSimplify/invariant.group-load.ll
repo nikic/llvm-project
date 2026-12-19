@@ -19,7 +19,7 @@ define i64 @g() {
 define i64 @notconstantglobal() {
 ; CHECK-LABEL: @notconstantglobal(
 ; CHECK-NEXT:    [[A:%.*]] = call ptr @llvm.launder.invariant.group.p0(ptr @B)
-; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i32 8
+; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i64 8
 ; CHECK-NEXT:    [[D:%.*]] = load i64, ptr [[B]], align 4
 ; CHECK-NEXT:    ret i64 [[D]]
 ;
@@ -32,7 +32,8 @@ define i64 @notconstantglobal() {
 define i64 @notconstantgepindex(i32 %i) {
 ; CHECK-LABEL: @notconstantgepindex(
 ; CHECK-NEXT:    [[A:%.*]] = call ptr @llvm.launder.invariant.group.p0(ptr @A)
-; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i32 [[I:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I:%.*]] to i64
+; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[D:%.*]] = load i64, ptr [[B]], align 4
 ; CHECK-NEXT:    ret i64 [[D]]
 ;
@@ -45,7 +46,7 @@ define i64 @notconstantgepindex(i32 %i) {
 define i64 @volatile() {
 ; CHECK-LABEL: @volatile(
 ; CHECK-NEXT:    [[A:%.*]] = call ptr @llvm.launder.invariant.group.p0(ptr @A)
-; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i32 8
+; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[A]], i64 8
 ; CHECK-NEXT:    [[D:%.*]] = load volatile i64, ptr [[B]], align 4
 ; CHECK-NEXT:    ret i64 [[D]]
 ;

@@ -22,21 +22,21 @@
 define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %h, i64 noundef %c, i64 noundef %rc, i64 noundef %ma, i64 noundef %n) {
 ; CHECKOO-LABEL: @replace(
 ; CHECKOO-NEXT:  entry:
-; CHECKOO-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; CHECKOO-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; CHECKOO-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; CHECKOO-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; CHECKOO-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; CHECKOO-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; CHECKOO-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; CHECKOO-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; CHECKOO-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; CHECKOO-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; CHECKOO-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; CHECKOO-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; CHECKOO-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; CHECKOO-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; CHECKOO-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; CHECKOO-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; CHECKOO-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; CHECKOO-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; CHECKOO-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; CHECKOO-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; CHECKOO-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; CHECKOO-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -46,37 +46,47 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; CHECKOO-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; CHECKOO-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; CHECKOO-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; CHECKOO-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; CHECKOO-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; CHECKOO-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; CHECKOO-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; CHECKOO-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; CHECKOO:       while.body:
-; CHECKOO-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; CHECKOO-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; CHECKOO-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; CHECKOO-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; CHECKOO-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; CHECKOO-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; CHECKOO-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; CHECKOO-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 16
 ; CHECKOO-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; CHECKOO-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; CHECKOO-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 24
 ; CHECKOO-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; CHECKOO-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; CHECKOO-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; CHECKOO-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; CHECKOO-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; CHECKOO-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; CHECKOO-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKOO-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; CHECKOO-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; CHECKOO-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
 ; CHECKOO-NEXT:    [[TMP6:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKOO-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; CHECKOO-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 64
 ; CHECKOO-NEXT:    store i64 [[TMP6]], ptr [[ORG_C45]], align 8
-; CHECKOO-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; CHECKOO-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 56
 ; CHECKOO-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; CHECKOO-NEXT:    [[TMP7:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; CHECKOO-NEXT:    store i32 [[TMP7]], ptr [[ARRAYIDX26]], align 8
 ; CHECKOO-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; CHECKOO-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; CHECKOO-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; CHECKOO-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 64
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; CHECKOO-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; CHECKOO-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -86,9 +96,11 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; CHECKOO-NEXT:    br i1 [[CMP77_NOT]], label [[IF_END87]], label [[IF_THEN:%.*]]
 ; CHECKOO:       if.then:
 ; CHECKOO-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; CHECKOO-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; CHECKOO-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; CHECKOO-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 56
 ; CHECKOO-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW81]], align 8
-; CHECKOO-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; CHECKOO-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; CHECKOO-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 56
 ; CHECKOO-NEXT:    [[TMP9:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; CHECKOO-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP8]], [[TMP9]]
 ; CHECKOO-NEXT:    [[SPEC_SELECT_FROZEN:%.*]] = freeze i1 [[CMP84]]
@@ -107,21 +119,21 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ;
 ; CHECKII-LABEL: @replace(
 ; CHECKII-NEXT:  entry:
-; CHECKII-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; CHECKII-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; CHECKII-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; CHECKII-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; CHECKII-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; CHECKII-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; CHECKII-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; CHECKII-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; CHECKII-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; CHECKII-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; CHECKII-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; CHECKII-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; CHECKII-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; CHECKII-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; CHECKII-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; CHECKII-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; CHECKII-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; CHECKII-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; CHECKII-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; CHECKII-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; CHECKII-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; CHECKII-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -131,37 +143,47 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; CHECKII-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; CHECKII-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; CHECKII-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; CHECKII-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; CHECKII-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; CHECKII-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; CHECKII-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; CHECKII-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; CHECKII:       while.body:
-; CHECKII-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; CHECKII-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; CHECKII-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; CHECKII-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; CHECKII-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; CHECKII-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; CHECKII-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; CHECKII-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 16
 ; CHECKII-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; CHECKII-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; CHECKII-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 24
 ; CHECKII-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; CHECKII-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; CHECKII-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; CHECKII-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; CHECKII-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; CHECKII-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; CHECKII-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKII-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; CHECKII-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; CHECKII-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
 ; CHECKII-NEXT:    [[TMP6:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKII-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; CHECKII-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 64
 ; CHECKII-NEXT:    store i64 [[TMP6]], ptr [[ORG_C45]], align 8
-; CHECKII-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; CHECKII-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 56
 ; CHECKII-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; CHECKII-NEXT:    [[TMP7:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; CHECKII-NEXT:    store i32 [[TMP7]], ptr [[ARRAYIDX26]], align 8
 ; CHECKII-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; CHECKII-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; CHECKII-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; CHECKII-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 64
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; CHECKII-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; CHECKII-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -171,9 +193,11 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; CHECKII-NEXT:    br i1 [[CMP77_NOT]], label [[IF_END87]], label [[IF_THEN:%.*]]
 ; CHECKII:       if.then:
 ; CHECKII-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; CHECKII-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; CHECKII-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; CHECKII-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 56
 ; CHECKII-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW81]], align 8
-; CHECKII-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; CHECKII-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; CHECKII-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 56
 ; CHECKII-NEXT:    [[TMP9:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; CHECKII-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP8]], [[TMP9]]
 ; CHECKII-NEXT:    [[SPEC_SELECT:%.*]] = select i1 [[CMP84]], i64 [[ADD]], i64 [[MUL]]
@@ -274,21 +298,21 @@ while.end:                                        ; preds = %land.rhs, %if.end87
 define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %h, i64 noundef %c, i64 noundef %rc, i64 noundef %ma, i64 noundef %n) {
 ; CHECKOO-LABEL: @replace_or(
 ; CHECKOO-NEXT:  entry:
-; CHECKOO-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; CHECKOO-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; CHECKOO-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; CHECKOO-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; CHECKOO-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; CHECKOO-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; CHECKOO-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; CHECKOO-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; CHECKOO-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; CHECKOO-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; CHECKOO-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; CHECKOO-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; CHECKOO-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; CHECKOO-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; CHECKOO-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; CHECKOO-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; CHECKOO-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; CHECKOO-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; CHECKOO-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; CHECKOO-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; CHECKOO-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; CHECKOO-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -298,36 +322,46 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; CHECKOO-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; CHECKOO-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; CHECKOO-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; CHECKOO-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; CHECKOO-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; CHECKOO-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; CHECKOO-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; CHECKOO-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; CHECKOO:       while.body:
-; CHECKOO-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; CHECKOO-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; CHECKOO-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 16
 ; CHECKOO-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; CHECKOO-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; CHECKOO-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; CHECKOO-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; CHECKOO-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 16
 ; CHECKOO-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; CHECKOO-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; CHECKOO-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 24
 ; CHECKOO-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; CHECKOO-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; CHECKOO-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; CHECKOO-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; CHECKOO-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; CHECKOO-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; CHECKOO-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKOO-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; CHECKOO-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; CHECKOO-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
-; CHECKOO-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; CHECKOO-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 64
 ; CHECKOO-NEXT:    store i64 [[TMP5]], ptr [[ORG_C45]], align 8
-; CHECKOO-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; CHECKOO-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKOO-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 56
 ; CHECKOO-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; CHECKOO-NEXT:    [[TMP6:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; CHECKOO-NEXT:    store i32 [[TMP6]], ptr [[ARRAYIDX26]], align 8
 ; CHECKOO-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; CHECKOO-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; CHECKOO-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; CHECKOO-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKOO-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 64
 ; CHECKOO-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; CHECKOO-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; CHECKOO-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -336,9 +370,11 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; CHECKOO-NEXT:    br i1 [[CMP77_NOT_NOT]], label [[IF_THEN:%.*]], label [[IF_END87]]
 ; CHECKOO:       if.then:
 ; CHECKOO-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; CHECKOO-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; CHECKOO-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; CHECKOO-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 56
 ; CHECKOO-NEXT:    [[TMP7:%.*]] = load i64, ptr [[FLOW81]], align 8
-; CHECKOO-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; CHECKOO-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; CHECKOO-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 56
 ; CHECKOO-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; CHECKOO-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP7]], [[TMP8]]
 ; CHECKOO-NEXT:    [[ADD:%.*]] = zext i1 [[CMP84]] to i64
@@ -359,21 +395,21 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ;
 ; CHECKII-LABEL: @replace_or(
 ; CHECKII-NEXT:  entry:
-; CHECKII-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; CHECKII-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; CHECKII-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; CHECKII-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; CHECKII-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; CHECKII-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; CHECKII-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; CHECKII-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; CHECKII-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; CHECKII-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; CHECKII-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; CHECKII-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; CHECKII-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; CHECKII-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; CHECKII-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; CHECKII-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; CHECKII-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; CHECKII-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; CHECKII-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; CHECKII-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; CHECKII-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; CHECKII-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -383,36 +419,46 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; CHECKII-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; CHECKII-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; CHECKII-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; CHECKII-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; CHECKII-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; CHECKII-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; CHECKII-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; CHECKII-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; CHECKII:       while.body:
-; CHECKII-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; CHECKII-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; CHECKII-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 16
 ; CHECKII-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; CHECKII-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; CHECKII-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; CHECKII-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; CHECKII-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 16
 ; CHECKII-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; CHECKII-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; CHECKII-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 24
 ; CHECKII-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; CHECKII-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; CHECKII-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 24
 ; CHECKII-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; CHECKII-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; CHECKII-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; CHECKII-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; CHECKII-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; CHECKII-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; CHECKII-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
-; CHECKII-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; CHECKII-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 64
 ; CHECKII-NEXT:    store i64 [[TMP5]], ptr [[ORG_C45]], align 8
-; CHECKII-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; CHECKII-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; CHECKII-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 56
 ; CHECKII-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; CHECKII-NEXT:    [[TMP6:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; CHECKII-NEXT:    store i32 [[TMP6]], ptr [[ARRAYIDX26]], align 8
 ; CHECKII-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; CHECKII-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; CHECKII-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; CHECKII-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; CHECKII-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 64
 ; CHECKII-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; CHECKII-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; CHECKII-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -421,9 +467,11 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; CHECKII-NEXT:    br i1 [[CMP77_NOT_NOT]], label [[IF_THEN:%.*]], label [[IF_END87]]
 ; CHECKII:       if.then:
 ; CHECKII-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; CHECKII-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; CHECKII-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; CHECKII-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 56
 ; CHECKII-NEXT:    [[TMP7:%.*]] = load i64, ptr [[FLOW81]], align 8
-; CHECKII-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; CHECKII-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; CHECKII-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 56
 ; CHECKII-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; CHECKII-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP7]], [[TMP8]]
 ; CHECKII-NEXT:    [[ADD:%.*]] = zext i1 [[CMP84]] to i64
@@ -536,13 +584,13 @@ define i32 @or_notatendofblock(ptr nocapture noundef %x, i32 noundef %n, ptr noc
 ; CHECKOO:       for.body:
 ; CHECKOO-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKOO-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKOO-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKOO-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKOO-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKOO:       if.then:
-; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKOO-NEXT:    [[DIV:%.*]] = sdiv i32 [[TMP0]], [[TMP1]]
 ; CHECKOO-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -572,13 +620,13 @@ define i32 @or_notatendofblock(ptr nocapture noundef %x, i32 noundef %n, ptr noc
 ; CHECKII:       for.body:
 ; CHECKII-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKII-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKII-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKII-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKII-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKII:       if.then:
-; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKII-NEXT:    [[DIV:%.*]] = sdiv i32 [[TMP0]], [[TMP1]]
 ; CHECKII-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -652,13 +700,13 @@ define i32 @or_samegroup(ptr nocapture noundef %x, i32 noundef %n, ptr nocapture
 ; CHECKOO:       for.body:
 ; CHECKOO-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKOO-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKOO-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKOO-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKOO-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKOO:       if.then:
-; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKOO-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; CHECKOO-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -693,13 +741,13 @@ define i32 @or_samegroup(ptr nocapture noundef %x, i32 noundef %n, ptr nocapture
 ; CHECKII:       for.body:
 ; CHECKII-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKII-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKII-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKII-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKII-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKII:       if.then:
-; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKII-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; CHECKII-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -770,13 +818,13 @@ define i32 @or_oneusevalues(ptr nocapture noundef %x, i32 noundef %n, ptr nocapt
 ; CHECKOO:       for.body:
 ; CHECKOO-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKOO-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKOO-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKOO-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKOO-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKOO:       if.then:
-; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKOO-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; CHECKOO-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -812,13 +860,13 @@ define i32 @or_oneusevalues(ptr nocapture noundef %x, i32 noundef %n, ptr nocapt
 ; CHECKII:       for.body:
 ; CHECKII-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECKII-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECKII-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECKII-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECKII-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECKII:       if.then:
-; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECKII-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; CHECKII-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -886,9 +934,9 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; CHECKOO-NEXT:    [[K_020_US:%.*]] = phi i64 [ [[INC7_US:%.*]], [[SELECT_END:%.*]] ], [ 0, [[ENTRY:%.*]] ]
 ; CHECKOO-NEXT:    [[J:%.*]] = phi i64 [ [[J_NEXT:%.*]], [[SELECT_END]] ], [ 0, [[ENTRY]] ]
 ; CHECKOO-NEXT:    [[I:%.*]] = phi i64 [ [[I_NEXT:%.*]], [[SELECT_END]] ], [ 0, [[ENTRY]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC:%.*]], i64 [[I]]
+; CHECKOO-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC:%.*]], i64 [[I]]
 ; CHECKOO-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[ARRAYIDX_US]], align 8
-; CHECKOO-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC]], i64 [[J]]
+; CHECKOO-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[J]]
 ; CHECKOO-NEXT:    [[TMP1:%.*]] = load ptr, ptr [[ARRAYIDX1_US]], align 8
 ; CHECKOO-NEXT:    br label [[INNER_LOOP:%.*]]
 ; CHECKOO:       inner.loop:
@@ -915,7 +963,7 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; CHECKOO-NEXT:    [[J_NEXT]] = phi i64 [ [[TMP2]], [[SELECT_TRUE_SINK]] ], [ [[J]], [[SELECT_FALSE_SINK]] ]
 ; CHECKOO-NEXT:    [[COND_IN_US:%.*]] = phi ptr [ [[ARRAYIDX1_US]], [[SELECT_TRUE_SINK]] ], [ [[ARRAYIDX_US]], [[SELECT_FALSE_SINK]] ]
 ; CHECKOO-NEXT:    [[COND_US:%.*]] = load ptr, ptr [[COND_IN_US]], align 8
-; CHECKOO-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds ptr, ptr [[DST:%.*]], i64 [[K_020_US]]
+; CHECKOO-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST:%.*]], i64 [[K_020_US]]
 ; CHECKOO-NEXT:    store ptr [[COND_US]], ptr [[ARRAYIDX6_US]], align 8
 ; CHECKOO-NEXT:    [[INC7_US]] = add i64 [[K_020_US]], 1
 ; CHECKOO-NEXT:    [[EXITCOND23_NOT:%.*]] = icmp eq i64 [[K_020_US]], 1000
@@ -930,9 +978,9 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; CHECKII-NEXT:    [[K_020_US:%.*]] = phi i64 [ [[INC7_US:%.*]], [[LATCH:%.*]] ], [ 0, [[ENTRY:%.*]] ]
 ; CHECKII-NEXT:    [[J:%.*]] = phi i64 [ [[J_NEXT:%.*]], [[LATCH]] ], [ 0, [[ENTRY]] ]
 ; CHECKII-NEXT:    [[I:%.*]] = phi i64 [ [[I_NEXT:%.*]], [[LATCH]] ], [ 0, [[ENTRY]] ]
-; CHECKII-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC:%.*]], i64 [[I]]
+; CHECKII-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC:%.*]], i64 [[I]]
 ; CHECKII-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[ARRAYIDX_US]], align 8
-; CHECKII-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC]], i64 [[J]]
+; CHECKII-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[J]]
 ; CHECKII-NEXT:    [[TMP1:%.*]] = load ptr, ptr [[ARRAYIDX1_US]], align 8
 ; CHECKII-NEXT:    br label [[INNER_LOOP:%.*]]
 ; CHECKII:       inner.loop:
@@ -950,7 +998,7 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; CHECKII-NEXT:    [[J_NEXT]] = add nsw i64 [[J]], [[INC4_US]]
 ; CHECKII-NEXT:    [[COND_IN_US:%.*]] = select i1 [[CMP2_US]], ptr [[ARRAYIDX1_US]], ptr [[ARRAYIDX_US]]
 ; CHECKII-NEXT:    [[COND_US:%.*]] = load ptr, ptr [[COND_IN_US]], align 8
-; CHECKII-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds ptr, ptr [[DST:%.*]], i64 [[K_020_US]]
+; CHECKII-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST:%.*]], i64 [[K_020_US]]
 ; CHECKII-NEXT:    store ptr [[COND_US]], ptr [[ARRAYIDX6_US]], align 8
 ; CHECKII-NEXT:    [[INC7_US]] = add i64 [[K_020_US]], 1
 ; CHECKII-NEXT:    [[EXITCOND23_NOT:%.*]] = icmp eq i64 [[K_020_US]], 1000
@@ -1012,7 +1060,7 @@ define double @loop_unpred(i32 %n, double %x, ptr nocapture %a) {
 ; CHECKOO:       for.body:
 ; CHECKOO-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY]] ]
 ; CHECKOO-NEXT:    [[X_ADDR:%.*]] = phi double [ [[X]], [[FOR_BODY_PREHEADER]] ], [ [[X_NEXT:%.*]], [[FOR_BODY]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds double, ptr [[A:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[A:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[LOAD:%.*]] = load double, ptr [[ARRAYIDX]], align 8
 ; CHECKOO-NEXT:    [[DIV:%.*]] = fdiv double [[X_ADDR]], 2.000000e+00
 ; CHECKOO-NEXT:    [[CMP:%.*]] = fcmp ogt double [[DIV]], [[LOAD]]
@@ -1036,7 +1084,7 @@ define double @loop_unpred(i32 %n, double %x, ptr nocapture %a) {
 ; CHECKII:       for.body:
 ; CHECKII-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY]] ]
 ; CHECKII-NEXT:    [[X_ADDR:%.*]] = phi double [ [[X]], [[FOR_BODY_PREHEADER]] ], [ [[X_NEXT:%.*]], [[FOR_BODY]] ]
-; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds double, ptr [[A:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[A:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[LOAD:%.*]] = load double, ptr [[ARRAYIDX]], align 8
 ; CHECKII-NEXT:    [[DIV:%.*]] = fdiv double [[X_ADDR]], 2.000000e+00
 ; CHECKII-NEXT:    [[CMP:%.*]] = fcmp ogt double [[DIV]], [[LOAD]]
@@ -1093,12 +1141,12 @@ define double @two_recurrences_one_unpred(i32 %n, double %x, double %y, ptr noca
 ; CHECKOO-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[SELECT_END:%.*]] ]
 ; CHECKOO-NEXT:    [[X_ADDR:%.*]] = phi double [ [[X:%.*]], [[FOR_BODY_PREHEADER]] ], [ [[X_NEXT:%.*]], [[SELECT_END]] ]
 ; CHECKOO-NEXT:    [[Y_ADDR:%.*]] = phi double [ [[Y:%.*]], [[FOR_BODY_PREHEADER]] ], [ [[Y_NEXT:%.*]], [[SELECT_END]] ]
-; CHECKOO-NEXT:    [[ARRAYIDX_A:%.*]] = getelementptr inbounds double, ptr [[A:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX_A:%.*]] = getelementptr inbounds [8 x i8], ptr [[A:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[LOAD_A:%.*]] = load double, ptr [[ARRAYIDX_A]], align 8
 ; CHECKOO-NEXT:    [[CMP_A:%.*]] = fcmp ogt double [[X_ADDR]], [[LOAD_A]]
 ; CHECKOO-NEXT:    [[SEL_A:%.*]] = select i1 [[CMP_A]], double [[LOAD_A]], double 0.000000e+00, !unpredictable [[META0]]
 ; CHECKOO-NEXT:    [[X_NEXT]] = fsub double [[X_ADDR]], [[SEL_A]]
-; CHECKOO-NEXT:    [[ARRAYIDX_B:%.*]] = getelementptr inbounds double, ptr [[B:%.*]], i64 [[INDVARS_IV]]
+; CHECKOO-NEXT:    [[ARRAYIDX_B:%.*]] = getelementptr inbounds [8 x i8], ptr [[B:%.*]], i64 [[INDVARS_IV]]
 ; CHECKOO-NEXT:    [[LOAD_B:%.*]] = load double, ptr [[ARRAYIDX_B]], align 8
 ; CHECKOO-NEXT:    [[Y_DIV:%.*]] = fdiv double [[Y_ADDR]], 2.000000e+00
 ; CHECKOO-NEXT:    [[CMP_B:%.*]] = fcmp ogt double [[Y_DIV]], [[LOAD_B]]
@@ -1129,12 +1177,12 @@ define double @two_recurrences_one_unpred(i32 %n, double %x, double %y, ptr noca
 ; CHECKII-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY]] ]
 ; CHECKII-NEXT:    [[X_ADDR:%.*]] = phi double [ [[X:%.*]], [[FOR_BODY_PREHEADER]] ], [ [[X_NEXT:%.*]], [[FOR_BODY]] ]
 ; CHECKII-NEXT:    [[Y_ADDR:%.*]] = phi double [ [[Y:%.*]], [[FOR_BODY_PREHEADER]] ], [ [[Y_NEXT:%.*]], [[FOR_BODY]] ]
-; CHECKII-NEXT:    [[ARRAYIDX_A:%.*]] = getelementptr inbounds double, ptr [[A:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX_A:%.*]] = getelementptr inbounds [8 x i8], ptr [[A:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[LOAD_A:%.*]] = load double, ptr [[ARRAYIDX_A]], align 8
 ; CHECKII-NEXT:    [[CMP_A:%.*]] = fcmp ogt double [[X_ADDR]], [[LOAD_A]]
 ; CHECKII-NEXT:    [[SEL_A:%.*]] = select i1 [[CMP_A]], double [[LOAD_A]], double 0.000000e+00, !unpredictable [[META0]]
 ; CHECKII-NEXT:    [[X_NEXT]] = fsub double [[X_ADDR]], [[SEL_A]]
-; CHECKII-NEXT:    [[ARRAYIDX_B:%.*]] = getelementptr inbounds double, ptr [[B:%.*]], i64 [[INDVARS_IV]]
+; CHECKII-NEXT:    [[ARRAYIDX_B:%.*]] = getelementptr inbounds [8 x i8], ptr [[B:%.*]], i64 [[INDVARS_IV]]
 ; CHECKII-NEXT:    [[LOAD_B:%.*]] = load double, ptr [[ARRAYIDX_B]], align 8
 ; CHECKII-NEXT:    [[Y_DIV:%.*]] = fdiv double [[Y_ADDR]], 2.000000e+00
 ; CHECKII-NEXT:    [[CMP_B:%.*]] = fcmp ogt double [[Y_DIV]], [[LOAD_B]]

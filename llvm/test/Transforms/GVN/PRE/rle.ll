@@ -587,12 +587,12 @@ define i32 @phi_trans2() {
 ; CHECK-NEXT:    [[COND2:%.*]] = call i1 @cond()
 ; CHECK-NEXT:    br i1 [[COND2]], label %[[T1:.*]], label %[[TY:.*]]
 ; CHECK:       [[T1]]:
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 [[A]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[A]]
 ; CHECK-NEXT:    [[X:%.*]] = load i32, ptr [[P2]], align 4
 ; CHECK-NEXT:    [[COND:%.*]] = call i1 @cond2()
 ; CHECK-NEXT:    br i1 [[COND]], label %[[TX:.*]], label %[[F]]
 ; CHECK:       [[F]]:
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 2
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 8
 ; CHECK-NEXT:    store i32 17, ptr [[P3]], align 4
 ; CHECK-NEXT:    store i32 42, ptr [[P2]], align 4
 ; CHECK-NEXT:    br label %[[F1]]
@@ -645,21 +645,24 @@ define i32 @phi_trans3(ptr %p, i32 %x, i32 %y, i32 %z) {
 ; CHECK-NEXT:    store i32 87, ptr [[P]], align 4
 ; CHECK-NEXT:    br label %[[BLOCK4:.*]]
 ; CHECK:       [[BLOCK3]]:
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 43
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 172
 ; CHECK-NEXT:    store i32 97, ptr [[P2]], align 4
 ; CHECK-NEXT:    br label %[[BLOCK4]]
 ; CHECK:       [[BLOCK4]]:
-; CHECK-NEXT:    [[D:%.*]] = phi i32 [ 87, %[[BLOCK2]] ], [ 97, %[[BLOCK3]] ]
+; CHECK-NEXT:    [[A:%.*]] = phi i32 [ -1, %[[BLOCK2]] ], [ 42, %[[BLOCK3]] ]
 ; CHECK-NEXT:    br i1 [[CMPXY]], label %[[BLOCK5:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[BLOCK5]]:
+; CHECK-NEXT:    [[B:%.*]] = add i32 [[A]], 1
 ; CHECK-NEXT:    br i1 true, label %[[BLOCK6:.*]], label %[[BLOCK5_EXIT_CRIT_EDGE:.*]]
 ; CHECK:       [[BLOCK5_EXIT_CRIT_EDGE]]:
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[BLOCK6]]:
+; CHECK-NEXT:    [[C:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[B]]
 ; CHECK-NEXT:    br i1 true, label %[[BLOCK7:.*]], label %[[BLOCK6_EXIT_CRIT_EDGE:.*]]
 ; CHECK:       [[BLOCK6_EXIT_CRIT_EDGE]]:
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[BLOCK7]]:
+; CHECK-NEXT:    [[D:%.*]] = load i32, ptr [[C]], align 4
 ; CHECK-NEXT:    ret i32 [[D]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret i32 -1
@@ -814,7 +817,7 @@ define i32 @phi_trans6(ptr noalias nocapture readonly %x, i1 %cond) {
 ; CHECK-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; CHECK-NEXT:    br i1 [[COND]], label %[[EXIT:.*]], label %[[LATCH_HEADER_CRIT_EDGE]]
 ; CHECK:       [[LATCH_HEADER_CRIT_EDGE]]:
-; CHECK-NEXT:    [[GEP_1_PHI_TRANS_INSERT_PHI_TRANS_INSERT:%.*]] = getelementptr i32, ptr [[X]], i32 [[IV_NEXT]]
+; CHECK-NEXT:    [[GEP_1_PHI_TRANS_INSERT_PHI_TRANS_INSERT:%.*]] = getelementptr [4 x i8], ptr [[X]], i32 [[IV_NEXT]]
 ; CHECK-NEXT:    [[L1_PRE]] = load i32, ptr [[GEP_1_PHI_TRANS_INSERT_PHI_TRANS_INSERT]], align 4
 ; CHECK-NEXT:    br label %[[HEADER]]
 ; CHECK:       [[EXIT]]:
@@ -852,7 +855,7 @@ define i32 @phi_trans7(ptr noalias nocapture readonly %x, i1 %cond) {
 ; CHECK-NEXT:    [[OFFSET:%.*]] = add i32 [[IV]], -2
 ; CHECK-NEXT:    indirectbr ptr blockaddress(@phi_trans7, %[[LATCH:.*]]), [label %latch]
 ; CHECK:       [[LATCH]]:
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr i32, ptr [[X]], i32 [[OFFSET]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [4 x i8], ptr [[X]], i32 [[OFFSET]]
 ; CHECK-NEXT:    [[L1:%.*]] = load i32, ptr [[GEP_1]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; CHECK-NEXT:    br i1 [[COND]], label %[[EXIT:.*]], label %[[LATCH_HEADER_CRIT_EDGE]]
@@ -894,7 +897,7 @@ define i32 @phi_trans8(ptr noalias nocapture readonly %x, i1 %cond) {
 ; CHECK-NEXT:    indirectbr ptr blockaddress(@phi_trans8, %[[LATCH:.*]]), [label %latch]
 ; CHECK:       [[LATCH]]:
 ; CHECK-NEXT:    [[OFFSET:%.*]] = add i32 [[IV]], -2
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr i32, ptr [[X]], i32 [[OFFSET]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [4 x i8], ptr [[X]], i32 [[OFFSET]]
 ; CHECK-NEXT:    [[L1:%.*]] = load i32, ptr [[GEP_1]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; CHECK-NEXT:    br i1 [[COND]], label %[[EXIT:.*]], label %[[LATCH_HEADER_CRIT_EDGE]]
@@ -1136,7 +1139,7 @@ define void @load_load_partial_alias_loop(ptr %P) {
 ; LE-LABEL: define void @load_load_partial_alias_loop(
 ; LE-SAME: ptr [[P:%.*]]) {
 ; LE-NEXT:  [[ENTRY:.*]]:
-; LE-NEXT:    [[P_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
+; LE-NEXT:    [[P_1:%.*]] = getelementptr i8, ptr [[P]], i32 1
 ; LE-NEXT:    [[V_1:%.*]] = load i8, ptr [[P_1]], align 1
 ; LE-NEXT:    call void @use.i8(i8 [[V_1]])
 ; LE-NEXT:    [[V_1_32:%.*]] = load i32, ptr [[P_1]], align 4
@@ -1144,18 +1147,20 @@ define void @load_load_partial_alias_loop(ptr %P) {
 ; LE-NEXT:    [[TMP0:%.*]] = trunc i32 [[V_1_32]] to i8
 ; LE-NEXT:    br label %[[LOOP:.*]]
 ; LE:       [[LOOP]]:
-; LE-NEXT:    [[V_I:%.*]] = phi i8 [ [[TMP0]], %[[ENTRY]] ], [ [[TMP2:%.*]], %[[LOOP_LOOP_CRIT_EDGE:.*]] ]
+; LE-NEXT:    [[V_I:%.*]] = phi i8 [ [[TMP0]], %[[ENTRY]] ], [ [[V_I_PRE:%.*]], %[[LOOP_LOOP_CRIT_EDGE:.*]] ]
 ; LE-NEXT:    [[I:%.*]] = phi i64 [ 1, %[[ENTRY]] ], [ [[I_INC:%.*]], %[[LOOP_LOOP_CRIT_EDGE]] ]
-; LE-NEXT:    [[P_I:%.*]] = getelementptr i8, ptr [[P]], i64 [[I]]
+; LE-NEXT:    [[TMP1:%.*]] = trunc i64 [[I]] to i32
+; LE-NEXT:    [[P_I:%.*]] = getelementptr i8, ptr [[P]], i32 [[TMP1]]
 ; LE-NEXT:    call void @use.i8(i8 [[V_I]])
 ; LE-NEXT:    [[V_I_32:%.*]] = load i32, ptr [[P_I]], align 4
 ; LE-NEXT:    call void @use.i32(i32 [[V_I_32]])
 ; LE-NEXT:    [[I_INC]] = add i64 [[I]], 1
 ; LE-NEXT:    [[CMP:%.*]] = icmp ne i64 [[I_INC]], 64
-; LE-NEXT:    [[TMP1:%.*]] = lshr i32 [[V_I_32]], 8
-; LE-NEXT:    [[TMP2]] = trunc i32 [[TMP1]] to i8
 ; LE-NEXT:    br i1 [[CMP]], label %[[LOOP_LOOP_CRIT_EDGE]], label %[[EXIT:.*]]
 ; LE:       [[LOOP_LOOP_CRIT_EDGE]]:
+; LE-NEXT:    [[DOTPHI_TRANS_INSERT:%.*]] = trunc i64 [[I_INC]] to i32
+; LE-NEXT:    [[P_I_PHI_TRANS_INSERT:%.*]] = getelementptr i8, ptr [[P]], i32 [[DOTPHI_TRANS_INSERT]]
+; LE-NEXT:    [[V_I_PRE]] = load i8, ptr [[P_I_PHI_TRANS_INSERT]], align 1
 ; LE-NEXT:    br label %[[LOOP]]
 ; LE:       [[EXIT]]:
 ; LE-NEXT:    ret void
@@ -1163,7 +1168,7 @@ define void @load_load_partial_alias_loop(ptr %P) {
 ; BE-LABEL: define void @load_load_partial_alias_loop(
 ; BE-SAME: ptr [[P:%.*]]) {
 ; BE-NEXT:  [[ENTRY:.*]]:
-; BE-NEXT:    [[P_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
+; BE-NEXT:    [[P_1:%.*]] = getelementptr i8, ptr [[P]], i32 1
 ; BE-NEXT:    [[V_1:%.*]] = load i8, ptr [[P_1]], align 1
 ; BE-NEXT:    call void @use.i8(i8 [[V_1]])
 ; BE-NEXT:    [[V_1_32:%.*]] = load i32, ptr [[P_1]], align 4
@@ -1172,18 +1177,20 @@ define void @load_load_partial_alias_loop(ptr %P) {
 ; BE-NEXT:    [[TMP1:%.*]] = trunc i32 [[TMP0]] to i8
 ; BE-NEXT:    br label %[[LOOP:.*]]
 ; BE:       [[LOOP]]:
-; BE-NEXT:    [[V_I:%.*]] = phi i8 [ [[TMP1]], %[[ENTRY]] ], [ [[TMP3:%.*]], %[[LOOP_LOOP_CRIT_EDGE:.*]] ]
+; BE-NEXT:    [[V_I:%.*]] = phi i8 [ [[TMP1]], %[[ENTRY]] ], [ [[V_I_PRE:%.*]], %[[LOOP_LOOP_CRIT_EDGE:.*]] ]
 ; BE-NEXT:    [[I:%.*]] = phi i64 [ 1, %[[ENTRY]] ], [ [[I_INC:%.*]], %[[LOOP_LOOP_CRIT_EDGE]] ]
-; BE-NEXT:    [[P_I:%.*]] = getelementptr i8, ptr [[P]], i64 [[I]]
+; BE-NEXT:    [[TMP2:%.*]] = trunc i64 [[I]] to i32
+; BE-NEXT:    [[P_I:%.*]] = getelementptr i8, ptr [[P]], i32 [[TMP2]]
 ; BE-NEXT:    call void @use.i8(i8 [[V_I]])
 ; BE-NEXT:    [[V_I_32:%.*]] = load i32, ptr [[P_I]], align 4
 ; BE-NEXT:    call void @use.i32(i32 [[V_I_32]])
 ; BE-NEXT:    [[I_INC]] = add i64 [[I]], 1
 ; BE-NEXT:    [[CMP:%.*]] = icmp ne i64 [[I_INC]], 64
-; BE-NEXT:    [[TMP2:%.*]] = lshr i32 [[V_I_32]], 16
-; BE-NEXT:    [[TMP3]] = trunc i32 [[TMP2]] to i8
 ; BE-NEXT:    br i1 [[CMP]], label %[[LOOP_LOOP_CRIT_EDGE]], label %[[EXIT:.*]]
 ; BE:       [[LOOP_LOOP_CRIT_EDGE]]:
+; BE-NEXT:    [[DOTPHI_TRANS_INSERT:%.*]] = trunc i64 [[I_INC]] to i32
+; BE-NEXT:    [[P_I_PHI_TRANS_INSERT:%.*]] = getelementptr i8, ptr [[P]], i32 [[DOTPHI_TRANS_INSERT]]
+; BE-NEXT:    [[V_I_PRE]] = load i8, ptr [[P_I_PHI_TRANS_INSERT]], align 1
 ; BE-NEXT:    br label %[[LOOP]]
 ; BE:       [[EXIT]]:
 ; BE-NEXT:    ret void
@@ -1220,9 +1227,9 @@ define void @load_load_partial_alias_atomic(ptr %arg) {
 ; LE-LABEL: define void @load_load_partial_alias_atomic(
 ; LE-SAME: ptr [[ARG:%.*]]) {
 ; LE-NEXT:  [[BB:.*]]:
-; LE-NEXT:    [[TMP2_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 1
+; LE-NEXT:    [[TMP2_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i32 1
 ; LE-NEXT:    [[TMP2_3:%.*]] = load i64, ptr [[TMP2_1]], align 4
-; LE-NEXT:    [[TMP3_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 2
+; LE-NEXT:    [[TMP3_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i32 2
 ; LE-NEXT:    [[TMP0:%.*]] = lshr i64 [[TMP2_3]], 8
 ; LE-NEXT:    [[TMP1:%.*]] = trunc i64 [[TMP0]] to i8
 ; LE-NEXT:    br label %[[BB5:.*]]
@@ -1237,9 +1244,9 @@ define void @load_load_partial_alias_atomic(ptr %arg) {
 ; BE-LABEL: define void @load_load_partial_alias_atomic(
 ; BE-SAME: ptr [[ARG:%.*]]) {
 ; BE-NEXT:  [[BB:.*]]:
-; BE-NEXT:    [[TMP2_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 1
+; BE-NEXT:    [[TMP2_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i32 1
 ; BE-NEXT:    [[TMP2_3:%.*]] = load i64, ptr [[TMP2_1]], align 4
-; BE-NEXT:    [[TMP3_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i64 2
+; BE-NEXT:    [[TMP3_1:%.*]] = getelementptr inbounds i8, ptr [[ARG]], i32 2
 ; BE-NEXT:    [[TMP0:%.*]] = lshr i64 [[TMP2_3]], 48
 ; BE-NEXT:    [[TMP1:%.*]] = trunc i64 [[TMP0]] to i8
 ; BE-NEXT:    br label %[[BB5:.*]]
@@ -1281,9 +1288,9 @@ define i32 @test_widening1(ptr %P) nounwind ssp noredzone {
 ; CHECK-LABEL: define i32 @test_widening1(
 ; CHECK-SAME: ptr [[P:%.*]]) #[[ATTR5:[0-9]+]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[TTMP:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1:%.*]], ptr @f, i64 0, i32 1), align 4
+; CHECK-NEXT:    [[TTMP:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 4), align 4
 ; CHECK-NEXT:    [[CONV:%.*]] = zext i8 [[TTMP]] to i32
-; CHECK-NEXT:    [[TTMP1:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1]], ptr @f, i64 0, i32 2), align 1
+; CHECK-NEXT:    [[TTMP1:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 5), align 1
 ; CHECK-NEXT:    [[CONV2:%.*]] = zext i8 [[TTMP1]] to i32
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[CONV]], [[CONV2]]
 ; CHECK-NEXT:    ret i32 [[ADD]]
@@ -1301,15 +1308,15 @@ define i32 @test_widening2() nounwind ssp noredzone {
 ; CHECK-LABEL: define i32 @test_widening2(
 ; CHECK-SAME: ) #[[ATTR5]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[TTMP:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1:%.*]], ptr @f, i64 0, i32 1), align 4
+; CHECK-NEXT:    [[TTMP:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 4), align 4
 ; CHECK-NEXT:    [[CONV:%.*]] = zext i8 [[TTMP]] to i32
-; CHECK-NEXT:    [[TTMP1:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1]], ptr @f, i64 0, i32 2), align 1
+; CHECK-NEXT:    [[TTMP1:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 5), align 1
 ; CHECK-NEXT:    [[CONV2:%.*]] = zext i8 [[TTMP1]] to i32
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[CONV]], [[CONV2]]
-; CHECK-NEXT:    [[TTMP2:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1]], ptr @f, i64 0, i32 3), align 2
+; CHECK-NEXT:    [[TTMP2:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 6), align 2
 ; CHECK-NEXT:    [[CONV3:%.*]] = zext i8 [[TTMP2]] to i32
 ; CHECK-NEXT:    [[ADD2:%.*]] = add nsw i32 [[ADD]], [[CONV3]]
-; CHECK-NEXT:    [[TTMP3:%.*]] = load i8, ptr getelementptr inbounds ([[WIDENING1]], ptr @f, i64 0, i32 4), align 1
+; CHECK-NEXT:    [[TTMP3:%.*]] = load i8, ptr getelementptr inbounds (i8, ptr @f, i32 7), align 1
 ; CHECK-NEXT:    [[CONV4:%.*]] = zext i8 [[TTMP3]] to i32
 ; CHECK-NEXT:    [[ADD3:%.*]] = add nsw i32 [[ADD2]], [[CONV4]]
 ; CHECK-NEXT:    ret i32 [[ADD3]]
@@ -1357,9 +1364,9 @@ define void @test_escape1() nounwind {
 ; CHECK-LABEL: define void @test_escape1(
 ; CHECK-SAME: ) #[[ATTR3]] {
 ; CHECK-NEXT:    [[X:%.*]] = alloca ptr, align 8
-; CHECK-NEXT:    store ptr getelementptr inbounds ([5 x ptr], ptr @_ZTV1X, i64 0, i64 2), ptr [[X]], align 8
+; CHECK-NEXT:    store ptr getelementptr inbounds (i8, ptr @_ZTV1X, i32 8), ptr [[X]], align 8
 ; CHECK-NEXT:    call void @use() #[[ATTR3]]
-; CHECK-NEXT:    call void @use3(ptr [[X]], ptr getelementptr inbounds ([5 x ptr], ptr @_ZTV1X, i64 0, i64 2)) #[[ATTR3]]
+; CHECK-NEXT:    call void @use3(ptr [[X]], ptr getelementptr inbounds (i8, ptr @_ZTV1X, i32 8)) #[[ATTR3]]
 ; CHECK-NEXT:    ret void
 ;
   %x = alloca ptr, align 8

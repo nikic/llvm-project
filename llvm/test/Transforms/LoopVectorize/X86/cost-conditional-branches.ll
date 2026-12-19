@@ -14,13 +14,13 @@ define void @test_replicate_call_chain(float %x, ptr noalias %A, ptr noalias %B,
 ; CHECK:       vector.body:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, [[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], [[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i64 [[INDEX]], 1
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds float, ptr [[A:%.*]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <16 x float>, ptr [[TMP1]], align 4
 ; CHECK-NEXT:    [[TMP2:%.*]] = fcmp ogt <16 x float> [[WIDE_LOAD]], zeroinitializer
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds float, ptr [[B:%.*]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[B:%.*]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[WIDE_LOAD1:%.*]] = load <16 x float>, ptr [[TMP3]], align 4
 ; CHECK-NEXT:    [[TMP4:%.*]] = fcmp ogt <16 x float> [[WIDE_LOAD1]], zeroinitializer
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr float, ptr [[C:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[C:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = and <16 x i1> [[TMP2]], [[TMP4]]
 ; CHECK-NEXT:    [[TMP7:%.*]] = xor <16 x i1> [[TMP6]], splat (i1 true)
 ; CHECK-NEXT:    [[TMP8:%.*]] = shl i64 [[INDEX]], 2
@@ -105,13 +105,13 @@ define void @test_replicate_call_chain(float %x, ptr noalias %A, ptr noalias %B,
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 96, [[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], [[LOOP_LATCH:%.*]] ]
 ; CHECK-NEXT:    [[DEC_IV:%.*]] = phi i64 [ 4, [[SCALAR_PH]] ], [ [[DEC_IV_NEXT:%.*]], [[LOOP_LATCH]] ]
 ; CHECK-NEXT:    [[IV_INC:%.*]] = add i64 [[IV]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds float, ptr [[A]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NEXT:    [[L_A:%.*]] = load float, ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    [[C_A:%.*]] = fcmp ogt float [[L_A]], 0.000000e+00
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[IV]]
 ; CHECK-NEXT:    [[L_B:%.*]] = load float, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[C_B:%.*]] = fcmp ogt float [[L_B]], 0.000000e+00
-; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr float, ptr [[C]], i64 [[IV_INC]]
+; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr [4 x i8], ptr [[C]], i64 [[IV_INC]]
 ; CHECK-NEXT:    [[AND:%.*]] = and i1 [[C_A]], [[C_B]]
 ; CHECK-NEXT:    br i1 [[AND]], label [[THEN:%.*]], label [[ELSE:%.*]]
 ; CHECK:       then:
@@ -230,7 +230,8 @@ define i64 @avx512_cond_load_cost(ptr %src, i32 %a, i64 %b, i32 %c, i32 %d) #1 {
 ; CHECK-NEXT:    [[DIV:%.*]] = udiv i32 [[C]], [[D]]
 ; CHECK-NEXT:    [[OR:%.*]] = or i32 [[DIV]], [[MUL]]
 ; CHECK-NEXT:    [[EXT:%.*]] = sext i32 [[OR]] to i64
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr { i64, i64, i64 }, ptr [[SRC]], i64 [[EXT]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr [24 x i8], ptr [[SRC]], i64 [[EXT]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP12]], i64 16
 ; CHECK-NEXT:    [[L:%.*]] = load i64, ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[OR_2:%.*]] = or i64 [[L]], [[B]]
 ; CHECK-NEXT:    br label [[LOOP_LATCH]]
@@ -296,10 +297,10 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK-NEXT:    [[TMP8:%.*]] = shl nsw i64 [[TMP4]], 2
 ; CHECK-NEXT:    [[TMP9:%.*]] = shl nsw i64 [[TMP5]], 2
 ; CHECK-NEXT:    [[TMP10:%.*]] = shl nsw i64 [[TMP6]], 2
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr double, ptr [[A:%.*]], i64 [[TMP7]]
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP8]]
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP9]]
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr [8 x i8], ptr [[A:%.*]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP9]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP10]]
 ; CHECK-NEXT:    [[WIDE_VEC:%.*]] = load <16 x double>, ptr [[TMP11]], align 8
 ; CHECK-NEXT:    [[STRIDED_VEC:%.*]] = shufflevector <16 x double> [[WIDE_VEC]], <16 x double> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; CHECK-NEXT:    [[WIDE_VEC2:%.*]] = load <16 x double>, ptr [[TMP12]], align 8
@@ -323,7 +324,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if8:
 ; CHECK-NEXT:    [[TMP21:%.*]] = add i64 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP22:%.*]] = shl nsw i64 [[TMP21]], 2
-; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP22]]
+; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP22]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP23]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE9]]
 ; CHECK:       pred.store.continue9:
@@ -332,7 +333,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if10:
 ; CHECK-NEXT:    [[TMP25:%.*]] = add i64 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP26:%.*]] = shl nsw i64 [[TMP25]], 2
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP26]]
+; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP26]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP27]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE11]]
 ; CHECK:       pred.store.continue11:
@@ -341,7 +342,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if12:
 ; CHECK-NEXT:    [[TMP29:%.*]] = add i64 [[INDEX]], 3
 ; CHECK-NEXT:    [[TMP30:%.*]] = shl nsw i64 [[TMP29]], 2
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP30]]
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP30]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP31]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE13]]
 ; CHECK:       pred.store.continue13:
@@ -356,7 +357,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if16:
 ; CHECK-NEXT:    [[TMP34:%.*]] = add i64 [[INDEX]], 5
 ; CHECK-NEXT:    [[TMP35:%.*]] = shl nsw i64 [[TMP34]], 2
-; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP35]]
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP35]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP36]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE17]]
 ; CHECK:       pred.store.continue17:
@@ -365,7 +366,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if18:
 ; CHECK-NEXT:    [[TMP38:%.*]] = add i64 [[INDEX]], 6
 ; CHECK-NEXT:    [[TMP39:%.*]] = shl nsw i64 [[TMP38]], 2
-; CHECK-NEXT:    [[TMP40:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP39]]
+; CHECK-NEXT:    [[TMP40:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP39]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP40]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE19]]
 ; CHECK:       pred.store.continue19:
@@ -374,7 +375,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if20:
 ; CHECK-NEXT:    [[TMP42:%.*]] = add i64 [[INDEX]], 7
 ; CHECK-NEXT:    [[TMP43:%.*]] = shl nsw i64 [[TMP42]], 2
-; CHECK-NEXT:    [[TMP44:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP43]]
+; CHECK-NEXT:    [[TMP44:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP43]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP44]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE21]]
 ; CHECK:       pred.store.continue21:
@@ -389,7 +390,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if24:
 ; CHECK-NEXT:    [[TMP47:%.*]] = add i64 [[INDEX]], 9
 ; CHECK-NEXT:    [[TMP48:%.*]] = shl nsw i64 [[TMP47]], 2
-; CHECK-NEXT:    [[TMP49:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP48]]
+; CHECK-NEXT:    [[TMP49:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP48]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP49]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE25]]
 ; CHECK:       pred.store.continue25:
@@ -398,7 +399,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if26:
 ; CHECK-NEXT:    [[TMP51:%.*]] = add i64 [[INDEX]], 10
 ; CHECK-NEXT:    [[TMP52:%.*]] = shl nsw i64 [[TMP51]], 2
-; CHECK-NEXT:    [[TMP53:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP52]]
+; CHECK-NEXT:    [[TMP53:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP52]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP53]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE27]]
 ; CHECK:       pred.store.continue27:
@@ -407,7 +408,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if28:
 ; CHECK-NEXT:    [[TMP55:%.*]] = add i64 [[INDEX]], 11
 ; CHECK-NEXT:    [[TMP56:%.*]] = shl nsw i64 [[TMP55]], 2
-; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP56]]
+; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP56]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP57]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE29]]
 ; CHECK:       pred.store.continue29:
@@ -422,7 +423,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if32:
 ; CHECK-NEXT:    [[TMP60:%.*]] = add i64 [[INDEX]], 13
 ; CHECK-NEXT:    [[TMP61:%.*]] = shl nsw i64 [[TMP60]], 2
-; CHECK-NEXT:    [[TMP62:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP61]]
+; CHECK-NEXT:    [[TMP62:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP61]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP62]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE33]]
 ; CHECK:       pred.store.continue33:
@@ -431,7 +432,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if34:
 ; CHECK-NEXT:    [[TMP64:%.*]] = add i64 [[INDEX]], 14
 ; CHECK-NEXT:    [[TMP65:%.*]] = shl nsw i64 [[TMP64]], 2
-; CHECK-NEXT:    [[TMP66:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP65]]
+; CHECK-NEXT:    [[TMP66:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP65]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP66]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE35]]
 ; CHECK:       pred.store.continue35:
@@ -440,7 +441,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if36:
 ; CHECK-NEXT:    [[TMP68:%.*]] = add i64 [[INDEX]], 15
 ; CHECK-NEXT:    [[TMP69:%.*]] = shl nsw i64 [[TMP68]], 2
-; CHECK-NEXT:    [[TMP70:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP69]]
+; CHECK-NEXT:    [[TMP70:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP69]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP70]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE37]]
 ; CHECK:       pred.store.continue37:
@@ -462,7 +463,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       vec.epilog.vector.body:
 ; CHECK-NEXT:    [[INDEX39:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], [[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT50:%.*]], [[PRED_STORE_CONTINUE49:%.*]] ]
 ; CHECK-NEXT:    [[TMP75:%.*]] = shl nsw i64 [[INDEX39]], 2
-; CHECK-NEXT:    [[TMP76:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP75]]
+; CHECK-NEXT:    [[TMP76:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP75]]
 ; CHECK-NEXT:    [[WIDE_VEC40:%.*]] = load <16 x double>, ptr [[TMP76]], align 8
 ; CHECK-NEXT:    [[STRIDED_VEC41:%.*]] = shufflevector <16 x double> [[WIDE_VEC40]], <16 x double> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; CHECK-NEXT:    [[TMP77:%.*]] = fcmp oeq <4 x double> [[STRIDED_VEC41]], zeroinitializer
@@ -477,7 +478,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if44:
 ; CHECK-NEXT:    [[TMP80:%.*]] = add i64 [[INDEX39]], 1
 ; CHECK-NEXT:    [[TMP81:%.*]] = shl nsw i64 [[TMP80]], 2
-; CHECK-NEXT:    [[TMP82:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP81]]
+; CHECK-NEXT:    [[TMP82:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP81]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP82]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE45]]
 ; CHECK:       pred.store.continue45:
@@ -486,7 +487,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if46:
 ; CHECK-NEXT:    [[TMP84:%.*]] = add i64 [[INDEX39]], 2
 ; CHECK-NEXT:    [[TMP85:%.*]] = shl nsw i64 [[TMP84]], 2
-; CHECK-NEXT:    [[TMP86:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP85]]
+; CHECK-NEXT:    [[TMP86:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP85]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP86]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE47]]
 ; CHECK:       pred.store.continue47:
@@ -495,7 +496,7 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       pred.store.if48:
 ; CHECK-NEXT:    [[TMP88:%.*]] = add i64 [[INDEX39]], 3
 ; CHECK-NEXT:    [[TMP89:%.*]] = shl nsw i64 [[TMP88]], 2
-; CHECK-NEXT:    [[TMP90:%.*]] = getelementptr double, ptr [[A]], i64 [[TMP89]]
+; CHECK-NEXT:    [[TMP90:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[TMP89]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[TMP90]], align 8
 ; CHECK-NEXT:    br label [[PRED_STORE_CONTINUE49]]
 ; CHECK:       pred.store.continue49:
@@ -510,12 +511,12 @@ define void @cost_duplicate_recipe_for_sinking(ptr %A, i64 %N) #2 {
 ; CHECK:       loop.header:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], [[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], [[LOOP_LATCH:%.*]] ]
 ; CHECK-NEXT:    [[IV_SHL:%.*]] = shl nsw i64 [[IV]], 2
-; CHECK-NEXT:    [[GEP_0:%.*]] = getelementptr nusw double, ptr [[A]], i64 [[IV_SHL]]
+; CHECK-NEXT:    [[GEP_0:%.*]] = getelementptr nusw [8 x i8], ptr [[A]], i64 [[IV_SHL]]
 ; CHECK-NEXT:    [[L:%.*]] = load double, ptr [[GEP_0]], align 8
 ; CHECK-NEXT:    [[C:%.*]] = fcmp oeq double [[L]], 0.000000e+00
 ; CHECK-NEXT:    br i1 [[C]], label [[IF_THEN:%.*]], label [[LOOP_LATCH]]
 ; CHECK:       if.then:
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr double, ptr [[A]], i64 [[IV_SHL]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[IV_SHL]]
 ; CHECK-NEXT:    store double 0.000000e+00, ptr [[GEP_1]], align 8
 ; CHECK-NEXT:    br label [[LOOP_LATCH]]
 ; CHECK:       loop.latch:
@@ -623,7 +624,7 @@ define void @sdiv_by_zero(ptr noalias %src, ptr noalias %dst, i32 %d) #2 {
 ; CHECK-NEXT:    br label [[LOOP_HEADER:%.*]]
 ; CHECK:       loop.header:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], [[LOOP_LATCH:%.*]] ], [ 0, [[BB:%.*]] ]
-; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds i32, ptr [[SRC:%.*]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [4 x i8], ptr [[SRC:%.*]], i64 [[IV]]
 ; CHECK-NEXT:    [[L:%.*]] = load i32, ptr [[GEP_SRC]], align 4
 ; CHECK-NEXT:    [[ICMP:%.*]] = icmp eq i32 [[L]], 0
 ; CHECK-NEXT:    br i1 [[ICMP]], label [[LOOP_LATCH]], label [[THEN:%.*]]
@@ -632,7 +633,7 @@ define void @sdiv_by_zero(ptr noalias %src, ptr noalias %dst, i32 %d) #2 {
 ; CHECK-NEXT:    br label [[LOOP_LATCH]]
 ; CHECK:       loop.latch:
 ; CHECK-NEXT:    [[MERGE:%.*]] = phi i32 [ [[SDIV]], [[THEN]] ], [ 0, [[LOOP_HEADER]] ]
-; CHECK-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds i32, ptr [[DST:%.*]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST:%.*]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[MERGE]], ptr [[GEP_DST]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp ult i64 [[IV]], 16

@@ -63,11 +63,11 @@ define void @phi_operands(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -90,11 +90,11 @@ define void @phi_operands(ptr %p, ptr %q, i1 %c) {
 ; CHECK-NEXT:    [[R2:%.*]] = phi i32 [ [[T2]], %[[THEN]] ], [ [[E2]], %[[ELSE]] ]
 ; CHECK-NEXT:    [[R3:%.*]] = phi i32 [ [[T3]], %[[THEN]] ], [ [[E3]], %[[ELSE]] ]
 ; CHECK-NEXT:    store i32 [[R0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[R1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[R2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[R3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -147,11 +147,11 @@ define void @udiv_const(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -168,11 +168,11 @@ define void @udiv_const(ptr %p, ptr %q, i1 %c) {
 ; CHECK-NEXT:    [[R2:%.*]] = phi i32 [ [[A2]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    [[R3:%.*]] = phi i32 [ [[A3]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    store i32 [[R0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[R1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[R2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[R3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -217,11 +217,11 @@ define void @udiv_var(ptr %p, ptr %q, i1 %c, i32 %d) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]], i32 [[D:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -238,11 +238,11 @@ define void @udiv_var(ptr %p, ptr %q, i1 %c, i32 %d) {
 ; CHECK-NEXT:    [[R2:%.*]] = phi i32 [ [[A2]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    [[R3:%.*]] = phi i32 [ [[A3]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    store i32 [[R0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[R1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[R2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[R3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -291,7 +291,7 @@ define void @operand_in_entry(ptr %p, ptr %q, i1 %c) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x i32>, ptr [[P]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x i32>, ptr [[P2]], align 4
 ; CHECK-NEXT:    [[TMP2:%.*]] = add <2 x i32> [[TMP0]], <i32 1, i32 2>
 ; CHECK-NEXT:    br i1 [[C]], label %[[SIDE:.*]], label %[[MID:.*]]
@@ -551,11 +551,11 @@ define void @calls(ptr %p, ptr %q, i1 %c, i32 %y) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]], i32 [[Y:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -572,11 +572,11 @@ define void @calls(ptr %p, ptr %q, i1 %c, i32 %y) {
 ; CHECK-NEXT:    [[R2:%.*]] = phi i32 [ [[A2]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    [[R3:%.*]] = phi i32 [ [[A3]], %[[THEN]] ], [ 0, %[[BB]] ]
 ; CHECK-NEXT:    store i32 [[R0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[R1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[R2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[R3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -620,7 +620,7 @@ define void @casts(ptr %p, ptr %q, i1 %c) {
 ; CHECK-LABEL: define void @casts(
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x i32>, ptr [[P]], align 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x i32>, ptr [[P2]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
@@ -740,22 +740,22 @@ define void @geps(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x ptr>, ptr [[P]], align 8
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds ptr, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 16
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x ptr>, ptr [[P2]], align 8
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP0]], <2 x i64> <i64 4, i64 0>
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP1]], <2 x i64> <i64 4, i64 0>
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP0]], <2 x i64> <i64 16, i64 0>
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP1]], <2 x i64> <i64 16, i64 0>
 ; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[THEN]]:
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP2]], <2 x i64> <i64 0, i64 4>
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP3]], <2 x i64> <i64 0, i64 4>
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP2]], <2 x i64> <i64 0, i64 16>
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP3]], <2 x i64> <i64 0, i64 16>
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    [[TMP4:%.*]] = phi <2 x ptr> [ [[TMP6]], %[[THEN]] ], [ splat (ptr null), %[[BB]] ]
 ; CHECK-NEXT:    [[TMP5:%.*]] = phi <2 x ptr> [ [[TMP7]], %[[THEN]] ], [ splat (ptr null), %[[BB]] ]
 ; CHECK-NEXT:    store <2 x ptr> [[TMP4]], ptr [[Q]], align 8
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds ptr, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 16
 ; CHECK-NEXT:    store <2 x ptr> [[TMP5]], ptr [[Q2]], align 8
 ; CHECK-NEXT:    ret void
 ;
@@ -800,11 +800,11 @@ define void @eh_pad_lanes(ptr %p, ptr %q) personality ptr @__gxx_personality_v0 
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]]) personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -822,11 +822,11 @@ define void @eh_pad_lanes(ptr %p, ptr %q) personality ptr @__gxx_personality_v0 
 ; CHECK-NEXT:    br label %[[EXIT:.*]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    resume { ptr, i32 } [[LP]]
 ;
@@ -871,11 +871,11 @@ define void @eh_pad_lanes_likely(ptr %p, ptr %q) personality ptr @__gxx_personal
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]]) personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -893,11 +893,11 @@ define void @eh_pad_lanes_likely(ptr %p, ptr %q) personality ptr @__gxx_personal
 ; CHECK-NEXT:    br label %[[EXIT:.*]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    resume { ptr, i32 } [[LP]]
 ;
@@ -943,11 +943,11 @@ define void @cold_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -961,11 +961,11 @@ define void @cold_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    call void @foo()
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[OUT]]:
@@ -1012,11 +1012,11 @@ define void @cold_lanes_optsize(ptr %p, ptr %q, i1 %c) #0 {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -1030,11 +1030,11 @@ define void @cold_lanes_optsize(ptr %p, ptr %q, i1 %c) #0 {
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    call void @foo()
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[OUT]]:
@@ -1082,11 +1082,11 @@ define void @rare_root(ptr %p, ptr %q, i32 %y0, i32 %y1, i32 %y2, i32 %y3, i32 %
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i32 [[Y0:%.*]], i32 [[Y1:%.*]], i32 [[Y2:%.*]], i32 [[Y3:%.*]], i32 [[Z0:%.*]], i32 [[Z1:%.*]], i32 [[Z2:%.*]], i32 [[Z3:%.*]], i1 [[C:%.*]], i1 [[D:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -1116,11 +1116,11 @@ define void @rare_root(ptr %p, ptr %q, i32 %y0, i32 %y1, i32 %y2, i32 %y3, i32 %
 ; CHECK-NEXT:    br i1 [[D]], label %[[USE:.*]], label %[[OUT]], !prof [[PROF1]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[W0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[W1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[W2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[W3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    br label %[[OUT]]
 ; CHECK:       [[OUT]]:
@@ -1184,11 +1184,11 @@ define void @likely_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -1202,11 +1202,11 @@ define void @likely_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    call void @foo()
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[OUT]]:
@@ -1254,11 +1254,11 @@ define void @outer_loop_lanes(ptr %p, ptr %q, i1 %c, i32 %n, i32 %m) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]], i32 [[N:%.*]], i32 [[M:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[OUTER:.*]]
 ; CHECK:       [[OUTER]]:
@@ -1278,11 +1278,11 @@ define void @outer_loop_lanes(ptr %p, ptr %q, i1 %c, i32 %n, i32 %m) {
 ; CHECK-NEXT:    br i1 [[CMP_J]], label %[[INNER]], label %[[USE:.*]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    br label %[[LATCH]]
 ; CHECK:       [[LATCH]]:
@@ -1346,11 +1346,11 @@ define void @subloop_lanes(ptr %p, ptr %q, i32 %n, i32 %m) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i32 [[N:%.*]], i32 [[M:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[OUTER:.*]]
 ; CHECK:       [[OUTER]]:
@@ -1367,11 +1367,11 @@ define void @subloop_lanes(ptr %p, ptr %q, i32 %n, i32 %m) {
 ; CHECK-NEXT:    br i1 [[CMP_J]], label %[[INNER]], label %[[LATCH]]
 ; CHECK:       [[LATCH]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]
@@ -1601,12 +1601,12 @@ define void @geps_ce(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x ptr>, ptr [[P]], align 8
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds ptr, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 16
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x ptr>, ptr [[P2]], align 8
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP0]], <2 x i64> splat (i64 4)
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], <2 x ptr> [[TMP1]], <2 x i64> splat (i64 4)
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP0]], <2 x i64> splat (i64 16)
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, <2 x ptr> [[TMP1]], <2 x i64> splat (i64 16)
 ; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[SKIP:.*]]
 ; CHECK:       [[THEN]]:
 ; CHECK-NEXT:    br label %[[EXIT:.*]]
@@ -1616,7 +1616,7 @@ define void @geps_ce(ptr %p, ptr %q, i1 %c) {
 ; CHECK-NEXT:    [[TMP4:%.*]] = phi <2 x ptr> [ [[TMP2]], %[[THEN]] ]
 ; CHECK-NEXT:    [[TMP5:%.*]] = phi <2 x ptr> [ [[TMP3]], %[[THEN]] ]
 ; CHECK-NEXT:    store <2 x ptr> [[TMP4]], ptr [[Q]], align 8
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds ptr, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 16
 ; CHECK-NEXT:    store <2 x ptr> [[TMP5]], ptr [[Q2]], align 8
 ; CHECK-NEXT:    ret void
 ;
@@ -1788,11 +1788,11 @@ define void @inner_loop_between_lanes(ptr %p, ptr %q, i32 %n) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i32 [[N:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -1811,11 +1811,11 @@ define void @inner_loop_between_lanes(ptr %p, ptr %q, i32 %n) {
 ; CHECK-NEXT:    br label %[[USE:.*]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -1966,11 +1966,11 @@ define void @conditional_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -1983,11 +1983,11 @@ define void @conditional_lanes(ptr %p, ptr %q, i1 %c) {
 ; CHECK-NEXT:    br label %[[USE:.*]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[OUT]]:
@@ -2029,11 +2029,11 @@ define void @invoke_unwind(ptr %p, ptr %q) personality ptr @__gxx_personality_v0
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]]) personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[BB:.*]]
 ; CHECK:       [[BB]]:
@@ -2047,11 +2047,11 @@ define void @invoke_unwind(ptr %p, ptr %q) personality ptr @__gxx_personality_v0
 ; CHECK-NEXT:    br label %[[USE:.*]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[LPAD]]:
@@ -2096,11 +2096,11 @@ define void @loop_early_exit(ptr %p, ptr %q, i32 %n, i1 %c) {
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i32 [[N:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
 ; CHECK-NEXT:    [[X0:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; CHECK-NEXT:    [[X1:%.*]] = load i32, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 8
 ; CHECK-NEXT:    [[X2:%.*]] = load i32, ptr [[P2]], align 4
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    [[X3:%.*]] = load i32, ptr [[P3]], align 4
 ; CHECK-NEXT:    br label %[[HEADER:.*]]
 ; CHECK:       [[HEADER]]:
@@ -2114,11 +2114,11 @@ define void @loop_early_exit(ptr %p, ptr %q, i32 %n, i1 %c) {
 ; CHECK-NEXT:    br label %[[USE]]
 ; CHECK:       [[USE]]:
 ; CHECK-NEXT:    store i32 [[M0]], ptr [[Q]], align 4
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 1
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 4
 ; CHECK-NEXT:    store i32 [[M1]], ptr [[Q1]], align 4
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 2
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 8
 ; CHECK-NEXT:    store i32 [[M2]], ptr [[Q2]], align 4
-; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 3
+; CHECK-NEXT:    [[Q3:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 12
 ; CHECK-NEXT:    store i32 [[M3]], ptr [[Q3]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]

@@ -83,7 +83,9 @@ define void @three_ops_add_with_negative_operand(ptr %base, i64 range(i64 -2, 0)
 ; CHECK-NEXT:  [[ENTRY:.*]]:
 ; CHECK-NEXT:    [[G:%.*]] = icmp slt i64 [[P]], [[Q]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[G]])
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x [4 x i16]], ptr [[BASE]], i64 [[A]], i64 [[B]], i64 [[C]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[BASE]], i64 [[A]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[B]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [2 x i8], ptr [[TMP1]], i64 [[C]]
 ; CHECK-NEXT:    store i16 0, ptr [[GEP]], align 2
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:

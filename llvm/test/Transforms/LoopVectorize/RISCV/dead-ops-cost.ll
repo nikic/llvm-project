@@ -133,16 +133,74 @@ define i32 @cost_of_exit_branch_and_cond_insts(ptr %a, ptr %b, i1 %c, i16 %x) vs
 ; VPLAN-LABEL: define i32 @cost_of_exit_branch_and_cond_insts(
 ; VPLAN-SAME: ptr [[A:%.*]], ptr [[B:%.*]], i1 [[C:%.*]], i16 [[X:%.*]]) #[[ATTR0]] {
 ; VPLAN-NEXT:  [[ENTRY:.*]]:
+; VPLAN-NEXT:    [[TMP0:%.*]] = zext i16 [[X]] to i32
+; VPLAN-NEXT:    [[TMP1:%.*]] = call i32 @llvm.umax.i32(i32 [[TMP0]], i32 111)
+; VPLAN-NEXT:    [[TMP2:%.*]] = sub nsw i32 770, [[TMP1]]
+; VPLAN-NEXT:    [[TMP3:%.*]] = call i32 @llvm.smax.i32(i32 [[TMP2]], i32 0)
+; VPLAN-NEXT:    [[TMP4:%.*]] = add nuw nsw i32 [[TMP3]], 1
+; VPLAN-NEXT:    [[MIN_ITERS_CHECK:%.*]] = icmp ule i32 [[TMP4]], 19
+; VPLAN-NEXT:    br i1 [[MIN_ITERS_CHECK]], label %[[SCALAR_PH:.*]], label %[[VECTOR_MEMCHECK:.*]]
+; VPLAN:       [[VECTOR_MEMCHECK]]:
+; VPLAN-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[A]], i64 1
+; VPLAN-NEXT:    [[TMP6:%.*]] = zext nneg i32 [[TMP3]] to i64
+; VPLAN-NEXT:    [[TMP7:%.*]] = shl nuw nsw i64 [[TMP6]], 2
+; VPLAN-NEXT:    [[TMP8:%.*]] = add nuw nsw i64 [[TMP7]], 4
+; VPLAN-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[B]], i64 [[TMP8]]
+; VPLAN-NEXT:    [[BOUND0:%.*]] = icmp ult ptr [[A]], [[TMP9]]
+; VPLAN-NEXT:    [[BOUND1:%.*]] = icmp ult ptr [[B]], [[TMP5]]
+; VPLAN-NEXT:    [[FOUND_CONFLICT:%.*]] = and i1 [[BOUND0]], [[BOUND1]]
+; VPLAN-NEXT:    br i1 [[FOUND_CONFLICT]], label %[[SCALAR_PH]], label %[[VECTOR_PH:.*]]
+; VPLAN:       [[VECTOR_PH]]:
+; VPLAN-NEXT:    [[TMP10:%.*]] = and i32 [[TMP4]], 3
+; VPLAN-NEXT:    [[TMP11:%.*]] = icmp eq i32 [[TMP10]], 0
+; VPLAN-NEXT:    [[TMP12:%.*]] = select i1 [[TMP11]], i32 4, i32 [[TMP10]]
+; VPLAN-NEXT:    [[N_VEC:%.*]] = sub i32 [[TMP4]], [[TMP12]]
+; VPLAN-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <4 x i1> poison, i1 [[C]], i64 0
+; VPLAN-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <4 x i1> [[BROADCAST_SPLATINSERT]], <4 x i1> poison, <4 x i32> zeroinitializer
 ; VPLAN-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; VPLAN:       [[LOOP_HEADER]]:
-; VPLAN-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH:.*]] ]
+; VPLAN-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE8:.*]] ]
+; VPLAN-NEXT:    [[TMP13:%.*]] = sext i32 [[INDEX]] to i64
+; VPLAN-NEXT:    [[TMP14:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[TMP13]]
 ; VPLAN-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[LOOP_EXITING:.*]]
 ; VPLAN:       [[THEN]]:
-; VPLAN-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[IV]]
-; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1
-; VPLAN-NEXT:    store i32 0, ptr [[GEP]], align 4
+; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10:![0-9]+]], !noalias [[META13:![0-9]+]]
 ; VPLAN-NEXT:    br label %[[LOOP_EXITING]]
 ; VPLAN:       [[LOOP_EXITING]]:
+; VPLAN-NEXT:    br i1 [[C]], label %[[PRED_STORE_IF3:.*]], label %[[PRED_STORE_CONTINUE4:.*]]
+; VPLAN:       [[PRED_STORE_IF3]]:
+; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10]], !noalias [[META13]]
+; VPLAN-NEXT:    br label %[[PRED_STORE_CONTINUE4]]
+; VPLAN:       [[PRED_STORE_CONTINUE4]]:
+; VPLAN-NEXT:    br i1 [[C]], label %[[PRED_STORE_IF5:.*]], label %[[PRED_STORE_CONTINUE6:.*]]
+; VPLAN:       [[PRED_STORE_IF5]]:
+; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10]], !noalias [[META13]]
+; VPLAN-NEXT:    br label %[[PRED_STORE_CONTINUE6]]
+; VPLAN:       [[PRED_STORE_CONTINUE6]]:
+; VPLAN-NEXT:    br i1 [[C]], label %[[PRED_STORE_IF7:.*]], label %[[PRED_STORE_CONTINUE8]]
+; VPLAN:       [[PRED_STORE_IF7]]:
+; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10]], !noalias [[META13]]
+; VPLAN-NEXT:    br label %[[PRED_STORE_CONTINUE8]]
+; VPLAN:       [[PRED_STORE_CONTINUE8]]:
+; VPLAN-NEXT:    call void @llvm.masked.store.v4i32.p0(<4 x i32> zeroinitializer, ptr align 4 [[TMP14]], <4 x i1> [[BROADCAST_SPLAT]]), !alias.scope [[META13]]
+; VPLAN-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; VPLAN-NEXT:    [[TMP15:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
+; VPLAN-NEXT:    br i1 [[TMP15]], label %[[MIDDLE_BLOCK:.*]], label %[[LOOP_HEADER]], !llvm.loop [[LOOP15:![0-9]+]]
+; VPLAN:       [[MIDDLE_BLOCK]]:
+; VPLAN-NEXT:    br label %[[SCALAR_PH]]
+; VPLAN:       [[SCALAR_PH]]:
+; VPLAN-NEXT:    [[BC_RESUME_VAL:%.*]] = phi i32 [ [[N_VEC]], %[[MIDDLE_BLOCK]] ], [ 0, %[[ENTRY]] ], [ 0, %[[VECTOR_MEMCHECK]] ]
+; VPLAN-NEXT:    br label %[[LOOP_HEADER1:.*]]
+; VPLAN:       [[LOOP_HEADER1]]:
+; VPLAN-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH:.*]] ]
+; VPLAN-NEXT:    br i1 [[C]], label %[[THEN1:.*]], label %[[LOOP_EXITING1:.*]]
+; VPLAN:       [[THEN1]]:
+; VPLAN-NEXT:    [[TMP16:%.*]] = sext i32 [[IV]] to i64
+; VPLAN-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP16]]
+; VPLAN-NEXT:    store i1 false, ptr [[A]], align 1
+; VPLAN-NEXT:    store i32 0, ptr [[GEP]], align 4
+; VPLAN-NEXT:    br label %[[LOOP_EXITING1]]
+; VPLAN:       [[LOOP_EXITING1]]:
 ; VPLAN-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; VPLAN-NEXT:    [[UMAX:%.*]] = tail call i16 @llvm.umax.i16(i16 [[X]], i16 111)
 ; VPLAN-NEXT:    [[UMAX_EXT:%.*]] = zext i16 [[UMAX]] to i32
@@ -150,7 +208,7 @@ define i32 @cost_of_exit_branch_and_cond_insts(ptr %a, ptr %b, i1 %c, i16 %x) vs
 ; VPLAN-NEXT:    [[EC:%.*]] = icmp slt i32 [[IV]], [[SUB]]
 ; VPLAN-NEXT:    br i1 [[EC]], label %[[LOOP_LATCH]], label %[[EXIT:.*]]
 ; VPLAN:       [[LOOP_LATCH]]:
-; VPLAN-NEXT:    br label %[[LOOP_HEADER]]
+; VPLAN-NEXT:    br label %[[LOOP_HEADER1]], !llvm.loop [[LOOP16:![0-9]+]]
 ; VPLAN:       [[EXIT]]:
 ; VPLAN-NEXT:    br label %[[RETURN:.*]]
 ; VPLAN:       [[RETURN]]:
@@ -186,7 +244,8 @@ define i32 @cost_of_exit_branch_and_cond_insts(ptr %a, ptr %b, i1 %c, i16 %x) vs
 ; DEFAULT-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; DEFAULT:       [[VECTOR_BODY]]:
 ; DEFAULT-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE16:.*]] ]
-; DEFAULT-NEXT:    [[TMP13:%.*]] = getelementptr i32, ptr [[B]], i32 [[INDEX]]
+; DEFAULT-NEXT:    [[TMP13:%.*]] = sext i32 [[INDEX]] to i64
+; DEFAULT-NEXT:    [[TMP15:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[TMP13]]
 ; DEFAULT-NEXT:    br i1 [[C]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; DEFAULT:       [[PRED_STORE_IF]]:
 ; DEFAULT-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10:![0-9]+]], !noalias [[META13:![0-9]+]]
@@ -227,7 +286,7 @@ define i32 @cost_of_exit_branch_and_cond_insts(ptr %a, ptr %b, i1 %c, i16 %x) vs
 ; DEFAULT-NEXT:    store i1 false, ptr [[A]], align 1, !alias.scope [[META10]], !noalias [[META13]]
 ; DEFAULT-NEXT:    br label %[[PRED_STORE_CONTINUE16]]
 ; DEFAULT:       [[PRED_STORE_CONTINUE16]]:
-; DEFAULT-NEXT:    call void @llvm.masked.store.v8i32.p0(<8 x i32> zeroinitializer, ptr align 4 [[TMP13]], <8 x i1> [[BROADCAST_SPLAT]]), !alias.scope [[META13]]
+; DEFAULT-NEXT:    call void @llvm.masked.store.v8i32.p0(<8 x i32> zeroinitializer, ptr align 4 [[TMP15]], <8 x i1> [[BROADCAST_SPLAT]]), !alias.scope [[META13]]
 ; DEFAULT-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
 ; DEFAULT-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; DEFAULT-NEXT:    br i1 [[TMP14]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP15:![0-9]+]]
@@ -240,7 +299,8 @@ define i32 @cost_of_exit_branch_and_cond_insts(ptr %a, ptr %b, i1 %c, i16 %x) vs
 ; DEFAULT-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH:.*]] ]
 ; DEFAULT-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[LOOP_EXITING:.*]]
 ; DEFAULT:       [[THEN]]:
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[IV]]
+; DEFAULT-NEXT:    [[TMP16:%.*]] = sext i32 [[IV]] to i64
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP16]]
 ; DEFAULT-NEXT:    store i1 false, ptr [[A]], align 1
 ; DEFAULT-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; DEFAULT-NEXT:    br label %[[LOOP_EXITING]]
@@ -291,57 +351,31 @@ return:
 
 ; Test case for https://github.com/llvm/llvm-project/issues/107473.
 define void @test_phi_in_latch_redundant(ptr %dst, i32 %a) vscale_range(2, 1024) {
-; VPLAN-LABEL: define void @test_phi_in_latch_redundant(
-; VPLAN-SAME: ptr [[DST:%.*]], i32 [[A:%.*]]) #[[ATTR0]] {
-; VPLAN-NEXT:  [[ENTRY:.*:]]
-; VPLAN-NEXT:    br label %[[VECTOR_PH:.*]]
-; VPLAN:       [[VECTOR_PH]]:
-; VPLAN-NEXT:    [[TMP0:%.*]] = xor i32 [[A]], -1
-; VPLAN-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <vscale x 4 x i32> poison, i32 [[TMP0]], i64 0
-; VPLAN-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <vscale x 4 x i32> [[BROADCAST_SPLATINSERT]], <vscale x 4 x i32> poison, <vscale x 4 x i32> zeroinitializer
-; VPLAN-NEXT:    br label %[[VECTOR_BODY:.*]]
-; VPLAN:       [[VECTOR_BODY]]:
-; VPLAN-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VPLAN-NEXT:    [[AVL:%.*]] = phi i64 [ 37, %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VPLAN-NEXT:    [[TMP1:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
-; VPLAN-NEXT:    [[TMP2:%.*]] = mul i64 [[INDEX]], 36
-; VPLAN-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP2]]
-; VPLAN-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[BROADCAST_SPLAT]], ptr align 4 [[TMP3]], i64 36, <vscale x 4 x i1> splat (i1 true), i32 [[TMP1]])
-; VPLAN-NEXT:    [[TMP4:%.*]] = zext i32 [[TMP1]] to i64
-; VPLAN-NEXT:    [[CURRENT_ITERATION_NEXT]] = add nuw i64 [[TMP4]], [[INDEX]]
-; VPLAN-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP4]]
-; VPLAN-NEXT:    [[TMP5:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
-; VPLAN-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP10:![0-9]+]]
-; VPLAN:       [[MIDDLE_BLOCK]]:
-; VPLAN-NEXT:    br label %[[EXIT:.*]]
-; VPLAN:       [[EXIT]]:
-; VPLAN-NEXT:    ret void
-;
-; DEFAULT-LABEL: define void @test_phi_in_latch_redundant(
-; DEFAULT-SAME: ptr [[DST:%.*]], i32 [[A:%.*]]) #[[ATTR0]] {
-; DEFAULT-NEXT:  [[ENTRY:.*:]]
-; DEFAULT-NEXT:    br label %[[VECTOR_PH:.*]]
-; DEFAULT:       [[VECTOR_PH]]:
-; DEFAULT-NEXT:    [[TMP0:%.*]] = xor i32 [[A]], -1
-; DEFAULT-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <vscale x 4 x i32> poison, i32 [[TMP0]], i64 0
-; DEFAULT-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <vscale x 4 x i32> [[BROADCAST_SPLATINSERT]], <vscale x 4 x i32> poison, <vscale x 4 x i32> zeroinitializer
-; DEFAULT-NEXT:    br label %[[VECTOR_BODY:.*]]
-; DEFAULT:       [[VECTOR_BODY]]:
-; DEFAULT-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; DEFAULT-NEXT:    [[AVL:%.*]] = phi i64 [ 37, %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; DEFAULT-NEXT:    [[TMP1:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
-; DEFAULT-NEXT:    [[TMP2:%.*]] = mul i64 [[INDEX]], 36
-; DEFAULT-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP2]]
-; DEFAULT-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[BROADCAST_SPLAT]], ptr align 4 [[TMP3]], i64 36, <vscale x 4 x i1> splat (i1 true), i32 [[TMP1]])
-; DEFAULT-NEXT:    [[TMP4:%.*]] = zext i32 [[TMP1]] to i64
-; DEFAULT-NEXT:    [[CURRENT_ITERATION_NEXT]] = add nuw i64 [[TMP4]], [[INDEX]]
-; DEFAULT-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP4]]
-; DEFAULT-NEXT:    [[TMP5:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
-; DEFAULT-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP17:![0-9]+]]
-; DEFAULT:       [[MIDDLE_BLOCK]]:
-; DEFAULT-NEXT:    br label %[[EXIT:.*]]
-; DEFAULT:       [[EXIT]]:
-; DEFAULT-NEXT:    ret void
+; CHECK-LABEL: define void @test_phi_in_latch_redundant(
+; CHECK-SAME: ptr [[DST:%.*]], i32 [[A:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    br label %[[VECTOR_PH:.*]]
+; CHECK:       [[VECTOR_PH]]:
+; CHECK-NEXT:    [[TMP0:%.*]] = xor i32 [[A]], -1
+; CHECK-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <vscale x 4 x i32> poison, i32 [[TMP0]], i64 0
+; CHECK-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <vscale x 4 x i32> [[BROADCAST_SPLATINSERT]], <vscale x 4 x i32> poison, <vscale x 4 x i32> zeroinitializer
+; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
+; CHECK:       [[VECTOR_BODY]]:
+; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; CHECK-NEXT:    [[AVL:%.*]] = phi i64 [ 37, %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[INDEX]], 36
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP2]]
+; CHECK-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[BROADCAST_SPLAT]], ptr align 4 [[TMP3]], i64 36, <vscale x 4 x i1> splat (i1 true), i32 [[TMP1]])
+; CHECK-NEXT:    [[TMP4:%.*]] = zext i32 [[TMP1]] to i64
+; CHECK-NEXT:    [[CURRENT_ITERATION_NEXT]] = add nuw i64 [[TMP4]], [[INDEX]]
+; CHECK-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
+; CHECK-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP17:![0-9]+]]
+; CHECK:       [[MIDDLE_BLOCK]]:
+; CHECK-NEXT:    br label %[[EXIT:.*]]
+; CHECK:       [[EXIT]]:
+; CHECK-NEXT:    ret void
 ;
 entry:
   br label %loop.header
@@ -368,79 +402,42 @@ exit:
 
 ; Test for https://github.com/llvm/llvm-project/issues/108098.
 define void @gather_interleave_group_with_dead_insert_pos(i64 %N, ptr noalias %src, ptr noalias %dst) vscale_range(2, 1024) {
-; VPLAN-LABEL: define void @gather_interleave_group_with_dead_insert_pos(
-; VPLAN-SAME: i64 [[N:%.*]], ptr noalias [[SRC:%.*]], ptr noalias [[DST:%.*]]) #[[ATTR0]] {
-; VPLAN-NEXT:  [[ENTRY:.*:]]
-; VPLAN-NEXT:    [[TMP0:%.*]] = call i64 @llvm.smax.i64(i64 [[N]], i64 0)
-; VPLAN-NEXT:    [[TMP1:%.*]] = add nuw i64 [[TMP0]], 1
-; VPLAN-NEXT:    [[TMP2:%.*]] = lshr i64 [[TMP1]], 1
-; VPLAN-NEXT:    [[TMP3:%.*]] = add nuw nsw i64 [[TMP2]], 1
-; VPLAN-NEXT:    br label %[[VECTOR_PH:.*]]
-; VPLAN:       [[VECTOR_PH]]:
-; VPLAN-NEXT:    br label %[[VECTOR_BODY:.*]]
-; VPLAN:       [[VECTOR_BODY]]:
-; VPLAN-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VPLAN-NEXT:    [[AVL:%.*]] = phi i64 [ [[TMP3]], %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VPLAN-NEXT:    [[TMP4:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
-; VPLAN-NEXT:    [[TMP5:%.*]] = shl i64 [[INDEX]], 1
-; VPLAN-NEXT:    [[TMP6:%.*]] = add i64 [[TMP5]], 1
-; VPLAN-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[SRC]], i64 [[TMP6]]
-; VPLAN-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP7]], i64 -1
-; VPLAN-NEXT:    [[INTERLEAVE_EVL:%.*]] = mul nuw nsw i32 [[TMP4]], 2
-; VPLAN-NEXT:    [[WIDE_VP_LOAD:%.*]] = call <vscale x 8 x i8> @llvm.vp.load.nxv8i8.p0(ptr align 1 [[TMP8]], <vscale x 8 x i1> splat (i1 true), i32 [[INTERLEAVE_EVL]])
-; VPLAN-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i8>, <vscale x 4 x i8> } @llvm.vector.deinterleave2.nxv8i8(<vscale x 8 x i8> [[WIDE_VP_LOAD]])
-; VPLAN-NEXT:    [[TMP9:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 0
-; VPLAN-NEXT:    [[TMP10:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 1
-; VPLAN-NEXT:    [[TMP11:%.*]] = zext <vscale x 4 x i8> [[TMP10]] to <vscale x 4 x i32>
-; VPLAN-NEXT:    [[TMP12:%.*]] = shl i64 [[INDEX]], 3
-; VPLAN-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP12]]
-; VPLAN-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[TMP11]], ptr align 4 [[TMP13]], i64 8, <vscale x 4 x i1> splat (i1 true), i32 [[TMP4]])
-; VPLAN-NEXT:    [[TMP14:%.*]] = zext i32 [[TMP4]] to i64
-; VPLAN-NEXT:    [[CURRENT_ITERATION_NEXT]] = add i64 [[TMP14]], [[INDEX]]
-; VPLAN-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP14]]
-; VPLAN-NEXT:    [[TMP15:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
-; VPLAN-NEXT:    br i1 [[TMP15]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP11:![0-9]+]]
-; VPLAN:       [[MIDDLE_BLOCK]]:
-; VPLAN-NEXT:    br label %[[EXIT:.*]]
-; VPLAN:       [[EXIT]]:
-; VPLAN-NEXT:    ret void
-;
-; DEFAULT-LABEL: define void @gather_interleave_group_with_dead_insert_pos(
-; DEFAULT-SAME: i64 [[N:%.*]], ptr noalias [[SRC:%.*]], ptr noalias [[DST:%.*]]) #[[ATTR0]] {
-; DEFAULT-NEXT:  [[ENTRY:.*:]]
-; DEFAULT-NEXT:    [[TMP0:%.*]] = call i64 @llvm.smax.i64(i64 [[N]], i64 0)
-; DEFAULT-NEXT:    [[TMP1:%.*]] = add nuw i64 [[TMP0]], 1
-; DEFAULT-NEXT:    [[TMP2:%.*]] = lshr i64 [[TMP1]], 1
-; DEFAULT-NEXT:    [[TMP3:%.*]] = add nuw nsw i64 [[TMP2]], 1
-; DEFAULT-NEXT:    br label %[[VECTOR_PH:.*]]
-; DEFAULT:       [[VECTOR_PH]]:
-; DEFAULT-NEXT:    br label %[[VECTOR_BODY:.*]]
-; DEFAULT:       [[VECTOR_BODY]]:
-; DEFAULT-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; DEFAULT-NEXT:    [[AVL:%.*]] = phi i64 [ [[TMP3]], %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; DEFAULT-NEXT:    [[TMP4:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
-; DEFAULT-NEXT:    [[TMP5:%.*]] = shl i64 [[INDEX]], 1
-; DEFAULT-NEXT:    [[TMP6:%.*]] = add i64 [[TMP5]], 1
-; DEFAULT-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[SRC]], i64 [[TMP6]]
-; DEFAULT-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP7]], i64 -1
-; DEFAULT-NEXT:    [[INTERLEAVE_EVL:%.*]] = mul nuw nsw i32 [[TMP4]], 2
-; DEFAULT-NEXT:    [[WIDE_VP_LOAD:%.*]] = call <vscale x 8 x i8> @llvm.vp.load.nxv8i8.p0(ptr align 1 [[TMP8]], <vscale x 8 x i1> splat (i1 true), i32 [[INTERLEAVE_EVL]])
-; DEFAULT-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i8>, <vscale x 4 x i8> } @llvm.vector.deinterleave2.nxv8i8(<vscale x 8 x i8> [[WIDE_VP_LOAD]])
-; DEFAULT-NEXT:    [[TMP9:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 0
-; DEFAULT-NEXT:    [[TMP10:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 1
-; DEFAULT-NEXT:    [[TMP11:%.*]] = zext <vscale x 4 x i8> [[TMP10]] to <vscale x 4 x i32>
-; DEFAULT-NEXT:    [[TMP12:%.*]] = shl i64 [[INDEX]], 3
-; DEFAULT-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP12]]
-; DEFAULT-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[TMP11]], ptr align 4 [[TMP13]], i64 8, <vscale x 4 x i1> splat (i1 true), i32 [[TMP4]])
-; DEFAULT-NEXT:    [[TMP14:%.*]] = zext i32 [[TMP4]] to i64
-; DEFAULT-NEXT:    [[CURRENT_ITERATION_NEXT]] = add i64 [[TMP14]], [[INDEX]]
-; DEFAULT-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP14]]
-; DEFAULT-NEXT:    [[TMP15:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
-; DEFAULT-NEXT:    br i1 [[TMP15]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP18:![0-9]+]]
-; DEFAULT:       [[MIDDLE_BLOCK]]:
-; DEFAULT-NEXT:    br label %[[EXIT:.*]]
-; DEFAULT:       [[EXIT]]:
-; DEFAULT-NEXT:    ret void
+; CHECK-LABEL: define void @gather_interleave_group_with_dead_insert_pos(
+; CHECK-SAME: i64 [[N:%.*]], ptr noalias [[SRC:%.*]], ptr noalias [[DST:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:  [[ENTRY:.*:]]
+; CHECK-NEXT:    [[TMP0:%.*]] = call i64 @llvm.smax.i64(i64 [[N]], i64 0)
+; CHECK-NEXT:    [[TMP1:%.*]] = add nuw i64 [[TMP0]], 1
+; CHECK-NEXT:    [[TMP2:%.*]] = lshr i64 [[TMP1]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = add nuw nsw i64 [[TMP2]], 1
+; CHECK-NEXT:    br label %[[VECTOR_PH:.*]]
+; CHECK:       [[VECTOR_PH]]:
+; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
+; CHECK:       [[VECTOR_BODY]]:
+; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[CURRENT_ITERATION_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; CHECK-NEXT:    [[AVL:%.*]] = phi i64 [ [[TMP3]], %[[VECTOR_PH]] ], [ [[AVL_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; CHECK-NEXT:    [[TMP4:%.*]] = call i32 @llvm.experimental.get.vector.length.i64(i64 [[AVL]], i32 4, i1 true)
+; CHECK-NEXT:    [[TMP5:%.*]] = shl i64 [[INDEX]], 1
+; CHECK-NEXT:    [[TMP6:%.*]] = add i64 [[TMP5]], 1
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[SRC]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP7]], i64 -1
+; CHECK-NEXT:    [[INTERLEAVE_EVL:%.*]] = mul nuw nsw i32 [[TMP4]], 2
+; CHECK-NEXT:    [[WIDE_VP_LOAD:%.*]] = call <vscale x 8 x i8> @llvm.vp.load.nxv8i8.p0(ptr align 1 [[TMP8]], <vscale x 8 x i1> splat (i1 true), i32 [[INTERLEAVE_EVL]])
+; CHECK-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i8>, <vscale x 4 x i8> } @llvm.vector.deinterleave2.nxv8i8(<vscale x 8 x i8> [[WIDE_VP_LOAD]])
+; CHECK-NEXT:    [[TMP9:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 0
+; CHECK-NEXT:    [[TMP10:%.*]] = extractvalue { <vscale x 4 x i8>, <vscale x 4 x i8> } [[STRIDED_VEC]], 1
+; CHECK-NEXT:    [[TMP11:%.*]] = zext <vscale x 4 x i8> [[TMP10]] to <vscale x 4 x i32>
+; CHECK-NEXT:    [[TMP12:%.*]] = shl i64 [[INDEX]], 3
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[DST]], i64 [[TMP12]]
+; CHECK-NEXT:    call void @llvm.experimental.vp.strided.store.nxv4i32.p0.i64(<vscale x 4 x i32> [[TMP11]], ptr align 4 [[TMP13]], i64 8, <vscale x 4 x i1> splat (i1 true), i32 [[TMP4]])
+; CHECK-NEXT:    [[TMP14:%.*]] = zext i32 [[TMP4]] to i64
+; CHECK-NEXT:    [[CURRENT_ITERATION_NEXT]] = add i64 [[TMP14]], [[INDEX]]
+; CHECK-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP14]]
+; CHECK-NEXT:    [[TMP15:%.*]] = icmp eq i64 [[AVL_NEXT]], 0
+; CHECK-NEXT:    br i1 [[TMP15]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP18:![0-9]+]]
+; CHECK:       [[MIDDLE_BLOCK]]:
+; CHECK-NEXT:    br label %[[EXIT:.*]]
+; CHECK:       [[EXIT]]:
+; CHECK-NEXT:    ret void
 ;
 entry:
   br label %loop

@@ -8,8 +8,8 @@
 ; RUN: llc -mtriple=amdgpu9.00 -disable-promote-alloca-to-vector -disable-promote-alloca-to-lds < %s | FileCheck -check-prefix=GCN -check-prefix=GFX9 %s
 
 ; OPT-LABEL: @test_sink_global_small_offset_i32(
-; OPT-CI-NOT: getelementptr i32, ptr addrspace(1) %in
-; OPT-VI: getelementptr i32, ptr addrspace(1) %in
+; OPT-CI-NOT: getelementptr i8, ptr addrspace(1) %in
+; OPT-VI: getelementptr i8, ptr addrspace(1) %in
 ; OPT: br i1
 ; OPT-CI: getelementptr i8,
 
@@ -128,7 +128,7 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_scratch_small_offset_i32(
-; OPT-NOT:  getelementptr [512 x i32]
+; OPT-NOT:  getelementptr i8, ptr addrspace(5)
 ; OPT: br i1
 ; OPT: getelementptr i8,
 
@@ -167,7 +167,7 @@ done:
 ; This used to be a special case when the scavenge slot was
 ; fixed at offset 0.
 ; OPT-LABEL: @test_sink_scratch_small_offset_i32_reserved(
-; OPT-NOT:  getelementptr [512 x i32]
+; OPT-NOT:  getelementptr i8, ptr addrspace(5)
 ; OPT: br i1
 ; OPT: getelementptr i8,
 
@@ -205,7 +205,7 @@ done:
 }
 
 ; OPT-LABEL: @test_no_sink_scratch_large_offset_i32(
-; OPT: %alloca.gep = getelementptr [512 x i32], ptr addrspace(5) %alloca, i32 0, i32 1024
+; OPT: %alloca.gep = getelementptr i8, ptr addrspace(5) %alloca, i32 4096
 ; OPT: br i1
 ; OPT-NOT: ptrtoint
 
@@ -270,7 +270,7 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_small_offset_i32
-; OPT-NOT:  getelementptr i32, ptr addrspace(4)
+; OPT-NOT:  getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_small_offset_i32:
@@ -299,7 +299,7 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_max_8_bit_offset_i32
-; OPT-NOT:  getelementptr i32, ptr addrspace(4)
+; OPT-NOT:  getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_max_8_bit_offset_i32:
@@ -328,9 +328,9 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_max_8_bit_offset_p1_i32
-; OPT-SI:  getelementptr i32, ptr addrspace(4)
-; OPT-CI-NOT:  getelementptr i32, ptr addrspace(4)
-; OPT-VI-NOT:  getelementptr i32, ptr addrspace(4)
+; OPT-SI:  getelementptr i8, ptr addrspace(4)
+; OPT-CI-NOT:  getelementptr i8, ptr addrspace(4)
+; OPT-VI-NOT:  getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_max_8_bit_offset_p1_i32:
@@ -361,8 +361,8 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_max_32_bit_offset_i32
-; OPT-SI: getelementptr i32, ptr addrspace(4)
-; OPT-CI-NOT: getelementptr i32, ptr addrspace(4)
+; OPT-SI: getelementptr i8, ptr addrspace(4)
+; OPT-CI-NOT: getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_max_32_bit_offset_i32:
@@ -400,7 +400,7 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_max_32_bit_offset_p1_i32
-; OPT: getelementptr i32, ptr addrspace(4)
+; OPT: getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_max_32_bit_offset_p1_i32:
@@ -461,9 +461,9 @@ done:
 }
 
 ; OPT-LABEL: @test_sink_constant_max_20_bit_byte_offset_p1_i32
-; OPT-SI: getelementptr i32, ptr addrspace(4)
-; OPT-CI-NOT: getelementptr i32, ptr addrspace(4)
-; OPT-VI: getelementptr i32, ptr addrspace(4)
+; OPT-SI: getelementptr i8, ptr addrspace(4)
+; OPT-CI-NOT: getelementptr i8, ptr addrspace(4)
+; OPT-VI: getelementptr i8, ptr addrspace(4)
 ; OPT: br i1
 
 ; GCN-LABEL: {{^}}test_sink_constant_max_20_bit_byte_offset_p1_i32:
@@ -604,7 +604,7 @@ done:
 }
 
 ; OPT-LABEL: @test_wrong_operand_local_small_offset_cmpxchg_i32(
-; OPT: %in.gep = getelementptr i32, ptr addrspace(3) %in, i32 7
+; OPT: %in.gep = getelementptr i8, ptr addrspace(3) %in, i32 28
 ; OPT: br i1
 ; OPT: cmpxchg ptr addrspace(3) poison, ptr addrspace(3) %in.gep, ptr addrspace(3) poison seq_cst monotonic
 define amdgpu_kernel void @test_wrong_operand_local_small_offset_cmpxchg_i32(ptr addrspace(3) %out, ptr addrspace(3) %in) {
@@ -693,7 +693,7 @@ done:
 
 ; OPT-LABEL: @test_no_sink_ds_append(
 ; OPT: entry:
-; OPT-NEXT: %gep = getelementptr i32, ptr addrspace(2) %gds, i32 7
+; OPT-NEXT: %gep = getelementptr i8, ptr addrspace(2) %gds, i32 28
 ; OPT: if:
 ; OPT-NEXT: %val = call i32 @llvm.amdgcn.ds.append.p2(ptr addrspace(2) %gep, i1 false)
 define amdgpu_kernel void @test_no_sink_ds_append(ptr addrspace(2) %gds, ptr addrspace(1) %out) {
@@ -715,7 +715,7 @@ endif:
 
 ; OPT-LABEL: @test_no_sink_ds_consume(
 ; OPT: entry:
-; OPT-NEXT: %gep = getelementptr i32, ptr addrspace(2) %gds, i32 7
+; OPT-NEXT: %gep = getelementptr i8, ptr addrspace(2) %gds, i32 28
 ; OPT: if:
 ; OPT-NEXT: %val = call i32 @llvm.amdgcn.ds.consume.p2(ptr addrspace(2) %gep, i1 false)
 define amdgpu_kernel void @test_no_sink_ds_consume(ptr addrspace(2) %gds, ptr addrspace(1) %out) {

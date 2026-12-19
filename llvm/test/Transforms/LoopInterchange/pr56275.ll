@@ -38,10 +38,14 @@ define void @test1(ptr noalias noundef %a, ptr noalias noundef %b, ptr noalias n
 ; CHECK:       [[LOOP2_HEADER_SPLIT1]]:
 ; CHECK-NEXT:    [[I1_ST:%.*]] = add i64 [[I1]], 0
 ; CHECK-NEXT:    [[I1_LD:%.*]] = add i64 [[I1]], 0
-; CHECK-NEXT:    [[A_ST:%.*]] = getelementptr inbounds [64 x i32], ptr [[A]], i64 [[I1_ST]], i64 [[I2_ST]]
-; CHECK-NEXT:    [[A_LD:%.*]] = getelementptr inbounds [64 x i32], ptr [[A]], i64 [[I1_LD]], i64 [[I2_LD]]
-; CHECK-NEXT:    [[B_LD:%.*]] = getelementptr inbounds [64 x i32], ptr [[B]], i64 [[I1]], i64 [[I2]]
-; CHECK-NEXT:    [[C_ST:%.*]] = getelementptr inbounds [64 x i32], ptr [[C]], i64 [[I1]], i64 [[I2]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [256 x i8], ptr [[A]], i64 [[I1_ST]]
+; CHECK-NEXT:    [[A_ST:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[I2_ST]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [256 x i8], ptr [[A]], i64 [[I1_LD]]
+; CHECK-NEXT:    [[A_LD:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP5]], i64 [[I2_LD]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [256 x i8], ptr [[B]], i64 [[I1]]
+; CHECK-NEXT:    [[B_LD:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [256 x i8], ptr [[C]], i64 [[I1]]
+; CHECK-NEXT:    [[C_ST:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[I2]]
 ; CHECK-NEXT:    [[B_VAL:%.*]] = load i32, ptr [[B_LD]], align 4
 ; CHECK-NEXT:    store i32 [[B_VAL]], ptr [[A_ST]], align 4
 ; CHECK-NEXT:    [[A_VAL:%.*]] = load i32, ptr [[A_LD]], align 4
@@ -120,10 +124,14 @@ define void @test2(ptr noalias noundef %a, ptr noalias noundef %b, ptr noalias n
 ; CHECK:       [[LOOP2_HEADER_SPLIT1]]:
 ; CHECK-NEXT:    [[I1_ST:%.*]] = add i64 [[I1]], 0
 ; CHECK-NEXT:    [[I1_LD:%.*]] = add i64 [[I1]], 0
-; CHECK-NEXT:    [[A_ST:%.*]] = getelementptr inbounds [64 x i32], ptr [[A]], i64 [[I1_ST]], i64 [[I2_ST]]
-; CHECK-NEXT:    [[A_LD:%.*]] = getelementptr inbounds [64 x i32], ptr [[A]], i64 [[I1_LD]], i64 [[I2_LD]]
-; CHECK-NEXT:    [[B_LD:%.*]] = getelementptr inbounds [64 x i32], ptr [[B]], i64 [[I1]], i64 [[I2]]
-; CHECK-NEXT:    [[C_ST:%.*]] = getelementptr inbounds [64 x i32], ptr [[C]], i64 [[I1]], i64 [[I2]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [256 x i8], ptr [[A]], i64 [[I1_ST]]
+; CHECK-NEXT:    [[A_ST:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[I2_ST]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [256 x i8], ptr [[A]], i64 [[I1_LD]]
+; CHECK-NEXT:    [[A_LD:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP5]], i64 [[I2_LD]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [256 x i8], ptr [[B]], i64 [[I1]]
+; CHECK-NEXT:    [[B_LD:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [256 x i8], ptr [[C]], i64 [[I1]]
+; CHECK-NEXT:    [[C_ST:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[I2]]
 ; CHECK-NEXT:    [[B_VAL:%.*]] = load i32, ptr [[B_LD]], align 4
 ; CHECK-NEXT:    [[A_VAL:%.*]] = load i32, ptr [[A_LD]], align 4
 ; CHECK-NEXT:    store i32 [[B_VAL]], ptr [[A_ST]], align 4

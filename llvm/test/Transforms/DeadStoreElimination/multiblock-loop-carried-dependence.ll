@@ -16,7 +16,7 @@ define void @test.1() {
 ; CHECK-NEXT:    br label [[LOOP_1:%.*]]
 ; CHECK:       loop.1:
 ; CHECK-NEXT:    [[IV_1:%.*]] = phi i64 [ 1, [[ENTRY:%.*]] ], [ [[IV_1_NEXT:%.*]], [[LOOP_1]] ]
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[IV_1]]
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV_1]]
 ; CHECK-NEXT:    store i32 0, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NEXT:    [[IV_1_NEXT]] = add nsw i64 [[IV_1]], 1
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp slt i64 [[IV_1_NEXT]], 100
@@ -25,11 +25,11 @@ define void @test.1() {
 ; CHECK-NEXT:    br label [[LOOP_2:%.*]]
 ; CHECK:       loop.2:
 ; CHECK-NEXT:    [[IV_2:%.*]] = phi i64 [ [[IV_2_NEXT:%.*]], [[LOOP_2]] ], [ 0, [[LOOP_2_PH]] ]
-; CHECK-NEXT:    [[PTR_IV_2:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[IV_2]]
+; CHECK-NEXT:    [[PTR_IV_2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV_2]]
 ; CHECK-NEXT:    [[L_0:%.*]] = load i32, ptr [[PTR_IV_2]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[L_0]])
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i64 [[IV_2]], 1
-; CHECK-NEXT:    [[PTR_IV_2_ADD_1:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[ADD]]
+; CHECK-NEXT:    [[PTR_IV_2_ADD_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD]]
 ; CHECK-NEXT:    store i32 10, ptr [[PTR_IV_2_ADD_1]], align 4
 ; CHECK-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV_2]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[L_1]])
@@ -82,7 +82,7 @@ define void @test.2() {
 ; CHECK-NEXT:    br label [[LOOP_1:%.*]]
 ; CHECK:       loop.1:
 ; CHECK-NEXT:    [[IV_1:%.*]] = phi i64 [ 1, [[ENTRY:%.*]] ], [ [[IV_1_NEXT:%.*]], [[LOOP_1]] ]
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[IV_1]]
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV_1]]
 ; CHECK-NEXT:    store i32 0, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NEXT:    [[IV_1_NEXT]] = add nsw i64 [[IV_1]], 1
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp slt i64 [[IV_1_NEXT]], 100
@@ -91,11 +91,11 @@ define void @test.2() {
 ; CHECK-NEXT:    br label [[LOOP_2:%.*]]
 ; CHECK:       loop.2:
 ; CHECK-NEXT:    [[IV_2:%.*]] = phi i64 [ [[IV_2_NEXT:%.*]], [[LOOP_2]] ], [ 0, [[LOOP_2_PH]] ]
-; CHECK-NEXT:    [[PTR_IV_2:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[IV_2]]
+; CHECK-NEXT:    [[PTR_IV_2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV_2]]
 ; CHECK-NEXT:    [[L_0:%.*]] = load i32, ptr [[PTR_IV_2]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[L_0]])
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i64 [[IV_2]], 1
-; CHECK-NEXT:    [[PTR_IV_2_ADD_1:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[ADD]]
+; CHECK-NEXT:    [[PTR_IV_2_ADD_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD]]
 ; CHECK-NEXT:    store i32 10, ptr [[PTR_IV_2_ADD_1]], align 4
 ; CHECK-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV_2]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[L_1]])
@@ -157,12 +157,14 @@ define void@test.3() {
 ; CHECK-NEXT:    br i1 [[CMP]], label [[COND_READ:%.*]], label [[COND_STORE:%.*]]
 ; CHECK:       cond.read:
 ; CHECK-NEXT:    [[SUB:%.*]] = add nsw i32 [[DEPTH_1]], -3
-; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds [12 x i32], ptr [[NODESTACK]], i32 0, i32 [[SUB]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[SUB]] to i64
+; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[NODESTACK]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[USE:%.*]] = load i32, ptr [[PTR_1]], align 4
 ; CHECK-NEXT:    [[C_2:%.*]] = call i1 @cond(i32 [[USE]])
 ; CHECK-NEXT:    br i1 [[C_2]], label [[LOOP_LATCH]], label [[COND_STORE]]
 ; CHECK:       cond.store:
-; CHECK-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds [12 x i32], ptr [[NODESTACK]], i32 0, i32 [[DEPTH_1]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[DEPTH_1]] to i64
+; CHECK-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds [4 x i8], ptr [[NODESTACK]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 10, ptr [[PTR_2]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add nsw i32 [[DEPTH_1]], 1
 ; CHECK-NEXT:    [[C_3:%.*]] = call i1 @cond(i32 20)
@@ -211,11 +213,11 @@ define void @store_to_invariant_loc() {
 ; CHECK-LABEL: @store_to_invariant_loc(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[A:%.*]] = alloca [100 x i32], align 4
-; CHECK-NEXT:    [[PTR_20:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 20
+; CHECK-NEXT:    [[PTR_20:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 80
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], [[LOOP]] ], [ 0, [[ENTRY:%.*]] ]
-; CHECK-NEXT:    [[PTR_IV:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 0, i64 [[IV]]
+; CHECK-NEXT:    [[PTR_IV:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NEXT:    [[L_0:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[L_0]])
 ; CHECK-NEXT:    store i32 10, ptr [[PTR_20]], align 4

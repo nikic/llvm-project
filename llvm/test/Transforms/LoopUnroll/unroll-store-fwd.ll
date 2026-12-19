@@ -13,17 +13,20 @@ define void @f() {
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 1, %[[ENTRY]] ], [ [[I_NEXT_1:%.*]], %[[LOOP_1:.*]] ]
 ; CHECK-NEXT:    [[I_NEXT:%.*]] = add nuw nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[IM1:%.*]] = sub nuw nsw i32 [[I]], 1
-; CHECK-NEXT:    [[A_IM1_ADDR:%.*]] = getelementptr inbounds [256 x i32], ptr @a, i32 0, i32 [[IM1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IM1]] to i64
+; CHECK-NEXT:    [[A_IM1_ADDR:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[TMP0]]
 ; CHECK-NEXT:    [[A_IM1:%.*]] = load i32, ptr [[A_IM1_ADDR]], align 4
 ; CHECK-NEXT:    [[SUM:%.*]] = add i32 [[A_IM1]], [[I]]
-; CHECK-NEXT:    [[A_I_ADDR:%.*]] = getelementptr inbounds [256 x i32], ptr @a, i32 0, i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[A_I_ADDR:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[SUM]], ptr [[A_I_ADDR]], align 4
 ; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], 256
 ; CHECK-NEXT:    br i1 [[DONE]], label %[[EXIT:.*]], label %[[LOOP_1]]
 ; CHECK:       [[LOOP_1]]:
 ; CHECK-NEXT:    [[I_NEXT_1]] = add nuw nsw i32 [[I]], 2
 ; CHECK-NEXT:    [[SUM_1:%.*]] = add i32 [[SUM]], [[I_NEXT]]
-; CHECK-NEXT:    [[A_I_ADDR_1:%.*]] = getelementptr inbounds [256 x i32], ptr @a, i32 0, i32 [[I_NEXT]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I_NEXT]] to i64
+; CHECK-NEXT:    [[A_I_ADDR_1:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[TMP2]]
 ; CHECK-NEXT:    store i32 [[SUM_1]], ptr [[A_I_ADDR_1]], align 4
 ; CHECK-NEXT:    br label %[[LOOP]], !llvm.loop [[LOOP0:![0-9]+]]
 ; CHECK:       [[EXIT]]:

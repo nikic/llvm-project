@@ -37,22 +37,22 @@ declare void @extern_func()
 
 ; --- shared_func: uses lds_shared, called by both kernel_a and kernel_b ---
 ; CHECK-LABEL: define void @shared_func()
-; CHECK: getelementptr [64 x i32], ptr addrspace(3) @lds_shared
+; CHECK: getelementptr i8, ptr addrspace(3) @lds_shared
 ; CHECK: call void @extern_func()
 
 ; --- kernel_a: uses its own LDS + calls shared_func ---
 ; CHECK-LABEL: define amdgpu_kernel void @kernel_a()
-; CHECK: getelementptr [32 x float], ptr addrspace(3) @lds_kernel_a
+; CHECK: getelementptr i8, ptr addrspace(3) @lds_kernel_a
 ; CHECK: call void @shared_func()
 
 ; --- kernel_b: uses its own LDS + calls shared_func ---
 ; CHECK-LABEL: define amdgpu_kernel void @kernel_b()
-; CHECK: getelementptr [16 x i64], ptr addrspace(3) @lds_kernel_b
+; CHECK: getelementptr i8, ptr addrspace(3) @lds_kernel_b
 ; CHECK: call void @shared_func()
 
 ; --- leaf_func: uses lds_leaf (transitive -- called via mid_func) ---
 ; CHECK-LABEL: define void @leaf_func()
-; CHECK: getelementptr [8 x i32], ptr addrspace(3) @lds_leaf
+; CHECK: getelementptr i8, ptr addrspace(3) @lds_leaf
 
 ; --- mid_func: no LDS, just calls leaf_func + extern ---
 ; CHECK-LABEL: define void @mid_func()
@@ -66,14 +66,14 @@ declare void @extern_func()
 
 ; --- direct_kernel: kernel directly uses LDS, no device function uses LDS ---
 ; CHECK-LABEL: define amdgpu_kernel void @direct_kernel()
-; CHECK: getelementptr [32 x float], ptr addrspace(3) @lds_direct
+; CHECK: getelementptr i8, ptr addrspace(3) @lds_direct
 
 ; Metadata: one entry per (function, variable) pair for direct users only.
 ; CHECK: !amdgpu.lds.uses = !{{{![0-9]+, ![0-9]+, ![0-9]+, ![0-9]+, ![0-9]+}}}
 ; CHECK-DAG: !{ptr @shared_func, ptr addrspace(3) @lds_shared}
 ; CHECK-DAG: !{ptr @kernel_a, ptr addrspace(3) @lds_kernel_a}
-; CHECK-DAG: !{ptr @kernel_b, ptr addrspace(3) @lds_kernel_b}
 ; CHECK-DAG: !{ptr @leaf_func, ptr addrspace(3) @lds_leaf}
+; CHECK-DAG: !{ptr @kernel_b, ptr addrspace(3) @lds_kernel_b}
 ; CHECK-DAG: !{ptr @direct_kernel, ptr addrspace(3) @lds_direct}
 
 define void @shared_func() {

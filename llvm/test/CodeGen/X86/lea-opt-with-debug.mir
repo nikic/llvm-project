@@ -22,7 +22,7 @@
     %5 = ptrtoint ptr %4 to i64, !dbg !13
     %6 = trunc i64 %5 to i32, !dbg !13
     store i32 %6, ptr @d, align 4, !dbg !13
-    %7 = getelementptr inbounds %struct.A, ptr %1, i64 %3, i32 2, !dbg !14
+    %7 = getelementptr inbounds i8, ptr %4, i64 8, !dbg !14
     tail call void @llvm.dbg.value(metadata ptr %7, i64 0, metadata !11, metadata !DIExpression()), !dbg !15
     br label %8, !dbg !16
 

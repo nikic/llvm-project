@@ -60,6 +60,18 @@ define void @test2(ptr noalias %P, ptr noalias %Q, ptr noalias %R) {
 ; LIMIT-3-NEXT:    store i32 0, ptr [[P:%.*]], align 4
 ; LIMIT-3-NEXT:    ret void
 ;
+; LIMIT-4-LABEL: @test2(
+; LIMIT-4-NEXT:    br i1 true, label [[BB1:%.*]], label [[BB2:%.*]]
+; LIMIT-4:       bb1:
+; LIMIT-4-NEXT:    br label [[BB3:%.*]]
+; LIMIT-4:       bb2:
+; LIMIT-4-NEXT:    br label [[BB3]]
+; LIMIT-4:       bb3:
+; LIMIT-4-NEXT:    store i32 0, ptr [[Q:%.*]], align 4
+; LIMIT-4-NEXT:    store i32 0, ptr [[R:%.*]], align 4
+; LIMIT-4-NEXT:    store i32 0, ptr [[P:%.*]], align 4
+; LIMIT-4-NEXT:    ret void
+;
   store i32 1, ptr %P
   br i1 true, label %bb1, label %bb2
 bb1:
@@ -74,6 +86,94 @@ bb3:
 }
 
 define void @duplicate_worklist_endoffunction(ptr %ptr.0, ptr %ptr.1) {
+; NO-LIMIT-LABEL: @duplicate_worklist_endoffunction(
+; NO-LIMIT-NEXT:  entry:
+; NO-LIMIT-NEXT:    [[STACK_0:%.*]] = alloca [768 x i8], align 16
+; NO-LIMIT-NEXT:    [[VAL_0:%.*]] = load i16, ptr [[PTR_1:%.*]], align 8
+; NO-LIMIT-NEXT:    [[COND:%.*]] = icmp ugt i16 [[VAL_0]], 24
+; NO-LIMIT-NEXT:    br i1 [[COND]], label [[BB_1:%.*]], label [[EXIT:%.*]]
+; NO-LIMIT:       bb.1:
+; NO-LIMIT-NEXT:    br label [[LOOP:%.*]]
+; NO-LIMIT:       loop:
+; NO-LIMIT-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[BB_1]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
+; NO-LIMIT-NEXT:    [[TMP0:%.*]] = trunc i64 [[IV]] to i32
+; NO-LIMIT-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i32 [[TMP0]]
+; NO-LIMIT-NEXT:    store ptr [[PTR_0:%.*]], ptr [[PTR_3]], align 2
+; NO-LIMIT-NEXT:    [[IV_NEXT]] = add nuw i64 [[IV]], 1
+; NO-LIMIT-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], 10
+; NO-LIMIT-NEXT:    br i1 [[EXITCOND]], label [[EXIT]], label [[LOOP]]
+; NO-LIMIT:       exit:
+; NO-LIMIT-NEXT:    ret void
+;
+; LIMIT-0-LABEL: @duplicate_worklist_endoffunction(
+; LIMIT-0-NEXT:  entry:
+; LIMIT-0-NEXT:    [[STACK_0:%.*]] = alloca [768 x i8], align 16
+; LIMIT-0-NEXT:    [[STACK_1:%.*]] = alloca [20 x i8], align 8
+; LIMIT-0-NEXT:    [[VAL_0:%.*]] = load i16, ptr [[PTR_1:%.*]], align 8
+; LIMIT-0-NEXT:    [[COND:%.*]] = icmp ugt i16 [[VAL_0]], 24
+; LIMIT-0-NEXT:    br i1 [[COND]], label [[BB_1:%.*]], label [[EXIT:%.*]]
+; LIMIT-0:       bb.1:
+; LIMIT-0-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds i8, ptr [[PTR_1]], i32 8
+; LIMIT-0-NEXT:    [[VAL_1:%.*]] = load i64, ptr [[PTR_2]], align 8
+; LIMIT-0-NEXT:    store i64 [[VAL_1]], ptr [[STACK_1]], align 8
+; LIMIT-0-NEXT:    br label [[LOOP:%.*]]
+; LIMIT-0:       loop:
+; LIMIT-0-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[BB_1]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
+; LIMIT-0-NEXT:    [[TMP0:%.*]] = trunc i64 [[IV]] to i32
+; LIMIT-0-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i32 [[TMP0]]
+; LIMIT-0-NEXT:    store ptr [[PTR_0:%.*]], ptr [[PTR_3]], align 2
+; LIMIT-0-NEXT:    [[IV_NEXT]] = add nuw i64 [[IV]], 1
+; LIMIT-0-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], 10
+; LIMIT-0-NEXT:    br i1 [[EXITCOND]], label [[EXIT]], label [[LOOP]]
+; LIMIT-0:       exit:
+; LIMIT-0-NEXT:    ret void
+;
+; LIMIT-2-LABEL: @duplicate_worklist_endoffunction(
+; LIMIT-2-NEXT:  entry:
+; LIMIT-2-NEXT:    [[STACK_0:%.*]] = alloca [768 x i8], align 16
+; LIMIT-2-NEXT:    [[STACK_1:%.*]] = alloca [20 x i8], align 8
+; LIMIT-2-NEXT:    [[VAL_0:%.*]] = load i16, ptr [[PTR_1:%.*]], align 8
+; LIMIT-2-NEXT:    [[COND:%.*]] = icmp ugt i16 [[VAL_0]], 24
+; LIMIT-2-NEXT:    br i1 [[COND]], label [[BB_1:%.*]], label [[EXIT:%.*]]
+; LIMIT-2:       bb.1:
+; LIMIT-2-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds i8, ptr [[PTR_1]], i32 8
+; LIMIT-2-NEXT:    [[VAL_1:%.*]] = load i64, ptr [[PTR_2]], align 8
+; LIMIT-2-NEXT:    store i64 [[VAL_1]], ptr [[STACK_1]], align 8
+; LIMIT-2-NEXT:    br label [[LOOP:%.*]]
+; LIMIT-2:       loop:
+; LIMIT-2-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[BB_1]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
+; LIMIT-2-NEXT:    [[TMP0:%.*]] = trunc i64 [[IV]] to i32
+; LIMIT-2-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i32 [[TMP0]]
+; LIMIT-2-NEXT:    store ptr [[PTR_0:%.*]], ptr [[PTR_3]], align 2
+; LIMIT-2-NEXT:    [[IV_NEXT]] = add nuw i64 [[IV]], 1
+; LIMIT-2-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], 10
+; LIMIT-2-NEXT:    br i1 [[EXITCOND]], label [[EXIT]], label [[LOOP]]
+; LIMIT-2:       exit:
+; LIMIT-2-NEXT:    ret void
+;
+; LIMIT-3-LABEL: @duplicate_worklist_endoffunction(
+; LIMIT-3-NEXT:  entry:
+; LIMIT-3-NEXT:    [[STACK_0:%.*]] = alloca [768 x i8], align 16
+; LIMIT-3-NEXT:    [[STACK_1:%.*]] = alloca [20 x i8], align 8
+; LIMIT-3-NEXT:    [[VAL_0:%.*]] = load i16, ptr [[PTR_1:%.*]], align 8
+; LIMIT-3-NEXT:    [[COND:%.*]] = icmp ugt i16 [[VAL_0]], 24
+; LIMIT-3-NEXT:    br i1 [[COND]], label [[BB_1:%.*]], label [[EXIT:%.*]]
+; LIMIT-3:       bb.1:
+; LIMIT-3-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds i8, ptr [[PTR_1]], i32 8
+; LIMIT-3-NEXT:    [[VAL_1:%.*]] = load i64, ptr [[PTR_2]], align 8
+; LIMIT-3-NEXT:    store i64 [[VAL_1]], ptr [[STACK_1]], align 8
+; LIMIT-3-NEXT:    br label [[LOOP:%.*]]
+; LIMIT-3:       loop:
+; LIMIT-3-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[BB_1]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
+; LIMIT-3-NEXT:    [[TMP0:%.*]] = trunc i64 [[IV]] to i32
+; LIMIT-3-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i32 [[TMP0]]
+; LIMIT-3-NEXT:    store ptr [[PTR_0:%.*]], ptr [[PTR_3]], align 2
+; LIMIT-3-NEXT:    [[IV_NEXT]] = add nuw i64 [[IV]], 1
+; LIMIT-3-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], 10
+; LIMIT-3-NEXT:    br i1 [[EXITCOND]], label [[EXIT]], label [[LOOP]]
+; LIMIT-3:       exit:
+; LIMIT-3-NEXT:    ret void
+;
 ; LIMIT-4-LABEL: @duplicate_worklist_endoffunction(
 ; LIMIT-4-NEXT:  entry:
 ; LIMIT-4-NEXT:    [[STACK_0:%.*]] = alloca [768 x i8], align 16
@@ -84,7 +184,8 @@ define void @duplicate_worklist_endoffunction(ptr %ptr.0, ptr %ptr.1) {
 ; LIMIT-4-NEXT:    br label [[LOOP:%.*]]
 ; LIMIT-4:       loop:
 ; LIMIT-4-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[BB_1]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
-; LIMIT-4-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i64 [[IV]]
+; LIMIT-4-NEXT:    [[TMP0:%.*]] = trunc i64 [[IV]] to i32
+; LIMIT-4-NEXT:    [[PTR_3:%.*]] = getelementptr i8, ptr [[STACK_0]], i32 [[TMP0]]
 ; LIMIT-4-NEXT:    store ptr [[PTR_0:%.*]], ptr [[PTR_3]], align 2
 ; LIMIT-4-NEXT:    [[IV_NEXT]] = add nuw i64 [[IV]], 1
 ; LIMIT-4-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], 10

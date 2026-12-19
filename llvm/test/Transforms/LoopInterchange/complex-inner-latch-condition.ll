@@ -18,7 +18,8 @@ define void @complex_inner_latch_cond(ptr %A) {
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER:.*]]
 ; CHECK:       [[FOR_I_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[FOR_J]] ], [ [[J_NEXT:%.*]], %[[FOR_I_HEADER_PREHEADER]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [5 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [5 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    [[OLD:%.*]] = load i8, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[NEW:%.*]] = add i8 [[OLD]], 1
 ; CHECK-NEXT:    store i8 [[NEW]], ptr [[GEP]], align 1

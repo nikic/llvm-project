@@ -25,7 +25,7 @@ define <4 x i32> @splat_base(ptr %base, <4 x i64> %index) {
 define <4 x i32> @splat_struct(ptr %base) {
 ; CHECK-LABEL: @splat_struct(
 ; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[BASE:%.*]], i64 4
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr [[TMP1]], <4 x i64> zeroinitializer
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [8 x i8], ptr [[TMP1]], <4 x i64> zeroinitializer
 ; CHECK-NEXT:    [[RES:%.*]] = call <4 x i32> @llvm.masked.gather.v4i32.v4p0(<4 x ptr> align 4 [[TMP2]], <4 x i1> splat (i1 true), <4 x i32> undef)
 ; CHECK-NEXT:    ret <4 x i32> [[RES]]
 ;
@@ -64,7 +64,7 @@ define <4 x i32> @splat_index(ptr %base, i64 %index) {
 
 define <4 x i32> @test_global_array(<4 x i64> %indxs) {
 ; CHECK-LABEL: @test_global_array(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr @glob_array, <4 x i64> [[INDXS:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr @glob_array, <4 x i64> [[INDXS:%.*]]
 ; CHECK-NEXT:    [[G:%.*]] = call <4 x i32> @llvm.masked.gather.v4i32.v4p0(<4 x ptr> align 4 [[TMP1]], <4 x i1> splat (i1 true), <4 x i32> undef)
 ; CHECK-NEXT:    ret <4 x i32> [[G]]
 ;

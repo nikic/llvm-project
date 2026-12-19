@@ -10,7 +10,7 @@ target triple = "x86_64-unknown-linux-gnu"
 ; IR-LABEL: define void @test(
 ; IR:       vector.body:
 ; IR-NEXT:    [[INDEX:%.*]] = phi i64
-; IR-NEXT:    getelementptr inbounds float, ptr %b, i64 [[INDEX]]
+; IR-NEXT:    getelementptr inbounds [4 x i8], ptr %b, i64 [[INDEX]]
 
 define void @test(ptr noalias nocapture %a, ptr noalias nocapture readonly %b) #0 {
 entry:
@@ -39,7 +39,8 @@ for.end:
 ; IR:       vector.body:
 ; IR:         [[INDEX:%.*]] = phi i64
 ; IR:         [[TRUNC:%.*]] = trunc i64 [[INDEX]] to i32
-; IR-NEXT:    getelementptr inbounds i32, ptr %a, i32 [[TRUNC]]
+; IR-NEXT:    [[EXT:%.*]] = sext i32 [[TRUNC]] to i64
+; IR-NEXT:    getelementptr inbounds [4 x i8], ptr %a, i64 [[EXT]]
 
 define void @foo(ptr %a, i64 %n) {
 entry:

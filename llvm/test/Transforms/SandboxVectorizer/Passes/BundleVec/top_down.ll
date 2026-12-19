@@ -4,7 +4,7 @@
 define void @load_fadd_store(ptr %ptr, ptr %ptr2) {
 ; CHECK-LABEL: define void @load_fadd_store(
 ; CHECK-SAME: ptr [[PTR:%.*]], ptr [[PTR2:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META0:![0-9]+]]
 ; CHECK-NEXT:    [[VEC:%.*]] = fadd <2 x float> [[VECL]], [[VECL]], !sandboxvec [[META0]]
 ; CHECK-NEXT:    ret void
@@ -23,7 +23,7 @@ define void @load_fadd_store(ptr %ptr, ptr %ptr2) {
 define void @load_chain_store(ptr %ptr, ptr %ptr2) {
 ; CHECK-LABEL: define void @load_chain_store(
 ; CHECK-SAME: ptr [[PTR:%.*]], ptr [[PTR2:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META1:![0-9]+]]
 ; CHECK-NEXT:    [[VEC:%.*]] = fmul <2 x float> [[VECL]], splat (float 3.000000e+00), !sandboxvec [[META1]]
 ; CHECK-NEXT:    [[VEC1:%.*]] = fadd <2 x float> [[VEC]], splat (float 2.000000e+00), !sandboxvec [[META1]]
@@ -46,7 +46,7 @@ define void @load_chain_store(ptr %ptr, ptr %ptr2) {
 define float @load_fadd_external_use(ptr %ptr) {
 ; CHECK-LABEL: define float @load_fadd_external_use(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META2:![0-9]+]]
 ; CHECK-NEXT:    [[VEC:%.*]] = fadd <2 x float> [[VECL]], [[VECL]], !sandboxvec [[META2]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VEC]], i32 0, !sandboxvec [[META2]]
@@ -66,7 +66,7 @@ define float @load_fadd_external_use(ptr %ptr) {
 define float @single_user_no_duplicate(ptr %ptr) {
 ; CHECK-LABEL: define float @single_user_no_duplicate(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META3:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META3]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META3]]
@@ -86,7 +86,7 @@ define void @users_in_different_blocks(ptr %ptr, i1 %c) {
 ; CHECK-LABEL: define void @users_in_different_blocks(
 ; CHECK-SAME: ptr [[PTR:%.*]], i1 [[C:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META4:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META4]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META4]]
@@ -117,7 +117,7 @@ if.else:
 define void @user_opcode_mismatch(ptr %ptr) {
 ; CHECK-LABEL: define void @user_opcode_mismatch(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META5:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META5]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META5]]
@@ -139,7 +139,7 @@ define void @user_opcode_mismatch(ptr %ptr) {
 define void @user_type_mismatch(ptr %ptr) {
 ; CHECK-LABEL: define void @user_type_mismatch(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META6:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META6]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META6]]
@@ -163,7 +163,7 @@ define void @user_type_mismatch(ptr %ptr) {
 define void @user_operand_index_mismatch(ptr %ptr, float %x) {
 ; CHECK-LABEL: define void @user_operand_index_mismatch(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[X:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META7:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META7]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META7]]
@@ -185,7 +185,7 @@ define void @user_operand_index_mismatch(ptr %ptr, float %x) {
 define void @user_operand_index_mismatch_3wide(ptr %ptr, float %x) {
 ; CHECK-LABEL: define void @user_operand_index_mismatch_3wide(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[X:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META8:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <3 x float> [[VECL]], i32 0, !sandboxvec [[META8]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <3 x float> [[VECL]], i32 1, !sandboxvec [[META8]]
@@ -212,7 +212,7 @@ define void @user_operand_index_mismatch_3wide(ptr %ptr, float %x) {
 define void @user_already_vectorized(ptr %ptr, float %a, float %b) {
 ; CHECK-LABEL: define void @user_already_vectorized(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK2:%.*]] = insertelement <2 x float> poison, float [[A]], i32 0, !sandboxvec [[META9:![0-9]+]]
 ; CHECK-NEXT:    [[PACK3:%.*]] = insertelement <2 x float> [[PACK2]], float [[A]], i32 1, !sandboxvec [[META9]]
 ; CHECK-NEXT:    [[PACK:%.*]] = insertelement <2 x float> poison, float [[B]], i32 0, !sandboxvec [[META9]]
@@ -238,7 +238,7 @@ define void @user_already_vectorized(ptr %ptr, float %a, float %b) {
 define void @multiple_users_of_loads(ptr %ptr, float %a, float %b, float %c) {
 ; CHECK-LABEL: define void @multiple_users_of_loads(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]], float [[C:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK5:%.*]] = insertelement <2 x float> poison, float [[A]], i32 0, !sandboxvec [[META10:![0-9]+]]
 ; CHECK-NEXT:    [[PACK6:%.*]] = insertelement <2 x float> [[PACK5]], float [[A]], i32 1, !sandboxvec [[META10]]
 ; CHECK-NEXT:    [[PACK2:%.*]] = insertelement <2 x float> poison, float [[B]], i32 0, !sandboxvec [[META10]]
@@ -270,7 +270,7 @@ define void @multiple_users_of_loads(ptr %ptr, float %a, float %b, float %c) {
 define void @multiple_users_of_loads_diff_opcode(ptr %ptr, float %a, float %b) {
 ; CHECK-LABEL: define void @multiple_users_of_loads_diff_opcode(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK:%.*]] = insertelement <2 x float> poison, float [[B]], i32 0, !sandboxvec [[META11:![0-9]+]]
 ; CHECK-NEXT:    [[PACK2:%.*]] = insertelement <2 x float> [[PACK]], float [[B]], i32 1, !sandboxvec [[META11]]
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META11]]
@@ -298,7 +298,7 @@ define void @multiple_users_of_loads_diff_opcode(ptr %ptr, float %a, float %b) {
 define void @users_in_arbitrary_order(ptr %ptr, float %a, float %b, float %c) {
 ; CHECK-LABEL: define void @users_in_arbitrary_order(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]], float [[C:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK8:%.*]] = insertelement <2 x float> poison, float [[A]], i32 0, !sandboxvec [[META12:![0-9]+]]
 ; CHECK-NEXT:    [[PACK9:%.*]] = insertelement <2 x float> [[PACK8]], float [[A]], i32 1, !sandboxvec [[META12]]
 ; CHECK-NEXT:    [[PACK5:%.*]] = insertelement <2 x float> poison, float [[B]], i32 0, !sandboxvec [[META12]]
@@ -335,7 +335,7 @@ define void @users_in_arbitrary_order(ptr %ptr, float %a, float %b, float %c) {
 define void @user_diff_fast_math_flags(ptr %ptr) {
 ; CHECK-LABEL: define void @user_diff_fast_math_flags(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META13:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META13]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META13]]
@@ -357,7 +357,7 @@ define void @user_diff_fast_math_flags(ptr %ptr) {
 define void @user_diff_wrap_flags(ptr %ptr) {
 ; CHECK-LABEL: define void @user_diff_wrap_flags(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i32, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x i32>, ptr [[PTR0]], align 4, !sandboxvec [[META14:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x i32> [[VECL]], i32 0, !sandboxvec [[META14]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x i32> [[VECL]], i32 1, !sandboxvec [[META14]]
@@ -379,7 +379,7 @@ define void @user_diff_wrap_flags(ptr %ptr) {
 define void @user_duplicate_operand_other(ptr %ptr, float %other) {
 ; CHECK-LABEL: define void @user_duplicate_operand_other(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[OTHER:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META15:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <2 x float> [[VECL]], i32 0, !sandboxvec [[META15]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <2 x float> [[VECL]], i32 1, !sandboxvec [[META15]]
@@ -401,7 +401,7 @@ define void @user_duplicate_operand_other(ptr %ptr, float %other) {
 define void @user_stores_not_consecutive(ptr %ptr) {
 ; CHECK-LABEL: define void @user_stores_not_consecutive(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[VECL:%.*]] = load <2 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META16:![0-9]+]]
 ; CHECK-NEXT:    ret void
 ;
@@ -441,8 +441,8 @@ define void @user_stores_not_consecutive(ptr %ptr) {
 define void @load_fadd_store_3wide(ptr %ptr) {
 ; CHECK-LABEL: define void @load_fadd_store_3wide(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
-; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[G0]], align 4, !sandboxvec [[META17:![0-9]+]]
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
+; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META17:![0-9]+]]
 ; CHECK-NEXT:    [[VEC:%.*]] = fadd <3 x float> [[VECL]], [[VECL]], !sandboxvec [[META17]]
 ; CHECK-NEXT:    ret void
 ;
@@ -462,14 +462,14 @@ define void @load_fadd_store_3wide(ptr %ptr) {
 define void @user_already_vectorized_3wide(ptr %ptr, float %a, float %b) {
 ; CHECK-LABEL: define void @user_already_vectorized_3wide(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]]) {
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK3:%.*]] = insertelement <3 x float> poison, float [[A]], i32 0, !sandboxvec [[META18:![0-9]+]]
 ; CHECK-NEXT:    [[PACK4:%.*]] = insertelement <3 x float> [[PACK3]], float [[A]], i32 1, !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[PACK5:%.*]] = insertelement <3 x float> [[PACK4]], float [[A]], i32 2, !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[PACK:%.*]] = insertelement <3 x float> poison, float [[B]], i32 0, !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[PACK1:%.*]] = insertelement <3 x float> [[PACK]], float [[B]], i32 1, !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[PACK2:%.*]] = insertelement <3 x float> [[PACK1]], float [[B]], i32 2, !sandboxvec [[META18]]
-; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[G0]], align 4, !sandboxvec [[META18]]
+; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[VEC6:%.*]] = fadd <3 x float> [[VECL]], [[PACK5]], !sandboxvec [[META18]]
 ; CHECK-NEXT:    [[VEC:%.*]] = fadd <3 x float> [[VECL]], [[PACK2]], !sandboxvec [[META18]]
 ; CHECK-NEXT:    ret void
@@ -493,8 +493,8 @@ define void @user_already_vectorized_3wide(ptr %ptr, float %a, float %b) {
 define void @user_opcode_mismatch_3wide(ptr %ptr) {
 ; CHECK-LABEL: define void @user_opcode_mismatch_3wide(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
-; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[G0]], align 4, !sandboxvec [[META19:![0-9]+]]
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
+; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META19:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <3 x float> [[VECL]], i32 0, !sandboxvec [[META19]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <3 x float> [[VECL]], i32 1, !sandboxvec [[META19]]
 ; CHECK-NEXT:    [[UNPACK2:%.*]] = extractelement <3 x float> [[VECL]], i32 2, !sandboxvec [[META19]]
@@ -519,11 +519,11 @@ define void @user_opcode_mismatch_3wide(ptr %ptr) {
 define void @claimed_rollback_partial_bundle(ptr %ptr, float %a, float %b) {
 ; CHECK-LABEL: define void @claimed_rollback_partial_bundle(
 ; CHECK-SAME: ptr [[PTR:%.*]], float [[A:%.*]], float [[B:%.*]]) {
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
 ; CHECK-NEXT:    [[PACK:%.*]] = insertelement <3 x float> poison, float [[B]], i32 0, !sandboxvec [[META20:![0-9]+]]
 ; CHECK-NEXT:    [[PACK2:%.*]] = insertelement <3 x float> [[PACK]], float [[B]], i32 1, !sandboxvec [[META20]]
 ; CHECK-NEXT:    [[PACK3:%.*]] = insertelement <3 x float> [[PACK2]], float [[B]], i32 2, !sandboxvec [[META20]]
-; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[G0]], align 4, !sandboxvec [[META20]]
+; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META20]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <3 x float> [[VECL]], i32 0, !sandboxvec [[META20]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <3 x float> [[VECL]], i32 1, !sandboxvec [[META20]]
 ; CHECK-NEXT:    [[FADD0A:%.*]] = fadd float [[UNPACK]], [[A]]
@@ -549,8 +549,8 @@ define void @claimed_rollback_partial_bundle(ptr %ptr, float %a, float %b) {
 define void @user_middle_lane_mismatch_3wide(ptr %ptr) {
 ; CHECK-LABEL: define void @user_middle_lane_mismatch_3wide(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr float, ptr [[PTR]], i32 0
-; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[G0]], align 4, !sandboxvec [[META21:![0-9]+]]
+; CHECK-NEXT:    [[PTR0:%.*]] = getelementptr i8, ptr [[PTR]], i64 0
+; CHECK-NEXT:    [[VECL:%.*]] = load <3 x float>, ptr [[PTR0]], align 4, !sandboxvec [[META21:![0-9]+]]
 ; CHECK-NEXT:    [[UNPACK:%.*]] = extractelement <3 x float> [[VECL]], i32 0, !sandboxvec [[META21]]
 ; CHECK-NEXT:    [[UNPACK1:%.*]] = extractelement <3 x float> [[VECL]], i32 1, !sandboxvec [[META21]]
 ; CHECK-NEXT:    [[UNPACK2:%.*]] = extractelement <3 x float> [[VECL]], i32 2, !sandboxvec [[META21]]

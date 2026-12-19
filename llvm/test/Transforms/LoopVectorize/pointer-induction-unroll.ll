@@ -12,8 +12,10 @@ define void @non_constant_scalar_expansion(i32 %0, ptr %call) {
 ; DEFAULT:       for.cond:
 ; DEFAULT-NEXT:    [[TMP1:%.*]] = phi i32 [ 30, [[ENTRY:%.*]] ], [ [[INC:%.*]], [[FOR_COND]] ]
 ; DEFAULT-NEXT:    [[P_0:%.*]] = phi ptr [ null, [[ENTRY]] ], [ [[ADD_PTR:%.*]], [[FOR_COND]] ]
-; DEFAULT-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i32 [[MUL]]
-; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr ptr, ptr [[CALL:%.*]], i32 [[TMP1]]
+; DEFAULT-NEXT:    [[TMP2:%.*]] = sext i32 [[MUL]] to i64
+; DEFAULT-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i64 [[TMP2]]
+; DEFAULT-NEXT:    [[TMP3:%.*]] = sext i32 [[TMP1]] to i64
+; DEFAULT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[CALL:%.*]], i64 [[TMP3]]
 ; DEFAULT-NEXT:    store ptr [[P_0]], ptr [[ARRAYIDX]], align 4
 ; DEFAULT-NEXT:    [[INC]] = add i32 [[TMP1]], 1
 ; DEFAULT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[TMP1]], 0
@@ -48,10 +50,14 @@ define void @non_constant_scalar_expansion(i32 %0, ptr %call) {
 ; STRIDED-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr null, i64 [[TMP10]]
 ; STRIDED-NEXT:    [[TMP17:%.*]] = getelementptr i8, ptr null, i64 [[TMP12]]
 ; STRIDED-NEXT:    [[TMP18:%.*]] = getelementptr i8, ptr null, i64 [[TMP14]]
-; STRIDED-NEXT:    [[TMP19:%.*]] = getelementptr ptr, ptr [[CALL:%.*]], i32 [[OFFSET_IDX]]
-; STRIDED-NEXT:    [[TMP20:%.*]] = getelementptr ptr, ptr [[CALL]], i32 [[TMP4]]
-; STRIDED-NEXT:    [[TMP21:%.*]] = getelementptr ptr, ptr [[CALL]], i32 [[TMP5]]
-; STRIDED-NEXT:    [[TMP22:%.*]] = getelementptr ptr, ptr [[CALL]], i32 [[TMP6]]
+; STRIDED-NEXT:    [[TMP25:%.*]] = sext i32 [[OFFSET_IDX]] to i64
+; STRIDED-NEXT:    [[TMP28:%.*]] = sext i32 [[TMP4]] to i64
+; STRIDED-NEXT:    [[TMP29:%.*]] = sext i32 [[TMP5]] to i64
+; STRIDED-NEXT:    [[TMP30:%.*]] = sext i32 [[TMP6]] to i64
+; STRIDED-NEXT:    [[TMP19:%.*]] = getelementptr [8 x i8], ptr [[CALL:%.*]], i64 [[TMP25]]
+; STRIDED-NEXT:    [[TMP20:%.*]] = getelementptr [8 x i8], ptr [[CALL]], i64 [[TMP28]]
+; STRIDED-NEXT:    [[TMP21:%.*]] = getelementptr [8 x i8], ptr [[CALL]], i64 [[TMP29]]
+; STRIDED-NEXT:    [[TMP22:%.*]] = getelementptr [8 x i8], ptr [[CALL]], i64 [[TMP30]]
 ; STRIDED-NEXT:    store ptr [[TMP15]], ptr [[TMP19]], align 4
 ; STRIDED-NEXT:    store ptr [[TMP16]], ptr [[TMP20]], align 4
 ; STRIDED-NEXT:    store ptr [[TMP17]], ptr [[TMP21]], align 4
@@ -66,8 +72,10 @@ define void @non_constant_scalar_expansion(i32 %0, ptr %call) {
 ; STRIDED:       for.cond:
 ; STRIDED-NEXT:    [[TMP24:%.*]] = phi i32 [ -2, [[SCALAR_PH]] ], [ [[INC:%.*]], [[FOR_COND]] ]
 ; STRIDED-NEXT:    [[P_0:%.*]] = phi ptr [ [[IND_END]], [[SCALAR_PH]] ], [ [[ADD_PTR:%.*]], [[FOR_COND]] ]
-; STRIDED-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i32 [[MUL]]
-; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr ptr, ptr [[CALL]], i32 [[TMP24]]
+; STRIDED-NEXT:    [[TMP26:%.*]] = sext i32 [[MUL]] to i64
+; STRIDED-NEXT:    [[ADD_PTR]] = getelementptr i8, ptr [[P_0]], i64 [[TMP26]]
+; STRIDED-NEXT:    [[TMP27:%.*]] = sext i32 [[TMP24]] to i64
+; STRIDED-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr [[CALL]], i64 [[TMP27]]
 ; STRIDED-NEXT:    store ptr [[P_0]], ptr [[ARRAYIDX]], align 4
 ; STRIDED-NEXT:    [[INC]] = add i32 [[TMP24]], 1
 ; STRIDED-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[TMP24]], 0

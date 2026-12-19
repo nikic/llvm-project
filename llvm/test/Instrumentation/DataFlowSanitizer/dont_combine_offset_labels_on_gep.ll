@@ -7,16 +7,35 @@ target triple = "x86_64-unknown-linux-gnu"
 define ptr @gepop(ptr %p, i32 %a, i32 %b, i32 %c) {
 ; CHECK-LABEL: define ptr @gepop(
 ; CHECK-SAME: ptr [[P:%.*]], i32 [[A:%.*]], i32 [[B:%.*]], i32 [[C:%.*]]) {
+; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 6), align 2
+; CHECK-NEXT:    [[TMP2:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 4), align 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i8, ptr @__dfsan_arg_tls, align 2
-; CHECK-NEXT:    [[E:%.*]] = getelementptr [10 x [20 x i32]], ptr [[P]], i32 [[A]], i32 [[B]], i32 [[C]]
+; CHECK-NEXT:    [[TMP4:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 2), align 2
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[A]] to i64
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr [800 x i8], ptr [[P]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP7:%.*]] = sext i32 [[B]] to i64
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr [80 x i8], ptr [[TMP6]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i32 [[C]] to i64
+; CHECK-NEXT:    [[E:%.*]] = getelementptr [4 x i8], ptr [[TMP8]], i64 [[TMP9]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr @__dfsan_retval_tls, align 2
 ; CHECK-NEXT:    ret ptr [[E]]
 ;
 ; CHECK_ORIGIN-LABEL: define ptr @gepop(
 ; CHECK_ORIGIN-SAME: ptr [[P:%.*]], i32 [[A:%.*]], i32 [[B:%.*]], i32 [[C:%.*]]) {
+; CHECK_ORIGIN-NEXT:    [[TMP5:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 12), align 4
+; CHECK_ORIGIN-NEXT:    [[TMP6:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 6), align 2
+; CHECK_ORIGIN-NEXT:    [[TMP3:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 8), align 4
+; CHECK_ORIGIN-NEXT:    [[TMP4:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 4), align 2
 ; CHECK_ORIGIN-NEXT:    [[TMP1:%.*]] = load i32, ptr @__dfsan_arg_origin_tls, align 4
 ; CHECK_ORIGIN-NEXT:    [[TMP2:%.*]] = load i8, ptr @__dfsan_arg_tls, align 2
-; CHECK_ORIGIN-NEXT:    [[E:%.*]] = getelementptr [10 x [20 x i32]], ptr [[P]], i32 [[A]], i32 [[B]], i32 [[C]]
+; CHECK_ORIGIN-NEXT:    [[TMP7:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 4), align 4
+; CHECK_ORIGIN-NEXT:    [[TMP8:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 2), align 2
+; CHECK_ORIGIN-NEXT:    [[TMP9:%.*]] = sext i32 [[A]] to i64
+; CHECK_ORIGIN-NEXT:    [[TMP10:%.*]] = getelementptr [800 x i8], ptr [[P]], i64 [[TMP9]]
+; CHECK_ORIGIN-NEXT:    [[TMP11:%.*]] = sext i32 [[B]] to i64
+; CHECK_ORIGIN-NEXT:    [[TMP12:%.*]] = getelementptr [80 x i8], ptr [[TMP10]], i64 [[TMP11]]
+; CHECK_ORIGIN-NEXT:    [[TMP13:%.*]] = sext i32 [[C]] to i64
+; CHECK_ORIGIN-NEXT:    [[E:%.*]] = getelementptr [4 x i8], ptr [[TMP12]], i64 [[TMP13]]
 ; CHECK_ORIGIN-NEXT:    store i8 [[TMP2]], ptr @__dfsan_retval_tls, align 2
 ; CHECK_ORIGIN-NEXT:    store i32 [[TMP1]], ptr @__dfsan_retval_origin_tls, align 4
 ; CHECK_ORIGIN-NEXT:    ret ptr [[E]]

@@ -35,7 +35,7 @@ define void @test(ptr %p, i1 %arg) {
 ; CHECK-NEXT:    br label %[[WHILE_BODY:.*]]
 ; CHECK:       [[WHILE_BODY]]:
 ; CHECK-NEXT:    [[IT_SROA_0_091:%.*]] = phi ptr [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[INCDEC_PTR_I:%.*]], %[[WHILE_BODY]] ]
-; CHECK-NEXT:    [[INCDEC_PTR_I]] = getelementptr inbounds i32, ptr [[IT_SROA_0_091]], i64 1
+; CHECK-NEXT:    [[INCDEC_PTR_I]] = getelementptr inbounds i8, ptr [[IT_SROA_0_091]], i64 4
 ; CHECK-NEXT:    [[INC32:%.*]] = add i32 poison, 1
 ; CHECK-NEXT:    [[CMP_I11:%.*]] = icmp eq ptr [[INCDEC_PTR_I]], poison
 ; CHECK-NEXT:    br i1 [[CMP_I11]], label %[[WHILE_END_LOOPEXIT]], label %[[WHILE_BODY]], !llvm.loop [[LOOP3:![0-9]+]]

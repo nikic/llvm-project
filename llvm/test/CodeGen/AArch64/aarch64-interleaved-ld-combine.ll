@@ -13,10 +13,10 @@ define void @aarch64_ilc_const(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_ilc_const(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 3
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 4
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 5
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 32
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 48
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 64
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 80
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <16 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -111,10 +111,10 @@ define void @aarch64_ilc_idx(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A3]], 2
 ; CHECK-NEXT:    [[A4:%.*]] = add i64 [[IDX]], 28
 ; CHECK-NEXT:    [[IDX4:%.*]] = lshr i64 [[A4]], 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[LSHR]]
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX4]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX3]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[LSHR]]
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX4]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX3]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <16 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -239,12 +239,15 @@ define void @aarch64_ilc_struct(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A2]], 2
 ; CHECK-NEXT:    [[A3:%.*]] = add i64 [[IDX]], 12
 ; CHECK-NEXT:    [[IDX4:%.*]] = lshr i64 [[A3]], 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr [[STRUCT_ILC:%.*]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX2]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX3]]
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX4]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr [16 x i8], ptr [[TMP0]], i64 [[IDX2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr [16 x i8], ptr [[TMP1]], i64 [[IDX3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr [16 x i8], ptr [[TMP2]], i64 [[IDX4]]
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i64 [[IDX]], 2
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX1]]
-; CHECK-NEXT:    [[LOAD:%.*]] = load <16 x float>, ptr [[GEP]], align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[TMP3]], i64 [[IDX1]]
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 4
 ; CHECK-NEXT:    [[LD3:%.*]] = load <4 x float>, ptr [[GEP3]], align 4
@@ -253,70 +256,46 @@ define void @aarch64_ilc_struct(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[SV2:%.*]] = shufflevector <4 x float> [[LD1]], <4 x float> [[LD2]], <4 x i32> <i32 2, i32 3, i32 6, i32 7>
 ; CHECK-NEXT:    [[SV3:%.*]] = shufflevector <4 x float> [[LD3]], <4 x float> [[LD4]], <4 x i32> <i32 0, i32 1, i32 4, i32 5>
 ; CHECK-NEXT:    [[SV4:%.*]] = shufflevector <4 x float> [[LD3]], <4 x float> [[LD4]], <4 x i32> <i32 2, i32 3, i32 6, i32 7>
-; CHECK-NEXT:    [[INTERLEAVED_SHUFFLE:%.*]] = shufflevector <16 x float> [[LOAD]], <16 x float> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; CHECK-NEXT:    [[M0_3:%.*]] = shufflevector <4 x float> [[SV1]], <4 x float> [[SV3]], <4 x i32> <i32 0, i32 2, i32 4, i32 6>
-; CHECK-NEXT:    [[INTERLEAVED_SHUFFLE1:%.*]] = shufflevector <16 x float> [[LOAD]], <16 x float> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
 ; CHECK-NEXT:    [[M4_7:%.*]] = shufflevector <4 x float> [[SV1]], <4 x float> [[SV3]], <4 x i32> <i32 1, i32 3, i32 5, i32 7>
-; CHECK-NEXT:    [[INTERLEAVED_SHUFFLE2:%.*]] = shufflevector <16 x float> [[LOAD]], <16 x float> poison, <4 x i32> <i32 2, i32 6, i32 10, i32 14>
 ; CHECK-NEXT:    [[M8_11:%.*]] = shufflevector <4 x float> [[SV2]], <4 x float> [[SV4]], <4 x i32> <i32 0, i32 2, i32 4, i32 6>
-; CHECK-NEXT:    [[INTERLEAVED_SHUFFLE3:%.*]] = shufflevector <16 x float> [[LOAD]], <16 x float> poison, <4 x i32> <i32 3, i32 7, i32 11, i32 15>
 ; CHECK-NEXT:    [[M12_15:%.*]] = shufflevector <4 x float> [[SV2]], <4 x float> [[SV4]], <4 x i32> <i32 1, i32 3, i32 5, i32 7>
-; CHECK-NEXT:    store <4 x float> [[INTERLEAVED_SHUFFLE]], ptr [[GEP]], align 16
-; CHECK-NEXT:    store <4 x float> [[INTERLEAVED_SHUFFLE1]], ptr [[GEP2]], align 16
-; CHECK-NEXT:    store <4 x float> [[INTERLEAVED_SHUFFLE2]], ptr [[GEP3]], align 16
-; CHECK-NEXT:    store <4 x float> [[INTERLEAVED_SHUFFLE3]], ptr [[GEP4]], align 16
+; CHECK-NEXT:    store <4 x float> [[M0_3]], ptr [[GEP]], align 16
+; CHECK-NEXT:    store <4 x float> [[M4_7]], ptr [[GEP2]], align 16
+; CHECK-NEXT:    store <4 x float> [[M8_11]], ptr [[GEP3]], align 16
+; CHECK-NEXT:    store <4 x float> [[M12_15]], ptr [[GEP4]], align 16
 ; CHECK-NEXT:    ret void
 ;
-; AS-IAENABLED-LABEL: aarch64_ilc_struct:
-; AS-IAENABLED:       // %bb.0: // %entry
-; AS-IAENABLED-NEXT:    lsl x8, x1, #2
-; AS-IAENABLED-NEXT:    add x9, x0, #4
-; AS-IAENABLED-NEXT:    add x11, x1, #8
-; AS-IAENABLED-NEXT:    add x12, x1, #12
-; AS-IAENABLED-NEXT:    lsr x11, x11, #2
-; AS-IAENABLED-NEXT:    and x8, x8, #0xfffffffffffffff0
-; AS-IAENABLED-NEXT:    add x10, x9, x8
-; AS-IAENABLED-NEXT:    ld4 { v0.4s, v1.4s, v2.4s, v3.4s }, [x10]
-; AS-IAENABLED-NEXT:    add x10, x1, #4
-; AS-IAENABLED-NEXT:    lsr x10, x10, #2
-; AS-IAENABLED-NEXT:    str q0, [x9, x8]
-; AS-IAENABLED-NEXT:    lsr x8, x12, #2
-; AS-IAENABLED-NEXT:    str q1, [x9, x10, lsl #4]
-; AS-IAENABLED-NEXT:    str q2, [x9, x11, lsl #4]
-; AS-IAENABLED-NEXT:    str q3, [x9, x8, lsl #4]
-; AS-IAENABLED-NEXT:    ret
-;
-; AS-IADISABLED-LABEL: aarch64_ilc_struct:
-; AS-IADISABLED:       // %bb.0: // %entry
-; AS-IADISABLED-NEXT:    lsr x8, x1, #2
-; AS-IADISABLED-NEXT:    add x9, x0, #4
-; AS-IADISABLED-NEXT:    add x10, x1, #4
-; AS-IADISABLED-NEXT:    add x11, x1, #8
-; AS-IADISABLED-NEXT:    add x12, x1, #12
-; AS-IADISABLED-NEXT:    lsr x10, x10, #2
-; AS-IADISABLED-NEXT:    add x8, x9, x8, lsl #4
-; AS-IADISABLED-NEXT:    lsr x11, x11, #2
-; AS-IADISABLED-NEXT:    ldp q1, q0, [x8, #32]
-; AS-IADISABLED-NEXT:    ldp q4, q3, [x8]
-; AS-IADISABLED-NEXT:    zip1 v2.4s, v1.4s, v0.4s
-; AS-IADISABLED-NEXT:    trn1 v17.4s, v1.4s, v0.4s
-; AS-IADISABLED-NEXT:    zip2 v0.4s, v1.4s, v0.4s
-; AS-IADISABLED-NEXT:    uzp2 v6.4s, v4.4s, v3.4s
-; AS-IADISABLED-NEXT:    zip1 v5.4s, v4.4s, v3.4s
-; AS-IADISABLED-NEXT:    trn2 v16.4s, v4.4s, v3.4s
-; AS-IADISABLED-NEXT:    zip2 v3.4s, v4.4s, v3.4s
-; AS-IADISABLED-NEXT:    ext v7.16b, v1.16b, v2.16b, #8
-; AS-IADISABLED-NEXT:    uzp2 v1.4s, v6.4s, v4.4s
-; AS-IADISABLED-NEXT:    mov v16.d[1], v2.d[1]
-; AS-IADISABLED-NEXT:    mov v3.d[1], v17.d[1]
-; AS-IADISABLED-NEXT:    mov v5.d[1], v7.d[1]
-; AS-IADISABLED-NEXT:    mov v1.d[1], v0.d[1]
-; AS-IADISABLED-NEXT:    str q5, [x8]
-; AS-IADISABLED-NEXT:    lsr x8, x12, #2
-; AS-IADISABLED-NEXT:    str q16, [x9, x10, lsl #4]
-; AS-IADISABLED-NEXT:    str q3, [x9, x11, lsl #4]
-; AS-IADISABLED-NEXT:    str q1, [x9, x8, lsl #4]
-; AS-IADISABLED-NEXT:    ret
+; AS-LABEL: aarch64_ilc_struct:
+; AS:       // %bb.0: // %entry
+; AS-NEXT:    lsl x8, x1, #2
+; AS-NEXT:    add x9, x0, #4
+; AS-NEXT:    add x11, x8, #32
+; AS-NEXT:    add x10, x8, #16
+; AS-NEXT:    add x12, x8, #48
+; AS-NEXT:    and x8, x8, #0xfffffffffffffff0
+; AS-NEXT:    and x11, x11, #0xfffffffffffffff0
+; AS-NEXT:    and x10, x10, #0xfffffffffffffff0
+; AS-NEXT:    ldr q0, [x9, x8]
+; AS-NEXT:    ldr q1, [x9, x11]
+; AS-NEXT:    and x12, x12, #0xfffffffffffffff0
+; AS-NEXT:    ldr q2, [x9, x10]
+; AS-NEXT:    ldr q3, [x9, x12]
+; AS-NEXT:    mov v4.16b, v0.16b
+; AS-NEXT:    mov v5.16b, v1.16b
+; AS-NEXT:    zip2 v0.2d, v0.2d, v2.2d
+; AS-NEXT:    zip2 v1.2d, v1.2d, v3.2d
+; AS-NEXT:    mov v4.d[1], v2.d[0]
+; AS-NEXT:    mov v5.d[1], v3.d[0]
+; AS-NEXT:    uzp1 v2.4s, v4.4s, v5.4s
+; AS-NEXT:    uzp2 v3.4s, v4.4s, v5.4s
+; AS-NEXT:    uzp1 v4.4s, v0.4s, v1.4s
+; AS-NEXT:    uzp2 v0.4s, v0.4s, v1.4s
+; AS-NEXT:    str q2, [x9, x8]
+; AS-NEXT:    str q3, [x9, x10]
+; AS-NEXT:    str q4, [x9, x11]
+; AS-NEXT:    str q0, [x9, x12]
+; AS-NEXT:    ret
 entry:
 
 ;;; Check LLVM transformation
@@ -362,8 +341,8 @@ define void @aarch64_ilc_idx_ld2(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i64 [[IDX]], 2
 ; CHECK-NEXT:    [[A1:%.*]] = add i64 [[IDX]], 4
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i64 [[A1]], 2
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX2]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX2]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <8 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -428,9 +407,9 @@ define void @aarch64_ilc_idx_ld3(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i64 [[A1]], 2
 ; CHECK-NEXT:    [[A2:%.*]] = add i64 [[IDX]], 8
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A2]], 2
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX2]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX3]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX2]]
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX3]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <12 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -526,8 +505,10 @@ define void @aarch64_ilc_i32_idx(ptr %ptr, i32 %idx) {
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i32 [[IDX]], 2
 ; CHECK-NEXT:    [[A1:%.*]] = add i32 [[IDX]], 4
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i32 [[A1]], 2
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 [[IDX2]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX1]] to i64
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IDX2]] to i64
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
 ; CHECK-NEXT:    [[M0_3:%.*]] = shufflevector <4 x float> [[LD1]], <4 x float> [[LD2]], <4 x i32> <i32 0, i32 2, i32 4, i32 6>
@@ -573,7 +554,7 @@ define void @aarch64_ilc_volatile(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_ilc_volatile(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load volatile <4 x float>, ptr [[PTR]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
 ; CHECK-NEXT:    [[M0_3:%.*]] = shufflevector <4 x float> [[LD1]], <4 x float> [[LD2]], <4 x i32> <i32 0, i32 2, i32 4, i32 6>
@@ -607,7 +588,7 @@ define void @aarch64_ilc_depmem(ptr %ptr, i32 %idx) {
 ; CHECK-LABEL: define void @aarch64_ilc_depmem(
 ; CHECK-SAME: ptr [[PTR:%.*]], i32 [[IDX:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[PTR]], align 16
 ; CHECK-NEXT:    store <4 x float> [[LD1]], ptr [[GEP2]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -644,7 +625,7 @@ define void @aarch64_no_insertion_pos(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_no_insertion_pos(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[PTR]], i32 4
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[L0:%.*]] = load <5 x float>, ptr [[PTR]], align 32
 ; CHECK-NEXT:    [[L1:%.*]] = load <5 x float>, ptr [[P1]], align 32
 ; CHECK-NEXT:    [[S0:%.*]] = shufflevector <5 x float> [[L0]], <5 x float> [[L1]], <4 x i32> <i32 1, i32 3, i32 6, i32 8>
@@ -670,7 +651,7 @@ define void @aarch64_insertpos_does_not_dominate(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_insertpos_does_not_dominate(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 4
 ; CHECK-NEXT:    [[L1:%.*]] = load <7 x float>, ptr [[P1]], align 32
 ; CHECK-NEXT:    [[S1:%.*]] = shufflevector <7 x float> [[L1]], <7 x float> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
 ; CHECK-NEXT:    [[L0:%.*]] = load <7 x float>, ptr [[PTR]], align 32
@@ -693,10 +674,10 @@ define void @aarch64_ilc_const_intrinsic(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_ilc_const_intrinsic(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 3
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 4
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 5
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 32
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 48
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 64
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 80
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <16 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float>, <4 x float>, <4 x float> } @llvm.vector.deinterleave4.v16f32(<16 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float>, <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -746,10 +727,10 @@ define void @aarch64_ilc_idx_intrinsic(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A3]], 2
 ; CHECK-NEXT:    [[A4:%.*]] = add i64 [[IDX]], 28
 ; CHECK-NEXT:    [[IDX4:%.*]] = lshr i64 [[A4]], 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX2]]
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX4]]
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX3]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX2]]
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX4]]
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX3]]
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <16 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float>, <4 x float>, <4 x float> } @llvm.vector.deinterleave4.v16f32(<16 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float>, <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -816,11 +797,15 @@ define void @aarch64_ilc_struct_intrinsic(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A2]], 2
 ; CHECK-NEXT:    [[A3:%.*]] = add i64 [[IDX]], 12
 ; CHECK-NEXT:    [[IDX4:%.*]] = lshr i64 [[A3]], 2
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr [[STRUCT_ILC:%.*]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX2]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX3]]
-; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX4]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr [16 x i8], ptr [[TMP0]], i64 [[IDX2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr [16 x i8], ptr [[TMP1]], i64 [[IDX3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP4:%.*]] = getelementptr [16 x i8], ptr [[TMP2]], i64 [[IDX4]]
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i64 [[IDX]], 2
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr [[STRUCT_ILC]], ptr [[PTR]], i32 0, i32 1, i64 [[IDX1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr [16 x i8], ptr [[TMP3]], i64 [[IDX1]]
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <16 x float>, ptr [[GEP1]], align 4
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float>, <4 x float>, <4 x float> } @llvm.vector.deinterleave4.v16f32(<16 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float>, <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -883,8 +868,8 @@ define void @aarch64_ilc_idx_ld2_intrinsic(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i64 [[IDX]], 2
 ; CHECK-NEXT:    [[A1:%.*]] = add i64 [[IDX]], 4
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i64 [[A1]], 2
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX2]]
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX2]]
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <8 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float> } @llvm.vector.deinterleave2.v8f32(<8 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -928,9 +913,9 @@ define void @aarch64_ilc_idx_ld3_intrinsic(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i64 [[A1]], 2
 ; CHECK-NEXT:    [[A2:%.*]] = add i64 [[IDX]], 8
 ; CHECK-NEXT:    [[IDX3:%.*]] = lshr i64 [[A2]], 2
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX2]]
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i64 [[IDX3]]
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX1]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX2]]
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[IDX3]]
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <12 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float>, <4 x float> } @llvm.vector.deinterleave3.v12f32(<12 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -982,8 +967,10 @@ define void @aarch64_ilc_i32_idx_intrinsic(ptr %ptr, i32 %idx) {
 ; CHECK-NEXT:    [[IDX1:%.*]] = lshr i32 [[IDX]], 2
 ; CHECK-NEXT:    [[A1:%.*]] = add i32 [[IDX]], 4
 ; CHECK-NEXT:    [[IDX2:%.*]] = lshr i32 [[A1]], 2
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 [[IDX1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 [[IDX2]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX1]] to i64
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IDX2]] to i64
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[PTR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[WIDE:%.*]] = load <8 x float>, ptr [[GEP1]], align 16
 ; CHECK-NEXT:    [[DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float> } @llvm.vector.deinterleave2.v8f32(<8 x float> [[WIDE]])
 ; CHECK-NEXT:    [[M0_3:%.*]] = extractvalue { <4 x float>, <4 x float> } [[DEINTERLEAVE]], 0
@@ -1022,7 +1009,7 @@ define void @aarch64_ilc_volatile_intrinsic(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_ilc_volatile_intrinsic(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load volatile <4 x float>, ptr [[PTR]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
 ; CHECK-NEXT:    [[WIDE:%.*]] = shufflevector <4 x float> [[LD1]], <4 x float> [[LD2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
@@ -1058,7 +1045,7 @@ define void @aarch64_ilc_depmem_intrinsic(ptr %ptr, i32 %idx) {
 ; CHECK-LABEL: define void @aarch64_ilc_depmem_intrinsic(
 ; CHECK-SAME: ptr [[PTR:%.*]], i32 [[IDX:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds <4 x float>, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[LD1:%.*]] = load <4 x float>, ptr [[PTR]], align 16
 ; CHECK-NEXT:    store <4 x float> [[LD1]], ptr [[GEP2]], align 16
 ; CHECK-NEXT:    [[LD2:%.*]] = load <4 x float>, ptr [[GEP2]], align 16
@@ -1095,7 +1082,7 @@ define void @aarch64_no_insertion_pos_intrinsic(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_no_insertion_pos_intrinsic(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[PTR]], i32 4
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 16
 ; CHECK-NEXT:    [[L0:%.*]] = load <5 x float>, ptr [[PTR]], align 32
 ; CHECK-NEXT:    [[L1:%.*]] = load <5 x float>, ptr [[P1]], align 32
 ; CHECK-NEXT:    [[WIDE:%.*]] = shufflevector <5 x float> [[L0]], <5 x float> [[L1]], <8 x i32> <i32 1, i32 2, i32 3, i32 4, i32 6, i32 7, i32 8, i32 9>
@@ -1122,7 +1109,7 @@ define void @aarch64_insertpos_does_not_dominate_intrinsic(ptr %ptr) {
 ; CHECK-LABEL: define void @aarch64_insertpos_does_not_dominate_intrinsic(
 ; CHECK-SAME: ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr [[PTR]], i32 1
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 4
 ; CHECK-NEXT:    [[L1:%.*]] = load <7 x float>, ptr [[P1]], align 32
 ; CHECK-NEXT:    [[L1_WIDE:%.*]] = shufflevector <7 x float> [[L1]], <7 x float> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 poison>
 ; CHECK-NEXT:    [[L1_DEINTERLEAVE:%.*]] = call { <4 x float>, <4 x float> } @llvm.vector.deinterleave2.v8f32(<8 x float> [[L1_WIDE]])

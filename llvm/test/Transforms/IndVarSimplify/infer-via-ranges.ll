@@ -15,7 +15,8 @@ define void @infer_via_ranges(ptr %arr, i32 %n) {
 ; CHECK-NEXT:    [[IDX_DEC]] = sub nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS:.*]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp sgt i32 [[IDX_DEC]], -1
 ; CHECK-NEXT:    br i1 [[NEXT]], label %[[LOOP]], label %[[EXIT_LOOPEXIT:.*]]

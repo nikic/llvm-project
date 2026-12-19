@@ -16,7 +16,7 @@ declare noalias ptr @realloc(ptr nocapture allocptr, i64) nounwind allocsize(1)
 define void @f1() nounwind {
 ; CHECK-LABEL: @f1(
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @malloc(i64 32)
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[TMP1]], i64 2
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 8
 ; CHECK-NEXT:    store i32 3, ptr [[IDX]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -29,7 +29,7 @@ define void @f1() nounwind {
 define void @f2() nounwind {
 ; CHECK-LABEL: @f2(
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @malloc(i64 32)
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[TMP1]], i64 8
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 32
 ; CHECK-NEXT:    br label [[TRAP:%.*]]
 ; CHECK:       2:
 ; CHECK-NEXT:    store i32 3, ptr [[IDX]], align 4
@@ -48,7 +48,7 @@ define void @f3(i64 %x) nounwind {
 ; CHECK-LABEL: @f3(
 ; CHECK-NEXT:    [[TMP1:%.*]] = mul i64 4, [[X:%.*]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = tail call ptr @calloc(i64 4, i64 [[X]])
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[TMP2]], i64 8
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 32
 ; CHECK-NEXT:    [[TMP3:%.*]] = sub i64 [[TMP1]], 32, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i64 [[TMP1]], 32, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP5:%.*]] = icmp ult i64 [[TMP3]], 4, !nosanitize [[META0]]
@@ -71,7 +71,7 @@ define void @f3(i64 %x) nounwind {
 define void @store_volatile(i64 %x) nounwind {
 ; CHECK-LABEL: @store_volatile(
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @calloc(i64 4, i64 [[X:%.*]])
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[TMP1]], i64 8
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 32
 ; CHECK-NEXT:    store volatile i32 3, ptr [[IDX]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -84,7 +84,7 @@ define void @store_volatile(i64 %x) nounwind {
 define void @f4(i64 %x) nounwind {
 ; CHECK-LABEL: @f4(
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @realloc(ptr null, i64 [[X:%.*]]) #[[ATTR3:[0-9]+]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[TMP1]], i64 8
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 32
 ; CHECK-NEXT:    [[TMP2:%.*]] = sub i64 [[X]], 32, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp ult i64 [[X]], 32, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i64 [[TMP2]], 4, !nosanitize [[META0]]
@@ -107,7 +107,7 @@ define void @f4(i64 %x) nounwind {
 define void @f5(i64 %x) nounwind {
 ; CHECK-LABEL: @f5(
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i64 0, [[X:%.*]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr @.str, i64 0, i64 [[X]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr @.str, i64 [[X]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = sub i64 8, [[TMP1]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp ult i64 8, [[TMP1]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i64 [[TMP2]], 1, !nosanitize [[META0]]
@@ -127,15 +127,15 @@ define void @f5(i64 %x) nounwind {
 
 define void @f5_as1(i64 %x) nounwind {
 ; CHECK-LABEL: @f5_as1(
-; CHECK-NEXT:    [[X_C:%.*]] = trunc i64 [[X:%.*]] to i16
+; CHECK-NEXT:    [[X_C:%.*]] = trunc nsw i64 [[X:%.*]] to i16
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i16 0, [[X_C]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr addrspace(1) @.str_as1, i64 0, i64 [[X]]
-; CHECK-NEXT:    [[TMP2:%.*]] = sub i16 8, [[TMP1]], !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP3:%.*]] = icmp ult i16 8, [[TMP1]], !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i16 [[TMP2]], 1, !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP5:%.*]] = or i1 [[TMP3]], [[TMP4]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr addrspace(1) @.str_as1, i16 [[X_C]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sub i16 8, [[TMP1]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i16 8, [[TMP1]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP8:%.*]] = icmp ult i16 [[TMP3]], 1, !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = or i1 [[TMP4]], [[TMP8]], !nosanitize [[META0]]
 ; CHECK-NEXT:    br i1 [[TMP5]], label [[TRAP:%.*]], label [[TMP6:%.*]]
-; CHECK:       6:
+; CHECK:       7:
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i8, ptr addrspace(1) [[IDX]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       trap:
@@ -151,13 +151,13 @@ define void @f5_as2(i32 %x) nounwind {;
 ; CHECK-LABEL: @f5_as2(
 ; CHECK-NEXT:    [[X_C:%.*]] = sext i32 [[X:%.*]] to i48
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i48 0, [[X_C]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr addrspace(2) @.str_as2, i32 0, i32 [[X]]
-; CHECK-NEXT:    [[TMP2:%.*]] = sub i48 8, [[TMP1]], !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP3:%.*]] = icmp ult i48 8, [[TMP1]], !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i48 [[TMP2]], 1, !nosanitize [[META0]]
-; CHECK-NEXT:    [[TMP5:%.*]] = or i1 [[TMP3]], [[TMP4]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i8, ptr addrspace(2) @.str_as2, i48 [[X_C]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sub i48 8, [[TMP1]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP4:%.*]] = icmp ult i48 8, [[TMP1]], !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP8:%.*]] = icmp ult i48 [[TMP3]], 1, !nosanitize [[META0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = or i1 [[TMP4]], [[TMP8]], !nosanitize [[META0]]
 ; CHECK-NEXT:    br i1 [[TMP5]], label [[TRAP:%.*]], label [[TMP6:%.*]]
-; CHECK:       6:
+; CHECK:       7:
 ; CHECK-NEXT:    [[TMP7:%.*]] = load i8, ptr addrspace(2) [[IDX]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       trap:
@@ -294,7 +294,7 @@ define i64 @f12(i64 %x, i64 %y) nounwind {
 ; CHECK-NEXT:    [[TMP2:%.*]] = tail call ptr @calloc(i64 1, i64 [[X]])
 ; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[Y:%.*]], 8
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i64 0, [[DOTIDX]]
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i64, ptr [[TMP2]], i64 [[Y]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP2]], i64 [[Y]]
 ; CHECK-NEXT:    [[TMP5:%.*]] = sub i64 [[TMP1]], [[TMP3]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = icmp ult i64 [[TMP1]], [[TMP3]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP7:%.*]] = icmp ult i64 [[TMP5]], 8, !nosanitize [[META0]]
@@ -318,7 +318,7 @@ define i64 @f12(i64 %x, i64 %y) nounwind {
 define i64 @load_volatile(i64 %x, i64 %y) nounwind {
 ; CHECK-LABEL: @load_volatile(
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @calloc(i64 1, i64 [[X:%.*]])
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i64, ptr [[TMP1]], i64 [[Y:%.*]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[Y:%.*]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load volatile i64, ptr [[TMP2]], align 8
 ; CHECK-NEXT:    ret i64 [[TMP3]]
 ;
@@ -334,7 +334,7 @@ define void @f13() nounwind {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    br label [[ALIVE:%.*]]
 ; CHECK:       dead:
-; CHECK-NEXT:    [[INCDEC_PTR:%.*]] = getelementptr inbounds i32, ptr [[INCDEC_PTR]], i64 1
+; CHECK-NEXT:    [[INCDEC_PTR:%.*]] = getelementptr inbounds i8, ptr [[INCDEC_PTR]], i64 4
 ; CHECK-NEXT:    [[L:%.*]] = load i32, ptr [[INCDEC_PTR]], align 4
 ; CHECK-NEXT:    br label [[ALIVE]]
 ; CHECK:       alive:
@@ -360,7 +360,7 @@ define i8 @f14(i1 %i) {
 ; CHECK-NEXT:    br i1 [[I:%.*]], label [[BB1:%.*]], label [[BB2:%.*]]
 ; CHECK:       bb1:
 ; CHECK-NEXT:    [[A:%.*]] = alloca [32 x i8], align 1
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[A]], i32 32
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    br label [[BB2]]
 ; CHECK:       bb2:
 ; CHECK-NEXT:    [[TMP0:%.*]] = phi i64 [ 0, [[ENTRY:%.*]] ], [ 32, [[BB1]] ]
@@ -402,11 +402,11 @@ define i8 @f15(i1 %i) {
 ; CHECK-LABEL: @f15(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[A1:%.*]] = alloca [32 x i8], align 1
-; CHECK-NEXT:    [[G1:%.*]] = getelementptr i8, ptr [[A1]], i32 100
+; CHECK-NEXT:    [[G1:%.*]] = getelementptr i8, ptr [[A1]], i64 100
 ; CHECK-NEXT:    br i1 [[I:%.*]], label [[BB1:%.*]], label [[BB2:%.*]]
 ; CHECK:       bb1:
 ; CHECK-NEXT:    [[A2:%.*]] = alloca [32 x i8], align 1
-; CHECK-NEXT:    [[G2:%.*]] = getelementptr i8, ptr [[A2]], i32 16
+; CHECK-NEXT:    [[G2:%.*]] = getelementptr i8, ptr [[A2]], i64 16
 ; CHECK-NEXT:    br label [[BB2]]
 ; CHECK:       bb2:
 ; CHECK-NEXT:    [[TMP0:%.*]] = phi i64 [ 100, [[ENTRY:%.*]] ], [ 16, [[BB1]] ]
@@ -444,7 +444,7 @@ define <4 x i32> @load_vector(i64 %y) nounwind {
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @calloc(i64 1, i64 256)
 ; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[Y:%.*]], 8
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 0, [[DOTIDX]]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i64, ptr [[TMP1]], i64 [[Y]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[Y]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = sub i64 256, [[TMP2]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP5:%.*]] = icmp ult i64 256, [[TMP2]], !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = icmp ult i64 [[TMP4]], 16, !nosanitize [[META0]]
@@ -468,7 +468,7 @@ define <vscale x 1 x i32> @load_scalable_vector(i64 %y) nounwind {
 ; CHECK-NEXT:    [[TMP1:%.*]] = tail call ptr @calloc(i64 1, i64 256)
 ; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[Y:%.*]], 8
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 0, [[DOTIDX]]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i64, ptr [[TMP1]], i64 [[Y]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[Y]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = call i64 @llvm.vscale.i64(), !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP5:%.*]] = mul nuw i64 [[TMP4]], 4, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = sub i64 256, [[TMP2]], !nosanitize [[META0]]
@@ -496,10 +496,10 @@ define void @scalable_alloca(i64 %y) nounwind {
 ; CHECK-NEXT:    [[TMP3:%.*]] = mul i64 5, [[TMP2]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = alloca <vscale x 4 x i16>, i32 5, align 8
 ; CHECK-NEXT:    [[TMP5:%.*]] = call i64 @llvm.vscale.i64()
-; CHECK-NEXT:    [[TMP6:%.*]] = mul nuw i64 [[TMP5]], 8
-; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[Y:%.*]], [[TMP6]]
+; CHECK-NEXT:    [[TMP6:%.*]] = mul nsw i64 [[TMP5]], [[Y:%.*]]
+; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[TMP6]], 8
 ; CHECK-NEXT:    [[TMP7:%.*]] = add i64 0, [[DOTIDX]]
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds <vscale x 4 x i16>, ptr [[TMP4]], i64 [[Y]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP4]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP9:%.*]] = call i64 @llvm.vscale.i64(), !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = mul nuw i64 [[TMP9]], 8, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP11:%.*]] = sub i64 [[TMP3]], [[TMP7]], !nosanitize [[META0]]
@@ -528,10 +528,10 @@ define void @scalable_alloca2(i64 %y) nounwind {
 ; CHECK-NEXT:    [[TMP2:%.*]] = mul nuw i64 [[TMP1]], 32
 ; CHECK-NEXT:    [[TMP4:%.*]] = alloca <vscale x 4 x i64>, align 32
 ; CHECK-NEXT:    [[TMP5:%.*]] = call i64 @llvm.vscale.i64()
-; CHECK-NEXT:    [[TMP6:%.*]] = mul nuw i64 [[TMP5]], 32
-; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[Y:%.*]], [[TMP6]]
+; CHECK-NEXT:    [[TMP6:%.*]] = mul nsw i64 [[TMP5]], [[Y:%.*]]
+; CHECK-NEXT:    [[DOTIDX:%.*]] = mul i64 [[TMP6]], 32
 ; CHECK-NEXT:    [[TMP7:%.*]] = add i64 0, [[DOTIDX]]
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds <vscale x 4 x i64>, ptr [[TMP4]], i64 [[Y]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [32 x i8], ptr [[TMP4]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP9:%.*]] = call i64 @llvm.vscale.i64(), !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = mul nuw i64 [[TMP9]], 32, !nosanitize [[META0]]
 ; CHECK-NEXT:    [[TMP11:%.*]] = sub i64 [[TMP2]], [[TMP7]], !nosanitize [[META0]]

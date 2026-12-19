@@ -383,12 +383,12 @@ define <8 x i32> @test9(ptr %base, <8 x i64> %ind1, <8 x i32>%ind5) {
 ; X86-KNL-LABEL: test9:
 ; X86-KNL:       # %bb.0: # %entry
 ; X86-KNL-NEXT:    vpbroadcastd {{[0-9]+}}(%esp), %ymm2
-; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm3 = [80,80,80,80,80,80,80,80]
-; X86-KNL-NEXT:    vpmulld %ymm3, %ymm1, %ymm1
 ; X86-KNL-NEXT:    vpmovqd %zmm0, %ymm0
 ; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm3 = [820,820,820,820,820,820,820,820]
 ; X86-KNL-NEXT:    vpmulld %ymm3, %ymm0, %ymm0
 ; X86-KNL-NEXT:    vpaddd %ymm0, %ymm2, %ymm0
+; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm2 = [80,80,80,80,80,80,80,80]
+; X86-KNL-NEXT:    vpmulld %ymm2, %ymm1, %ymm1
 ; X86-KNL-NEXT:    vpaddd %ymm1, %ymm0, %ymm1
 ; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-KNL-NEXT:    movw $255, %ax
@@ -413,12 +413,12 @@ define <8 x i32> @test9(ptr %base, <8 x i64> %ind1, <8 x i32>%ind5) {
 ; X64-SKX-LARGE-LABEL: test9:
 ; X64-SKX-LARGE:       # %bb.0: # %entry
 ; X64-SKX-LARGE-NEXT:    vpbroadcastq %rdi, %zmm2
-; X64-SKX-LARGE-NEXT:    vpmovzxdq {{.*#+}} zmm1 = ymm1[0],zero,ymm1[1],zero,ymm1[2],zero,ymm1[3],zero,ymm1[4],zero,ymm1[5],zero,ymm1[6],zero,ymm1[7],zero
-; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
-; X64-SKX-LARGE-NEXT:    vpmuldq (%rax){1to8}, %zmm1, %zmm1
 ; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
 ; X64-SKX-LARGE-NEXT:    vpmullq (%rax){1to8}, %zmm0, %zmm0
 ; X64-SKX-LARGE-NEXT:    vpaddq %zmm0, %zmm2, %zmm0
+; X64-SKX-LARGE-NEXT:    vpmovzxdq {{.*#+}} zmm1 = ymm1[0],zero,ymm1[1],zero,ymm1[2],zero,ymm1[3],zero,ymm1[4],zero,ymm1[5],zero,ymm1[6],zero,ymm1[7],zero
+; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
+; X64-SKX-LARGE-NEXT:    vpmuldq (%rax){1to8}, %zmm1, %zmm1
 ; X64-SKX-LARGE-NEXT:    vpaddq %zmm1, %zmm0, %zmm1
 ; X64-SKX-LARGE-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X64-SKX-LARGE-NEXT:    kxnorb %k0, %k0, %k1
@@ -427,10 +427,10 @@ define <8 x i32> @test9(ptr %base, <8 x i64> %ind1, <8 x i32>%ind5) {
 ;
 ; X86-SKX-LABEL: test9:
 ; X86-SKX:       # %bb.0: # %entry
-; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm1, %ymm1
 ; X86-SKX-NEXT:    vpmovqd %zmm0, %ymm0
 ; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm0, %ymm0
 ; X86-SKX-NEXT:    vpaddd {{[0-9]+}}(%esp){1to8}, %ymm0, %ymm0
+; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm1, %ymm1
 ; X86-SKX-NEXT:    vpaddd %ymm1, %ymm0, %ymm1
 ; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    kxnorb %k0, %k0, %k1
@@ -467,12 +467,12 @@ define <8 x i32> @test10(ptr %base, <8 x i64> %i1, <8 x i32>%ind5) {
 ; X86-KNL-LABEL: test10:
 ; X86-KNL:       # %bb.0: # %entry
 ; X86-KNL-NEXT:    vpbroadcastd {{[0-9]+}}(%esp), %ymm2
-; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm3 = [80,80,80,80,80,80,80,80]
-; X86-KNL-NEXT:    vpmulld %ymm3, %ymm1, %ymm1
 ; X86-KNL-NEXT:    vpmovqd %zmm0, %ymm0
 ; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm3 = [820,820,820,820,820,820,820,820]
 ; X86-KNL-NEXT:    vpmulld %ymm3, %ymm0, %ymm0
 ; X86-KNL-NEXT:    vpaddd %ymm0, %ymm2, %ymm0
+; X86-KNL-NEXT:    vpbroadcastd {{.*#+}} ymm2 = [80,80,80,80,80,80,80,80]
+; X86-KNL-NEXT:    vpmulld %ymm2, %ymm1, %ymm1
 ; X86-KNL-NEXT:    vpaddd %ymm1, %ymm0, %ymm1
 ; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-KNL-NEXT:    movw $255, %ax
@@ -497,12 +497,12 @@ define <8 x i32> @test10(ptr %base, <8 x i64> %i1, <8 x i32>%ind5) {
 ; X64-SKX-LARGE-LABEL: test10:
 ; X64-SKX-LARGE:       # %bb.0: # %entry
 ; X64-SKX-LARGE-NEXT:    vpbroadcastq %rdi, %zmm2
-; X64-SKX-LARGE-NEXT:    vpmovzxdq {{.*#+}} zmm1 = ymm1[0],zero,ymm1[1],zero,ymm1[2],zero,ymm1[3],zero,ymm1[4],zero,ymm1[5],zero,ymm1[6],zero,ymm1[7],zero
-; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
-; X64-SKX-LARGE-NEXT:    vpmuldq (%rax){1to8}, %zmm1, %zmm1
 ; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
 ; X64-SKX-LARGE-NEXT:    vpmullq (%rax){1to8}, %zmm0, %zmm0
 ; X64-SKX-LARGE-NEXT:    vpaddq %zmm0, %zmm2, %zmm0
+; X64-SKX-LARGE-NEXT:    vpmovzxdq {{.*#+}} zmm1 = ymm1[0],zero,ymm1[1],zero,ymm1[2],zero,ymm1[3],zero,ymm1[4],zero,ymm1[5],zero,ymm1[6],zero,ymm1[7],zero
+; X64-SKX-LARGE-NEXT:    movabsq ${{\.?LCPI[0-9]+_[0-9]+}}, %rax
+; X64-SKX-LARGE-NEXT:    vpmuldq (%rax){1to8}, %zmm1, %zmm1
 ; X64-SKX-LARGE-NEXT:    vpaddq %zmm1, %zmm0, %zmm1
 ; X64-SKX-LARGE-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X64-SKX-LARGE-NEXT:    kxnorb %k0, %k0, %k1
@@ -511,10 +511,10 @@ define <8 x i32> @test10(ptr %base, <8 x i64> %i1, <8 x i32>%ind5) {
 ;
 ; X86-SKX-LABEL: test10:
 ; X86-SKX:       # %bb.0: # %entry
-; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm1, %ymm1
 ; X86-SKX-NEXT:    vpmovqd %zmm0, %ymm0
 ; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm0, %ymm0
 ; X86-SKX-NEXT:    vpaddd {{[0-9]+}}(%esp){1to8}, %ymm0, %ymm0
+; X86-SKX-NEXT:    vpmulld {{\.?LCPI[0-9]+_[0-9]+}}{1to8}, %ymm1, %ymm1
 ; X86-SKX-NEXT:    vpaddd %ymm1, %ymm0, %ymm1
 ; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    kxnorb %k0, %k0, %k1
@@ -3258,10 +3258,13 @@ define <8 x i32> @test_global_array_zeroinitializer_index(<8 x i64> %indxs) {
 ;
 ; X86-KNL-LABEL: test_global_array_zeroinitializer_index:
 ; X86-KNL:       # %bb.0:
-; X86-KNL-NEXT:    kxnorw %k0, %k0, %k1
-; X86-KNL-NEXT:    vpxor %xmm1, %xmm1, %xmm1
-; X86-KNL-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-KNL-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-KNL-NEXT:    vpmovqd %zmm0, %ymm0
+; X86-KNL-NEXT:    vpslld $2, %ymm0, %ymm1
+; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
+; X86-KNL-NEXT:    movw $255, %ax
+; X86-KNL-NEXT:    kmovw %eax, %k1
+; X86-KNL-NEXT:    vpgatherdd glob_array(,%zmm1), %zmm0 {%k1}
+; X86-KNL-NEXT:    # kill: def $ymm0 killed $ymm0 killed $zmm0
 ; X86-KNL-NEXT:    retl
 ;
 ; X64-SKX-SMALL-LABEL: test_global_array_zeroinitializer_index:
@@ -3283,10 +3286,10 @@ define <8 x i32> @test_global_array_zeroinitializer_index(<8 x i64> %indxs) {
 ;
 ; X86-SKX-LABEL: test_global_array_zeroinitializer_index:
 ; X86-SKX:       # %bb.0:
-; X86-SKX-NEXT:    vpxor %xmm1, %xmm1, %xmm1
+; X86-SKX-NEXT:    vpmovqd %zmm0, %ymm1
+; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    kxnorb %k0, %k0, %k1
-; X86-SKX-NEXT:    vpgatherqd glob_array(,%zmm0,4), %ymm1 {%k1}
-; X86-SKX-NEXT:    vmovdqa %ymm1, %ymm0
+; X86-SKX-NEXT:    vpgatherdd glob_array(,%ymm1,4), %ymm0 {%k1}
 ; X86-SKX-NEXT:    retl
   %p = getelementptr inbounds [16 x i32], ptr @glob_array, <8 x i64> zeroinitializer, <8 x i64> %indxs
   %g = call <8 x i32> @llvm.masked.gather.v8i32.v8p0(<8 x ptr> %p, i32 8, <8 x i1> <i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true, i1 true>, <8 x i32> undef)
@@ -3672,8 +3675,8 @@ define void @test_scatter_2i32_index(<2 x double> %a1, ptr %base, <2 x i32> %ind
 ; X64-SKX:       # %bb.0:
 ; X64-SKX-NEXT:    vpsllq $63, %xmm2, %xmm2
 ; X64-SKX-NEXT:    vpmovq2m %xmm2, %k0
-; X64-SKX-NEXT:    vpbroadcastq %rdi, %xmm2
 ; X64-SKX-NEXT:    vpmovsxdq %xmm1, %xmm1
+; X64-SKX-NEXT:    vpbroadcastq %rdi, %xmm2
 ; X64-SKX-NEXT:    vpsllq $3, %xmm1, %xmm1
 ; X64-SKX-NEXT:    vpaddq %xmm1, %xmm2, %xmm1
 ; X64-SKX-NEXT:    kmovw %k0, %eax
@@ -4127,8 +4130,8 @@ define <16 x i32> @gather_16i64_constant_indices(ptr %ptr, <16 x i1> %mask) {
 ; X86-KNL-NEXT:    vpslld $31, %zmm0, %zmm0
 ; X86-KNL-NEXT:    vptestmd %zmm0, %zmm0, %k1
 ; X86-KNL-NEXT:    movl {{[0-9]+}}(%esp), %eax
-; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-KNL-NEXT:    vmovdqa64 {{.*#+}} zmm1 = [0,4294967294,1,4294967288,10,20,50,65536,16777215,2147483647,100,4294965296,2147483648,76897723,7,4227069609]
+; X86-KNL-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-KNL-NEXT:    vpgatherdd (%eax,%zmm1,4), %zmm0 {%k1}
 ; X86-KNL-NEXT:    retl
 ;
@@ -4159,8 +4162,8 @@ define <16 x i32> @gather_16i64_constant_indices(ptr %ptr, <16 x i1> %mask) {
 ; X86-SKX-NEXT:    vpslld $31, %zmm0, %zmm0
 ; X86-SKX-NEXT:    vpmovd2m %zmm0, %k1
 ; X86-SKX-NEXT:    movl {{[0-9]+}}(%esp), %eax
-; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    vmovdqa64 {{.*#+}} zmm1 = [0,4294967294,1,4294967288,10,20,50,65536,16777215,2147483647,100,4294965296,2147483648,76897723,7,4227069609]
+; X86-SKX-NEXT:    vpxor %xmm0, %xmm0, %xmm0
 ; X86-SKX-NEXT:    vpgatherdd (%eax,%zmm1,4), %zmm0 {%k1}
 ; X86-SKX-NEXT:    retl
   %gep = getelementptr i32, ptr %ptr, <16 x i64> <i64 0, i64 -2, i64 1, i64 -8, i64 10, i64 20, i64 50, i64 65536, i64 16777215, i64 2147483647, i64 100, i64 -2000, i64 -2147483648, i64 76897723, i64 7, i64 -67897687>

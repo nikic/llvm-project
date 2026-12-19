@@ -10,9 +10,10 @@
 define ptr @foo(ptr %base, i64 %x, i64 %y) {
 ; CHECK-LABEL: define ptr @foo(
 ; CHECK-SAME: ptr [[BASE:%.*]], i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; CHECK-NEXT:    [[Z:%.*]] = add i64 [[X]], [[Y]]
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr [[T:%.*]], ptr [[BASE]], i64 [[X]], i32 1
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [[T]], ptr [[BASE]], i64 [[Z]], i32 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr [[BASE]], i64 [[X]]
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 8
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[Y]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 8
 ; CHECK-NEXT:    ret ptr [[GEP2]]
 ;
   %z = add i64 %x, %y

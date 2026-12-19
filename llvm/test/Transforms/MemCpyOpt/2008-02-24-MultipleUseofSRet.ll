@@ -11,7 +11,7 @@ define internal fastcc void @initialize(ptr noalias nocapture sret(%0) %agg.resu
 ; CHECK-LABEL: @initialize(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    store x86_fp80 0.000000e+00, ptr [[AGG_RESULT:%.*]], align 4
-; CHECK-NEXT:    [[AGG_RESULT_15:%.*]] = getelementptr [[TMP0:%.*]], ptr [[AGG_RESULT]], i32 0, i32 1
+; CHECK-NEXT:    [[AGG_RESULT_15:%.*]] = getelementptr i8, ptr [[AGG_RESULT]], i32 12
 ; CHECK-NEXT:    store x86_fp80 0.000000e+00, ptr [[AGG_RESULT_15]], align 4
 ; CHECK-NEXT:    ret void
 ;

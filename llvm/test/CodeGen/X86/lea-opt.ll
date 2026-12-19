@@ -9,50 +9,27 @@
 @arr2 = external dso_local global [65 x %struct.anon2], align 16
 
 define void @test1(i64 %x) nounwind {
-; ENABLED-LABEL: test1:
-; ENABLED:       # %bb.0: # %entry
-; ENABLED-NEXT:    shlq $2, %rdi
-; ENABLED-NEXT:    movl arr1(%rdi,%rdi,2), %ecx
-; ENABLED-NEXT:    leaq arr1+4(%rdi,%rdi,2), %rax
-; ENABLED-NEXT:    subl arr1+4(%rdi,%rdi,2), %ecx
-; ENABLED-NEXT:    addl arr1+8(%rdi,%rdi,2), %ecx
-; ENABLED-NEXT:    cmpl $2, %ecx
-; ENABLED-NEXT:    je .LBB0_3
-; ENABLED-NEXT:  # %bb.1: # %entry
-; ENABLED-NEXT:    cmpl $1, %ecx
-; ENABLED-NEXT:    jne .LBB0_4
-; ENABLED-NEXT:  # %bb.2: # %sw.bb.1
-; ENABLED-NEXT:    movl $111, (%rax)
-; ENABLED-NEXT:    movl $222, 4(%rax)
-; ENABLED-NEXT:    retq
-; ENABLED-NEXT:  .LBB0_3: # %sw.bb.2
-; ENABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; ENABLED-NEXT:    movl $444, 4(%rax) # imm = 0x1BC
-; ENABLED-NEXT:  .LBB0_4: # %sw.epilog
-; ENABLED-NEXT:    retq
-;
-; DISABLED-LABEL: test1:
-; DISABLED:       # %bb.0: # %entry
-; DISABLED-NEXT:    shlq $2, %rdi
-; DISABLED-NEXT:    movl arr1(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    leaq arr1+4(%rdi,%rdi,2), %rax
-; DISABLED-NEXT:    subl arr1+4(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    leaq arr1+8(%rdi,%rdi,2), %rcx
-; DISABLED-NEXT:    addl arr1+8(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    cmpl $2, %edx
-; DISABLED-NEXT:    je .LBB0_3
-; DISABLED-NEXT:  # %bb.1: # %entry
-; DISABLED-NEXT:    cmpl $1, %edx
-; DISABLED-NEXT:    jne .LBB0_4
-; DISABLED-NEXT:  # %bb.2: # %sw.bb.1
-; DISABLED-NEXT:    movl $111, (%rax)
-; DISABLED-NEXT:    movl $222, (%rcx)
-; DISABLED-NEXT:    retq
-; DISABLED-NEXT:  .LBB0_3: # %sw.bb.2
-; DISABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; DISABLED-NEXT:    movl $444, (%rcx) # imm = 0x1BC
-; DISABLED-NEXT:  .LBB0_4: # %sw.epilog
-; DISABLED-NEXT:    retq
+; CHECK-LABEL: test1:
+; CHECK:       # %bb.0: # %entry
+; CHECK-NEXT:    shlq $2, %rdi
+; CHECK-NEXT:    leaq arr1(%rdi,%rdi,2), %rax
+; CHECK-NEXT:    movl arr1(%rdi,%rdi,2), %ecx
+; CHECK-NEXT:    subl arr1+4(%rdi,%rdi,2), %ecx
+; CHECK-NEXT:    addl arr1+8(%rdi,%rdi,2), %ecx
+; CHECK-NEXT:    cmpl $2, %ecx
+; CHECK-NEXT:    je .LBB0_3
+; CHECK-NEXT:  # %bb.1: # %entry
+; CHECK-NEXT:    cmpl $1, %ecx
+; CHECK-NEXT:    jne .LBB0_4
+; CHECK-NEXT:  # %bb.2: # %sw.bb.1
+; CHECK-NEXT:    movl $111, 4(%rax)
+; CHECK-NEXT:    movl $222, 8(%rax)
+; CHECK-NEXT:    retq
+; CHECK-NEXT:  .LBB0_3: # %sw.bb.2
+; CHECK-NEXT:    movl $333, 4(%rax) # imm = 0x14D
+; CHECK-NEXT:    movl $444, 8(%rax) # imm = 0x1BC
+; CHECK-NEXT:  .LBB0_4: # %sw.epilog
+; CHECK-NEXT:    retq
 entry:
   %a = getelementptr inbounds [65 x %struct.anon1], ptr @arr1, i64 0, i64 %x, i32 0
   %tmp = load i32, ptr %a, align 4
@@ -85,45 +62,44 @@ define void @test2(i64 %x) nounwind optsize {
 ; ENABLED-LABEL: test2:
 ; ENABLED:       # %bb.0: # %entry
 ; ENABLED-NEXT:    shlq $2, %rdi
-; ENABLED-NEXT:    leaq arr1+4(%rdi,%rdi,2), %rax
-; ENABLED-NEXT:    movl -4(%rax), %ecx
-; ENABLED-NEXT:    subl (%rax), %ecx
-; ENABLED-NEXT:    addl 4(%rax), %ecx
+; ENABLED-NEXT:    leaq arr1(%rdi,%rdi,2), %rax
+; ENABLED-NEXT:    movl (%rax), %ecx
+; ENABLED-NEXT:    subl 4(%rax), %ecx
+; ENABLED-NEXT:    addl 8(%rax), %ecx
 ; ENABLED-NEXT:    cmpl $2, %ecx
 ; ENABLED-NEXT:    je .LBB1_3
 ; ENABLED-NEXT:  # %bb.1: # %entry
 ; ENABLED-NEXT:    cmpl $1, %ecx
 ; ENABLED-NEXT:    jne .LBB1_4
 ; ENABLED-NEXT:  # %bb.2: # %sw.bb.1
-; ENABLED-NEXT:    movl $111, (%rax)
-; ENABLED-NEXT:    movl $222, 4(%rax)
+; ENABLED-NEXT:    movl $111, 4(%rax)
+; ENABLED-NEXT:    movl $222, 8(%rax)
 ; ENABLED-NEXT:    retq
 ; ENABLED-NEXT:  .LBB1_3: # %sw.bb.2
-; ENABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; ENABLED-NEXT:    movl $444, 4(%rax) # imm = 0x1BC
+; ENABLED-NEXT:    movl $333, 4(%rax) # imm = 0x14D
+; ENABLED-NEXT:    movl $444, 8(%rax) # imm = 0x1BC
 ; ENABLED-NEXT:  .LBB1_4: # %sw.epilog
 ; ENABLED-NEXT:    retq
 ;
 ; DISABLED-LABEL: test2:
 ; DISABLED:       # %bb.0: # %entry
 ; DISABLED-NEXT:    shlq $2, %rdi
-; DISABLED-NEXT:    movl arr1(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    leaq arr1+4(%rdi,%rdi,2), %rax
-; DISABLED-NEXT:    subl arr1+4(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    leaq arr1+8(%rdi,%rdi,2), %rcx
-; DISABLED-NEXT:    addl arr1+8(%rdi,%rdi,2), %edx
-; DISABLED-NEXT:    cmpl $2, %edx
+; DISABLED-NEXT:    leaq arr1(%rdi,%rdi,2), %rax
+; DISABLED-NEXT:    movl arr1(%rdi,%rdi,2), %ecx
+; DISABLED-NEXT:    subl arr1+4(%rdi,%rdi,2), %ecx
+; DISABLED-NEXT:    addl arr1+8(%rdi,%rdi,2), %ecx
+; DISABLED-NEXT:    cmpl $2, %ecx
 ; DISABLED-NEXT:    je .LBB1_3
 ; DISABLED-NEXT:  # %bb.1: # %entry
-; DISABLED-NEXT:    cmpl $1, %edx
+; DISABLED-NEXT:    cmpl $1, %ecx
 ; DISABLED-NEXT:    jne .LBB1_4
 ; DISABLED-NEXT:  # %bb.2: # %sw.bb.1
-; DISABLED-NEXT:    movl $111, (%rax)
-; DISABLED-NEXT:    movl $222, (%rcx)
+; DISABLED-NEXT:    movl $111, 4(%rax)
+; DISABLED-NEXT:    movl $222, 8(%rax)
 ; DISABLED-NEXT:    retq
 ; DISABLED-NEXT:  .LBB1_3: # %sw.bb.2
-; DISABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; DISABLED-NEXT:    movl $444, (%rcx) # imm = 0x1BC
+; DISABLED-NEXT:    movl $333, 4(%rax) # imm = 0x14D
+; DISABLED-NEXT:    movl $444, 8(%rax) # imm = 0x1BC
 ; DISABLED-NEXT:  .LBB1_4: # %sw.epilog
 ; DISABLED-NEXT:    retq
 entry:
@@ -163,44 +139,42 @@ define void @test3(i64 %x) nounwind optsize {
 ; ENABLED:       # %bb.0: # %entry
 ; ENABLED-NEXT:    movq %rdi, %rax
 ; ENABLED-NEXT:    shlq $7, %rax
-; ENABLED-NEXT:    leaq arr2+132(%rax,%rdi,8), %rcx
 ; ENABLED-NEXT:    leaq arr2(%rax,%rdi,8), %rax
-; ENABLED-NEXT:    movl (%rcx), %edx
-; ENABLED-NEXT:    addl (%rax), %edx
-; ENABLED-NEXT:    cmpl $2, %edx
+; ENABLED-NEXT:    movl 132(%rax), %ecx
+; ENABLED-NEXT:    addl (%rax), %ecx
+; ENABLED-NEXT:    cmpl $2, %ecx
 ; ENABLED-NEXT:    je .LBB2_3
 ; ENABLED-NEXT:  # %bb.1: # %entry
-; ENABLED-NEXT:    cmpl $1, %edx
+; ENABLED-NEXT:    cmpl $1, %ecx
 ; ENABLED-NEXT:    jne .LBB2_4
 ; ENABLED-NEXT:  # %bb.2: # %sw.bb.1
-; ENABLED-NEXT:    movl $111, (%rcx)
+; ENABLED-NEXT:    movl $111, 132(%rax)
 ; ENABLED-NEXT:    movl $222, (%rax)
 ; ENABLED-NEXT:    retq
 ; ENABLED-NEXT:  .LBB2_3: # %sw.bb.2
-; ENABLED-NEXT:    movl $333, (%rcx) # imm = 0x14D
+; ENABLED-NEXT:    movl $333, 132(%rax) # imm = 0x14D
 ; ENABLED-NEXT:    movl %eax, (%rax)
 ; ENABLED-NEXT:  .LBB2_4: # %sw.epilog
 ; ENABLED-NEXT:    retq
 ;
 ; DISABLED-LABEL: test3:
 ; DISABLED:       # %bb.0: # %entry
-; DISABLED-NEXT:    movq %rdi, %rsi
-; DISABLED-NEXT:    shlq $7, %rsi
-; DISABLED-NEXT:    leaq arr2+132(%rsi,%rdi,8), %rcx
-; DISABLED-NEXT:    leaq arr2(%rsi,%rdi,8), %rax
-; DISABLED-NEXT:    movl arr2+132(%rsi,%rdi,8), %edx
-; DISABLED-NEXT:    addl arr2(%rsi,%rdi,8), %edx
-; DISABLED-NEXT:    cmpl $2, %edx
+; DISABLED-NEXT:    movq %rdi, %rdx
+; DISABLED-NEXT:    shlq $7, %rdx
+; DISABLED-NEXT:    leaq arr2(%rdx,%rdi,8), %rax
+; DISABLED-NEXT:    movl arr2+132(%rdx,%rdi,8), %ecx
+; DISABLED-NEXT:    addl arr2(%rdx,%rdi,8), %ecx
+; DISABLED-NEXT:    cmpl $2, %ecx
 ; DISABLED-NEXT:    je .LBB2_3
 ; DISABLED-NEXT:  # %bb.1: # %entry
-; DISABLED-NEXT:    cmpl $1, %edx
+; DISABLED-NEXT:    cmpl $1, %ecx
 ; DISABLED-NEXT:    jne .LBB2_4
 ; DISABLED-NEXT:  # %bb.2: # %sw.bb.1
-; DISABLED-NEXT:    movl $111, (%rcx)
+; DISABLED-NEXT:    movl $111, 132(%rax)
 ; DISABLED-NEXT:    movl $222, (%rax)
 ; DISABLED-NEXT:    retq
 ; DISABLED-NEXT:  .LBB2_3: # %sw.bb.2
-; DISABLED-NEXT:    movl $333, (%rcx) # imm = 0x14D
+; DISABLED-NEXT:    movl $333, 132(%rax) # imm = 0x14D
 ; DISABLED-NEXT:    movl %eax, (%rax)
 ; DISABLED-NEXT:  .LBB2_4: # %sw.epilog
 ; DISABLED-NEXT:    retq
@@ -239,45 +213,44 @@ define void @test4(i64 %x) nounwind minsize {
 ; ENABLED-LABEL: test4:
 ; ENABLED:       # %bb.0: # %entry
 ; ENABLED-NEXT:    imulq $12, %rdi, %rax
-; ENABLED-NEXT:    leaq arr1+4(%rax), %rax
-; ENABLED-NEXT:    movl -4(%rax), %ecx
-; ENABLED-NEXT:    subl (%rax), %ecx
-; ENABLED-NEXT:    addl 4(%rax), %ecx
+; ENABLED-NEXT:    leaq arr1(%rax), %rax
+; ENABLED-NEXT:    movl (%rax), %ecx
+; ENABLED-NEXT:    subl 4(%rax), %ecx
+; ENABLED-NEXT:    addl 8(%rax), %ecx
 ; ENABLED-NEXT:    cmpl $2, %ecx
 ; ENABLED-NEXT:    je .LBB3_3
 ; ENABLED-NEXT:  # %bb.1: # %entry
 ; ENABLED-NEXT:    cmpl $1, %ecx
 ; ENABLED-NEXT:    jne .LBB3_4
 ; ENABLED-NEXT:  # %bb.2: # %sw.bb.1
-; ENABLED-NEXT:    movl $111, (%rax)
-; ENABLED-NEXT:    movl $222, 4(%rax)
+; ENABLED-NEXT:    movl $111, 4(%rax)
+; ENABLED-NEXT:    movl $222, 8(%rax)
 ; ENABLED-NEXT:    retq
 ; ENABLED-NEXT:  .LBB3_3: # %sw.bb.2
-; ENABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; ENABLED-NEXT:    movl $444, 4(%rax) # imm = 0x1BC
+; ENABLED-NEXT:    movl $333, 4(%rax) # imm = 0x14D
+; ENABLED-NEXT:    movl $444, 8(%rax) # imm = 0x1BC
 ; ENABLED-NEXT:  .LBB3_4: # %sw.epilog
 ; ENABLED-NEXT:    retq
 ;
 ; DISABLED-LABEL: test4:
 ; DISABLED:       # %bb.0: # %entry
-; DISABLED-NEXT:    imulq $12, %rdi, %rsi
-; DISABLED-NEXT:    movl arr1(%rsi), %edx
-; DISABLED-NEXT:    leaq arr1+4(%rsi), %rax
-; DISABLED-NEXT:    subl arr1+4(%rsi), %edx
-; DISABLED-NEXT:    leaq arr1+8(%rsi), %rcx
-; DISABLED-NEXT:    addl arr1+8(%rsi), %edx
-; DISABLED-NEXT:    cmpl $2, %edx
+; DISABLED-NEXT:    imulq $12, %rdi, %rdx
+; DISABLED-NEXT:    leaq arr1(%rdx), %rax
+; DISABLED-NEXT:    movl arr1(%rdx), %ecx
+; DISABLED-NEXT:    subl arr1+4(%rdx), %ecx
+; DISABLED-NEXT:    addl arr1+8(%rdx), %ecx
+; DISABLED-NEXT:    cmpl $2, %ecx
 ; DISABLED-NEXT:    je .LBB3_3
 ; DISABLED-NEXT:  # %bb.1: # %entry
-; DISABLED-NEXT:    cmpl $1, %edx
+; DISABLED-NEXT:    cmpl $1, %ecx
 ; DISABLED-NEXT:    jne .LBB3_4
 ; DISABLED-NEXT:  # %bb.2: # %sw.bb.1
-; DISABLED-NEXT:    movl $111, (%rax)
-; DISABLED-NEXT:    movl $222, (%rcx)
+; DISABLED-NEXT:    movl $111, 4(%rax)
+; DISABLED-NEXT:    movl $222, 8(%rax)
 ; DISABLED-NEXT:    retq
 ; DISABLED-NEXT:  .LBB3_3: # %sw.bb.2
-; DISABLED-NEXT:    movl $333, (%rax) # imm = 0x14D
-; DISABLED-NEXT:    movl $444, (%rcx) # imm = 0x1BC
+; DISABLED-NEXT:    movl $333, 4(%rax) # imm = 0x14D
+; DISABLED-NEXT:    movl $444, 8(%rax) # imm = 0x1BC
 ; DISABLED-NEXT:  .LBB3_4: # %sw.epilog
 ; DISABLED-NEXT:    retq
 entry:

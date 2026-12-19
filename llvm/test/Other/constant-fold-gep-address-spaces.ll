@@ -9,15 +9,15 @@ target datalayout = "e-p:128:128:128-p1:32:32:32-p2:8:8:8-p3:16:16:16-p4:64:64:6
 ; from instcombine and global opt can use targetdata.
 ; PLAIN: @G8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) inttoptr (i32 1 to ptr addrspace(1)), i32 -1)
 @G8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) inttoptr (i32 1 to ptr addrspace(1)), i32 -1)
-; PLAIN: @G1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -1)
+; PLAIN: @G1 = global ptr addrspace(2) getelementptr (i8, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -1)
 @G1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -1)
 ; PLAIN: @F8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) inttoptr (i32 1 to ptr addrspace(1)), i32 -2)
 @F8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) inttoptr (i32 1 to ptr addrspace(1)), i32 -2)
-; PLAIN: @F1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -2)
+; PLAIN: @F1 = global ptr addrspace(2) getelementptr (i8, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -2)
 @F1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i8 1 to ptr addrspace(2)), i8 -2)
 ; PLAIN: @H8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) null, i32 -1)
 @H8 = global ptr addrspace(1) getelementptr (i8, ptr addrspace(1) inttoptr (i32 0 to ptr addrspace(1)), i32 -1)
-; PLAIN: @H1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) null, i8 -1)
+; PLAIN: @H1 = global ptr addrspace(2) getelementptr (i8, ptr addrspace(2) null, i8 -1)
 @H1 = global ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i8 0 to ptr addrspace(2)), i8 -1)
 
 
@@ -45,9 +45,9 @@ target datalayout = "e-p:128:128:128-p1:32:32:32-p2:8:8:8-p3:16:16:16-p4:64:64:6
 
 ; The target-dependent folder should cast GEP indices to integer-sized pointers.
 
-; PLAIN: @M = constant ptr addrspace(4) getelementptr (i64, ptr addrspace(4) null, i32 1)
-; PLAIN: @N = constant ptr addrspace(4) getelementptr ({ i64, i64 }, ptr addrspace(4) null, i32 0, i32 1)
-; PLAIN: @O = constant ptr addrspace(4) getelementptr ([2 x i64], ptr addrspace(4) null, i32 0, i32 1)
+; PLAIN: @M = constant ptr addrspace(4) getelementptr (i8, ptr addrspace(4) null, i64 8)
+; PLAIN: @N = constant ptr addrspace(4) getelementptr (i8, ptr addrspace(4) null, i64 8)
+; PLAIN: @O = constant ptr addrspace(4) getelementptr (i8, ptr addrspace(4) null, i64 8)
 
 @M = constant ptr addrspace(4) getelementptr (i64, ptr addrspace(4) null, i32 1)
 @N = constant ptr addrspace(4) getelementptr ({ i64, i64 }, ptr addrspace(4) null, i32 0, i32 1)
@@ -71,7 +71,7 @@ target datalayout = "e-p:128:128:128-p1:32:32:32-p2:8:8:8-p3:16:16:16-p4:64:64:6
 ; PLAIN:   ret ptr addrspace(1) %t
 ; PLAIN: }
 ; PLAIN: define ptr addrspace(2) @goo1() #0 {
-; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i32 1 to ptr addrspace(2)), i32 -1) to ptr addrspace(2)
+; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i8, ptr addrspace(2) inttoptr (i32 1 to ptr addrspace(2)), i8 -1) to ptr addrspace(2)
 ; PLAIN:   ret ptr addrspace(2) %t
 ; PLAIN: }
 ; PLAIN: define ptr addrspace(1) @foo8() #0 {
@@ -79,7 +79,7 @@ target datalayout = "e-p:128:128:128-p1:32:32:32-p2:8:8:8-p3:16:16:16-p4:64:64:6
 ; PLAIN:   ret ptr addrspace(1) %t
 ; PLAIN: }
 ; PLAIN: define ptr addrspace(2) @foo1() #0 {
-; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i1, ptr addrspace(2) inttoptr (i32 1 to ptr addrspace(2)), i32 -2) to ptr addrspace(2)
+; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i8, ptr addrspace(2) inttoptr (i32 1 to ptr addrspace(2)), i8 -2) to ptr addrspace(2)
 ; PLAIN:   ret ptr addrspace(2) %t
 ; PLAIN: }
 ; PLAIN: define ptr addrspace(1) @hoo8() #0 {
@@ -87,7 +87,7 @@ target datalayout = "e-p:128:128:128-p1:32:32:32-p2:8:8:8-p3:16:16:16-p4:64:64:6
 ; PLAIN:   ret ptr addrspace(1) %t
 ; PLAIN: }
 ; PLAIN: define ptr addrspace(2) @hoo1() #0 {
-; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i1, ptr addrspace(2) null, i32 -1) to ptr addrspace(2)
+; PLAIN:   %t = bitcast ptr addrspace(2) getelementptr (i8, ptr addrspace(2) null, i8 -1) to ptr addrspace(2)
 ; PLAIN:   ret ptr addrspace(2) %t
 ; PLAIN: }
 define ptr addrspace(1) @goo8() #0 {
@@ -181,15 +181,15 @@ define i64 @fi() #0 {
 }
 
 ; PLAIN: define ptr @fM() #0 {
-; PLAIN:   %t = bitcast ptr getelementptr (i64, ptr null, i32 1) to ptr
+; PLAIN:   %t = bitcast ptr getelementptr (i8, ptr null, i128 8) to ptr
 ; PLAIN:   ret ptr %t
 ; PLAIN: }
 ; PLAIN: define ptr @fN() #0 {
-; PLAIN:   %t = bitcast ptr getelementptr ({ i64, i64 }, ptr null, i32 0, i32 1) to ptr
+; PLAIN:   %t = bitcast ptr getelementptr (i8, ptr null, i128 8) to ptr
 ; PLAIN:   ret ptr %t
 ; PLAIN: }
 ; PLAIN: define ptr @fO() #0 {
-; PLAIN:   %t = bitcast ptr getelementptr ([2 x i64], ptr null, i32 0, i32 1) to ptr
+; PLAIN:   %t = bitcast ptr getelementptr (i8, ptr null, i128 8) to ptr
 ; PLAIN:   ret ptr %t
 ; PLAIN: }
 
@@ -207,7 +207,7 @@ define ptr @fO() #0 {
 }
 
 ; PLAIN: define ptr addrspace(1) @fZ() #0 {
-; PLAIN:   %t = bitcast ptr addrspace(1) getelementptr inbounds (i32, ptr addrspace(1) getelementptr inbounds ([3 x { i32, i32 }], ptr addrspace(1) @ext2, i64 0, i64 1, i32 0), i64 1) to ptr addrspace(1)
+; PLAIN:   %t = bitcast ptr addrspace(1) getelementptr inbounds (i8, ptr addrspace(1) getelementptr inbounds (i8, ptr addrspace(1) @ext2, i32 8), i32 4) to ptr addrspace(1)
 ; PLAIN:   ret ptr addrspace(1) %t
 ; PLAIN: }
 @ext2 = external addrspace(1) global [3 x { i32, i32 }]

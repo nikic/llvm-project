@@ -12,9 +12,11 @@ define void @loop_with_large_vector_ops(i32 %i, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[A_GEP:%.*]] = getelementptr <225 x double>, ptr [[A:%.*]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[A_GEP:%.*]] = getelementptr [2048 x i8], ptr [[A:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[LV_1:%.*]] = load <225 x double>, ptr [[A_GEP]], align 8
-; CHECK-NEXT:    [[B_GEP:%.*]] = getelementptr <225 x double>, ptr [[A]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[B_GEP:%.*]] = getelementptr [2048 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[LV_2:%.*]] = load <225 x double>, ptr [[B_GEP]], align 8
 ; CHECK-NEXT:    [[MUL:%.*]] = fmul <225 x double> [[LV_1]], [[LV_2]]
 ; CHECK-NEXT:    store <225 x double> [[MUL]], ptr [[B_GEP]], align 8

@@ -32,7 +32,8 @@ define noundef float @reduction_reassoc_ninf(ptr %A) {
 ; CHECK-NEXT:    [[SUM_I]] = phi float [ [[SUM_I_NEXT:%.*]], %[[FOR_J_SPLIT]] ], [ 0.000000e+00, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [2 x float], ptr [[A]], i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[J]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load float, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[SUM_J_NEXT]] = fadd reassoc float [[SUM_J]], [[VAL]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i64 [[J]], 1
@@ -103,12 +104,15 @@ define void @non_reduction_ninf(ptr %A, ptr %B, ptr noalias %C) {
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ [[TMP0:%.*]], %[[FOR_J_SPLIT:.*]] ], [ 0, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [2 x float], ptr [[A]], i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [4 x i8], ptr [[TMP3]], i64 [[J]]
 ; CHECK-NEXT:    [[VAL_A:%.*]] = load float, ptr [[GEP_A]], align 4
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [2 x float], ptr [[B]], i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [4 x i8], ptr [[TMP4]], i64 [[J]]
 ; CHECK-NEXT:    [[VAL_B:%.*]] = load float, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[SUM:%.*]] = fadd ninf float [[VAL_A]], [[VAL_B]]
-; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr [2 x float], ptr [[C]], i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [8 x i8], ptr [[C]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[J]]
 ; CHECK-NEXT:    store float [[SUM]], ptr [[GEP_C]], align 4
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[EC_J:%.*]] = icmp eq i64 [[J_INC]], 2

@@ -9,9 +9,9 @@ define void @bar(ptr addrspace(1) %orig.ptr) {
 ; CHECK-LABEL: @bar(
 ; CHECK-NEXT:  bb:
 ; CHECK-NEXT:    [[ORIG_CAST:%.*]] = addrspacecast ptr addrspace(1) [[ORIG_PTR:%.*]] to ptr
-; CHECK-NEXT:    [[GEP0:%.*]] = getelementptr inbounds [[TMP0:%.*]], ptr [[ORIG_CAST]], i64 0, i32 1
+; CHECK-NEXT:    [[GEP0:%.*]] = getelementptr inbounds i8, ptr [[ORIG_CAST]], i64 1
 ; CHECK-NEXT:    call void @foo(ptr [[GEP0]])
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [[TMP0]], ptr [[ORIG_CAST]], i64 0, i32 2
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[ORIG_CAST]], i64 2
 ; CHECK-NEXT:    call void @foo(ptr [[GEP1]])
 ; CHECK-NEXT:    ret void
 ;

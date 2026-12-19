@@ -71,17 +71,17 @@ define void @int_and_multiple_pointer_predicates(ptr %v, ptr %w, i32 %N) {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %v
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %gep.w = getelementptr { i16, i16 }, ptr %w, i16 %iv.i16
+; CHECK-NEXT:          %gep.w = getelementptr [4 x i8], ptr %w, i16 %iv.i16
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP1:
-; CHECK-NEXT:          %gep.v = getelementptr { i16, i16 }, ptr %v, i16 %iv.i16
+; CHECK-NEXT:          %gep.v = getelementptr [4 x i8], ptr %v, i16 %iv.i16
 ; CHECK-NEXT:        Against group GRP2:
 ; CHECK-NEXT:        ptr %w
 ; CHECK-NEXT:      Check 3:
 ; CHECK-NEXT:        Comparing group GRP1:
-; CHECK-NEXT:          %gep.v = getelementptr { i16, i16 }, ptr %v, i16 %iv.i16
+; CHECK-NEXT:          %gep.v = getelementptr [4 x i8], ptr %v, i16 %iv.i16
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %gep.w = getelementptr { i16, i16 }, ptr %w, i16 %iv.i16
+; CHECK-NEXT:          %gep.w = getelementptr [4 x i8], ptr %w, i16 %iv.i16
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %v High: (2 + %v))
@@ -179,7 +179,7 @@ define void @wider_i32_nusw_does_not_imply_narrower_i4_nusw(ptr %dst, i64 %n) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.dst = getelementptr inbounds nuw i8, ptr %dst, i64 %iv.mod.zext:
+; CHECK-NEXT:      [PSE] %gep.dst = getelementptr inbounds nuw i8, ptr %dst, i16 %0:
 ; CHECK-NEXT:        ((zext i4 {0,+,1}<%loop> to i16) + %dst)<nuw>
 ; CHECK-NEXT:        --> {%dst,+,1}<%loop>
 ;
@@ -213,9 +213,9 @@ define void @narrower_i4_nusw_implies_wider_i8_nusw(ptr %dst, ptr %src, i32 %N) 
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.dst = getelementptr inbounds i32, ptr %dst, i64 %ext.wide
+; CHECK-NEXT:          %gep.dst = getelementptr inbounds [4 x i8], ptr %dst, i16 %0
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.src = getelementptr inbounds i32, ptr %src, i64 %ext.narrow
+; CHECK-NEXT:          %gep.src = getelementptr inbounds [4 x i8], ptr %src, i16 %1
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %dst High: ((4 * (trunc i32 %N to i16)) + %dst))
@@ -229,10 +229,10 @@ define void @narrower_i4_nusw_implies_wider_i8_nusw(ptr %dst, ptr %src, i32 %N) 
 ; CHECK-NEXT:      {0,+,2}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.dst = getelementptr inbounds i32, ptr %dst, i64 %ext.wide:
+; CHECK-NEXT:      [PSE] %gep.dst = getelementptr inbounds [4 x i8], ptr %dst, i16 %0:
 ; CHECK-NEXT:        ((4 * (zext i8 {0,+,1}<%loop> to i16))<nuw><nsw> + %dst)<nuw>
 ; CHECK-NEXT:        --> {%dst,+,4}<%loop>
-; CHECK-NEXT:      [PSE] %gep.src = getelementptr inbounds i32, ptr %src, i64 %ext.narrow:
+; CHECK-NEXT:      [PSE] %gep.src = getelementptr inbounds [4 x i8], ptr %src, i16 %1:
 ; CHECK-NEXT:        ((4 * (zext i4 {0,+,2}<%loop> to i16))<nuw><nsw> + %src)<nuw>
 ; CHECK-NEXT:        --> {%src,+,8}<%loop>
 ;

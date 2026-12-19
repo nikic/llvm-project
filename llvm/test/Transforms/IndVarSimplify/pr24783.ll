@@ -11,7 +11,8 @@ define void @f(ptr %end.s, ptr %loc, i32 %p) {
 ; CHECK:       while.body.i:
 ; CHECK-NEXT:    br i1 true, label [[LOOP_EXIT:%.*]], label [[WHILE_BODY_I]]
 ; CHECK:       loop.exit:
-; CHECK-NEXT:    [[END:%.*]] = getelementptr inbounds i32, ptr [[END_S:%.*]], i32 [[P:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[P:%.*]] to i64
+; CHECK-NEXT:    [[END:%.*]] = getelementptr inbounds [4 x i8], ptr [[END_S:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    store ptr [[END]], ptr [[LOC:%.*]], align 8
 ; CHECK-NEXT:    ret void
 ;

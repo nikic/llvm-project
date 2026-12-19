@@ -111,8 +111,8 @@ define i32 @smladx_swap(ptr nocapture readonly %pIn1, ptr nocapture readonly %pI
 
 ; CHECK-LABEL: smladx_swap
 ; CHECK: for.body.preheader.new:
-; CHECK: [[PIN1Base:[^ ]+]] = getelementptr i16, ptr %pIn1
-; CHECK: [[PIN2Base:[^ ]+]] = getelementptr i16, ptr %pIn2
+; CHECK: [[PIN1Base:[^ ]+]] = getelementptr i8, ptr %pIn1
+; CHECK: [[PIN2Base:[^ ]+]] = getelementptr [2 x i8], ptr %pIn2
 
 ; CHECK: for.body:
 ; CHECK: [[PIN2:%[^ ]+]] = phi ptr [ [[PIN2_NEXT:%[^ ]+]], %for.body ], [ [[PIN2Base]], %for.body.preheader.new ]
@@ -122,19 +122,19 @@ define i32 @smladx_swap(ptr nocapture readonly %pIn1, ptr nocapture readonly %pI
 
 ; CHECK: [[IN2:%[^ ]+]] = load i32, ptr [[PIN2]], align 2
 
-; CHECK: [[PIN1_2:%[^ ]+]] = getelementptr i16, ptr [[PIN1]], i32 -2
+; CHECK: [[PIN1_2:%[^ ]+]] = getelementptr i8, ptr [[PIN1]], i32 -4
 ; CHECK: [[IN1_2:%[^ ]+]] = load i32, ptr [[PIN1_2]], align 2
 ; CHECK: [[ACC1:%[^ ]+]] = call i32 @llvm.arm.smladx(i32 [[IN2]], i32 [[IN1_2]], i32 [[ACC0]])
 
-; CHECK: [[PIN2_2:%[^ ]+]] = getelementptr i16, ptr [[PIN2]], i32 -2
+; CHECK: [[PIN2_2:%[^ ]+]] = getelementptr i8, ptr [[PIN2]], i32 -4
 ; CHECK: [[IN2_2:%[^ ]+]] = load i32, ptr [[PIN2_2]], align 2
 
 ; CHECK: [[IN1:%[^ ]+]] = load i32, ptr [[PIN1]], align 2
 
 ; CHECK: [[ACC2]] = call i32 @llvm.arm.smladx(i32 [[IN2_2]], i32 [[IN1]], i32 [[ACC1]])
 
-; CHECK: [[PIN1_NEXT]] = getelementptr i16, ptr [[PIN1]], i32 4
-; CHECK: [[PIN2_NEXT]] = getelementptr i16, ptr [[PIN2]], i32 -4
+; CHECK: [[PIN1_NEXT]] = getelementptr i8, ptr [[PIN1]], i32 8
+; CHECK: [[PIN2_NEXT]] = getelementptr i8, ptr [[PIN2]], i32 -8
 
 ; CHECK-NOT: call i32 @llvm.arm.smlad
 ; CHECK-UNSUPPORTED-NOT:  call i32 @llvm.arm.smlad

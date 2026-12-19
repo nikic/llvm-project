@@ -4,8 +4,7 @@
 ; CHECK: %[[#Int8Ty:]] = OpTypeInt 8 0
 ; CHECK: %[[#Int8PtrTy:]] = OpTypePointer Generic %[[#Int8Ty]]
 ; CHECK-DAG: %[[#GlobInt8PtrTy:]] = OpTypePointer CrossWorkgroup %[[#Int8Ty]]
-; CHECK: %[[#GlobInt8PtrPtrTy:]] = OpTypePointer CrossWorkgroup %[[#GlobInt8PtrTy]]
-; CHECK: %[[#Int8PtrGlobPtrPtrTy:]] = OpTypePointer Generic %[[#GlobInt8PtrPtrTy]]
+; CHECK: %[[#GlobInt8PtrGenPtrTy:]] = OpTypePointer Generic %[[#GlobInt8PtrTy]]
 ; CHECK: %[[#Int32Ty:]] = OpTypeInt 32 0
 ; CHECK: %[[#Const5:]] = OpConstant %[[#Int32Ty]] 5
 ; CHECK: %[[#ArrTy:]] = OpTypeArray %[[#GlobInt8PtrTy]] %[[#Const5]]

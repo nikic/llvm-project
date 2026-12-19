@@ -17,7 +17,8 @@ define void @test0(ptr %begin) {
 ; CHECK-NEXT:    [[L0:%.*]] = load i8, ptr [[PHI]], align 1
 ; CHECK-NEXT:    call void @bar(i8 [[L0]])
 ; CHECK-NEXT:    [[L1:%.*]] = load i8, ptr [[PHI]], align 1
-; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds i8, ptr [[PHI]], i8 [[L1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[L1]] to i64
+; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds i8, ptr [[PHI]], i64 [[TMP0]]
 ; CHECK-NEXT:    br label %[[LOOP]]
 ;
 entry:

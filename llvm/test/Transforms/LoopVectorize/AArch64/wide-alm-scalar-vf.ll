@@ -26,9 +26,10 @@ define void @wide_active_lane_mask_i32_tc(ptr %src, ptr %dst, i32 %n) #0 {
 ; CHECK-UF4-NEXT:    [[ACTIVE_LANE_MASK3:%.*]] = phi i1 [ [[TMP3]], [[VECTOR_PH]] ], [ [[TMP15:%.*]], [[PRED_STORE_CONTINUE5]] ]
 ; CHECK-UF4-NEXT:    br i1 [[ACTIVE_LANE_MASK]], label [[PRED_STORE_IF:%.*]], label [[PRED_STORE_CONTINUE:%.*]]
 ; CHECK-UF4:       pred.store.if:
-; CHECK-UF4-NEXT:    [[TMP4:%.*]] = getelementptr inbounds double, ptr [[SRC]], i32 [[INDEX]]
+; CHECK-UF4-NEXT:    [[TMP17:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-UF4-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP17]]
 ; CHECK-UF4-NEXT:    [[TMP5:%.*]] = load double, ptr [[TMP4]], align 8
-; CHECK-UF4-NEXT:    [[TMP6:%.*]] = getelementptr inbounds double, ptr [[DST]], i32 [[INDEX]]
+; CHECK-UF4-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP17]]
 ; CHECK-UF4-NEXT:    [[TMP7:%.*]] = fmul double [[TMP5]], 3.000000e+00
 ; CHECK-UF4-NEXT:    store double [[TMP7]], ptr [[TMP6]], align 8
 ; CHECK-UF4-NEXT:    br label [[PRED_STORE_CONTINUE]]
@@ -36,9 +37,10 @@ define void @wide_active_lane_mask_i32_tc(ptr %src, ptr %dst, i32 %n) #0 {
 ; CHECK-UF4-NEXT:    br i1 [[ACTIVE_LANE_MASK3]], label [[PRED_STORE_IF4:%.*]], label [[PRED_STORE_CONTINUE5]]
 ; CHECK-UF4:       pred.store.if6:
 ; CHECK-UF4-NEXT:    [[TMP8:%.*]] = add i32 [[INDEX]], 1
-; CHECK-UF4-NEXT:    [[TMP9:%.*]] = getelementptr inbounds double, ptr [[SRC]], i32 [[TMP8]]
+; CHECK-UF4-NEXT:    [[TMP18:%.*]] = sext i32 [[TMP8]] to i64
+; CHECK-UF4-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP18]]
 ; CHECK-UF4-NEXT:    [[TMP10:%.*]] = load double, ptr [[TMP9]], align 8
-; CHECK-UF4-NEXT:    [[TMP11:%.*]] = getelementptr inbounds double, ptr [[DST]], i32 [[TMP8]]
+; CHECK-UF4-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP18]]
 ; CHECK-UF4-NEXT:    [[TMP12:%.*]] = fmul double [[TMP10]], 3.000000e+00
 ; CHECK-UF4-NEXT:    store double [[TMP12]], ptr [[TMP11]], align 8
 ; CHECK-UF4-NEXT:    br label [[PRED_STORE_CONTINUE5]]

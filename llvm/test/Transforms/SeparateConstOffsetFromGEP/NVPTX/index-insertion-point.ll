@@ -18,7 +18,7 @@ define void @rebuild_at_def_across_blocks(ptr %out, i32 %in, i1 %cond) {
 ; CHECK-NEXT:    [[ADD12:%.*]] = add i64 [[EXTX]], [[EXTY]]
 ; CHECK-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[IF_END:.*]]
 ; CHECK:       [[IF_THEN]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[ADD12]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[ADD12]]
 ; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 200
 ; CHECK-NEXT:    store i32 [[IN]], ptr [[GEP3]], align 4
 ; CHECK-NEXT:    br label %[[IF_END]]
@@ -53,12 +53,12 @@ define void @rebuild_cast_and_index_at_def_across_blocks(ptr %out, i32 %in, i1 %
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TIDX:%.*]] = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
 ; CHECK-NEXT:    [[TIDY:%.*]] = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.y()
+; CHECK-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[IF_END:.*]]
+; CHECK:       [[IF_THEN]]:
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TIDX]] to i64
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TIDY]] to i64
 ; CHECK-NEXT:    [[ADD12:%.*]] = add i64 [[TMP1]], [[TMP0]]
-; CHECK-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[IF_END:.*]]
-; CHECK:       [[IF_THEN]]:
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[ADD12]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[ADD12]]
 ; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 200
 ; CHECK-NEXT:    store i32 [[IN]], ptr [[GEP3]], align 4
 ; CHECK-NEXT:    br label %[[IF_END]]
@@ -92,7 +92,7 @@ define ptr @rebuild_at_def_same_block(ptr %out, i32 %x, i32 %y) {
 ; CHECK-NEXT:    [[ADD12:%.*]] = add i64 [[EXTX]], [[EXTY]]
 ; CHECK-NEXT:    [[V:%.*]] = load i64, ptr [[OUT]], align 8
 ; CHECK-NEXT:    store i64 [[V]], ptr [[OUT]], align 8
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i64, ptr [[OUT]], i64 [[ADD12]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[ADD12]]
 ; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr i8, ptr [[TMP0]], i64 400
 ; CHECK-NEXT:    ret ptr [[GEP3]]
 ;
@@ -118,9 +118,9 @@ define void @insert_after_phis(ptr %out, i32 %in) {
 ; CHECK:       [[LOOP_BODY]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC_I:%.*]], %[[LOOP_BODY]] ]
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC_J:%.*]], %[[LOOP_BODY]] ]
-; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[I]] to i64
 ; CHECK-NEXT:    store i32 [[J]], ptr [[OUT]], align 4
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[IDXPROM]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IN]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[INC_I]] = add i32 [[I]], 1
 ; CHECK-NEXT:    [[INC_J]] = add i32 [[J]], 2

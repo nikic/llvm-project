@@ -1704,15 +1704,15 @@ define void @instructions.aggregateops({ i8, i32 } %up, <{ i8, i32 }> %p,
   %n.ptr = alloca { i8, { i32 } }
 
   getelementptr { i8, i32 }, ptr %up.ptr, i8 0
-  ; CHECK: getelementptr { i8, i32 }, ptr %up.ptr, i8 0
+  ; CHECK: getelementptr i8, ptr %up.ptr, i64 0
   getelementptr <{ i8, i32 }>, ptr %p.ptr, i8 1
-  ; CHECK: getelementptr <{ i8, i32 }>, ptr %p.ptr, i8 1
+  ; CHECK: getelementptr i8, ptr %p.ptr, i64 5
   getelementptr [3 x i8], ptr %arr.ptr, i8 2
-  ; CHECK: getelementptr [3 x i8], ptr %arr.ptr, i8 2
+  ; CHECK: getelementptr i8, ptr %arr.ptr, i64 6
   getelementptr { i8, { i32 } }, ptr %n.ptr, i32 0, i32 1
-  ; CHECK: getelementptr { i8, { i32 } }, ptr %n.ptr, i32 0, i32 1
+  ; CHECK: getelementptr i8, ptr %n.ptr, i64 4
   getelementptr inbounds { i8, { i32 } }, ptr %n.ptr, i32 1, i32 0
-  ; CHECK: getelementptr inbounds { i8, { i32 } }, ptr %n.ptr, i32 1, i32 0
+  ; CHECK: getelementptr inbounds i8, ptr %n.ptr, i64 8
   getelementptr i8, <2 x ptr> %pvec, <2 x i64> %offsets
   ; CHECK: getelementptr i8, <2 x ptr> %pvec, <2 x i64> %offsets
 
@@ -2247,7 +2247,7 @@ declare void @f.speculatable() speculatable
 ;; Constant Expressions
 
 define ptr @constexpr() {
-  ; CHECK: ret ptr getelementptr inbounds inrange(-16, 16) ({ [4 x ptr], [4 x ptr] }, ptr null, i32 0, i32 1, i32 2)
+  ; CHECK: ret ptr getelementptr inbounds inrange(-16, 16) (i8, ptr null, i64 48)
   ret ptr getelementptr inbounds inrange(-16, 16) ({ [4 x ptr], [4 x ptr] }, ptr null, i32 0, i32 1, i32 2)
 }
 

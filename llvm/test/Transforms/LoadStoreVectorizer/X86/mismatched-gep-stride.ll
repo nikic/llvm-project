@@ -11,7 +11,7 @@ define void @mismatched_stride(ptr %p, ptr %idx_ptr, ptr %out) {
 ; CHECK-NEXT:    [[SX:%.*]] = sext i32 [[X]] to i64
 ; CHECK-NEXT:    [[SY:%.*]] = sext i32 [[Y]] to i64
 ; CHECK-NEXT:    [[A:%.*]] = getelementptr i8, ptr [[P]], i64 [[SX]]
-; CHECK-NEXT:    [[B:%.*]] = getelementptr i32, ptr [[P]], i64 [[SY]]
+; CHECK-NEXT:    [[B:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[SY]]
 ; CHECK-NEXT:    [[VA:%.*]] = load i8, ptr [[A]], align 2
 ; CHECK-NEXT:    [[VB:%.*]] = load i8, ptr [[B]], align 2
 ; CHECK-NEXT:    [[SUM:%.*]] = add i8 [[VA]], [[VB]]
@@ -38,8 +38,10 @@ define i32 @mismatched_stride_vec(ptr %p, i64 %i, i32 %x) {
 ; CHECK-NEXT:    [[Y:%.*]] = add nsw i32 [[X]], 1
 ; CHECK-NEXT:    [[SX:%.*]] = sext i32 [[X]] to i64
 ; CHECK-NEXT:    [[SY:%.*]] = sext i32 [[Y]] to i64
-; CHECK-NEXT:    [[A:%.*]] = getelementptr [4 x i32], ptr [[P]], i64 [[I]], i64 [[SX]]
-; CHECK-NEXT:    [[B:%.*]] = getelementptr [8 x i32], ptr [[P]], i64 [[I]], i64 [[SY]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[A:%.*]] = getelementptr [4 x i8], ptr [[TMP1]], i64 [[SX]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [32 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[B:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[SY]]
 ; CHECK-NEXT:    [[VA1:%.*]] = load i32, ptr [[A]], align 4
 ; CHECK-NEXT:    [[VB2:%.*]] = load i32, ptr [[B]], align 4
 ; CHECK-NEXT:    [[SUM:%.*]] = add i32 [[VA1]], [[VB2]]

@@ -13,7 +13,8 @@ define void @test(i32 %count) {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[I_0]], [[COUNT:%.*]]
 ; CHECK-NEXT:    br i1 [[CMP]], label [[FORBODY]], label [[AFTERFOR:%.*]]
 ; CHECK:       forbody:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr float, ptr [[TMP3]], i32 [[I_0]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I_0]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [4 x i8], ptr [[TMP3]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP7:%.*]] = uitofp i32 [[I_0]] to float
 ; CHECK-NEXT:    store float [[TMP7]], ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[INC]] = add i32 [[I_0]], 1

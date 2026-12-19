@@ -15,11 +15,11 @@ target triple = "x86_64-apple-macosx10.6.0"
 ; mismatch.
 define void @i32_subscript(ptr %a, ptr %b) {
 ; CHECK-LABEL: 'i32_subscript'
-; CHECK-NEXT:  Src: %0 = load i32, ptr %a.addr, align 4 --> Dst: %0 = load i32, ptr %a.addr, align 4
+; CHECK-NEXT:  Src: %2 = load i32, ptr %a.addr, align 4 --> Dst: %2 = load i32, ptr %a.addr, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %0 = load i32, ptr %a.addr, align 4 --> Dst: store i32 %1, ptr %a.addr.2, align 4
+; CHECK-NEXT:  Src: %2 = load i32, ptr %a.addr, align 4 --> Dst: store i32 %3, ptr %a.addr.2, align 4
 ; CHECK-NEXT:    da analyze - anti [0|<]!
-; CHECK-NEXT:  Src: store i32 %1, ptr %a.addr.2, align 4 --> Dst: store i32 %1, ptr %a.addr.2, align 4
+; CHECK-NEXT:  Src: store i32 %3, ptr %a.addr.2, align 4 --> Dst: store i32 %3, ptr %a.addr.2, align 4
 ; CHECK-NEXT:    da analyze - none!
 ;
 entry:
@@ -56,9 +56,9 @@ for.end:
 ; Function Attrs: nounwind uwtable
 define void @coupled_miv_type_mismatch(i32 %n) {
 ; CHECK-LABEL: 'coupled_miv_type_mismatch'
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx5, align 4 --> Dst: %2 = load i32, ptr %arrayidx5, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx5, align 4 --> Dst: %3 = load i32, ptr %arrayidx5, align 4
 ; CHECK-NEXT:    da analyze - input [* *]!
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx5, align 4 --> Dst: store i32 %add6, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx5, align 4 --> Dst: store i32 %add6, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - anti [* *|<]!
 ; CHECK-NEXT:  Src: store i32 %add6, ptr %arrayidx10, align 4 --> Dst: store i32 %add6, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - none!

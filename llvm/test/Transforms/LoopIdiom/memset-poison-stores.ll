@@ -12,8 +12,9 @@ define void @poison_head(ptr %p, i64 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]], i64 0
-; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]], i64 1
+; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 1
 ; CHECK-NEXT:    store i8 poison, ptr [[A]], align 1
 ; CHECK-NEXT:    store i8 1, ptr [[B]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i64 [[I]], 1
@@ -46,8 +47,9 @@ define void @poison_tail(ptr %p, i64 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]], i64 0
-; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]], i64 1
+; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 1
 ; CHECK-NEXT:    store i8 1, ptr [[A]], align 1
 ; CHECK-NEXT:    store i8 poison, ptr [[B]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i64 [[I]], 1
@@ -80,9 +82,11 @@ define void @poison_mid(ptr %p, i64 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]], i64 0
-; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]], i64 1
-; CHECK-NEXT:    [[C:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]], i64 2
+; CHECK-NEXT:    [[A:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[B:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[C:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 2
 ; CHECK-NEXT:    store i8 1, ptr [[A]], align 1
 ; CHECK-NEXT:    store i8 poison, ptr [[B]], align 1
 ; CHECK-NEXT:    store i8 1, ptr [[C]], align 1

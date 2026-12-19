@@ -9,8 +9,8 @@
 ; CHECK-DAG: %[[#uint:]] = OpTypeInt 32 0
 ; CHECK-DAG: %[[#ulong:]] = OpTypeInt 64
 ; CHECK-DAG: %[[#v2uint:]] = OpTypeVector %[[#uint]] 2
-; CHECK-DAG: OpConstant %[[#uint]] 8
-; CHECK-DAG: OpConstant %[[#uint]] 16
+; CHECK-DAG: OpConstant %[[#ulong]] 8
+; CHECK-DAG: OpConstant %[[#ulong]] 16
 ; CHECK-DAG: %[[#uint_1:]] = OpConstant %[[#uint]] 1
 ; CHECK-DAG: %[[#uint_2:]] = OpConstant %[[#uint]] 2
 ; CHECK-DAG: %[[#uint_3:]] = OpConstant %[[#uint]] 3

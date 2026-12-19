@@ -9,15 +9,25 @@ define i16 @loadCombine_2consecutive(ptr %p) {
 ; LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P:%.*]], align 1
 ; LE-NEXT:    ret i16 [[L1]]
 ;
-; BE-LABEL: @loadCombine_2consecutive(
-; BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
-; BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
-; BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
-; BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
-; BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
-; BE-NEXT:    [[S2:%.*]] = shl i16 [[E2]], 8
-; BE-NEXT:    [[O1:%.*]] = or i16 [[E1]], [[S2]]
-; BE-NEXT:    ret i16 [[O1]]
+; RV64BE-LABEL: @loadCombine_2consecutive(
+; RV64BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 1
+; RV64BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV64BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV64BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
+; RV64BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
+; RV64BE-NEXT:    [[S2:%.*]] = shl i16 [[E2]], 8
+; RV64BE-NEXT:    [[O1:%.*]] = or i16 [[E1]], [[S2]]
+; RV64BE-NEXT:    ret i16 [[O1]]
+;
+; RV32BE-LABEL: @loadCombine_2consecutive(
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
+; RV32BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV32BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV32BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
+; RV32BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
+; RV32BE-NEXT:    [[S2:%.*]] = shl i16 [[E2]], 8
+; RV32BE-NEXT:    [[O1:%.*]] = or i16 [[E1]], [[S2]]
+; RV32BE-NEXT:    ret i16 [[O1]]
 ;
   %p1 = getelementptr i8, ptr %p, i32 1
   %l1 = load i8, ptr %p
@@ -30,19 +40,29 @@ define i16 @loadCombine_2consecutive(ptr %p) {
 }
 
 define i16 @loadCombine_2consecutive_BE(ptr %p) {
-; LE-LABEL: @loadCombine_2consecutive_BE(
-; LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
-; LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
-; LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
-; LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
-; LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
-; LE-NEXT:    [[S1:%.*]] = shl i16 [[E1]], 8
-; LE-NEXT:    [[O1:%.*]] = or i16 [[S1]], [[E2]]
-; LE-NEXT:    ret i16 [[O1]]
+; RV64LE-LABEL: @loadCombine_2consecutive_BE(
+; RV64LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 1
+; RV64LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV64LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV64LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
+; RV64LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
+; RV64LE-NEXT:    [[S1:%.*]] = shl i16 [[E1]], 8
+; RV64LE-NEXT:    [[O1:%.*]] = or i16 [[S1]], [[E2]]
+; RV64LE-NEXT:    ret i16 [[O1]]
 ;
 ; BE-LABEL: @loadCombine_2consecutive_BE(
 ; BE-NEXT:    [[L1:%.*]] = load i16, ptr [[P:%.*]], align 1
 ; BE-NEXT:    ret i16 [[L1]]
+;
+; RV32LE-LABEL: @loadCombine_2consecutive_BE(
+; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
+; RV32LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV32LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV32LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i16
+; RV32LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i16
+; RV32LE-NEXT:    [[S1:%.*]] = shl i16 [[E1]], 8
+; RV32LE-NEXT:    [[O1:%.*]] = or i16 [[S1]], [[E2]]
+; RV32LE-NEXT:    ret i16 [[O1]]
 ;
   %p1 = getelementptr i8, ptr %p, i32 1
   %l1 = load i8, ptr %p
@@ -59,25 +79,45 @@ define i32 @loadCombine_4consecutive(ptr %p) {
 ; LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P:%.*]], align 1
 ; LE-NEXT:    ret i32 [[L1]]
 ;
-; BE-LABEL: @loadCombine_4consecutive(
-; BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
-; BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
-; BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
-; BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
-; BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
-; BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
-; BE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
-; BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
-; BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
-; BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
-; BE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
-; BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
-; BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
-; BE-NEXT:    [[S4:%.*]] = shl i32 [[E4]], 24
-; BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
-; BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
-; BE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[S4]]
-; BE-NEXT:    ret i32 [[O3]]
+; RV64BE-LABEL: @loadCombine_4consecutive(
+; RV64BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 1
+; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 3
+; RV64BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV64BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV64BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV64BE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
+; RV64BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV64BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV64BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV64BE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
+; RV64BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
+; RV64BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV64BE-NEXT:    [[S4:%.*]] = shl i32 [[E4]], 24
+; RV64BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
+; RV64BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV64BE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[S4]]
+; RV64BE-NEXT:    ret i32 [[O3]]
+;
+; RV32BE-LABEL: @loadCombine_4consecutive(
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
+; RV32BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV32BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV32BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV32BE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
+; RV32BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV32BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV32BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV32BE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
+; RV32BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
+; RV32BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV32BE-NEXT:    [[S4:%.*]] = shl i32 [[E4]], 24
+; RV32BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
+; RV32BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV32BE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[S4]]
+; RV32BE-NEXT:    ret i32 [[O3]]
 ;
   %p1 = getelementptr i8, ptr %p, i32 1
   %p2 = getelementptr i8, ptr %p, i32 2
@@ -103,29 +143,49 @@ define i32 @loadCombine_4consecutive(ptr %p) {
 }
 
 define i32 @loadCombine_4consecutive_BE(ptr %p) {
-; LE-LABEL: @loadCombine_4consecutive_BE(
-; LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
-; LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
-; LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
-; LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
-; LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
-; LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
-; LE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
-; LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
-; LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
-; LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
-; LE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
-; LE-NEXT:    [[S1:%.*]] = shl i32 [[E1]], 24
-; LE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 16
-; LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 8
-; LE-NEXT:    [[O1:%.*]] = or i32 [[S1]], [[S2]]
-; LE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
-; LE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[E4]]
-; LE-NEXT:    ret i32 [[O3]]
+; RV64LE-LABEL: @loadCombine_4consecutive_BE(
+; RV64LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 1
+; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV64LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 3
+; RV64LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV64LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV64LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV64LE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
+; RV64LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV64LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV64LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV64LE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
+; RV64LE-NEXT:    [[S1:%.*]] = shl i32 [[E1]], 24
+; RV64LE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 16
+; RV64LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 8
+; RV64LE-NEXT:    [[O1:%.*]] = or i32 [[S1]], [[S2]]
+; RV64LE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV64LE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[E4]]
+; RV64LE-NEXT:    ret i32 [[O3]]
 ;
 ; BE-LABEL: @loadCombine_4consecutive_BE(
 ; BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P:%.*]], align 1
 ; BE-NEXT:    ret i32 [[L1]]
+;
+; RV32LE-LABEL: @loadCombine_4consecutive_BE(
+; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
+; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
+; RV32LE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV32LE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV32LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV32LE-NEXT:    [[L4:%.*]] = load i8, ptr [[P3]], align 1
+; RV32LE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV32LE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV32LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV32LE-NEXT:    [[E4:%.*]] = zext i8 [[L4]] to i32
+; RV32LE-NEXT:    [[S1:%.*]] = shl i32 [[E1]], 24
+; RV32LE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 16
+; RV32LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 8
+; RV32LE-NEXT:    [[O1:%.*]] = or i32 [[S1]], [[S2]]
+; RV32LE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV32LE-NEXT:    [[O3:%.*]] = or i32 [[O2]], [[E4]]
+; RV32LE-NEXT:    ret i32 [[O3]]
 ;
   %p1 = getelementptr i8, ptr %p, i32 1
   %p2 = getelementptr i8, ptr %p, i32 2
@@ -152,8 +212,8 @@ define i32 @loadCombine_4consecutive_BE(ptr %p) {
 
 define i128 @loadCombine_i128(ptr %p) {
 ; RV64LE-LABEL: @loadCombine_i128(
-; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 2
-; RV64LE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
+; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 8
+; RV64LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 12
 ; RV64LE-NEXT:    [[L1:%.*]] = load i64, ptr [[P]], align 4
 ; RV64LE-NEXT:    [[TMP1:%.*]] = zext i64 [[L1]] to i128
 ; RV64LE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
@@ -166,30 +226,30 @@ define i128 @loadCombine_i128(ptr %p) {
 ; RV64LE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[S4]]
 ; RV64LE-NEXT:    ret i128 [[O3]]
 ;
-; BE-LABEL: @loadCombine_i128(
-; BE-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 1
-; BE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 2
-; BE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
-; BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
-; BE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
-; BE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
-; BE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
-; BE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
-; BE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
-; BE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
-; BE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
-; BE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 32
-; BE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 64
-; BE-NEXT:    [[S4:%.*]] = shl i128 [[E4]], 96
-; BE-NEXT:    [[O1:%.*]] = or i128 [[E1]], [[S2]]
-; BE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
-; BE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[S4]]
-; BE-NEXT:    ret i128 [[O3]]
+; RV64BE-LABEL: @loadCombine_i128(
+; RV64BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 4
+; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 8
+; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 12
+; RV64BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
+; RV64BE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
+; RV64BE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
+; RV64BE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
+; RV64BE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
+; RV64BE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
+; RV64BE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
+; RV64BE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
+; RV64BE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 32
+; RV64BE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 64
+; RV64BE-NEXT:    [[S4:%.*]] = shl i128 [[E4]], 96
+; RV64BE-NEXT:    [[O1:%.*]] = or i128 [[E1]], [[S2]]
+; RV64BE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
+; RV64BE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[S4]]
+; RV64BE-NEXT:    ret i128 [[O3]]
 ;
 ; RV32LE-LABEL: @loadCombine_i128(
-; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 1
-; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 2
-; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
+; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 8
+; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 12
 ; RV32LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
 ; RV32LE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
 ; RV32LE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
@@ -205,6 +265,26 @@ define i128 @loadCombine_i128(ptr %p) {
 ; RV32LE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
 ; RV32LE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[S4]]
 ; RV32LE-NEXT:    ret i128 [[O3]]
+;
+; RV32BE-LABEL: @loadCombine_i128(
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 8
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 12
+; RV32BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
+; RV32BE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
+; RV32BE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
+; RV32BE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
+; RV32BE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
+; RV32BE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
+; RV32BE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
+; RV32BE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
+; RV32BE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 32
+; RV32BE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 64
+; RV32BE-NEXT:    [[S4:%.*]] = shl i128 [[E4]], 96
+; RV32BE-NEXT:    [[O1:%.*]] = or i128 [[E1]], [[S2]]
+; RV32BE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
+; RV32BE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[S4]]
+; RV32BE-NEXT:    ret i128 [[O3]]
 ;
   %p1 = getelementptr i32, ptr %p, i32 1
   %p2 = getelementptr i32, ptr %p, i32 2
@@ -230,29 +310,29 @@ define i128 @loadCombine_i128(ptr %p) {
 }
 
 define i128 @loadCombine_i128_BE(ptr %p) {
-; LE-LABEL: @loadCombine_i128_BE(
-; LE-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 1
-; LE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 2
-; LE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
-; LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
-; LE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
-; LE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
-; LE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
-; LE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
-; LE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
-; LE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
-; LE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
-; LE-NEXT:    [[S1:%.*]] = shl i128 [[E1]], 96
-; LE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 64
-; LE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 32
-; LE-NEXT:    [[O1:%.*]] = or i128 [[S1]], [[S2]]
-; LE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
-; LE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[E4]]
-; LE-NEXT:    ret i128 [[O3]]
+; RV64LE-LABEL: @loadCombine_i128_BE(
+; RV64LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 4
+; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 8
+; RV64LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 12
+; RV64LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
+; RV64LE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
+; RV64LE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
+; RV64LE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
+; RV64LE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
+; RV64LE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
+; RV64LE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
+; RV64LE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
+; RV64LE-NEXT:    [[S1:%.*]] = shl i128 [[E1]], 96
+; RV64LE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 64
+; RV64LE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 32
+; RV64LE-NEXT:    [[O1:%.*]] = or i128 [[S1]], [[S2]]
+; RV64LE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
+; RV64LE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[E4]]
+; RV64LE-NEXT:    ret i128 [[O3]]
 ;
 ; RV64BE-LABEL: @loadCombine_i128_BE(
-; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 2
-; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
+; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 8
+; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 12
 ; RV64BE-NEXT:    [[L1:%.*]] = load i64, ptr [[P]], align 4
 ; RV64BE-NEXT:    [[TMP1:%.*]] = zext i64 [[L1]] to i128
 ; RV64BE-NEXT:    [[TMP2:%.*]] = shl i128 [[TMP1]], 64
@@ -265,10 +345,30 @@ define i128 @loadCombine_i128_BE(ptr %p) {
 ; RV64BE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[E4]]
 ; RV64BE-NEXT:    ret i128 [[O3]]
 ;
+; RV32LE-LABEL: @loadCombine_i128_BE(
+; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 8
+; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 12
+; RV32LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
+; RV32LE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
+; RV32LE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
+; RV32LE-NEXT:    [[L4:%.*]] = load i32, ptr [[P3]], align 4
+; RV32LE-NEXT:    [[E1:%.*]] = zext i32 [[L1]] to i128
+; RV32LE-NEXT:    [[E2:%.*]] = zext i32 [[L2]] to i128
+; RV32LE-NEXT:    [[E3:%.*]] = zext i32 [[L3]] to i128
+; RV32LE-NEXT:    [[E4:%.*]] = zext i32 [[L4]] to i128
+; RV32LE-NEXT:    [[S1:%.*]] = shl i128 [[E1]], 96
+; RV32LE-NEXT:    [[S2:%.*]] = shl i128 [[E2]], 64
+; RV32LE-NEXT:    [[S3:%.*]] = shl i128 [[E3]], 32
+; RV32LE-NEXT:    [[O1:%.*]] = or i128 [[S1]], [[S2]]
+; RV32LE-NEXT:    [[O2:%.*]] = or i128 [[O1]], [[S3]]
+; RV32LE-NEXT:    [[O3:%.*]] = or i128 [[O2]], [[E4]]
+; RV32LE-NEXT:    ret i128 [[O3]]
+;
 ; RV32BE-LABEL: @loadCombine_i128_BE(
-; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[P:%.*]], i32 1
-; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i32, ptr [[P]], i32 2
-; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i32, ptr [[P]], i32 3
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 8
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 12
 ; RV32BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 4
 ; RV32BE-NEXT:    [[L2:%.*]] = load i32, ptr [[P1]], align 4
 ; RV32BE-NEXT:    [[L3:%.*]] = load i32, ptr [[P2]], align 4
@@ -313,29 +413,29 @@ define i64 @loadCombine_i64(ptr %p) {
 ; RV64LE-NEXT:    [[L1:%.*]] = load i64, ptr [[P:%.*]], align 2
 ; RV64LE-NEXT:    ret i64 [[L1]]
 ;
-; BE-LABEL: @loadCombine_i64(
-; BE-NEXT:    [[P1:%.*]] = getelementptr i16, ptr [[P:%.*]], i32 1
-; BE-NEXT:    [[P2:%.*]] = getelementptr i16, ptr [[P]], i32 2
-; BE-NEXT:    [[P3:%.*]] = getelementptr i16, ptr [[P]], i32 3
-; BE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
-; BE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
-; BE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
-; BE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
-; BE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
-; BE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
-; BE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
-; BE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
-; BE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 16
-; BE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 32
-; BE-NEXT:    [[S4:%.*]] = shl i64 [[E4]], 48
-; BE-NEXT:    [[O1:%.*]] = or i64 [[E1]], [[S2]]
-; BE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
-; BE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[S4]]
-; BE-NEXT:    ret i64 [[O3]]
+; RV64BE-LABEL: @loadCombine_i64(
+; RV64BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 2
+; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 4
+; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 6
+; RV64BE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
+; RV64BE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
+; RV64BE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
+; RV64BE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
+; RV64BE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
+; RV64BE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
+; RV64BE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
+; RV64BE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
+; RV64BE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 16
+; RV64BE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 32
+; RV64BE-NEXT:    [[S4:%.*]] = shl i64 [[E4]], 48
+; RV64BE-NEXT:    [[O1:%.*]] = or i64 [[E1]], [[S2]]
+; RV64BE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
+; RV64BE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[S4]]
+; RV64BE-NEXT:    ret i64 [[O3]]
 ;
 ; RV32LE-LABEL: @loadCombine_i64(
-; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i16, ptr [[P:%.*]], i32 2
-; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i16, ptr [[P]], i32 3
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 6
 ; RV32LE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 2
 ; RV32LE-NEXT:    [[TMP1:%.*]] = zext i32 [[L1]] to i64
 ; RV32LE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
@@ -347,6 +447,26 @@ define i64 @loadCombine_i64(ptr %p) {
 ; RV32LE-NEXT:    [[O2:%.*]] = or i64 [[TMP1]], [[S3]]
 ; RV32LE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[S4]]
 ; RV32LE-NEXT:    ret i64 [[O3]]
+;
+; RV32BE-LABEL: @loadCombine_i64(
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 2
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 4
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 6
+; RV32BE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
+; RV32BE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
+; RV32BE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
+; RV32BE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
+; RV32BE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
+; RV32BE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
+; RV32BE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
+; RV32BE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
+; RV32BE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 16
+; RV32BE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 32
+; RV32BE-NEXT:    [[S4:%.*]] = shl i64 [[E4]], 48
+; RV32BE-NEXT:    [[O1:%.*]] = or i64 [[E1]], [[S2]]
+; RV32BE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
+; RV32BE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[S4]]
+; RV32BE-NEXT:    ret i64 [[O3]]
 ;
   %p1 = getelementptr i16, ptr %p, i32 1
   %p2 = getelementptr i16, ptr %p, i32 2
@@ -372,33 +492,53 @@ define i64 @loadCombine_i64(ptr %p) {
 }
 
 define i64 @loadCombine_i64_BE(ptr %p) {
-; LE-LABEL: @loadCombine_i64_BE(
-; LE-NEXT:    [[P1:%.*]] = getelementptr i16, ptr [[P:%.*]], i32 1
-; LE-NEXT:    [[P2:%.*]] = getelementptr i16, ptr [[P]], i32 2
-; LE-NEXT:    [[P3:%.*]] = getelementptr i16, ptr [[P]], i32 3
-; LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
-; LE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
-; LE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
-; LE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
-; LE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
-; LE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
-; LE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
-; LE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
-; LE-NEXT:    [[S1:%.*]] = shl i64 [[E1]], 48
-; LE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 32
-; LE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 16
-; LE-NEXT:    [[O1:%.*]] = or i64 [[S1]], [[S2]]
-; LE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
-; LE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[E4]]
-; LE-NEXT:    ret i64 [[O3]]
+; RV64LE-LABEL: @loadCombine_i64_BE(
+; RV64LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 2
+; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 4
+; RV64LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 6
+; RV64LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
+; RV64LE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
+; RV64LE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
+; RV64LE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
+; RV64LE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
+; RV64LE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
+; RV64LE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
+; RV64LE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
+; RV64LE-NEXT:    [[S1:%.*]] = shl i64 [[E1]], 48
+; RV64LE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 32
+; RV64LE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 16
+; RV64LE-NEXT:    [[O1:%.*]] = or i64 [[S1]], [[S2]]
+; RV64LE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
+; RV64LE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[E4]]
+; RV64LE-NEXT:    ret i64 [[O3]]
 ;
 ; RV64BE-LABEL: @loadCombine_i64_BE(
 ; RV64BE-NEXT:    [[L1:%.*]] = load i64, ptr [[P:%.*]], align 2
 ; RV64BE-NEXT:    ret i64 [[L1]]
 ;
+; RV32LE-LABEL: @loadCombine_i64_BE(
+; RV32LE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 2
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 4
+; RV32LE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 6
+; RV32LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 2
+; RV32LE-NEXT:    [[L2:%.*]] = load i16, ptr [[P1]], align 2
+; RV32LE-NEXT:    [[L3:%.*]] = load i16, ptr [[P2]], align 2
+; RV32LE-NEXT:    [[L4:%.*]] = load i16, ptr [[P3]], align 2
+; RV32LE-NEXT:    [[E1:%.*]] = zext i16 [[L1]] to i64
+; RV32LE-NEXT:    [[E2:%.*]] = zext i16 [[L2]] to i64
+; RV32LE-NEXT:    [[E3:%.*]] = zext i16 [[L3]] to i64
+; RV32LE-NEXT:    [[E4:%.*]] = zext i16 [[L4]] to i64
+; RV32LE-NEXT:    [[S1:%.*]] = shl i64 [[E1]], 48
+; RV32LE-NEXT:    [[S2:%.*]] = shl i64 [[E2]], 32
+; RV32LE-NEXT:    [[S3:%.*]] = shl i64 [[E3]], 16
+; RV32LE-NEXT:    [[O1:%.*]] = or i64 [[S1]], [[S2]]
+; RV32LE-NEXT:    [[O2:%.*]] = or i64 [[O1]], [[S3]]
+; RV32LE-NEXT:    [[O3:%.*]] = or i64 [[O2]], [[E4]]
+; RV32LE-NEXT:    ret i64 [[O3]]
+;
 ; RV32BE-LABEL: @loadCombine_i64_BE(
-; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i16, ptr [[P:%.*]], i32 2
-; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i16, ptr [[P]], i32 3
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 4
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 6
 ; RV32BE-NEXT:    [[L1:%.*]] = load i32, ptr [[P]], align 2
 ; RV32BE-NEXT:    [[TMP1:%.*]] = zext i32 [[L1]] to i64
 ; RV32BE-NEXT:    [[TMP2:%.*]] = shl i64 [[TMP1]], 32
@@ -435,31 +575,57 @@ define i64 @loadCombine_i64_BE(ptr %p) {
 }
 
 define i32 @loadCombine_3consecutive(ptr %p) {
-; LE-LABEL: @loadCombine_3consecutive(
-; LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 2
-; LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 1
-; LE-NEXT:    [[TMP1:%.*]] = zext i16 [[L1]] to i32
-; LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
-; LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
-; LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
-; LE-NEXT:    [[O2:%.*]] = or i32 [[TMP1]], [[S3]]
-; LE-NEXT:    ret i32 [[O2]]
+; RV64LE-LABEL: @loadCombine_3consecutive(
+; RV64LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 2
+; RV64LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 1
+; RV64LE-NEXT:    [[TMP1:%.*]] = zext i16 [[L1]] to i32
+; RV64LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV64LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV64LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV64LE-NEXT:    [[O2:%.*]] = or i32 [[TMP1]], [[S3]]
+; RV64LE-NEXT:    ret i32 [[O2]]
 ;
-; BE-LABEL: @loadCombine_3consecutive(
-; BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
-; BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
-; BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
-; BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
-; BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
-; BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
-; BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
-; BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
-; BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
-; BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
-; BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
-; BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
-; BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
-; BE-NEXT:    ret i32 [[O2]]
+; RV64BE-LABEL: @loadCombine_3consecutive(
+; RV64BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 1
+; RV64BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV64BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i64 3
+; RV64BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV64BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV64BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV64BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV64BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV64BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV64BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
+; RV64BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV64BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
+; RV64BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV64BE-NEXT:    ret i32 [[O2]]
+;
+; RV32LE-LABEL: @loadCombine_3consecutive(
+; RV32LE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 2
+; RV32LE-NEXT:    [[L1:%.*]] = load i16, ptr [[P]], align 1
+; RV32LE-NEXT:    [[TMP1:%.*]] = zext i16 [[L1]] to i32
+; RV32LE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV32LE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV32LE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV32LE-NEXT:    [[O2:%.*]] = or i32 [[TMP1]], [[S3]]
+; RV32LE-NEXT:    ret i32 [[O2]]
+;
+; RV32BE-LABEL: @loadCombine_3consecutive(
+; RV32BE-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 1
+; RV32BE-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P]], i32 2
+; RV32BE-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[P]], i32 3
+; RV32BE-NEXT:    [[L1:%.*]] = load i8, ptr [[P]], align 1
+; RV32BE-NEXT:    [[L2:%.*]] = load i8, ptr [[P1]], align 1
+; RV32BE-NEXT:    [[L3:%.*]] = load i8, ptr [[P2]], align 1
+; RV32BE-NEXT:    [[E1:%.*]] = zext i8 [[L1]] to i32
+; RV32BE-NEXT:    [[E2:%.*]] = zext i8 [[L2]] to i32
+; RV32BE-NEXT:    [[E3:%.*]] = zext i8 [[L3]] to i32
+; RV32BE-NEXT:    [[S2:%.*]] = shl i32 [[E2]], 8
+; RV32BE-NEXT:    [[S3:%.*]] = shl i32 [[E3]], 16
+; RV32BE-NEXT:    [[O1:%.*]] = or i32 [[E1]], [[S2]]
+; RV32BE-NEXT:    [[O2:%.*]] = or i32 [[O1]], [[S3]]
+; RV32BE-NEXT:    ret i32 [[O2]]
 ;
   %p1 = getelementptr i8, ptr %p, i32 1
   %p2 = getelementptr i8, ptr %p, i32 2

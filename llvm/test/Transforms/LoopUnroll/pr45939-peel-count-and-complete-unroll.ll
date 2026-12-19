@@ -13,7 +13,7 @@ define void @test1() {
 ; PEEL2:       for.body.peel.begin:
 ; PEEL2-NEXT:    br label [[FOR_BODY_PEEL:%.*]]
 ; PEEL2:       for.body.peel:
-; PEEL2-NEXT:    [[ARRAYIDX_PEEL:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 0
+; PEEL2-NEXT:    [[ARRAYIDX_PEEL:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 0
 ; PEEL2-NEXT:    [[TMP0:%.*]] = trunc i64 0 to i32
 ; PEEL2-NEXT:    store i32 [[TMP0]], ptr [[ARRAYIDX_PEEL]], align 4
 ; PEEL2-NEXT:    [[INDVARS_IV_NEXT_PEEL:%.*]] = add nuw nsw i64 0, 1
@@ -22,7 +22,7 @@ define void @test1() {
 ; PEEL2:       for.body.peel.next:
 ; PEEL2-NEXT:    br label [[FOR_BODY_PEEL2:%.*]]
 ; PEEL2:       for.body.peel2:
-; PEEL2-NEXT:    [[ARRAYIDX_PEEL3:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL]]
+; PEEL2-NEXT:    [[ARRAYIDX_PEEL3:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL]]
 ; PEEL2-NEXT:    [[TMP1:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL]] to i32
 ; PEEL2-NEXT:    store i32 [[TMP1]], ptr [[ARRAYIDX_PEEL3]], align 4
 ; PEEL2-NEXT:    [[INDVARS_IV_NEXT_PEEL4:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL]], 1
@@ -36,7 +36,7 @@ define void @test1() {
 ; PEEL2-NEXT:    br label [[FOR_BODY:%.*]]
 ; PEEL2:       for.body:
 ; PEEL2-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ [[INDVARS_IV_NEXT_PEEL4]], [[ENTRY_PEEL_NEWPH]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY]] ]
-; PEEL2-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV]]
+; PEEL2-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV]]
 ; PEEL2-NEXT:    [[TMP2:%.*]] = trunc i64 [[INDVARS_IV]] to i32
 ; PEEL2-NEXT:    store i32 [[TMP2]], ptr [[ARRAYIDX]], align 4
 ; PEEL2-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -53,7 +53,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.begin:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL:%.*]]
 ; PEEL8:       for.body.peel:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 0
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 0
 ; PEEL8-NEXT:    [[TMP0:%.*]] = trunc i64 0 to i32
 ; PEEL8-NEXT:    store i32 [[TMP0]], ptr [[ARRAYIDX_PEEL]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL:%.*]] = add nuw nsw i64 0, 1
@@ -62,7 +62,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL2:%.*]]
 ; PEEL8:       for.body.peel2:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL3:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL3:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL]]
 ; PEEL8-NEXT:    [[TMP1:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP1]], ptr [[ARRAYIDX_PEEL3]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL4:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL]], 1
@@ -71,7 +71,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next1:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL7:%.*]]
 ; PEEL8:       for.body.peel7:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL8:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL4]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL8:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL4]]
 ; PEEL8-NEXT:    [[TMP2:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL4]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP2]], ptr [[ARRAYIDX_PEEL8]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL9:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL4]], 1
@@ -80,7 +80,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next6:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL12:%.*]]
 ; PEEL8:       for.body.peel12:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL13:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL9]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL13:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL9]]
 ; PEEL8-NEXT:    [[TMP3:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL9]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP3]], ptr [[ARRAYIDX_PEEL13]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL14:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL9]], 1
@@ -89,7 +89,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next11:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL17:%.*]]
 ; PEEL8:       for.body.peel17:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL18:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL14]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL18:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL14]]
 ; PEEL8-NEXT:    [[TMP4:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL14]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP4]], ptr [[ARRAYIDX_PEEL18]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL19:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL14]], 1
@@ -98,7 +98,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next16:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL22:%.*]]
 ; PEEL8:       for.body.peel22:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL23:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL19]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL23:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL19]]
 ; PEEL8-NEXT:    [[TMP5:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL19]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP5]], ptr [[ARRAYIDX_PEEL23]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL24:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL19]], 1
@@ -107,7 +107,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next21:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL27:%.*]]
 ; PEEL8:       for.body.peel27:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL28:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL24]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL28:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL24]]
 ; PEEL8-NEXT:    [[TMP6:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL24]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP6]], ptr [[ARRAYIDX_PEEL28]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL29:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL24]], 1
@@ -116,7 +116,7 @@ define void @test1() {
 ; PEEL8:       for.body.peel.next26:
 ; PEEL8-NEXT:    br label [[FOR_BODY_PEEL32:%.*]]
 ; PEEL8:       for.body.peel32:
-; PEEL8-NEXT:    [[ARRAYIDX_PEEL33:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV_NEXT_PEEL29]]
+; PEEL8-NEXT:    [[ARRAYIDX_PEEL33:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV_NEXT_PEEL29]]
 ; PEEL8-NEXT:    [[TMP7:%.*]] = trunc i64 [[INDVARS_IV_NEXT_PEEL29]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP7]], ptr [[ARRAYIDX_PEEL33]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT_PEEL34:%.*]] = add nuw nsw i64 [[INDVARS_IV_NEXT_PEEL29]], 1
@@ -130,7 +130,7 @@ define void @test1() {
 ; PEEL8-NEXT:    br label [[FOR_BODY:%.*]]
 ; PEEL8:       for.body:
 ; PEEL8-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ [[INDVARS_IV_NEXT_PEEL34]], [[ENTRY_PEEL_NEWPH]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY]] ]
-; PEEL8-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i32], ptr @a, i64 0, i64 [[INDVARS_IV]]
+; PEEL8-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDVARS_IV]]
 ; PEEL8-NEXT:    [[TMP8:%.*]] = trunc i64 [[INDVARS_IV]] to i32
 ; PEEL8-NEXT:    store i32 [[TMP8]], ptr [[ARRAYIDX]], align 4
 ; PEEL8-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1

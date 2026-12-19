@@ -16,10 +16,10 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[SRC]], i64 [[INDEX]], i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [16 x i8], ptr [[SRC]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i32>, ptr [[TMP0]], align 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = add <4 x i32> [[WIDE_LOAD]], splat (i32 1)
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[INDEX]], i32 0
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    store <4 x i32> [[TMP1]], ptr [[TMP2]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N]]
@@ -54,7 +54,7 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; CHECK:       [[PRED_STORE_IF]]:
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP4]], i32 0
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP4]]
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractelement <2 x i32> [[TMP6]], i64 0
 ; CHECK-NEXT:    store i32 [[TMP9]], ptr [[TMP8]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -62,7 +62,7 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 1
 ; CHECK-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF11:.*]], label %[[PRED_STORE_CONTINUE12:.*]]
 ; CHECK:       [[PRED_STORE_IF11]]:
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP5]], i32 0
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <2 x i32> [[TMP6]], i64 1
 ; CHECK-NEXT:    store i32 [[TMP12]], ptr [[TMP11]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE12]]
@@ -70,14 +70,16 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    [[TMP13:%.*]] = add <2 x i32> [[WIDE_MASKED_GATHER4]], splat (i32 1)
 ; CHECK-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF13:.*]], label %[[PRED_STORE_CONTINUE14:.*]]
 ; CHECK:       [[PRED_STORE_IF13]]:
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP4]], i32 1
+; CHECK-NEXT:    [[TMP30:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr [[TMP30]], i64 4
 ; CHECK-NEXT:    [[TMP15:%.*]] = extractelement <2 x i32> [[TMP13]], i64 0
 ; CHECK-NEXT:    store i32 [[TMP15]], ptr [[TMP14]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE14]]
 ; CHECK:       [[PRED_STORE_CONTINUE14]]:
 ; CHECK-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF15:.*]], label %[[PRED_STORE_CONTINUE16:.*]]
 ; CHECK:       [[PRED_STORE_IF15]]:
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP5]], i32 1
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i8, ptr [[TMP32]], i64 4
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <2 x i32> [[TMP13]], i64 1
 ; CHECK-NEXT:    store i32 [[TMP17]], ptr [[TMP16]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE16]]
@@ -85,14 +87,16 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    [[TMP18:%.*]] = add <2 x i32> [[WIDE_MASKED_GATHER7]], splat (i32 1)
 ; CHECK-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF17:.*]], label %[[PRED_STORE_CONTINUE18:.*]]
 ; CHECK:       [[PRED_STORE_IF17]]:
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP4]], i32 2
+; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr [[TMP33]], i64 8
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractelement <2 x i32> [[TMP18]], i64 0
 ; CHECK-NEXT:    store i32 [[TMP20]], ptr [[TMP19]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE18]]
 ; CHECK:       [[PRED_STORE_CONTINUE18]]:
 ; CHECK-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF19:.*]], label %[[PRED_STORE_CONTINUE20:.*]]
 ; CHECK:       [[PRED_STORE_IF19]]:
-; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP5]], i32 2
+; CHECK-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i8, ptr [[TMP34]], i64 8
 ; CHECK-NEXT:    [[TMP22:%.*]] = extractelement <2 x i32> [[TMP18]], i64 1
 ; CHECK-NEXT:    store i32 [[TMP22]], ptr [[TMP21]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE20]]
@@ -100,14 +104,16 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    [[TMP23:%.*]] = add <2 x i32> [[WIDE_MASKED_GATHER10]], splat (i32 1)
 ; CHECK-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF21:.*]], label %[[PRED_STORE_CONTINUE22:.*]]
 ; CHECK:       [[PRED_STORE_IF21]]:
-; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP4]], i32 3
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds i8, ptr [[TMP35]], i64 12
 ; CHECK-NEXT:    [[TMP25:%.*]] = extractelement <2 x i32> [[TMP23]], i64 0
 ; CHECK-NEXT:    store i32 [[TMP25]], ptr [[TMP24]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE22]]
 ; CHECK:       [[PRED_STORE_CONTINUE22]]:
 ; CHECK-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF23:.*]], label %[[PRED_STORE_CONTINUE24]]
 ; CHECK:       [[PRED_STORE_IF23]]:
-; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[TMP5]], i32 3
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds i8, ptr [[TMP31]], i64 12
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractelement <2 x i32> [[TMP23]], i64 1
 ; CHECK-NEXT:    store i32 [[TMP27]], ptr [[TMP26]], align 4
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE24]]
@@ -124,25 +130,31 @@ define void @narrowed_interleave_group(ptr noalias %dst, ptr noalias %src, i64 %
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[GEP_SRC_0:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[SRC]], i64 [[IV]], i32 0
+; CHECK-NEXT:    [[GEP_SRC_0:%.*]] = getelementptr inbounds [16 x i8], ptr [[SRC]], i64 [[IV]]
 ; CHECK-NEXT:    [[L_0:%.*]] = load i32, ptr [[GEP_SRC_0]], align 4
-; CHECK-NEXT:    [[GEP_SRC_1:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[SRC]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr inbounds [16 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_SRC_1:%.*]] = getelementptr inbounds i8, ptr [[TMP36]], i64 4
 ; CHECK-NEXT:    [[L_1:%.*]] = load i32, ptr [[GEP_SRC_1]], align 4
-; CHECK-NEXT:    [[GEP_SRC_2:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[SRC]], i64 [[IV]], i32 2
+; CHECK-NEXT:    [[TMP37:%.*]] = getelementptr inbounds [16 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_SRC_2:%.*]] = getelementptr inbounds i8, ptr [[TMP37]], i64 8
 ; CHECK-NEXT:    [[L_2:%.*]] = load i32, ptr [[GEP_SRC_2]], align 4
-; CHECK-NEXT:    [[GEP_SRC_3:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[SRC]], i64 [[IV]], i32 3
+; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr inbounds [16 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_SRC_3:%.*]] = getelementptr inbounds i8, ptr [[TMP38]], i64 12
 ; CHECK-NEXT:    [[L_3:%.*]] = load i32, ptr [[GEP_SRC_3]], align 4
 ; CHECK-NEXT:    [[ADD_0:%.*]] = add i32 [[L_0]], 1
-; CHECK-NEXT:    [[GEP_DST_0:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[IV]], i32 0
+; CHECK-NEXT:    [[GEP_DST_0:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[ADD_0]], ptr [[GEP_DST_0]], align 4
 ; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[L_1]], 1
-; CHECK-NEXT:    [[GEP_DST_1:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[TMP39:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_DST_1:%.*]] = getelementptr inbounds i8, ptr [[TMP39]], i64 4
 ; CHECK-NEXT:    store i32 [[ADD_1]], ptr [[GEP_DST_1]], align 4
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i32 [[L_2]], 1
-; CHECK-NEXT:    [[GEP_DST_2:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[IV]], i32 2
+; CHECK-NEXT:    [[TMP40:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_DST_2:%.*]] = getelementptr inbounds i8, ptr [[TMP40]], i64 8
 ; CHECK-NEXT:    store i32 [[ADD_2]], ptr [[GEP_DST_2]], align 4
 ; CHECK-NEXT:    [[ADD_3:%.*]] = add i32 [[L_3]], 1
-; CHECK-NEXT:    [[GEP_DST_3:%.*]] = getelementptr inbounds { i32, i32, i32, i32 }, ptr [[DST]], i64 [[IV]], i32 3
+; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr inbounds [16 x i8], ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_DST_3:%.*]] = getelementptr inbounds i8, ptr [[TMP41]], i64 12
 ; CHECK-NEXT:    store i32 [[ADD_3]], ptr [[GEP_DST_3]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]

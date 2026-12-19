@@ -29,7 +29,8 @@ define void @issue46867(ptr noundef captures(none) %s, i32 noundef %c, ptr nound
 ; CHECK-NEXT:    br label %[[FOR_BODY4_US_US:.*]]
 ; CHECK:       [[FOR_BODY4_US_US]]:
 ; CHECK-NEXT:    [[INDVARS_IV27:%.*]] = phi i64 [ [[INDVARS_IV_NEXT28:%.*]], %[[LAND_END_US_US:.*]] ], [ 0, %[[FOR_COND1_PREHEADER_US]] ]
-; CHECK-NEXT:    [[ARRAYIDX6_US_US:%.*]] = getelementptr inbounds nuw [9 x i32], ptr [[FF]], i64 [[INDVARS_IV27]], i64 [[INDVARS_IV31]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [36 x i8], ptr [[FF]], i64 [[INDVARS_IV27]]
+; CHECK-NEXT:    [[ARRAYIDX6_US_US:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i64 [[INDVARS_IV31]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX6_US_US]], align 4
 ; CHECK-NEXT:    [[TOBOOL_NOT_US_US:%.*]] = icmp eq i32 [[TMP0]], 0
 ; CHECK-NEXT:    br i1 [[TOBOOL_NOT_US_US]], label %[[LAND_END_US_US]], label %[[LAND_RHS_US_US:.*]]
@@ -64,8 +65,9 @@ define void @issue46867(ptr noundef captures(none) %s, i32 noundef %c, ptr nound
 ; CHECK-NEXT:    br i1 [[EXITCOND26]], label %[[FOR_COND1_PREHEADER]], label %[[FOR_COND_CLEANUP_LOOPEXIT21]]
 ; CHECK:       [[FOR_BODY4]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[LAND_END]] ]
-; CHECK-NEXT:    [[TMP1:%.*]] = phi i32 [ [[S_PROMOTED20]], %[[FOR_COND1_PREHEADER]] ], [ [[INC]], %[[LAND_END]] ]
-; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds nuw [9 x i32], ptr [[FF]], i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP4:%.*]] = phi i32 [ [[S_PROMOTED20]], %[[FOR_COND1_PREHEADER]] ], [ [[INC]], %[[LAND_END]] ]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [36 x i8], ptr [[FF]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[ARRAYIDX6]], align 4
 ; CHECK-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[TMP2]], 0
 ; CHECK-NEXT:    br i1 [[TOBOOL_NOT]], label %[[LAND_END]], label %[[LAND_RHS:.*]]
@@ -73,7 +75,7 @@ define void @issue46867(ptr noundef captures(none) %s, i32 noundef %c, ptr nound
 ; CHECK-NEXT:    store i32 3, ptr [[S]], align 4
 ; CHECK-NEXT:    br label %[[LAND_END]]
 ; CHECK:       [[LAND_END]]:
-; CHECK-NEXT:    [[TMP3:%.*]] = phi i32 [ 3, %[[LAND_RHS]] ], [ [[TMP1]], %[[FOR_BODY4]] ]
+; CHECK-NEXT:    [[TMP3:%.*]] = phi i32 [ 3, %[[LAND_RHS]] ], [ [[TMP4]], %[[FOR_BODY4]] ]
 ; CHECK-NEXT:    [[INC]] = add nsw i32 [[TMP3]], 1
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[S]], align 4
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -182,9 +184,9 @@ define void @issue47401(ptr noundef writeonly captures(none) %e, ptr noundef rea
 ; CHECK-NEXT:    br i1 [[EXITCOND]], label %[[FOR_COND1_PREHEADER]], label %[[FOR_COND_CLEANUP]]
 ; CHECK:       [[FOR_BODY3]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 4, %[[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[LAND_END:.*]] ]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [8 x i32], ptr [[BB]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [32 x i8], ptr [[BB]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr i8, ptr [[TMP0]], i64 64
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds nuw [8 x i32], ptr [[ARRAYIDX]], i64 0, i64 [[INDVARS_IV22]]
+; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[ARRAYIDX]], i64 [[INDVARS_IV22]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX5]], align 4
 ; CHECK-NEXT:    [[TOBOOL6_NOT:%.*]] = icmp eq i32 [[TMP1]], 0
 ; CHECK-NEXT:    br i1 [[TOBOOL6_NOT]], label %[[LAND_END]], label %[[LAND_RHS:.*]]
@@ -263,7 +265,8 @@ define void @issue47295(ptr noundef captures(none) %f, ptr noundef writeonly cap
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[F]], align 4
 ; CHECK-NEXT:    [[XOR:%.*]] = xor i32 [[TMP0]], 4096
 ; CHECK-NEXT:    store i32 [[XOR]], ptr [[F]], align 4
-; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds nuw [4 x i32], ptr [[CC]], i64 [[INDVARS_IV]], i64 [[INDVARS_IV18]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [16 x i8], ptr [[CC]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i64 [[INDVARS_IV18]]
 ; CHECK-NEXT:    store i32 [[XOR]], ptr [[ARRAYIDX6]], align 4
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
 ; CHECK-NEXT:    [[EXITCOND:%.*]] = icmp ne i64 [[INDVARS_IV_NEXT]], 4
@@ -316,9 +319,9 @@ define void @issue54176(i32 noundef %n, i32 noundef %m, ptr noundef captures(non
 ; CHECK-NEXT:    br label %[[FOR_COND1_PREHEADER:.*]]
 ; CHECK:       [[FOR_COND1_PREHEADER]]:
 ; CHECK-NEXT:    [[INDVARS_IV32:%.*]] = phi i64 [ 1, %[[ENTRY]] ], [ [[INDVARS_IV_NEXT33:%.*]], %[[FOR_COND_CLEANUP3:.*]] ]
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds nuw [128 x float], ptr [[ARRAYIDX]], i64 0, i64 [[INDVARS_IV32]]
+; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[ARRAYIDX]], i64 [[INDVARS_IV32]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = add nsw i64 [[INDVARS_IV32]], -1
-; CHECK-NEXT:    [[ARRAYIDX16:%.*]] = getelementptr inbounds [128 x float], ptr [[ARRAYIDX]], i64 0, i64 [[TMP0]]
+; CHECK-NEXT:    [[ARRAYIDX16:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARRAYIDX]], i64 [[TMP0]]
 ; CHECK-NEXT:    br label %[[FOR_BODY4:.*]]
 ; CHECK:       [[FOR_COND_CLEANUP3]]:
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT33]] = add nuw nsw i64 [[INDVARS_IV32]], 1
@@ -327,9 +330,11 @@ define void @issue54176(i32 noundef %n, i32 noundef %m, ptr noundef captures(non
 ; CHECK:       [[FOR_BODY4]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 1, %[[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[FOR_BODY4]] ]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load float, ptr [[ARRAYIDX5]], align 4
-; CHECK-NEXT:    [[ARRAYIDX9:%.*]] = getelementptr inbounds nuw [128 x float], ptr [[CC]], i64 [[INDVARS_IV]], i64 [[INDVARS_IV32]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds nuw [512 x i8], ptr [[CC]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX9:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP4]], i64 [[INDVARS_IV32]]
 ; CHECK-NEXT:    store float [[TMP1]], ptr [[ARRAYIDX9]], align 4
-; CHECK-NEXT:    [[ARRAYIDX13:%.*]] = getelementptr inbounds nuw [128 x float], ptr [[BB]], i64 [[INDVARS_IV]], i64 [[INDVARS_IV32]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [512 x i8], ptr [[BB]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX13:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[INDVARS_IV32]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = load float, ptr [[ARRAYIDX13]], align 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = load float, ptr [[ARRAYIDX16]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd float [[TMP2]], [[TMP3]]
@@ -405,10 +410,10 @@ define void @issue116114(ptr noundef captures(none) %A, i32 noundef %x, i32 noun
 ; CHECK:       [[FOR_BODY4_US]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER_US]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[FOR_BODY4_US]] ]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
-; CHECK-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i64 [[INDVARS_IV_NEXT]]
+; CHECK-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[INDVARS_IV_NEXT]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX_US]], align 4
 ; CHECK-NEXT:    [[ADD5_US:%.*]] = add nsw i32 [[TMP0]], [[X]]
-; CHECK-NEXT:    [[ARRAYIDX7_US:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX7_US:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    store i32 [[ADD5_US]], ptr [[ARRAYIDX7_US]], align 4
 ; CHECK-NEXT:    [[EXITCOND:%.*]] = icmp ne i64 [[INDVARS_IV_NEXT]], [[WIDE_TRIP_COUNT]]
 ; CHECK-NEXT:    br i1 [[EXITCOND]], label %[[FOR_BODY4_US]], label %[[FOR_COND1_FOR_COND_CLEANUP3_CRIT_EDGE_US]]

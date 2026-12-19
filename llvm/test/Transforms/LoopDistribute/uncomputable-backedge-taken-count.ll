@@ -16,16 +16,20 @@ define void @unknown_btc_distribute_no_checks_needed(ptr noalias %a, ptr noalias
 ; CHECK-NEXT:    br label %[[FOR_BODY:.*]]
 ; CHECK:       [[FOR_BODY]]:
 ; CHECK-NEXT:    [[IND:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ADD:%.*]], %[[FOR_BODY]] ]
-; CHECK-NEXT:    [[ARRAYIDXA:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXA:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[LOADA:%.*]] = load i32, ptr [[ARRAYIDXA]], align 4
 ; CHECK-NEXT:    [[MULA:%.*]] = mul i32 [[LOADA]], 10
 ; CHECK-NEXT:    [[ADD]] = add nuw nsw i32 [[IND]], 1
-; CHECK-NEXT:    [[ARRAYIDXA_PLUS_4:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[ADD]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ADD]] to i64
+; CHECK-NEXT:    [[ARRAYIDXA_PLUS_4:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[MULA]], ptr [[ARRAYIDXA_PLUS_4]], align 4
-; CHECK-NEXT:    [[ARRAYIDXD:%.*]] = getelementptr inbounds i32, ptr [[D]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXD:%.*]] = getelementptr inbounds [4 x i8], ptr [[D]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[LOADD:%.*]] = load i32, ptr [[ARRAYIDXD]], align 4
 ; CHECK-NEXT:    [[MULC:%.*]] = mul i32 [[LOADD]], 20
-; CHECK-NEXT:    [[ARRAYIDXC:%.*]] = getelementptr inbounds i32, ptr [[C]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXC:%.*]] = getelementptr inbounds [4 x i8], ptr [[C]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[MULC]], ptr [[ARRAYIDXC]], align 4
 ; CHECK-NEXT:    br i1 false, label %[[FOR_END:.*]], label %[[FOR_BODY]]
 ; CHECK:       [[FOR_END]]:
@@ -69,16 +73,20 @@ define void @unknown_btc_do_not_distribute_wrapping_checks(ptr noalias %a, ptr n
 ; CHECK-NEXT:    br label %[[FOR_BODY:.*]]
 ; CHECK:       [[FOR_BODY]]:
 ; CHECK-NEXT:    [[IND:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ADD:%.*]], %[[FOR_BODY]] ]
-; CHECK-NEXT:    [[ARRAYIDXA:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXA:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[LOADA:%.*]] = load i32, ptr [[ARRAYIDXA]], align 4
 ; CHECK-NEXT:    [[MULA:%.*]] = mul i32 [[LOADA]], 10
 ; CHECK-NEXT:    [[ADD]] = add i32 [[IND]], 1
-; CHECK-NEXT:    [[ARRAYIDXA_PLUS_4:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[ADD]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ADD]] to i64
+; CHECK-NEXT:    [[ARRAYIDXA_PLUS_4:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[MULA]], ptr [[ARRAYIDXA_PLUS_4]], align 4
-; CHECK-NEXT:    [[ARRAYIDXD:%.*]] = getelementptr inbounds i32, ptr [[D]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXD:%.*]] = getelementptr inbounds [4 x i8], ptr [[D]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[LOADD:%.*]] = load i32, ptr [[ARRAYIDXD]], align 4
 ; CHECK-NEXT:    [[MULC:%.*]] = mul i32 [[LOADD]], 20
-; CHECK-NEXT:    [[ARRAYIDXC:%.*]] = getelementptr inbounds i32, ptr [[C]], i32 [[IND]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[IND]] to i64
+; CHECK-NEXT:    [[ARRAYIDXC:%.*]] = getelementptr inbounds [4 x i8], ptr [[C]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[MULC]], ptr [[ARRAYIDXC]], align 4
 ; CHECK-NEXT:    br i1 false, label %[[FOR_END:.*]], label %[[FOR_BODY]]
 ; CHECK:       [[FOR_END]]:

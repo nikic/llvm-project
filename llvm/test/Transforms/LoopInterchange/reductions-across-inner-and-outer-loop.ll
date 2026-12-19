@@ -22,7 +22,8 @@ define i64 @test1(ptr %Arr) {
 ; CHECK-NEXT:    [[SUM_OUTER]] = phi i64 [ [[SUM_INC_LCSSA:%.*]], %[[FOR2_SPLIT]] ], [ 0, %[[FOR2_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR1_HEADER_PREHEADER]]
 ; CHECK:       [[FOR2_SPLIT1]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [100 x [100 x i64]], ptr [[ARR]], i64 0, i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [800 x i8], ptr [[ARR]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP2]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[SUM_INC]] = add i64 [[SUM_INNER]], [[LV]]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT_3:%.*]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -85,7 +86,8 @@ define i64 @test2(ptr %Arr) {
 ; CHECK:       [[FOR2]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR1_HEADER]] ], [ [[INDVARS_IV_NEXT_3:%.*]], %[[FOR2]] ]
 ; CHECK-NEXT:    [[INNER:%.*]] = phi i64 [ [[INDVARS_IV23]], %[[FOR1_HEADER]] ], [ [[SUM_INC:%.*]], %[[FOR2]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [100 x [100 x i64]], ptr [[ARR]], i64 0, i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [800 x i8], ptr [[ARR]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[SUM_INC]] = add i64 [[INNER]], [[LV]]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT_3]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -145,7 +147,8 @@ define i64 @test3(ptr %Arr) {
 ; CHECK:       [[FOR2]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR1_HEADER]] ], [ [[INDVARS_IV_NEXT_3:%.*]], %[[FOR2]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i64 [ [[SO]], %[[FOR1_HEADER]] ], [ [[SUM_INC:%.*]], %[[FOR2]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [100 x [100 x i64]], ptr [[ARR]], i64 0, i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [800 x i8], ptr [[ARR]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[SUM_INC]] = add i64 [[SUM_INNER]], [[LV]]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT_3]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -196,7 +199,7 @@ define i64 @test4(ptr %Arr, ptr %dst) {
 ; CHECK-LABEL: define i64 @test4(
 ; CHECK-SAME: ptr [[ARR:%.*]], ptr [[DST:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
-; CHECK-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 42
+; CHECK-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 336
 ; CHECK-NEXT:    br label %[[FOR1_HEADER:.*]]
 ; CHECK:       [[FOR1_HEADER]]:
 ; CHECK-NEXT:    [[INDVARS_IV23:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[INDVARS_IV_NEXT24:%.*]], %[[FOR1_INC:.*]] ]
@@ -205,7 +208,8 @@ define i64 @test4(ptr %Arr, ptr %dst) {
 ; CHECK:       [[FOR2]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR1_HEADER]] ], [ [[INDVARS_IV_NEXT_3:%.*]], %[[FOR2]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i64 [ [[SUM_OUTER]], %[[FOR1_HEADER]] ], [ [[SUM_INC:%.*]], %[[FOR2]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [100 x [100 x i64]], ptr [[ARR]], i64 0, i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [800 x i8], ptr [[ARR]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[SUM_INC]] = add i64 [[SUM_INNER]], [[LV]]
 ; CHECK-NEXT:    store i64 [[SUM_INC]], ptr [[GEP_DST]], align 4
@@ -267,7 +271,8 @@ define i64 @test_constant_inner_loop_res(ptr %Arr) {
 ; CHECK:       [[FOR2]]:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR1_HEADER]] ], [ [[INDVARS_IV_NEXT_3:%.*]], %[[FOR2]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i64 [ [[SUM_OUTER]], %[[FOR1_HEADER]] ], [ [[SUM_INC:%.*]], %[[FOR2]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [100 x [100 x i64]], ptr [[ARR]], i64 0, i64 [[INDVARS_IV]], i64 [[INDVARS_IV23]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [800 x i8], ptr [[ARR]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[INDVARS_IV23]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[SUM_INC]] = add i64 [[SUM_INNER]], [[LV]]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT_3]] = add nuw nsw i64 [[INDVARS_IV]], 1
@@ -336,10 +341,12 @@ define float @test5(ptr %Arr, ptr %Arr2) {
 ; CHECK-NEXT:    [[FLOAT_OUTER]] = phi float [ [[FLOAT_INNER_LCSSA:%.*]], %[[FOR_BODY3_SPLIT]] ], [ 1.000000e+00, %[[FOR_BODY3_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_BODY3_SPLIT1]]:
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [100 x [100 x float]], ptr [[ARR]], i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [400 x i8], ptr [[ARR]], i64 [[IV_INNER]]
+; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    [[VA:%.*]] = load float, ptr [[ARRAYIDX5]], align 4
 ; CHECK-NEXT:    [[FLOAT_INNER_INC:%.*]] = fadd reassoc nnan nsz arcp contract afn float [[FLOAT_INNER]], [[VA]]
-; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [100 x [100 x float]], ptr [[ARR2]], i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [400 x i8], ptr [[ARR2]], i64 [[IV_INNER]]
+; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    [[VB:%.*]] = load float, ptr [[ARRAYIDX6]], align 4
 ; CHECK-NEXT:    [[FLOAT_INNER_INC_INC]] = fadd reassoc nnan nsz arcp contract afn float [[FLOAT_INNER_INC]], [[VB]]
 ; CHECK-NEXT:    [[IV_INNER_NEXT:%.*]] = add nuw nsw i64 [[IV_INNER]], 1
@@ -405,10 +412,12 @@ define float @test6(ptr %Arr, ptr %Arr2) {
 ; CHECK:       [[FOR_BODY3]]:
 ; CHECK-NEXT:    [[FLOAT_INNER:%.*]] = phi float [ [[FLOAT_OUTER]], %[[OUTER_HEADER]] ], [ [[FLOAT_INNER_INC_INC:%.*]], %[[FOR_BODY3]] ]
 ; CHECK-NEXT:    [[IV_INNER:%.*]] = phi i64 [ [[IV_INNER_NEXT:%.*]], %[[FOR_BODY3]] ], [ 1, %[[OUTER_HEADER]] ]
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [100 x [100 x float]], ptr [[ARR]], i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [400 x i8], ptr [[ARR]], i64 [[IV_INNER]]
+; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    [[VA:%.*]] = load float, ptr [[ARRAYIDX5]], align 4
 ; CHECK-NEXT:    [[FLOAT_INNER_INC:%.*]] = fadd float [[FLOAT_INNER]], [[VA]]
-; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [100 x [100 x float]], ptr [[ARR2]], i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [400 x i8], ptr [[ARR2]], i64 [[IV_INNER]]
+; CHECK-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    [[VB:%.*]] = load float, ptr [[ARRAYIDX6]], align 4
 ; CHECK-NEXT:    [[FLOAT_INNER_INC_INC]] = fadd fast float [[FLOAT_INNER_INC]], [[VB]]
 ; CHECK-NEXT:    [[IV_INNER_NEXT]] = add nuw nsw i64 [[IV_INNER]], 1

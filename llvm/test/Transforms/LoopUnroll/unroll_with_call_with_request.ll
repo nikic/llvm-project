@@ -30,7 +30,8 @@ define i32 @inline_prevents_unroll(ptr %A) {
 ; LTO-PREPARE:       [[FOR_BODY]]:
 ; LTO-PREPARE-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC:%.*]], %[[FOR_BODY]] ]
 ; LTO-PREPARE-NEXT:    [[SUM:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ADD:%.*]], %[[FOR_BODY]] ]
-; LTO-PREPARE-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; LTO-PREPARE-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; LTO-PREPARE-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; LTO-PREPARE-NEXT:    [[LOAD:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; LTO-PREPARE-NEXT:    [[HELPER_RESULT:%.*]] = call i32 @single_use_helper(i32 [[LOAD]])
 ; LTO-PREPARE-NEXT:    [[ADD]] = add i32 [[SUM]], [[HELPER_RESULT]]
@@ -48,11 +49,11 @@ define i32 @inline_prevents_unroll(ptr %A) {
 ; CHECK:       [[FOR_BODY]]:
 ; CHECK-NEXT:    [[LOAD1:%.*]] = load i32, ptr [[A]], align 4
 ; CHECK-NEXT:    [[SUM:%.*]] = call i32 @single_use_helper(i32 [[LOAD1]])
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 1
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 1
 ; CHECK-NEXT:    [[LOAD:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[HELPER_RESULT:%.*]] = call i32 @single_use_helper(i32 [[LOAD]])
 ; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[SUM]], [[HELPER_RESULT]]
-; CHECK-NEXT:    [[ARRAYIDX_2:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 2
+; CHECK-NEXT:    [[ARRAYIDX_2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 2
 ; CHECK-NEXT:    [[LOAD_2:%.*]] = load i32, ptr [[ARRAYIDX_2]], align 4
 ; CHECK-NEXT:    [[HELPER_RESULT_2:%.*]] = call i32 @single_use_helper(i32 [[LOAD_2]])
 ; CHECK-NEXT:    [[ADD_LCSSA:%.*]] = add i32 [[ADD]], [[HELPER_RESULT_2]]

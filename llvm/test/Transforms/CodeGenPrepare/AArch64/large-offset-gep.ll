@@ -299,7 +299,7 @@ define void @test_callbr(ptr %p, i32 %n) {
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    //APP
 ; CHECK-NEXT:    //NO_APP
-; CHECK-NEXT:  // %bb.1: // %fall
+; CHECK-NEXT:  // %bb.1:
 ; CHECK-NEXT:    mov w9, #40000 // =0x9c40
 ; CHECK-NEXT:    str wzr, [x8, x9]
 ; CHECK-NEXT:    ret

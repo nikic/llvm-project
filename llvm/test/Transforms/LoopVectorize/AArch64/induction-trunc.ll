@@ -10,8 +10,10 @@ target triple = "aarch64--linux-gnu"
 ; CHECK-NEXT:    [[INDUCTION1:%.*]] = add i64 [[OFFSET_IDX]], 5
 ; CHECK-NEXT:    [[TMP4:%.*]] = trunc i64 [[OFFSET_IDX]] to i32
 ; CHECK-NEXT:    [[TMP5:%.*]] = trunc i64 [[INDUCTION1]] to i32
-; CHECK-NEXT:    [[GEP0:%.+]] = getelementptr inbounds i32, ptr %dst, i32 [[TMP4]]
-; CHECK-NEXT:    [[GEP1:%.+]] = getelementptr inbounds i32, ptr %dst, i32 [[TMP5]]
+; CHECK-NEXT:    [[EXT0:%.*]] = sext i32 [[TMP4]] to i64
+; CHECK-NEXT:    [[EXT1:%.*]] = sext i32 [[TMP5]] to i64
+; CHECK-NEXT:    [[GEP0:%.+]] = getelementptr inbounds [4 x i8], ptr %dst, i64 [[EXT0]]
+; CHECK-NEXT:    [[GEP1:%.+]] = getelementptr inbounds [4 x i8], ptr %dst, i64 [[EXT1]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP0]], align 4
 ; CHECK-NEXT:    store i32 0, ptr [[GEP1]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2

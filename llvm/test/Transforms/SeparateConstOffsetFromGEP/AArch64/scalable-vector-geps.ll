@@ -7,7 +7,9 @@ target triple = "aarch64-linux-gnu"
 define ptr @test1(ptr %base, i64 %idx) #0 {
 ; CHECK-LABEL: @test1(
 ; CHECK-NEXT:    [[IDX_NEXT:%.*]] = add nuw nsw i64 [[IDX:%.*]], 1
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr <vscale x 4 x float>, ptr [[BASE:%.*]], i64 [[IDX_NEXT]]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], [[IDX_NEXT]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[BASE:%.*]], i64 [[TMP2]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %idx.next = add nuw nsw i64 %idx, 1
@@ -19,7 +21,10 @@ define ptr @test1(ptr %base, i64 %idx) #0 {
 ; does contain a constant that can be extracted.
 define ptr @test2(ptr %base, i64 %idx) {
 ; CHECK-LABEL: @test2(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr <vscale x 4 x float>, ptr [[BASE:%.*]], i64 3, i64 [[IDX:%.*]]
+; CHECK-NEXT:    [[TMP4:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP4]], 3
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [16 x i8], ptr [[BASE:%.*]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[TMP3]], i64 [[IDX:%.*]]
 ; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[GEP2]]
 ;
@@ -32,7 +37,9 @@ define ptr @test2(ptr %base, i64 %idx) {
 define ptr @test3(ptr %base, i64 %idx) #0 {
 ; CHECK-LABEL: @test3(
 ; CHECK-NEXT:    [[IDX_NEXT:%.*]] = add nuw nsw i64 [[IDX:%.*]], 1
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x <vscale x 4 x float>], ptr [[BASE:%.*]], i64 [[IDX_NEXT]]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], [[IDX_NEXT]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [128 x i8], ptr [[BASE:%.*]], i64 [[TMP2]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %idx.next = add nuw nsw i64 %idx, 1
@@ -44,7 +51,12 @@ define ptr @test3(ptr %base, i64 %idx) #0 {
 define ptr @test4(ptr %base, i64 %idx) {
 ; CHECK-LABEL: @test4(
 ; CHECK-NEXT:    [[IDX_NEXT:%.*]] = add nuw nsw i64 [[IDX:%.*]], 1
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x <vscale x 4 x float>], ptr [[BASE:%.*]], i64 3, i64 [[IDX_NEXT]]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 3
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [128 x i8], ptr [[BASE:%.*]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP4:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP5:%.*]] = mul i64 [[TMP4]], [[IDX_NEXT]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[TMP3]], i64 [[TMP5]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %idx.next = add nuw nsw i64 %idx, 1
@@ -56,7 +68,13 @@ define ptr @test4(ptr %base, i64 %idx) {
 ; index does contain a constant that can be extracted.
 define ptr @test5(ptr %base, i64 %idx) {
 ; CHECK-LABEL: @test5(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [8 x <vscale x 4 x float>], ptr [[BASE:%.*]], i64 1, i64 3, i64 [[IDX:%.*]]
+; CHECK-NEXT:    [[TMP7:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP7]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [128 x i8], ptr [[BASE:%.*]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP4:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP5:%.*]] = mul i64 [[TMP4]], 3
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr [16 x i8], ptr [[TMP3]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[TMP6]], i64 [[IDX:%.*]]
 ; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[GEP2]]
 ;

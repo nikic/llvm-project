@@ -20,8 +20,8 @@ target triple = "thumbv6m-none--musleabi"
 define dso_local void @zot() {
 ; CHECK-LABEL: define dso_local void @zot() {
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    [[CONST1:%.*]] = bitcast ptr getelementptr inbounds ([[TMP0:%.*]], ptr @global, i32 0, i32 4, i32 11, i32 0) to ptr
-; CHECK-NEXT:    [[CONST:%.*]] = bitcast ptr getelementptr inbounds ([[TMP0]], ptr @global, i32 0, i32 4, i32 0, i32 0) to ptr
+; CHECK-NEXT:    [[CONST1:%.*]] = bitcast ptr getelementptr inbounds (i8, ptr @global, i32 296) to ptr
+; CHECK-NEXT:    [[CONST:%.*]] = bitcast ptr getelementptr inbounds (i8, ptr @global, i32 136) to ptr
 ; CHECK-NEXT:    store i32 undef, ptr [[CONST]], align 4
 ; CHECK-NEXT:    [[MAT_GEP:%.*]] = getelementptr i8, ptr [[CONST]], i32 4
 ; CHECK-NEXT:    [[MAT_BITCAST:%.*]] = bitcast ptr [[MAT_GEP]] to ptr

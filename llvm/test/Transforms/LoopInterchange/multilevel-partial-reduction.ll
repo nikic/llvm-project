@@ -18,7 +18,10 @@ define i32 @test7() {
 ; CHECK-NEXT:    br label %[[FOR_COND4_PREHEADER_I:.*]]
 ; CHECK:       [[FOR_COND4_PREHEADER_I]]:
 ; CHECK-NEXT:    [[J_010_I:%.*]] = phi i16 [ 0, %[[FOR_COND1_PREHEADER_I]] ], [ [[INC17_I:%.*]], %[[MIDDLE_BLOCK:.*]] ]
-; CHECK-NEXT:    [[ARRAYIDX14_I:%.*]] = getelementptr inbounds [2 x [4 x i32]], ptr @c, i16 0, i16 [[I_011_I]], i16 [[J_010_I]]
+; CHECK-NEXT:    [[TMP22:%.*]] = sext i16 [[I_011_I]] to i64
+; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr inbounds [16 x i8], ptr @c, i64 [[TMP22]]
+; CHECK-NEXT:    [[TMP24:%.*]] = sext i16 [[J_010_I]] to i64
+; CHECK-NEXT:    [[ARRAYIDX14_I:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP23]], i64 [[TMP24]]
 ; CHECK-NEXT:    [[ARRAYIDX14_PROMOTED_I:%.*]] = load i32, ptr [[ARRAYIDX14_I]], align 1
 ; CHECK-NEXT:    [[TMP0:%.*]] = insertelement <4 x i32> <i32 poison, i32 0, i32 0, i32 0>, i32 [[ARRAYIDX14_PROMOTED_I]], i64 0
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
@@ -28,10 +31,22 @@ define i32 @test7() {
 ; CHECK-NEXT:    [[TMP1:%.*]] = or i16 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = or i16 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP3:%.*]] = or i16 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [512 x [4 x i32]], ptr @b, i16 0, i16 [[INDEX]], i16 [[J_010_I]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [512 x [4 x i32]], ptr @b, i16 0, i16 [[TMP1]], i16 [[J_010_I]]
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [512 x [4 x i32]], ptr @b, i16 0, i16 [[TMP2]], i16 [[J_010_I]]
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [512 x [4 x i32]], ptr @b, i16 0, i16 [[TMP3]], i16 [[J_010_I]]
+; CHECK-NEXT:    [[TMP25:%.*]] = sext i16 [[INDEX]] to i64
+; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds [16 x i8], ptr @b, i64 [[TMP25]]
+; CHECK-NEXT:    [[TMP27:%.*]] = sext i16 [[J_010_I]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP26]], i64 [[TMP27]]
+; CHECK-NEXT:    [[TMP28:%.*]] = sext i16 [[TMP1]] to i64
+; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr inbounds [16 x i8], ptr @b, i64 [[TMP28]]
+; CHECK-NEXT:    [[TMP30:%.*]] = sext i16 [[J_010_I]] to i64
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP29]], i64 [[TMP30]]
+; CHECK-NEXT:    [[TMP31:%.*]] = sext i16 [[TMP2]] to i64
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds [16 x i8], ptr @b, i64 [[TMP31]]
+; CHECK-NEXT:    [[TMP33:%.*]] = sext i16 [[J_010_I]] to i64
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP32]], i64 [[TMP33]]
+; CHECK-NEXT:    [[TMP34:%.*]] = sext i16 [[TMP3]] to i64
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [16 x i8], ptr @b, i64 [[TMP34]]
+; CHECK-NEXT:    [[TMP21:%.*]] = sext i16 [[J_010_I]] to i64
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP20]], i64 [[TMP21]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i32, ptr [[TMP5]], align 1
 ; CHECK-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP6]], align 1

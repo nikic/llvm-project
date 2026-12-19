@@ -1,6 +1,9 @@
 ; REQUIRES: asserts
 ; RUN: opt < %s -passes=loop-interchange -verify-dom-info -verify-loop-info \
-; RUN:     -disable-output -debug -da-enable-dependence-test=all 2>&1 | FileCheck %s
+; RUN:     -disable-output -debug -da-enable-dependence-test=all 2>&1 | FileCheck %s --check-prefixes=CHECK,CANON
+; RUN: opt < %s -passes=loop-interchange -verify-dom-info -verify-loop-info \
+; RUN:     -irparser-canonicalize-geps=false \
+; RUN:     -disable-output -debug -da-enable-dependence-test=all 2>&1 | FileCheck %s --check-prefixes=CHECK,NOCANON
 
 @a = dso_local global [256 x [256 x float]] zeroinitializer, align 4
 @b = dso_local global [20 x [20 x [20 x i32]]] zeroinitializer, align 4
@@ -151,14 +154,21 @@ exit:
 ;;
 ;; The direction vector of `b` is [= * *]. We cannot interchange all the loops.
 
-; CHECK:      Dependency matrix before interchange:
-; CHECK-NEXT: = * *
-; CHECK-NEXT: Processing InnerLoopId = 2 and OuterLoopId = 1
-; CHECK-NEXT: Failed interchange InnerLoopId = 2 and OuterLoopId = 1 due to dependence
-; CHECK-NEXT: Cannot prove legality, not interchanging loops 'for.j.header' and 'for.k'
-; CHECK-NEXT: Processing InnerLoopId = 1 and OuterLoopId = 0
-; CHECK-NEXT: Failed interchange InnerLoopId = 1 and OuterLoopId = 0 due to dependence
-; CHECK-NEXT: Cannot prove legality, not interchanging loops 'for.i.header' and 'for.j.header'
+; With GEP canonicalization in the IR parser, DependenceAnalysis can no longer
+; delinearize the accesses (anti [* * *|<] instead of [0 * <>]) and the
+; dependency matrix cannot be populated.
+; NOCANON:      Dependency matrix before interchange:
+; NOCANON-NEXT: = * *
+; NOCANON-NEXT: Processing InnerLoopId = 2 and OuterLoopId = 1
+; NOCANON-NEXT: Failed interchange InnerLoopId = 2 and OuterLoopId = 1 due to dependence
+; NOCANON-NEXT: Cannot prove legality, not interchanging loops 'for.j.header' and 'for.k'
+; NOCANON-NEXT: Processing InnerLoopId = 1 and OuterLoopId = 0
+; NOCANON-NEXT: Failed interchange InnerLoopId = 1 and OuterLoopId = 0 due to dependence
+; NOCANON-NEXT: Cannot prove legality, not interchanging loops 'for.i.header' and 'for.j.header'
+; CANON:        Found anti dependency between Src and Dst
+; CANON-NEXT:   Src:  %{{.*}} = load i32, ptr %idx.load, align 4
+; CANON-NEXT:   Dst:  store i32 %{{.*}}, ptr %idx.store, align 4
+; CANON-NEXT:   Populating dependency matrix failed
 
 define void @eq_all_lt() {
 entry:

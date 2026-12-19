@@ -29,11 +29,12 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = and <4 x i32> [[VEC_IND]], splat (i32 1)
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp eq <4 x i32> [[TMP2]], zeroinitializer
 ; CHECK-NEXT:    [[TMP28:%.*]] = and <4 x i32> [[VEC_IND]], splat (i32 127)
+; CHECK-NEXT:    [[TMP6:%.*]] = sext <4 x i32> [[TMP28]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP29:%.*]] = extractelement <4 x i1> [[TMP3]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP29]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; CHECK:       [[PRED_LOAD_IF]]:
-; CHECK-NEXT:    [[TMP6:%.*]] = extractelement <4 x i32> [[TMP28]], i64 0
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP6]]
+; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP6]], i64 0
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP12]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
 ; CHECK-NEXT:    [[TMP9:%.*]] = insertelement <4 x i32> poison, i32 [[TMP8]], i64 0
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -42,8 +43,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractelement <4 x i1> [[TMP3]], i64 1
 ; CHECK-NEXT:    br i1 [[TMP11]], label %[[PRED_LOAD_IF1:.*]], label %[[PRED_LOAD_CONTINUE2:.*]]
 ; CHECK:       [[PRED_LOAD_IF1]]:
-; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i32> [[TMP28]], i64 1
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP12]]
+; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP6]], i64 1
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP18]]
 ; CHECK-NEXT:    [[TMP14:%.*]] = load i32, ptr [[TMP13]], align 4
 ; CHECK-NEXT:    [[TMP15:%.*]] = insertelement <4 x i32> [[TMP10]], i32 [[TMP14]], i64 1
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE2]]
@@ -52,8 +53,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP3]], i64 2
 ; CHECK-NEXT:    br i1 [[TMP17]], label %[[PRED_LOAD_IF3:.*]], label %[[PRED_LOAD_CONTINUE4:.*]]
 ; CHECK:       [[PRED_LOAD_IF3]]:
-; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i32> [[TMP28]], i64 2
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP18]]
+; CHECK-NEXT:    [[TMP24:%.*]] = extractelement <4 x i64> [[TMP6]], i64 2
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP24]]
 ; CHECK-NEXT:    [[TMP20:%.*]] = load i32, ptr [[TMP19]], align 4
 ; CHECK-NEXT:    [[TMP21:%.*]] = insertelement <4 x i32> [[TMP16]], i32 [[TMP20]], i64 2
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE4]]
@@ -62,8 +63,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractelement <4 x i1> [[TMP3]], i64 3
 ; CHECK-NEXT:    br i1 [[TMP23]], label %[[PRED_LOAD_IF5:.*]], label %[[PRED_LOAD_CONTINUE6]]
 ; CHECK:       [[PRED_LOAD_IF5]]:
-; CHECK-NEXT:    [[TMP24:%.*]] = extractelement <4 x i32> [[TMP28]], i64 3
-; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP24]]
+; CHECK-NEXT:    [[TMP35:%.*]] = extractelement <4 x i64> [[TMP6]], i64 3
+; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP35]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
 ; CHECK-NEXT:    [[TMP27:%.*]] = insertelement <4 x i32> [[TMP22]], i32 [[TMP26]], i64 3
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE6]]
@@ -91,7 +92,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; CHECK:       [[THEN]]:
 ; CHECK-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 128
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; CHECK-NEXT:    [[TMP34:%.*]] = sext i32 [[CLAMPED]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP34]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[LATCH]]
 ; CHECK:       [[LATCH]]:
@@ -139,11 +141,15 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP11:%.*]] = and <4 x i32> [[STEP_ADD]], splat (i32 127)
 ; IC4-NEXT:    [[TMP12:%.*]] = and <4 x i32> [[STEP_ADD_2]], splat (i32 127)
 ; IC4-NEXT:    [[TMP13:%.*]] = and <4 x i32> [[STEP_ADD_3]], splat (i32 127)
+; IC4-NEXT:    [[TMP15:%.*]] = sext <4 x i32> [[TMP10]] to <4 x i64>
+; IC4-NEXT:    [[TMP21:%.*]] = sext <4 x i32> [[TMP11]] to <4 x i64>
+; IC4-NEXT:    [[TMP27:%.*]] = sext <4 x i32> [[TMP12]] to <4 x i64>
+; IC4-NEXT:    [[TMP33:%.*]] = sext <4 x i32> [[TMP13]] to <4 x i64>
 ; IC4-NEXT:    [[TMP14:%.*]] = extractelement <4 x i1> [[TMP6]], i64 0
 ; IC4-NEXT:    br i1 [[TMP14]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; IC4:       [[PRED_LOAD_IF]]:
-; IC4-NEXT:    [[TMP15:%.*]] = extractelement <4 x i32> [[TMP10]], i64 0
-; IC4-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP15]]
+; IC4-NEXT:    [[TMP39:%.*]] = extractelement <4 x i64> [[TMP15]], i64 0
+; IC4-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP39]]
 ; IC4-NEXT:    [[TMP17:%.*]] = load i32, ptr [[TMP16]], align 4
 ; IC4-NEXT:    [[TMP18:%.*]] = insertelement <4 x i32> poison, i32 [[TMP17]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -152,8 +158,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP20:%.*]] = extractelement <4 x i1> [[TMP6]], i64 1
 ; IC4-NEXT:    br i1 [[TMP20]], label %[[PRED_LOAD_IF4:.*]], label %[[PRED_LOAD_CONTINUE5:.*]]
 ; IC4:       [[PRED_LOAD_IF4]]:
-; IC4-NEXT:    [[TMP21:%.*]] = extractelement <4 x i32> [[TMP10]], i64 1
-; IC4-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP21]]
+; IC4-NEXT:    [[TMP45:%.*]] = extractelement <4 x i64> [[TMP15]], i64 1
+; IC4-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP45]]
 ; IC4-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
 ; IC4-NEXT:    [[TMP24:%.*]] = insertelement <4 x i32> [[TMP19]], i32 [[TMP23]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE5]]
@@ -162,8 +168,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP26:%.*]] = extractelement <4 x i1> [[TMP6]], i64 2
 ; IC4-NEXT:    br i1 [[TMP26]], label %[[PRED_LOAD_IF6:.*]], label %[[PRED_LOAD_CONTINUE7:.*]]
 ; IC4:       [[PRED_LOAD_IF6]]:
-; IC4-NEXT:    [[TMP27:%.*]] = extractelement <4 x i32> [[TMP10]], i64 2
-; IC4-NEXT:    [[TMP28:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP27]]
+; IC4-NEXT:    [[TMP51:%.*]] = extractelement <4 x i64> [[TMP15]], i64 2
+; IC4-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP51]]
 ; IC4-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
 ; IC4-NEXT:    [[TMP30:%.*]] = insertelement <4 x i32> [[TMP25]], i32 [[TMP29]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE7]]
@@ -172,8 +178,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP32:%.*]] = extractelement <4 x i1> [[TMP6]], i64 3
 ; IC4-NEXT:    br i1 [[TMP32]], label %[[PRED_LOAD_IF8:.*]], label %[[PRED_LOAD_CONTINUE9:.*]]
 ; IC4:       [[PRED_LOAD_IF8]]:
-; IC4-NEXT:    [[TMP33:%.*]] = extractelement <4 x i32> [[TMP10]], i64 3
-; IC4-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP33]]
+; IC4-NEXT:    [[TMP57:%.*]] = extractelement <4 x i64> [[TMP15]], i64 3
+; IC4-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP57]]
 ; IC4-NEXT:    [[TMP35:%.*]] = load i32, ptr [[TMP34]], align 4
 ; IC4-NEXT:    [[TMP36:%.*]] = insertelement <4 x i32> [[TMP31]], i32 [[TMP35]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE9]]
@@ -182,8 +188,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP38:%.*]] = extractelement <4 x i1> [[TMP7]], i64 0
 ; IC4-NEXT:    br i1 [[TMP38]], label %[[PRED_LOAD_IF10:.*]], label %[[PRED_LOAD_CONTINUE11:.*]]
 ; IC4:       [[PRED_LOAD_IF10]]:
-; IC4-NEXT:    [[TMP39:%.*]] = extractelement <4 x i32> [[TMP11]], i64 0
-; IC4-NEXT:    [[TMP40:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP39]]
+; IC4-NEXT:    [[TMP63:%.*]] = extractelement <4 x i64> [[TMP21]], i64 0
+; IC4-NEXT:    [[TMP40:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP63]]
 ; IC4-NEXT:    [[TMP41:%.*]] = load i32, ptr [[TMP40]], align 4
 ; IC4-NEXT:    [[TMP42:%.*]] = insertelement <4 x i32> poison, i32 [[TMP41]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE11]]
@@ -192,8 +198,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP44:%.*]] = extractelement <4 x i1> [[TMP7]], i64 1
 ; IC4-NEXT:    br i1 [[TMP44]], label %[[PRED_LOAD_IF12:.*]], label %[[PRED_LOAD_CONTINUE13:.*]]
 ; IC4:       [[PRED_LOAD_IF12]]:
-; IC4-NEXT:    [[TMP45:%.*]] = extractelement <4 x i32> [[TMP11]], i64 1
-; IC4-NEXT:    [[TMP46:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP45]]
+; IC4-NEXT:    [[TMP69:%.*]] = extractelement <4 x i64> [[TMP21]], i64 1
+; IC4-NEXT:    [[TMP46:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP69]]
 ; IC4-NEXT:    [[TMP47:%.*]] = load i32, ptr [[TMP46]], align 4
 ; IC4-NEXT:    [[TMP48:%.*]] = insertelement <4 x i32> [[TMP43]], i32 [[TMP47]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE13]]
@@ -202,8 +208,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP50:%.*]] = extractelement <4 x i1> [[TMP7]], i64 2
 ; IC4-NEXT:    br i1 [[TMP50]], label %[[PRED_LOAD_IF14:.*]], label %[[PRED_LOAD_CONTINUE15:.*]]
 ; IC4:       [[PRED_LOAD_IF14]]:
-; IC4-NEXT:    [[TMP51:%.*]] = extractelement <4 x i32> [[TMP11]], i64 2
-; IC4-NEXT:    [[TMP52:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP51]]
+; IC4-NEXT:    [[TMP75:%.*]] = extractelement <4 x i64> [[TMP21]], i64 2
+; IC4-NEXT:    [[TMP52:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP75]]
 ; IC4-NEXT:    [[TMP53:%.*]] = load i32, ptr [[TMP52]], align 4
 ; IC4-NEXT:    [[TMP54:%.*]] = insertelement <4 x i32> [[TMP49]], i32 [[TMP53]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE15]]
@@ -212,8 +218,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP56:%.*]] = extractelement <4 x i1> [[TMP7]], i64 3
 ; IC4-NEXT:    br i1 [[TMP56]], label %[[PRED_LOAD_IF16:.*]], label %[[PRED_LOAD_CONTINUE17:.*]]
 ; IC4:       [[PRED_LOAD_IF16]]:
-; IC4-NEXT:    [[TMP57:%.*]] = extractelement <4 x i32> [[TMP11]], i64 3
-; IC4-NEXT:    [[TMP58:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP57]]
+; IC4-NEXT:    [[TMP81:%.*]] = extractelement <4 x i64> [[TMP21]], i64 3
+; IC4-NEXT:    [[TMP58:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP81]]
 ; IC4-NEXT:    [[TMP59:%.*]] = load i32, ptr [[TMP58]], align 4
 ; IC4-NEXT:    [[TMP60:%.*]] = insertelement <4 x i32> [[TMP55]], i32 [[TMP59]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE17]]
@@ -222,8 +228,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP62:%.*]] = extractelement <4 x i1> [[TMP8]], i64 0
 ; IC4-NEXT:    br i1 [[TMP62]], label %[[PRED_LOAD_IF18:.*]], label %[[PRED_LOAD_CONTINUE19:.*]]
 ; IC4:       [[PRED_LOAD_IF18]]:
-; IC4-NEXT:    [[TMP63:%.*]] = extractelement <4 x i32> [[TMP12]], i64 0
-; IC4-NEXT:    [[TMP64:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP63]]
+; IC4-NEXT:    [[TMP87:%.*]] = extractelement <4 x i64> [[TMP27]], i64 0
+; IC4-NEXT:    [[TMP64:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP87]]
 ; IC4-NEXT:    [[TMP65:%.*]] = load i32, ptr [[TMP64]], align 4
 ; IC4-NEXT:    [[TMP66:%.*]] = insertelement <4 x i32> poison, i32 [[TMP65]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE19]]
@@ -232,8 +238,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP68:%.*]] = extractelement <4 x i1> [[TMP8]], i64 1
 ; IC4-NEXT:    br i1 [[TMP68]], label %[[PRED_LOAD_IF20:.*]], label %[[PRED_LOAD_CONTINUE21:.*]]
 ; IC4:       [[PRED_LOAD_IF20]]:
-; IC4-NEXT:    [[TMP69:%.*]] = extractelement <4 x i32> [[TMP12]], i64 1
-; IC4-NEXT:    [[TMP70:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP69]]
+; IC4-NEXT:    [[TMP93:%.*]] = extractelement <4 x i64> [[TMP27]], i64 1
+; IC4-NEXT:    [[TMP70:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP93]]
 ; IC4-NEXT:    [[TMP71:%.*]] = load i32, ptr [[TMP70]], align 4
 ; IC4-NEXT:    [[TMP72:%.*]] = insertelement <4 x i32> [[TMP67]], i32 [[TMP71]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE21]]
@@ -242,8 +248,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP74:%.*]] = extractelement <4 x i1> [[TMP8]], i64 2
 ; IC4-NEXT:    br i1 [[TMP74]], label %[[PRED_LOAD_IF22:.*]], label %[[PRED_LOAD_CONTINUE23:.*]]
 ; IC4:       [[PRED_LOAD_IF22]]:
-; IC4-NEXT:    [[TMP75:%.*]] = extractelement <4 x i32> [[TMP12]], i64 2
-; IC4-NEXT:    [[TMP76:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP75]]
+; IC4-NEXT:    [[TMP99:%.*]] = extractelement <4 x i64> [[TMP27]], i64 2
+; IC4-NEXT:    [[TMP76:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP99]]
 ; IC4-NEXT:    [[TMP77:%.*]] = load i32, ptr [[TMP76]], align 4
 ; IC4-NEXT:    [[TMP78:%.*]] = insertelement <4 x i32> [[TMP73]], i32 [[TMP77]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE23]]
@@ -252,8 +258,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP80:%.*]] = extractelement <4 x i1> [[TMP8]], i64 3
 ; IC4-NEXT:    br i1 [[TMP80]], label %[[PRED_LOAD_IF24:.*]], label %[[PRED_LOAD_CONTINUE25:.*]]
 ; IC4:       [[PRED_LOAD_IF24]]:
-; IC4-NEXT:    [[TMP81:%.*]] = extractelement <4 x i32> [[TMP12]], i64 3
-; IC4-NEXT:    [[TMP82:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP81]]
+; IC4-NEXT:    [[TMP105:%.*]] = extractelement <4 x i64> [[TMP27]], i64 3
+; IC4-NEXT:    [[TMP82:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP105]]
 ; IC4-NEXT:    [[TMP83:%.*]] = load i32, ptr [[TMP82]], align 4
 ; IC4-NEXT:    [[TMP84:%.*]] = insertelement <4 x i32> [[TMP79]], i32 [[TMP83]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE25]]
@@ -262,8 +268,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP86:%.*]] = extractelement <4 x i1> [[TMP9]], i64 0
 ; IC4-NEXT:    br i1 [[TMP86]], label %[[PRED_LOAD_IF26:.*]], label %[[PRED_LOAD_CONTINUE27:.*]]
 ; IC4:       [[PRED_LOAD_IF26]]:
-; IC4-NEXT:    [[TMP87:%.*]] = extractelement <4 x i32> [[TMP13]], i64 0
-; IC4-NEXT:    [[TMP88:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP87]]
+; IC4-NEXT:    [[TMP116:%.*]] = extractelement <4 x i64> [[TMP33]], i64 0
+; IC4-NEXT:    [[TMP88:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP116]]
 ; IC4-NEXT:    [[TMP89:%.*]] = load i32, ptr [[TMP88]], align 4
 ; IC4-NEXT:    [[TMP90:%.*]] = insertelement <4 x i32> poison, i32 [[TMP89]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE27]]
@@ -272,8 +278,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP92:%.*]] = extractelement <4 x i1> [[TMP9]], i64 1
 ; IC4-NEXT:    br i1 [[TMP92]], label %[[PRED_LOAD_IF28:.*]], label %[[PRED_LOAD_CONTINUE29:.*]]
 ; IC4:       [[PRED_LOAD_IF28]]:
-; IC4-NEXT:    [[TMP93:%.*]] = extractelement <4 x i32> [[TMP13]], i64 1
-; IC4-NEXT:    [[TMP94:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP93]]
+; IC4-NEXT:    [[TMP117:%.*]] = extractelement <4 x i64> [[TMP33]], i64 1
+; IC4-NEXT:    [[TMP94:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP117]]
 ; IC4-NEXT:    [[TMP95:%.*]] = load i32, ptr [[TMP94]], align 4
 ; IC4-NEXT:    [[TMP96:%.*]] = insertelement <4 x i32> [[TMP91]], i32 [[TMP95]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE29]]
@@ -282,8 +288,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP98:%.*]] = extractelement <4 x i1> [[TMP9]], i64 2
 ; IC4-NEXT:    br i1 [[TMP98]], label %[[PRED_LOAD_IF30:.*]], label %[[PRED_LOAD_CONTINUE31:.*]]
 ; IC4:       [[PRED_LOAD_IF30]]:
-; IC4-NEXT:    [[TMP99:%.*]] = extractelement <4 x i32> [[TMP13]], i64 2
-; IC4-NEXT:    [[TMP100:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP99]]
+; IC4-NEXT:    [[TMP118:%.*]] = extractelement <4 x i64> [[TMP33]], i64 2
+; IC4-NEXT:    [[TMP100:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP118]]
 ; IC4-NEXT:    [[TMP101:%.*]] = load i32, ptr [[TMP100]], align 4
 ; IC4-NEXT:    [[TMP102:%.*]] = insertelement <4 x i32> [[TMP97]], i32 [[TMP101]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE31]]
@@ -292,8 +298,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP104:%.*]] = extractelement <4 x i1> [[TMP9]], i64 3
 ; IC4-NEXT:    br i1 [[TMP104]], label %[[PRED_LOAD_IF32:.*]], label %[[PRED_LOAD_CONTINUE33]]
 ; IC4:       [[PRED_LOAD_IF32]]:
-; IC4-NEXT:    [[TMP105:%.*]] = extractelement <4 x i32> [[TMP13]], i64 3
-; IC4-NEXT:    [[TMP106:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP105]]
+; IC4-NEXT:    [[TMP119:%.*]] = extractelement <4 x i64> [[TMP33]], i64 3
+; IC4-NEXT:    [[TMP106:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP119]]
 ; IC4-NEXT:    [[TMP107:%.*]] = load i32, ptr [[TMP106]], align 4
 ; IC4-NEXT:    [[TMP108:%.*]] = insertelement <4 x i32> [[TMP103]], i32 [[TMP107]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE33]]
@@ -330,7 +336,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC4-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; IC4:       [[THEN]]:
 ; IC4-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 128
-; IC4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; IC4-NEXT:    [[TMP121:%.*]] = sext i32 [[CLAMPED]] to i64
+; IC4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP121]]
 ; IC4-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; IC4-NEXT:    br label %[[LATCH]]
 ; IC4:       [[LATCH]]:
@@ -398,11 +405,19 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP23:%.*]] = and <4 x i32> [[STEP_ADD_5]], splat (i32 127)
 ; IC8-NEXT:    [[TMP24:%.*]] = and <4 x i32> [[STEP_ADD_6]], splat (i32 127)
 ; IC8-NEXT:    [[TMP25:%.*]] = and <4 x i32> [[STEP_ADD_7]], splat (i32 127)
+; IC8-NEXT:    [[TMP27:%.*]] = sext <4 x i32> [[TMP18]] to <4 x i64>
+; IC8-NEXT:    [[TMP39:%.*]] = sext <4 x i32> [[TMP19]] to <4 x i64>
+; IC8-NEXT:    [[TMP45:%.*]] = sext <4 x i32> [[TMP20]] to <4 x i64>
+; IC8-NEXT:    [[TMP51:%.*]] = sext <4 x i32> [[TMP21]] to <4 x i64>
+; IC8-NEXT:    [[TMP57:%.*]] = sext <4 x i32> [[TMP22]] to <4 x i64>
+; IC8-NEXT:    [[TMP63:%.*]] = sext <4 x i32> [[TMP23]] to <4 x i64>
+; IC8-NEXT:    [[TMP33:%.*]] = sext <4 x i32> [[TMP24]] to <4 x i64>
+; IC8-NEXT:    [[TMP69:%.*]] = sext <4 x i32> [[TMP25]] to <4 x i64>
 ; IC8-NEXT:    [[TMP26:%.*]] = extractelement <4 x i1> [[TMP10]], i64 0
 ; IC8-NEXT:    br i1 [[TMP26]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; IC8:       [[PRED_LOAD_IF]]:
-; IC8-NEXT:    [[TMP27:%.*]] = extractelement <4 x i32> [[TMP18]], i64 0
-; IC8-NEXT:    [[TMP28:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP27]]
+; IC8-NEXT:    [[TMP75:%.*]] = extractelement <4 x i64> [[TMP27]], i64 0
+; IC8-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP75]]
 ; IC8-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
 ; IC8-NEXT:    [[TMP30:%.*]] = insertelement <4 x i32> poison, i32 [[TMP29]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -411,8 +426,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP32:%.*]] = extractelement <4 x i1> [[TMP10]], i64 1
 ; IC8-NEXT:    br i1 [[TMP32]], label %[[PRED_LOAD_IF8:.*]], label %[[PRED_LOAD_CONTINUE9:.*]]
 ; IC8:       [[PRED_LOAD_IF8]]:
-; IC8-NEXT:    [[TMP33:%.*]] = extractelement <4 x i32> [[TMP18]], i64 1
-; IC8-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP33]]
+; IC8-NEXT:    [[TMP81:%.*]] = extractelement <4 x i64> [[TMP27]], i64 1
+; IC8-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP81]]
 ; IC8-NEXT:    [[TMP35:%.*]] = load i32, ptr [[TMP34]], align 4
 ; IC8-NEXT:    [[TMP36:%.*]] = insertelement <4 x i32> [[TMP31]], i32 [[TMP35]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE9]]
@@ -421,8 +436,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP38:%.*]] = extractelement <4 x i1> [[TMP10]], i64 2
 ; IC8-NEXT:    br i1 [[TMP38]], label %[[PRED_LOAD_IF10:.*]], label %[[PRED_LOAD_CONTINUE11:.*]]
 ; IC8:       [[PRED_LOAD_IF10]]:
-; IC8-NEXT:    [[TMP39:%.*]] = extractelement <4 x i32> [[TMP18]], i64 2
-; IC8-NEXT:    [[TMP40:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP39]]
+; IC8-NEXT:    [[TMP87:%.*]] = extractelement <4 x i64> [[TMP27]], i64 2
+; IC8-NEXT:    [[TMP40:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP87]]
 ; IC8-NEXT:    [[TMP41:%.*]] = load i32, ptr [[TMP40]], align 4
 ; IC8-NEXT:    [[TMP42:%.*]] = insertelement <4 x i32> [[TMP37]], i32 [[TMP41]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE11]]
@@ -431,8 +446,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP44:%.*]] = extractelement <4 x i1> [[TMP10]], i64 3
 ; IC8-NEXT:    br i1 [[TMP44]], label %[[PRED_LOAD_IF12:.*]], label %[[PRED_LOAD_CONTINUE13:.*]]
 ; IC8:       [[PRED_LOAD_IF12]]:
-; IC8-NEXT:    [[TMP45:%.*]] = extractelement <4 x i32> [[TMP18]], i64 3
-; IC8-NEXT:    [[TMP46:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP45]]
+; IC8-NEXT:    [[TMP93:%.*]] = extractelement <4 x i64> [[TMP27]], i64 3
+; IC8-NEXT:    [[TMP46:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP93]]
 ; IC8-NEXT:    [[TMP47:%.*]] = load i32, ptr [[TMP46]], align 4
 ; IC8-NEXT:    [[TMP48:%.*]] = insertelement <4 x i32> [[TMP43]], i32 [[TMP47]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE13]]
@@ -441,8 +456,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP50:%.*]] = extractelement <4 x i1> [[TMP11]], i64 0
 ; IC8-NEXT:    br i1 [[TMP50]], label %[[PRED_LOAD_IF14:.*]], label %[[PRED_LOAD_CONTINUE15:.*]]
 ; IC8:       [[PRED_LOAD_IF14]]:
-; IC8-NEXT:    [[TMP51:%.*]] = extractelement <4 x i32> [[TMP19]], i64 0
-; IC8-NEXT:    [[TMP52:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP51]]
+; IC8-NEXT:    [[TMP99:%.*]] = extractelement <4 x i64> [[TMP39]], i64 0
+; IC8-NEXT:    [[TMP52:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP99]]
 ; IC8-NEXT:    [[TMP53:%.*]] = load i32, ptr [[TMP52]], align 4
 ; IC8-NEXT:    [[TMP54:%.*]] = insertelement <4 x i32> poison, i32 [[TMP53]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE15]]
@@ -451,8 +466,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP56:%.*]] = extractelement <4 x i1> [[TMP11]], i64 1
 ; IC8-NEXT:    br i1 [[TMP56]], label %[[PRED_LOAD_IF16:.*]], label %[[PRED_LOAD_CONTINUE17:.*]]
 ; IC8:       [[PRED_LOAD_IF16]]:
-; IC8-NEXT:    [[TMP57:%.*]] = extractelement <4 x i32> [[TMP19]], i64 1
-; IC8-NEXT:    [[TMP58:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP57]]
+; IC8-NEXT:    [[TMP105:%.*]] = extractelement <4 x i64> [[TMP39]], i64 1
+; IC8-NEXT:    [[TMP58:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP105]]
 ; IC8-NEXT:    [[TMP59:%.*]] = load i32, ptr [[TMP58]], align 4
 ; IC8-NEXT:    [[TMP60:%.*]] = insertelement <4 x i32> [[TMP55]], i32 [[TMP59]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE17]]
@@ -461,8 +476,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP62:%.*]] = extractelement <4 x i1> [[TMP11]], i64 2
 ; IC8-NEXT:    br i1 [[TMP62]], label %[[PRED_LOAD_IF18:.*]], label %[[PRED_LOAD_CONTINUE19:.*]]
 ; IC8:       [[PRED_LOAD_IF18]]:
-; IC8-NEXT:    [[TMP63:%.*]] = extractelement <4 x i32> [[TMP19]], i64 2
-; IC8-NEXT:    [[TMP64:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP63]]
+; IC8-NEXT:    [[TMP111:%.*]] = extractelement <4 x i64> [[TMP39]], i64 2
+; IC8-NEXT:    [[TMP64:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP111]]
 ; IC8-NEXT:    [[TMP65:%.*]] = load i32, ptr [[TMP64]], align 4
 ; IC8-NEXT:    [[TMP66:%.*]] = insertelement <4 x i32> [[TMP61]], i32 [[TMP65]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE19]]
@@ -471,8 +486,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP68:%.*]] = extractelement <4 x i1> [[TMP11]], i64 3
 ; IC8-NEXT:    br i1 [[TMP68]], label %[[PRED_LOAD_IF20:.*]], label %[[PRED_LOAD_CONTINUE21:.*]]
 ; IC8:       [[PRED_LOAD_IF20]]:
-; IC8-NEXT:    [[TMP69:%.*]] = extractelement <4 x i32> [[TMP19]], i64 3
-; IC8-NEXT:    [[TMP70:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP69]]
+; IC8-NEXT:    [[TMP117:%.*]] = extractelement <4 x i64> [[TMP39]], i64 3
+; IC8-NEXT:    [[TMP70:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP117]]
 ; IC8-NEXT:    [[TMP71:%.*]] = load i32, ptr [[TMP70]], align 4
 ; IC8-NEXT:    [[TMP72:%.*]] = insertelement <4 x i32> [[TMP67]], i32 [[TMP71]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE21]]
@@ -481,8 +496,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP74:%.*]] = extractelement <4 x i1> [[TMP12]], i64 0
 ; IC8-NEXT:    br i1 [[TMP74]], label %[[PRED_LOAD_IF22:.*]], label %[[PRED_LOAD_CONTINUE23:.*]]
 ; IC8:       [[PRED_LOAD_IF22]]:
-; IC8-NEXT:    [[TMP75:%.*]] = extractelement <4 x i32> [[TMP20]], i64 0
-; IC8-NEXT:    [[TMP76:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP75]]
+; IC8-NEXT:    [[TMP123:%.*]] = extractelement <4 x i64> [[TMP45]], i64 0
+; IC8-NEXT:    [[TMP76:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP123]]
 ; IC8-NEXT:    [[TMP77:%.*]] = load i32, ptr [[TMP76]], align 4
 ; IC8-NEXT:    [[TMP78:%.*]] = insertelement <4 x i32> poison, i32 [[TMP77]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE23]]
@@ -491,8 +506,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP80:%.*]] = extractelement <4 x i1> [[TMP12]], i64 1
 ; IC8-NEXT:    br i1 [[TMP80]], label %[[PRED_LOAD_IF24:.*]], label %[[PRED_LOAD_CONTINUE25:.*]]
 ; IC8:       [[PRED_LOAD_IF24]]:
-; IC8-NEXT:    [[TMP81:%.*]] = extractelement <4 x i32> [[TMP20]], i64 1
-; IC8-NEXT:    [[TMP82:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP81]]
+; IC8-NEXT:    [[TMP129:%.*]] = extractelement <4 x i64> [[TMP45]], i64 1
+; IC8-NEXT:    [[TMP82:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP129]]
 ; IC8-NEXT:    [[TMP83:%.*]] = load i32, ptr [[TMP82]], align 4
 ; IC8-NEXT:    [[TMP84:%.*]] = insertelement <4 x i32> [[TMP79]], i32 [[TMP83]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE25]]
@@ -501,8 +516,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP86:%.*]] = extractelement <4 x i1> [[TMP12]], i64 2
 ; IC8-NEXT:    br i1 [[TMP86]], label %[[PRED_LOAD_IF26:.*]], label %[[PRED_LOAD_CONTINUE27:.*]]
 ; IC8:       [[PRED_LOAD_IF26]]:
-; IC8-NEXT:    [[TMP87:%.*]] = extractelement <4 x i32> [[TMP20]], i64 2
-; IC8-NEXT:    [[TMP88:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP87]]
+; IC8-NEXT:    [[TMP135:%.*]] = extractelement <4 x i64> [[TMP45]], i64 2
+; IC8-NEXT:    [[TMP88:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP135]]
 ; IC8-NEXT:    [[TMP89:%.*]] = load i32, ptr [[TMP88]], align 4
 ; IC8-NEXT:    [[TMP90:%.*]] = insertelement <4 x i32> [[TMP85]], i32 [[TMP89]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE27]]
@@ -511,8 +526,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP92:%.*]] = extractelement <4 x i1> [[TMP12]], i64 3
 ; IC8-NEXT:    br i1 [[TMP92]], label %[[PRED_LOAD_IF28:.*]], label %[[PRED_LOAD_CONTINUE29:.*]]
 ; IC8:       [[PRED_LOAD_IF28]]:
-; IC8-NEXT:    [[TMP93:%.*]] = extractelement <4 x i32> [[TMP20]], i64 3
-; IC8-NEXT:    [[TMP94:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP93]]
+; IC8-NEXT:    [[TMP141:%.*]] = extractelement <4 x i64> [[TMP45]], i64 3
+; IC8-NEXT:    [[TMP94:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP141]]
 ; IC8-NEXT:    [[TMP95:%.*]] = load i32, ptr [[TMP94]], align 4
 ; IC8-NEXT:    [[TMP96:%.*]] = insertelement <4 x i32> [[TMP91]], i32 [[TMP95]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE29]]
@@ -521,8 +536,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP98:%.*]] = extractelement <4 x i1> [[TMP13]], i64 0
 ; IC8-NEXT:    br i1 [[TMP98]], label %[[PRED_LOAD_IF30:.*]], label %[[PRED_LOAD_CONTINUE31:.*]]
 ; IC8:       [[PRED_LOAD_IF30]]:
-; IC8-NEXT:    [[TMP99:%.*]] = extractelement <4 x i32> [[TMP21]], i64 0
-; IC8-NEXT:    [[TMP100:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP99]]
+; IC8-NEXT:    [[TMP147:%.*]] = extractelement <4 x i64> [[TMP51]], i64 0
+; IC8-NEXT:    [[TMP100:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP147]]
 ; IC8-NEXT:    [[TMP101:%.*]] = load i32, ptr [[TMP100]], align 4
 ; IC8-NEXT:    [[TMP102:%.*]] = insertelement <4 x i32> poison, i32 [[TMP101]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE31]]
@@ -531,8 +546,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP104:%.*]] = extractelement <4 x i1> [[TMP13]], i64 1
 ; IC8-NEXT:    br i1 [[TMP104]], label %[[PRED_LOAD_IF32:.*]], label %[[PRED_LOAD_CONTINUE33:.*]]
 ; IC8:       [[PRED_LOAD_IF32]]:
-; IC8-NEXT:    [[TMP105:%.*]] = extractelement <4 x i32> [[TMP21]], i64 1
-; IC8-NEXT:    [[TMP106:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP105]]
+; IC8-NEXT:    [[TMP153:%.*]] = extractelement <4 x i64> [[TMP51]], i64 1
+; IC8-NEXT:    [[TMP106:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP153]]
 ; IC8-NEXT:    [[TMP107:%.*]] = load i32, ptr [[TMP106]], align 4
 ; IC8-NEXT:    [[TMP108:%.*]] = insertelement <4 x i32> [[TMP103]], i32 [[TMP107]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE33]]
@@ -541,8 +556,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP110:%.*]] = extractelement <4 x i1> [[TMP13]], i64 2
 ; IC8-NEXT:    br i1 [[TMP110]], label %[[PRED_LOAD_IF34:.*]], label %[[PRED_LOAD_CONTINUE35:.*]]
 ; IC8:       [[PRED_LOAD_IF34]]:
-; IC8-NEXT:    [[TMP111:%.*]] = extractelement <4 x i32> [[TMP21]], i64 2
-; IC8-NEXT:    [[TMP112:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP111]]
+; IC8-NEXT:    [[TMP159:%.*]] = extractelement <4 x i64> [[TMP51]], i64 2
+; IC8-NEXT:    [[TMP112:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP159]]
 ; IC8-NEXT:    [[TMP113:%.*]] = load i32, ptr [[TMP112]], align 4
 ; IC8-NEXT:    [[TMP114:%.*]] = insertelement <4 x i32> [[TMP109]], i32 [[TMP113]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE35]]
@@ -551,8 +566,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP116:%.*]] = extractelement <4 x i1> [[TMP13]], i64 3
 ; IC8-NEXT:    br i1 [[TMP116]], label %[[PRED_LOAD_IF36:.*]], label %[[PRED_LOAD_CONTINUE37:.*]]
 ; IC8:       [[PRED_LOAD_IF36]]:
-; IC8-NEXT:    [[TMP117:%.*]] = extractelement <4 x i32> [[TMP21]], i64 3
-; IC8-NEXT:    [[TMP118:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP117]]
+; IC8-NEXT:    [[TMP165:%.*]] = extractelement <4 x i64> [[TMP51]], i64 3
+; IC8-NEXT:    [[TMP118:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP165]]
 ; IC8-NEXT:    [[TMP119:%.*]] = load i32, ptr [[TMP118]], align 4
 ; IC8-NEXT:    [[TMP120:%.*]] = insertelement <4 x i32> [[TMP115]], i32 [[TMP119]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE37]]
@@ -561,8 +576,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP122:%.*]] = extractelement <4 x i1> [[TMP14]], i64 0
 ; IC8-NEXT:    br i1 [[TMP122]], label %[[PRED_LOAD_IF38:.*]], label %[[PRED_LOAD_CONTINUE39:.*]]
 ; IC8:       [[PRED_LOAD_IF38]]:
-; IC8-NEXT:    [[TMP123:%.*]] = extractelement <4 x i32> [[TMP22]], i64 0
-; IC8-NEXT:    [[TMP124:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP123]]
+; IC8-NEXT:    [[TMP171:%.*]] = extractelement <4 x i64> [[TMP57]], i64 0
+; IC8-NEXT:    [[TMP124:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP171]]
 ; IC8-NEXT:    [[TMP125:%.*]] = load i32, ptr [[TMP124]], align 4
 ; IC8-NEXT:    [[TMP126:%.*]] = insertelement <4 x i32> poison, i32 [[TMP125]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE39]]
@@ -571,8 +586,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP128:%.*]] = extractelement <4 x i1> [[TMP14]], i64 1
 ; IC8-NEXT:    br i1 [[TMP128]], label %[[PRED_LOAD_IF40:.*]], label %[[PRED_LOAD_CONTINUE41:.*]]
 ; IC8:       [[PRED_LOAD_IF40]]:
-; IC8-NEXT:    [[TMP129:%.*]] = extractelement <4 x i32> [[TMP22]], i64 1
-; IC8-NEXT:    [[TMP130:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP129]]
+; IC8-NEXT:    [[TMP177:%.*]] = extractelement <4 x i64> [[TMP57]], i64 1
+; IC8-NEXT:    [[TMP130:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP177]]
 ; IC8-NEXT:    [[TMP131:%.*]] = load i32, ptr [[TMP130]], align 4
 ; IC8-NEXT:    [[TMP132:%.*]] = insertelement <4 x i32> [[TMP127]], i32 [[TMP131]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE41]]
@@ -581,8 +596,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP134:%.*]] = extractelement <4 x i1> [[TMP14]], i64 2
 ; IC8-NEXT:    br i1 [[TMP134]], label %[[PRED_LOAD_IF42:.*]], label %[[PRED_LOAD_CONTINUE43:.*]]
 ; IC8:       [[PRED_LOAD_IF42]]:
-; IC8-NEXT:    [[TMP135:%.*]] = extractelement <4 x i32> [[TMP22]], i64 2
-; IC8-NEXT:    [[TMP136:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP135]]
+; IC8-NEXT:    [[TMP183:%.*]] = extractelement <4 x i64> [[TMP57]], i64 2
+; IC8-NEXT:    [[TMP136:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP183]]
 ; IC8-NEXT:    [[TMP137:%.*]] = load i32, ptr [[TMP136]], align 4
 ; IC8-NEXT:    [[TMP138:%.*]] = insertelement <4 x i32> [[TMP133]], i32 [[TMP137]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE43]]
@@ -591,8 +606,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP140:%.*]] = extractelement <4 x i1> [[TMP14]], i64 3
 ; IC8-NEXT:    br i1 [[TMP140]], label %[[PRED_LOAD_IF44:.*]], label %[[PRED_LOAD_CONTINUE45:.*]]
 ; IC8:       [[PRED_LOAD_IF44]]:
-; IC8-NEXT:    [[TMP141:%.*]] = extractelement <4 x i32> [[TMP22]], i64 3
-; IC8-NEXT:    [[TMP142:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP141]]
+; IC8-NEXT:    [[TMP189:%.*]] = extractelement <4 x i64> [[TMP57]], i64 3
+; IC8-NEXT:    [[TMP142:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP189]]
 ; IC8-NEXT:    [[TMP143:%.*]] = load i32, ptr [[TMP142]], align 4
 ; IC8-NEXT:    [[TMP144:%.*]] = insertelement <4 x i32> [[TMP139]], i32 [[TMP143]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE45]]
@@ -601,8 +616,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP146:%.*]] = extractelement <4 x i1> [[TMP15]], i64 0
 ; IC8-NEXT:    br i1 [[TMP146]], label %[[PRED_LOAD_IF46:.*]], label %[[PRED_LOAD_CONTINUE47:.*]]
 ; IC8:       [[PRED_LOAD_IF46]]:
-; IC8-NEXT:    [[TMP147:%.*]] = extractelement <4 x i32> [[TMP23]], i64 0
-; IC8-NEXT:    [[TMP148:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP147]]
+; IC8-NEXT:    [[TMP195:%.*]] = extractelement <4 x i64> [[TMP63]], i64 0
+; IC8-NEXT:    [[TMP148:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP195]]
 ; IC8-NEXT:    [[TMP149:%.*]] = load i32, ptr [[TMP148]], align 4
 ; IC8-NEXT:    [[TMP150:%.*]] = insertelement <4 x i32> poison, i32 [[TMP149]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE47]]
@@ -611,8 +626,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP152:%.*]] = extractelement <4 x i1> [[TMP15]], i64 1
 ; IC8-NEXT:    br i1 [[TMP152]], label %[[PRED_LOAD_IF48:.*]], label %[[PRED_LOAD_CONTINUE49:.*]]
 ; IC8:       [[PRED_LOAD_IF48]]:
-; IC8-NEXT:    [[TMP153:%.*]] = extractelement <4 x i32> [[TMP23]], i64 1
-; IC8-NEXT:    [[TMP154:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP153]]
+; IC8-NEXT:    [[TMP201:%.*]] = extractelement <4 x i64> [[TMP63]], i64 1
+; IC8-NEXT:    [[TMP154:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP201]]
 ; IC8-NEXT:    [[TMP155:%.*]] = load i32, ptr [[TMP154]], align 4
 ; IC8-NEXT:    [[TMP156:%.*]] = insertelement <4 x i32> [[TMP151]], i32 [[TMP155]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE49]]
@@ -621,8 +636,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP158:%.*]] = extractelement <4 x i1> [[TMP15]], i64 2
 ; IC8-NEXT:    br i1 [[TMP158]], label %[[PRED_LOAD_IF50:.*]], label %[[PRED_LOAD_CONTINUE51:.*]]
 ; IC8:       [[PRED_LOAD_IF50]]:
-; IC8-NEXT:    [[TMP159:%.*]] = extractelement <4 x i32> [[TMP23]], i64 2
-; IC8-NEXT:    [[TMP160:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP159]]
+; IC8-NEXT:    [[TMP207:%.*]] = extractelement <4 x i64> [[TMP63]], i64 2
+; IC8-NEXT:    [[TMP160:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP207]]
 ; IC8-NEXT:    [[TMP161:%.*]] = load i32, ptr [[TMP160]], align 4
 ; IC8-NEXT:    [[TMP162:%.*]] = insertelement <4 x i32> [[TMP157]], i32 [[TMP161]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE51]]
@@ -631,8 +646,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP164:%.*]] = extractelement <4 x i1> [[TMP15]], i64 3
 ; IC8-NEXT:    br i1 [[TMP164]], label %[[PRED_LOAD_IF52:.*]], label %[[PRED_LOAD_CONTINUE53:.*]]
 ; IC8:       [[PRED_LOAD_IF52]]:
-; IC8-NEXT:    [[TMP165:%.*]] = extractelement <4 x i32> [[TMP23]], i64 3
-; IC8-NEXT:    [[TMP166:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP165]]
+; IC8-NEXT:    [[TMP213:%.*]] = extractelement <4 x i64> [[TMP63]], i64 3
+; IC8-NEXT:    [[TMP166:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP213]]
 ; IC8-NEXT:    [[TMP167:%.*]] = load i32, ptr [[TMP166]], align 4
 ; IC8-NEXT:    [[TMP168:%.*]] = insertelement <4 x i32> [[TMP163]], i32 [[TMP167]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE53]]
@@ -641,8 +656,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP170:%.*]] = extractelement <4 x i1> [[TMP16]], i64 0
 ; IC8-NEXT:    br i1 [[TMP170]], label %[[PRED_LOAD_IF54:.*]], label %[[PRED_LOAD_CONTINUE55:.*]]
 ; IC8:       [[PRED_LOAD_IF54]]:
-; IC8-NEXT:    [[TMP171:%.*]] = extractelement <4 x i32> [[TMP24]], i64 0
-; IC8-NEXT:    [[TMP172:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP171]]
+; IC8-NEXT:    [[TMP228:%.*]] = extractelement <4 x i64> [[TMP33]], i64 0
+; IC8-NEXT:    [[TMP172:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP228]]
 ; IC8-NEXT:    [[TMP173:%.*]] = load i32, ptr [[TMP172]], align 4
 ; IC8-NEXT:    [[TMP174:%.*]] = insertelement <4 x i32> poison, i32 [[TMP173]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE55]]
@@ -651,8 +666,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP176:%.*]] = extractelement <4 x i1> [[TMP16]], i64 1
 ; IC8-NEXT:    br i1 [[TMP176]], label %[[PRED_LOAD_IF56:.*]], label %[[PRED_LOAD_CONTINUE57:.*]]
 ; IC8:       [[PRED_LOAD_IF56]]:
-; IC8-NEXT:    [[TMP177:%.*]] = extractelement <4 x i32> [[TMP24]], i64 1
-; IC8-NEXT:    [[TMP178:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP177]]
+; IC8-NEXT:    [[TMP229:%.*]] = extractelement <4 x i64> [[TMP33]], i64 1
+; IC8-NEXT:    [[TMP178:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP229]]
 ; IC8-NEXT:    [[TMP179:%.*]] = load i32, ptr [[TMP178]], align 4
 ; IC8-NEXT:    [[TMP180:%.*]] = insertelement <4 x i32> [[TMP175]], i32 [[TMP179]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE57]]
@@ -661,8 +676,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP182:%.*]] = extractelement <4 x i1> [[TMP16]], i64 2
 ; IC8-NEXT:    br i1 [[TMP182]], label %[[PRED_LOAD_IF58:.*]], label %[[PRED_LOAD_CONTINUE59:.*]]
 ; IC8:       [[PRED_LOAD_IF58]]:
-; IC8-NEXT:    [[TMP183:%.*]] = extractelement <4 x i32> [[TMP24]], i64 2
-; IC8-NEXT:    [[TMP184:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP183]]
+; IC8-NEXT:    [[TMP230:%.*]] = extractelement <4 x i64> [[TMP33]], i64 2
+; IC8-NEXT:    [[TMP184:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP230]]
 ; IC8-NEXT:    [[TMP185:%.*]] = load i32, ptr [[TMP184]], align 4
 ; IC8-NEXT:    [[TMP186:%.*]] = insertelement <4 x i32> [[TMP181]], i32 [[TMP185]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE59]]
@@ -671,8 +686,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP188:%.*]] = extractelement <4 x i1> [[TMP16]], i64 3
 ; IC8-NEXT:    br i1 [[TMP188]], label %[[PRED_LOAD_IF60:.*]], label %[[PRED_LOAD_CONTINUE61:.*]]
 ; IC8:       [[PRED_LOAD_IF60]]:
-; IC8-NEXT:    [[TMP189:%.*]] = extractelement <4 x i32> [[TMP24]], i64 3
-; IC8-NEXT:    [[TMP190:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP189]]
+; IC8-NEXT:    [[TMP231:%.*]] = extractelement <4 x i64> [[TMP33]], i64 3
+; IC8-NEXT:    [[TMP190:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP231]]
 ; IC8-NEXT:    [[TMP191:%.*]] = load i32, ptr [[TMP190]], align 4
 ; IC8-NEXT:    [[TMP192:%.*]] = insertelement <4 x i32> [[TMP187]], i32 [[TMP191]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE61]]
@@ -681,8 +696,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP194:%.*]] = extractelement <4 x i1> [[TMP17]], i64 0
 ; IC8-NEXT:    br i1 [[TMP194]], label %[[PRED_LOAD_IF62:.*]], label %[[PRED_LOAD_CONTINUE63:.*]]
 ; IC8:       [[PRED_LOAD_IF62]]:
-; IC8-NEXT:    [[TMP195:%.*]] = extractelement <4 x i32> [[TMP25]], i64 0
-; IC8-NEXT:    [[TMP196:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP195]]
+; IC8-NEXT:    [[TMP232:%.*]] = extractelement <4 x i64> [[TMP69]], i64 0
+; IC8-NEXT:    [[TMP196:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP232]]
 ; IC8-NEXT:    [[TMP197:%.*]] = load i32, ptr [[TMP196]], align 4
 ; IC8-NEXT:    [[TMP198:%.*]] = insertelement <4 x i32> poison, i32 [[TMP197]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE63]]
@@ -691,8 +706,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP200:%.*]] = extractelement <4 x i1> [[TMP17]], i64 1
 ; IC8-NEXT:    br i1 [[TMP200]], label %[[PRED_LOAD_IF64:.*]], label %[[PRED_LOAD_CONTINUE65:.*]]
 ; IC8:       [[PRED_LOAD_IF64]]:
-; IC8-NEXT:    [[TMP201:%.*]] = extractelement <4 x i32> [[TMP25]], i64 1
-; IC8-NEXT:    [[TMP202:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP201]]
+; IC8-NEXT:    [[TMP233:%.*]] = extractelement <4 x i64> [[TMP69]], i64 1
+; IC8-NEXT:    [[TMP202:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP233]]
 ; IC8-NEXT:    [[TMP203:%.*]] = load i32, ptr [[TMP202]], align 4
 ; IC8-NEXT:    [[TMP204:%.*]] = insertelement <4 x i32> [[TMP199]], i32 [[TMP203]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE65]]
@@ -701,8 +716,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP206:%.*]] = extractelement <4 x i1> [[TMP17]], i64 2
 ; IC8-NEXT:    br i1 [[TMP206]], label %[[PRED_LOAD_IF66:.*]], label %[[PRED_LOAD_CONTINUE67:.*]]
 ; IC8:       [[PRED_LOAD_IF66]]:
-; IC8-NEXT:    [[TMP207:%.*]] = extractelement <4 x i32> [[TMP25]], i64 2
-; IC8-NEXT:    [[TMP208:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP207]]
+; IC8-NEXT:    [[TMP234:%.*]] = extractelement <4 x i64> [[TMP69]], i64 2
+; IC8-NEXT:    [[TMP208:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP234]]
 ; IC8-NEXT:    [[TMP209:%.*]] = load i32, ptr [[TMP208]], align 4
 ; IC8-NEXT:    [[TMP210:%.*]] = insertelement <4 x i32> [[TMP205]], i32 [[TMP209]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE67]]
@@ -711,8 +726,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP212:%.*]] = extractelement <4 x i1> [[TMP17]], i64 3
 ; IC8-NEXT:    br i1 [[TMP212]], label %[[PRED_LOAD_IF68:.*]], label %[[PRED_LOAD_CONTINUE69]]
 ; IC8:       [[PRED_LOAD_IF68]]:
-; IC8-NEXT:    [[TMP213:%.*]] = extractelement <4 x i32> [[TMP25]], i64 3
-; IC8-NEXT:    [[TMP214:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP213]]
+; IC8-NEXT:    [[TMP235:%.*]] = extractelement <4 x i64> [[TMP69]], i64 3
+; IC8-NEXT:    [[TMP214:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP235]]
 ; IC8-NEXT:    [[TMP215:%.*]] = load i32, ptr [[TMP214]], align 4
 ; IC8-NEXT:    [[TMP216:%.*]] = insertelement <4 x i32> [[TMP211]], i32 [[TMP215]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE69]]
@@ -761,7 +776,8 @@ define i32 @clamped_load_predicated(ptr %A, i32 %n) {
 ; IC8-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; IC8:       [[THEN]]:
 ; IC8-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 128
-; IC8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; IC8-NEXT:    [[TMP237:%.*]] = sext i32 [[CLAMPED]] to i64
+; IC8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP237]]
 ; IC8-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; IC8-NEXT:    br label %[[LATCH]]
 ; IC8:       [[LATCH]]:
@@ -830,11 +846,12 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = and <4 x i32> [[VEC_IND]], splat (i32 1)
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp eq <4 x i32> [[TMP2]], zeroinitializer
 ; CHECK-NEXT:    [[TMP4:%.*]] = and <4 x i32> [[VEC_IND]], splat (i32 15)
+; CHECK-NEXT:    [[TMP6:%.*]] = sext <4 x i32> [[TMP4]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = extractelement <4 x i1> [[TMP3]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP5]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; CHECK:       [[PRED_LOAD_IF]]:
-; CHECK-NEXT:    [[TMP6:%.*]] = extractelement <4 x i32> [[TMP4]], i64 0
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP6]]
+; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP6]], i64 0
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP12]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
 ; CHECK-NEXT:    [[TMP9:%.*]] = insertelement <4 x i32> poison, i32 [[TMP8]], i64 0
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -843,8 +860,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractelement <4 x i1> [[TMP3]], i64 1
 ; CHECK-NEXT:    br i1 [[TMP11]], label %[[PRED_LOAD_IF1:.*]], label %[[PRED_LOAD_CONTINUE2:.*]]
 ; CHECK:       [[PRED_LOAD_IF1]]:
-; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i32> [[TMP4]], i64 1
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP12]]
+; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP6]], i64 1
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP18]]
 ; CHECK-NEXT:    [[TMP14:%.*]] = load i32, ptr [[TMP13]], align 4
 ; CHECK-NEXT:    [[TMP15:%.*]] = insertelement <4 x i32> [[TMP10]], i32 [[TMP14]], i64 1
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE2]]
@@ -853,8 +870,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP3]], i64 2
 ; CHECK-NEXT:    br i1 [[TMP17]], label %[[PRED_LOAD_IF3:.*]], label %[[PRED_LOAD_CONTINUE4:.*]]
 ; CHECK:       [[PRED_LOAD_IF3]]:
-; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i32> [[TMP4]], i64 2
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP18]]
+; CHECK-NEXT:    [[TMP24:%.*]] = extractelement <4 x i64> [[TMP6]], i64 2
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP24]]
 ; CHECK-NEXT:    [[TMP20:%.*]] = load i32, ptr [[TMP19]], align 4
 ; CHECK-NEXT:    [[TMP21:%.*]] = insertelement <4 x i32> [[TMP16]], i32 [[TMP20]], i64 2
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE4]]
@@ -863,8 +880,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; CHECK-NEXT:    [[TMP23:%.*]] = extractelement <4 x i1> [[TMP3]], i64 3
 ; CHECK-NEXT:    br i1 [[TMP23]], label %[[PRED_LOAD_IF5:.*]], label %[[PRED_LOAD_CONTINUE6]]
 ; CHECK:       [[PRED_LOAD_IF5]]:
-; CHECK-NEXT:    [[TMP24:%.*]] = extractelement <4 x i32> [[TMP4]], i64 3
-; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP24]]
+; CHECK-NEXT:    [[TMP32:%.*]] = extractelement <4 x i64> [[TMP6]], i64 3
+; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP32]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
 ; CHECK-NEXT:    [[TMP27:%.*]] = insertelement <4 x i32> [[TMP22]], i32 [[TMP26]], i64 3
 ; CHECK-NEXT:    br label %[[PRED_LOAD_CONTINUE6]]
@@ -892,7 +909,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; CHECK:       [[THEN]]:
 ; CHECK-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 16
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; CHECK-NEXT:    [[TMP34:%.*]] = sext i32 [[CLAMPED]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP34]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[LATCH]]
 ; CHECK:       [[LATCH]]:
@@ -940,11 +958,15 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP11:%.*]] = and <4 x i32> [[STEP_ADD]], splat (i32 15)
 ; IC4-NEXT:    [[TMP12:%.*]] = and <4 x i32> [[STEP_ADD_2]], splat (i32 15)
 ; IC4-NEXT:    [[TMP13:%.*]] = and <4 x i32> [[STEP_ADD_3]], splat (i32 15)
+; IC4-NEXT:    [[TMP15:%.*]] = sext <4 x i32> [[TMP10]] to <4 x i64>
+; IC4-NEXT:    [[TMP21:%.*]] = sext <4 x i32> [[TMP11]] to <4 x i64>
+; IC4-NEXT:    [[TMP27:%.*]] = sext <4 x i32> [[TMP12]] to <4 x i64>
+; IC4-NEXT:    [[TMP33:%.*]] = sext <4 x i32> [[TMP13]] to <4 x i64>
 ; IC4-NEXT:    [[TMP14:%.*]] = extractelement <4 x i1> [[TMP6]], i64 0
 ; IC4-NEXT:    br i1 [[TMP14]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; IC4:       [[PRED_LOAD_IF]]:
-; IC4-NEXT:    [[TMP15:%.*]] = extractelement <4 x i32> [[TMP10]], i64 0
-; IC4-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP15]]
+; IC4-NEXT:    [[TMP39:%.*]] = extractelement <4 x i64> [[TMP15]], i64 0
+; IC4-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP39]]
 ; IC4-NEXT:    [[TMP17:%.*]] = load i32, ptr [[TMP16]], align 4
 ; IC4-NEXT:    [[TMP18:%.*]] = insertelement <4 x i32> poison, i32 [[TMP17]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -953,8 +975,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP20:%.*]] = extractelement <4 x i1> [[TMP6]], i64 1
 ; IC4-NEXT:    br i1 [[TMP20]], label %[[PRED_LOAD_IF4:.*]], label %[[PRED_LOAD_CONTINUE5:.*]]
 ; IC4:       [[PRED_LOAD_IF4]]:
-; IC4-NEXT:    [[TMP21:%.*]] = extractelement <4 x i32> [[TMP10]], i64 1
-; IC4-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP21]]
+; IC4-NEXT:    [[TMP45:%.*]] = extractelement <4 x i64> [[TMP15]], i64 1
+; IC4-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP45]]
 ; IC4-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
 ; IC4-NEXT:    [[TMP24:%.*]] = insertelement <4 x i32> [[TMP19]], i32 [[TMP23]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE5]]
@@ -963,8 +985,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP26:%.*]] = extractelement <4 x i1> [[TMP6]], i64 2
 ; IC4-NEXT:    br i1 [[TMP26]], label %[[PRED_LOAD_IF6:.*]], label %[[PRED_LOAD_CONTINUE7:.*]]
 ; IC4:       [[PRED_LOAD_IF6]]:
-; IC4-NEXT:    [[TMP27:%.*]] = extractelement <4 x i32> [[TMP10]], i64 2
-; IC4-NEXT:    [[TMP28:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP27]]
+; IC4-NEXT:    [[TMP51:%.*]] = extractelement <4 x i64> [[TMP15]], i64 2
+; IC4-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP51]]
 ; IC4-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
 ; IC4-NEXT:    [[TMP30:%.*]] = insertelement <4 x i32> [[TMP25]], i32 [[TMP29]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE7]]
@@ -973,8 +995,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP32:%.*]] = extractelement <4 x i1> [[TMP6]], i64 3
 ; IC4-NEXT:    br i1 [[TMP32]], label %[[PRED_LOAD_IF8:.*]], label %[[PRED_LOAD_CONTINUE9:.*]]
 ; IC4:       [[PRED_LOAD_IF8]]:
-; IC4-NEXT:    [[TMP33:%.*]] = extractelement <4 x i32> [[TMP10]], i64 3
-; IC4-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP33]]
+; IC4-NEXT:    [[TMP57:%.*]] = extractelement <4 x i64> [[TMP15]], i64 3
+; IC4-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP57]]
 ; IC4-NEXT:    [[TMP35:%.*]] = load i32, ptr [[TMP34]], align 4
 ; IC4-NEXT:    [[TMP36:%.*]] = insertelement <4 x i32> [[TMP31]], i32 [[TMP35]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE9]]
@@ -983,8 +1005,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP38:%.*]] = extractelement <4 x i1> [[TMP7]], i64 0
 ; IC4-NEXT:    br i1 [[TMP38]], label %[[PRED_LOAD_IF10:.*]], label %[[PRED_LOAD_CONTINUE11:.*]]
 ; IC4:       [[PRED_LOAD_IF10]]:
-; IC4-NEXT:    [[TMP39:%.*]] = extractelement <4 x i32> [[TMP11]], i64 0
-; IC4-NEXT:    [[TMP40:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP39]]
+; IC4-NEXT:    [[TMP63:%.*]] = extractelement <4 x i64> [[TMP21]], i64 0
+; IC4-NEXT:    [[TMP40:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP63]]
 ; IC4-NEXT:    [[TMP41:%.*]] = load i32, ptr [[TMP40]], align 4
 ; IC4-NEXT:    [[TMP42:%.*]] = insertelement <4 x i32> poison, i32 [[TMP41]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE11]]
@@ -993,8 +1015,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP44:%.*]] = extractelement <4 x i1> [[TMP7]], i64 1
 ; IC4-NEXT:    br i1 [[TMP44]], label %[[PRED_LOAD_IF12:.*]], label %[[PRED_LOAD_CONTINUE13:.*]]
 ; IC4:       [[PRED_LOAD_IF12]]:
-; IC4-NEXT:    [[TMP45:%.*]] = extractelement <4 x i32> [[TMP11]], i64 1
-; IC4-NEXT:    [[TMP46:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP45]]
+; IC4-NEXT:    [[TMP69:%.*]] = extractelement <4 x i64> [[TMP21]], i64 1
+; IC4-NEXT:    [[TMP46:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP69]]
 ; IC4-NEXT:    [[TMP47:%.*]] = load i32, ptr [[TMP46]], align 4
 ; IC4-NEXT:    [[TMP48:%.*]] = insertelement <4 x i32> [[TMP43]], i32 [[TMP47]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE13]]
@@ -1003,8 +1025,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP50:%.*]] = extractelement <4 x i1> [[TMP7]], i64 2
 ; IC4-NEXT:    br i1 [[TMP50]], label %[[PRED_LOAD_IF14:.*]], label %[[PRED_LOAD_CONTINUE15:.*]]
 ; IC4:       [[PRED_LOAD_IF14]]:
-; IC4-NEXT:    [[TMP51:%.*]] = extractelement <4 x i32> [[TMP11]], i64 2
-; IC4-NEXT:    [[TMP52:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP51]]
+; IC4-NEXT:    [[TMP75:%.*]] = extractelement <4 x i64> [[TMP21]], i64 2
+; IC4-NEXT:    [[TMP52:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP75]]
 ; IC4-NEXT:    [[TMP53:%.*]] = load i32, ptr [[TMP52]], align 4
 ; IC4-NEXT:    [[TMP54:%.*]] = insertelement <4 x i32> [[TMP49]], i32 [[TMP53]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE15]]
@@ -1013,8 +1035,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP56:%.*]] = extractelement <4 x i1> [[TMP7]], i64 3
 ; IC4-NEXT:    br i1 [[TMP56]], label %[[PRED_LOAD_IF16:.*]], label %[[PRED_LOAD_CONTINUE17:.*]]
 ; IC4:       [[PRED_LOAD_IF16]]:
-; IC4-NEXT:    [[TMP57:%.*]] = extractelement <4 x i32> [[TMP11]], i64 3
-; IC4-NEXT:    [[TMP58:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP57]]
+; IC4-NEXT:    [[TMP81:%.*]] = extractelement <4 x i64> [[TMP21]], i64 3
+; IC4-NEXT:    [[TMP58:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP81]]
 ; IC4-NEXT:    [[TMP59:%.*]] = load i32, ptr [[TMP58]], align 4
 ; IC4-NEXT:    [[TMP60:%.*]] = insertelement <4 x i32> [[TMP55]], i32 [[TMP59]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE17]]
@@ -1023,8 +1045,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP62:%.*]] = extractelement <4 x i1> [[TMP8]], i64 0
 ; IC4-NEXT:    br i1 [[TMP62]], label %[[PRED_LOAD_IF18:.*]], label %[[PRED_LOAD_CONTINUE19:.*]]
 ; IC4:       [[PRED_LOAD_IF18]]:
-; IC4-NEXT:    [[TMP63:%.*]] = extractelement <4 x i32> [[TMP12]], i64 0
-; IC4-NEXT:    [[TMP64:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP63]]
+; IC4-NEXT:    [[TMP87:%.*]] = extractelement <4 x i64> [[TMP27]], i64 0
+; IC4-NEXT:    [[TMP64:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP87]]
 ; IC4-NEXT:    [[TMP65:%.*]] = load i32, ptr [[TMP64]], align 4
 ; IC4-NEXT:    [[TMP66:%.*]] = insertelement <4 x i32> poison, i32 [[TMP65]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE19]]
@@ -1033,8 +1055,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP68:%.*]] = extractelement <4 x i1> [[TMP8]], i64 1
 ; IC4-NEXT:    br i1 [[TMP68]], label %[[PRED_LOAD_IF20:.*]], label %[[PRED_LOAD_CONTINUE21:.*]]
 ; IC4:       [[PRED_LOAD_IF20]]:
-; IC4-NEXT:    [[TMP69:%.*]] = extractelement <4 x i32> [[TMP12]], i64 1
-; IC4-NEXT:    [[TMP70:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP69]]
+; IC4-NEXT:    [[TMP93:%.*]] = extractelement <4 x i64> [[TMP27]], i64 1
+; IC4-NEXT:    [[TMP70:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP93]]
 ; IC4-NEXT:    [[TMP71:%.*]] = load i32, ptr [[TMP70]], align 4
 ; IC4-NEXT:    [[TMP72:%.*]] = insertelement <4 x i32> [[TMP67]], i32 [[TMP71]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE21]]
@@ -1043,8 +1065,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP74:%.*]] = extractelement <4 x i1> [[TMP8]], i64 2
 ; IC4-NEXT:    br i1 [[TMP74]], label %[[PRED_LOAD_IF22:.*]], label %[[PRED_LOAD_CONTINUE23:.*]]
 ; IC4:       [[PRED_LOAD_IF22]]:
-; IC4-NEXT:    [[TMP75:%.*]] = extractelement <4 x i32> [[TMP12]], i64 2
-; IC4-NEXT:    [[TMP76:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP75]]
+; IC4-NEXT:    [[TMP99:%.*]] = extractelement <4 x i64> [[TMP27]], i64 2
+; IC4-NEXT:    [[TMP76:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP99]]
 ; IC4-NEXT:    [[TMP77:%.*]] = load i32, ptr [[TMP76]], align 4
 ; IC4-NEXT:    [[TMP78:%.*]] = insertelement <4 x i32> [[TMP73]], i32 [[TMP77]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE23]]
@@ -1053,8 +1075,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP80:%.*]] = extractelement <4 x i1> [[TMP8]], i64 3
 ; IC4-NEXT:    br i1 [[TMP80]], label %[[PRED_LOAD_IF24:.*]], label %[[PRED_LOAD_CONTINUE25:.*]]
 ; IC4:       [[PRED_LOAD_IF24]]:
-; IC4-NEXT:    [[TMP81:%.*]] = extractelement <4 x i32> [[TMP12]], i64 3
-; IC4-NEXT:    [[TMP82:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP81]]
+; IC4-NEXT:    [[TMP105:%.*]] = extractelement <4 x i64> [[TMP27]], i64 3
+; IC4-NEXT:    [[TMP82:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP105]]
 ; IC4-NEXT:    [[TMP83:%.*]] = load i32, ptr [[TMP82]], align 4
 ; IC4-NEXT:    [[TMP84:%.*]] = insertelement <4 x i32> [[TMP79]], i32 [[TMP83]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE25]]
@@ -1063,8 +1085,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP86:%.*]] = extractelement <4 x i1> [[TMP9]], i64 0
 ; IC4-NEXT:    br i1 [[TMP86]], label %[[PRED_LOAD_IF26:.*]], label %[[PRED_LOAD_CONTINUE27:.*]]
 ; IC4:       [[PRED_LOAD_IF26]]:
-; IC4-NEXT:    [[TMP87:%.*]] = extractelement <4 x i32> [[TMP13]], i64 0
-; IC4-NEXT:    [[TMP88:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP87]]
+; IC4-NEXT:    [[TMP116:%.*]] = extractelement <4 x i64> [[TMP33]], i64 0
+; IC4-NEXT:    [[TMP88:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP116]]
 ; IC4-NEXT:    [[TMP89:%.*]] = load i32, ptr [[TMP88]], align 4
 ; IC4-NEXT:    [[TMP90:%.*]] = insertelement <4 x i32> poison, i32 [[TMP89]], i64 0
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE27]]
@@ -1073,8 +1095,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP92:%.*]] = extractelement <4 x i1> [[TMP9]], i64 1
 ; IC4-NEXT:    br i1 [[TMP92]], label %[[PRED_LOAD_IF28:.*]], label %[[PRED_LOAD_CONTINUE29:.*]]
 ; IC4:       [[PRED_LOAD_IF28]]:
-; IC4-NEXT:    [[TMP93:%.*]] = extractelement <4 x i32> [[TMP13]], i64 1
-; IC4-NEXT:    [[TMP94:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP93]]
+; IC4-NEXT:    [[TMP117:%.*]] = extractelement <4 x i64> [[TMP33]], i64 1
+; IC4-NEXT:    [[TMP94:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP117]]
 ; IC4-NEXT:    [[TMP95:%.*]] = load i32, ptr [[TMP94]], align 4
 ; IC4-NEXT:    [[TMP96:%.*]] = insertelement <4 x i32> [[TMP91]], i32 [[TMP95]], i64 1
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE29]]
@@ -1083,8 +1105,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP98:%.*]] = extractelement <4 x i1> [[TMP9]], i64 2
 ; IC4-NEXT:    br i1 [[TMP98]], label %[[PRED_LOAD_IF30:.*]], label %[[PRED_LOAD_CONTINUE31:.*]]
 ; IC4:       [[PRED_LOAD_IF30]]:
-; IC4-NEXT:    [[TMP99:%.*]] = extractelement <4 x i32> [[TMP13]], i64 2
-; IC4-NEXT:    [[TMP100:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP99]]
+; IC4-NEXT:    [[TMP118:%.*]] = extractelement <4 x i64> [[TMP33]], i64 2
+; IC4-NEXT:    [[TMP100:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP118]]
 ; IC4-NEXT:    [[TMP101:%.*]] = load i32, ptr [[TMP100]], align 4
 ; IC4-NEXT:    [[TMP102:%.*]] = insertelement <4 x i32> [[TMP97]], i32 [[TMP101]], i64 2
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE31]]
@@ -1093,8 +1115,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    [[TMP104:%.*]] = extractelement <4 x i1> [[TMP9]], i64 3
 ; IC4-NEXT:    br i1 [[TMP104]], label %[[PRED_LOAD_IF32:.*]], label %[[PRED_LOAD_CONTINUE33]]
 ; IC4:       [[PRED_LOAD_IF32]]:
-; IC4-NEXT:    [[TMP105:%.*]] = extractelement <4 x i32> [[TMP13]], i64 3
-; IC4-NEXT:    [[TMP106:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP105]]
+; IC4-NEXT:    [[TMP119:%.*]] = extractelement <4 x i64> [[TMP33]], i64 3
+; IC4-NEXT:    [[TMP106:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP119]]
 ; IC4-NEXT:    [[TMP107:%.*]] = load i32, ptr [[TMP106]], align 4
 ; IC4-NEXT:    [[TMP108:%.*]] = insertelement <4 x i32> [[TMP103]], i32 [[TMP107]], i64 3
 ; IC4-NEXT:    br label %[[PRED_LOAD_CONTINUE33]]
@@ -1131,7 +1153,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC4-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; IC4:       [[THEN]]:
 ; IC4-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 16
-; IC4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; IC4-NEXT:    [[TMP121:%.*]] = sext i32 [[CLAMPED]] to i64
+; IC4-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP121]]
 ; IC4-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; IC4-NEXT:    br label %[[LATCH]]
 ; IC4:       [[LATCH]]:
@@ -1199,11 +1222,19 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP23:%.*]] = and <4 x i32> [[STEP_ADD_5]], splat (i32 15)
 ; IC8-NEXT:    [[TMP24:%.*]] = and <4 x i32> [[STEP_ADD_6]], splat (i32 15)
 ; IC8-NEXT:    [[TMP25:%.*]] = and <4 x i32> [[STEP_ADD_7]], splat (i32 15)
+; IC8-NEXT:    [[TMP27:%.*]] = sext <4 x i32> [[TMP18]] to <4 x i64>
+; IC8-NEXT:    [[TMP39:%.*]] = sext <4 x i32> [[TMP19]] to <4 x i64>
+; IC8-NEXT:    [[TMP45:%.*]] = sext <4 x i32> [[TMP20]] to <4 x i64>
+; IC8-NEXT:    [[TMP51:%.*]] = sext <4 x i32> [[TMP21]] to <4 x i64>
+; IC8-NEXT:    [[TMP57:%.*]] = sext <4 x i32> [[TMP22]] to <4 x i64>
+; IC8-NEXT:    [[TMP63:%.*]] = sext <4 x i32> [[TMP23]] to <4 x i64>
+; IC8-NEXT:    [[TMP33:%.*]] = sext <4 x i32> [[TMP24]] to <4 x i64>
+; IC8-NEXT:    [[TMP69:%.*]] = sext <4 x i32> [[TMP25]] to <4 x i64>
 ; IC8-NEXT:    [[TMP26:%.*]] = extractelement <4 x i1> [[TMP10]], i64 0
 ; IC8-NEXT:    br i1 [[TMP26]], label %[[PRED_LOAD_IF:.*]], label %[[PRED_LOAD_CONTINUE:.*]]
 ; IC8:       [[PRED_LOAD_IF]]:
-; IC8-NEXT:    [[TMP27:%.*]] = extractelement <4 x i32> [[TMP18]], i64 0
-; IC8-NEXT:    [[TMP28:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP27]]
+; IC8-NEXT:    [[TMP75:%.*]] = extractelement <4 x i64> [[TMP27]], i64 0
+; IC8-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP75]]
 ; IC8-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
 ; IC8-NEXT:    [[TMP30:%.*]] = insertelement <4 x i32> poison, i32 [[TMP29]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE]]
@@ -1212,8 +1243,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP32:%.*]] = extractelement <4 x i1> [[TMP10]], i64 1
 ; IC8-NEXT:    br i1 [[TMP32]], label %[[PRED_LOAD_IF8:.*]], label %[[PRED_LOAD_CONTINUE9:.*]]
 ; IC8:       [[PRED_LOAD_IF8]]:
-; IC8-NEXT:    [[TMP33:%.*]] = extractelement <4 x i32> [[TMP18]], i64 1
-; IC8-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP33]]
+; IC8-NEXT:    [[TMP81:%.*]] = extractelement <4 x i64> [[TMP27]], i64 1
+; IC8-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP81]]
 ; IC8-NEXT:    [[TMP35:%.*]] = load i32, ptr [[TMP34]], align 4
 ; IC8-NEXT:    [[TMP36:%.*]] = insertelement <4 x i32> [[TMP31]], i32 [[TMP35]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE9]]
@@ -1222,8 +1253,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP38:%.*]] = extractelement <4 x i1> [[TMP10]], i64 2
 ; IC8-NEXT:    br i1 [[TMP38]], label %[[PRED_LOAD_IF10:.*]], label %[[PRED_LOAD_CONTINUE11:.*]]
 ; IC8:       [[PRED_LOAD_IF10]]:
-; IC8-NEXT:    [[TMP39:%.*]] = extractelement <4 x i32> [[TMP18]], i64 2
-; IC8-NEXT:    [[TMP40:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP39]]
+; IC8-NEXT:    [[TMP87:%.*]] = extractelement <4 x i64> [[TMP27]], i64 2
+; IC8-NEXT:    [[TMP40:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP87]]
 ; IC8-NEXT:    [[TMP41:%.*]] = load i32, ptr [[TMP40]], align 4
 ; IC8-NEXT:    [[TMP42:%.*]] = insertelement <4 x i32> [[TMP37]], i32 [[TMP41]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE11]]
@@ -1232,8 +1263,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP44:%.*]] = extractelement <4 x i1> [[TMP10]], i64 3
 ; IC8-NEXT:    br i1 [[TMP44]], label %[[PRED_LOAD_IF12:.*]], label %[[PRED_LOAD_CONTINUE13:.*]]
 ; IC8:       [[PRED_LOAD_IF12]]:
-; IC8-NEXT:    [[TMP45:%.*]] = extractelement <4 x i32> [[TMP18]], i64 3
-; IC8-NEXT:    [[TMP46:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP45]]
+; IC8-NEXT:    [[TMP93:%.*]] = extractelement <4 x i64> [[TMP27]], i64 3
+; IC8-NEXT:    [[TMP46:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP93]]
 ; IC8-NEXT:    [[TMP47:%.*]] = load i32, ptr [[TMP46]], align 4
 ; IC8-NEXT:    [[TMP48:%.*]] = insertelement <4 x i32> [[TMP43]], i32 [[TMP47]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE13]]
@@ -1242,8 +1273,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP50:%.*]] = extractelement <4 x i1> [[TMP11]], i64 0
 ; IC8-NEXT:    br i1 [[TMP50]], label %[[PRED_LOAD_IF14:.*]], label %[[PRED_LOAD_CONTINUE15:.*]]
 ; IC8:       [[PRED_LOAD_IF14]]:
-; IC8-NEXT:    [[TMP51:%.*]] = extractelement <4 x i32> [[TMP19]], i64 0
-; IC8-NEXT:    [[TMP52:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP51]]
+; IC8-NEXT:    [[TMP99:%.*]] = extractelement <4 x i64> [[TMP39]], i64 0
+; IC8-NEXT:    [[TMP52:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP99]]
 ; IC8-NEXT:    [[TMP53:%.*]] = load i32, ptr [[TMP52]], align 4
 ; IC8-NEXT:    [[TMP54:%.*]] = insertelement <4 x i32> poison, i32 [[TMP53]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE15]]
@@ -1252,8 +1283,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP56:%.*]] = extractelement <4 x i1> [[TMP11]], i64 1
 ; IC8-NEXT:    br i1 [[TMP56]], label %[[PRED_LOAD_IF16:.*]], label %[[PRED_LOAD_CONTINUE17:.*]]
 ; IC8:       [[PRED_LOAD_IF16]]:
-; IC8-NEXT:    [[TMP57:%.*]] = extractelement <4 x i32> [[TMP19]], i64 1
-; IC8-NEXT:    [[TMP58:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP57]]
+; IC8-NEXT:    [[TMP105:%.*]] = extractelement <4 x i64> [[TMP39]], i64 1
+; IC8-NEXT:    [[TMP58:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP105]]
 ; IC8-NEXT:    [[TMP59:%.*]] = load i32, ptr [[TMP58]], align 4
 ; IC8-NEXT:    [[TMP60:%.*]] = insertelement <4 x i32> [[TMP55]], i32 [[TMP59]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE17]]
@@ -1262,8 +1293,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP62:%.*]] = extractelement <4 x i1> [[TMP11]], i64 2
 ; IC8-NEXT:    br i1 [[TMP62]], label %[[PRED_LOAD_IF18:.*]], label %[[PRED_LOAD_CONTINUE19:.*]]
 ; IC8:       [[PRED_LOAD_IF18]]:
-; IC8-NEXT:    [[TMP63:%.*]] = extractelement <4 x i32> [[TMP19]], i64 2
-; IC8-NEXT:    [[TMP64:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP63]]
+; IC8-NEXT:    [[TMP111:%.*]] = extractelement <4 x i64> [[TMP39]], i64 2
+; IC8-NEXT:    [[TMP64:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP111]]
 ; IC8-NEXT:    [[TMP65:%.*]] = load i32, ptr [[TMP64]], align 4
 ; IC8-NEXT:    [[TMP66:%.*]] = insertelement <4 x i32> [[TMP61]], i32 [[TMP65]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE19]]
@@ -1272,8 +1303,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP68:%.*]] = extractelement <4 x i1> [[TMP11]], i64 3
 ; IC8-NEXT:    br i1 [[TMP68]], label %[[PRED_LOAD_IF20:.*]], label %[[PRED_LOAD_CONTINUE21:.*]]
 ; IC8:       [[PRED_LOAD_IF20]]:
-; IC8-NEXT:    [[TMP69:%.*]] = extractelement <4 x i32> [[TMP19]], i64 3
-; IC8-NEXT:    [[TMP70:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP69]]
+; IC8-NEXT:    [[TMP117:%.*]] = extractelement <4 x i64> [[TMP39]], i64 3
+; IC8-NEXT:    [[TMP70:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP117]]
 ; IC8-NEXT:    [[TMP71:%.*]] = load i32, ptr [[TMP70]], align 4
 ; IC8-NEXT:    [[TMP72:%.*]] = insertelement <4 x i32> [[TMP67]], i32 [[TMP71]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE21]]
@@ -1282,8 +1313,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP74:%.*]] = extractelement <4 x i1> [[TMP12]], i64 0
 ; IC8-NEXT:    br i1 [[TMP74]], label %[[PRED_LOAD_IF22:.*]], label %[[PRED_LOAD_CONTINUE23:.*]]
 ; IC8:       [[PRED_LOAD_IF22]]:
-; IC8-NEXT:    [[TMP75:%.*]] = extractelement <4 x i32> [[TMP20]], i64 0
-; IC8-NEXT:    [[TMP76:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP75]]
+; IC8-NEXT:    [[TMP123:%.*]] = extractelement <4 x i64> [[TMP45]], i64 0
+; IC8-NEXT:    [[TMP76:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP123]]
 ; IC8-NEXT:    [[TMP77:%.*]] = load i32, ptr [[TMP76]], align 4
 ; IC8-NEXT:    [[TMP78:%.*]] = insertelement <4 x i32> poison, i32 [[TMP77]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE23]]
@@ -1292,8 +1323,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP80:%.*]] = extractelement <4 x i1> [[TMP12]], i64 1
 ; IC8-NEXT:    br i1 [[TMP80]], label %[[PRED_LOAD_IF24:.*]], label %[[PRED_LOAD_CONTINUE25:.*]]
 ; IC8:       [[PRED_LOAD_IF24]]:
-; IC8-NEXT:    [[TMP81:%.*]] = extractelement <4 x i32> [[TMP20]], i64 1
-; IC8-NEXT:    [[TMP82:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP81]]
+; IC8-NEXT:    [[TMP129:%.*]] = extractelement <4 x i64> [[TMP45]], i64 1
+; IC8-NEXT:    [[TMP82:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP129]]
 ; IC8-NEXT:    [[TMP83:%.*]] = load i32, ptr [[TMP82]], align 4
 ; IC8-NEXT:    [[TMP84:%.*]] = insertelement <4 x i32> [[TMP79]], i32 [[TMP83]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE25]]
@@ -1302,8 +1333,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP86:%.*]] = extractelement <4 x i1> [[TMP12]], i64 2
 ; IC8-NEXT:    br i1 [[TMP86]], label %[[PRED_LOAD_IF26:.*]], label %[[PRED_LOAD_CONTINUE27:.*]]
 ; IC8:       [[PRED_LOAD_IF26]]:
-; IC8-NEXT:    [[TMP87:%.*]] = extractelement <4 x i32> [[TMP20]], i64 2
-; IC8-NEXT:    [[TMP88:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP87]]
+; IC8-NEXT:    [[TMP135:%.*]] = extractelement <4 x i64> [[TMP45]], i64 2
+; IC8-NEXT:    [[TMP88:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP135]]
 ; IC8-NEXT:    [[TMP89:%.*]] = load i32, ptr [[TMP88]], align 4
 ; IC8-NEXT:    [[TMP90:%.*]] = insertelement <4 x i32> [[TMP85]], i32 [[TMP89]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE27]]
@@ -1312,8 +1343,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP92:%.*]] = extractelement <4 x i1> [[TMP12]], i64 3
 ; IC8-NEXT:    br i1 [[TMP92]], label %[[PRED_LOAD_IF28:.*]], label %[[PRED_LOAD_CONTINUE29:.*]]
 ; IC8:       [[PRED_LOAD_IF28]]:
-; IC8-NEXT:    [[TMP93:%.*]] = extractelement <4 x i32> [[TMP20]], i64 3
-; IC8-NEXT:    [[TMP94:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP93]]
+; IC8-NEXT:    [[TMP141:%.*]] = extractelement <4 x i64> [[TMP45]], i64 3
+; IC8-NEXT:    [[TMP94:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP141]]
 ; IC8-NEXT:    [[TMP95:%.*]] = load i32, ptr [[TMP94]], align 4
 ; IC8-NEXT:    [[TMP96:%.*]] = insertelement <4 x i32> [[TMP91]], i32 [[TMP95]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE29]]
@@ -1322,8 +1353,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP98:%.*]] = extractelement <4 x i1> [[TMP13]], i64 0
 ; IC8-NEXT:    br i1 [[TMP98]], label %[[PRED_LOAD_IF30:.*]], label %[[PRED_LOAD_CONTINUE31:.*]]
 ; IC8:       [[PRED_LOAD_IF30]]:
-; IC8-NEXT:    [[TMP99:%.*]] = extractelement <4 x i32> [[TMP21]], i64 0
-; IC8-NEXT:    [[TMP100:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP99]]
+; IC8-NEXT:    [[TMP147:%.*]] = extractelement <4 x i64> [[TMP51]], i64 0
+; IC8-NEXT:    [[TMP100:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP147]]
 ; IC8-NEXT:    [[TMP101:%.*]] = load i32, ptr [[TMP100]], align 4
 ; IC8-NEXT:    [[TMP102:%.*]] = insertelement <4 x i32> poison, i32 [[TMP101]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE31]]
@@ -1332,8 +1363,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP104:%.*]] = extractelement <4 x i1> [[TMP13]], i64 1
 ; IC8-NEXT:    br i1 [[TMP104]], label %[[PRED_LOAD_IF32:.*]], label %[[PRED_LOAD_CONTINUE33:.*]]
 ; IC8:       [[PRED_LOAD_IF32]]:
-; IC8-NEXT:    [[TMP105:%.*]] = extractelement <4 x i32> [[TMP21]], i64 1
-; IC8-NEXT:    [[TMP106:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP105]]
+; IC8-NEXT:    [[TMP153:%.*]] = extractelement <4 x i64> [[TMP51]], i64 1
+; IC8-NEXT:    [[TMP106:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP153]]
 ; IC8-NEXT:    [[TMP107:%.*]] = load i32, ptr [[TMP106]], align 4
 ; IC8-NEXT:    [[TMP108:%.*]] = insertelement <4 x i32> [[TMP103]], i32 [[TMP107]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE33]]
@@ -1342,8 +1373,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP110:%.*]] = extractelement <4 x i1> [[TMP13]], i64 2
 ; IC8-NEXT:    br i1 [[TMP110]], label %[[PRED_LOAD_IF34:.*]], label %[[PRED_LOAD_CONTINUE35:.*]]
 ; IC8:       [[PRED_LOAD_IF34]]:
-; IC8-NEXT:    [[TMP111:%.*]] = extractelement <4 x i32> [[TMP21]], i64 2
-; IC8-NEXT:    [[TMP112:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP111]]
+; IC8-NEXT:    [[TMP159:%.*]] = extractelement <4 x i64> [[TMP51]], i64 2
+; IC8-NEXT:    [[TMP112:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP159]]
 ; IC8-NEXT:    [[TMP113:%.*]] = load i32, ptr [[TMP112]], align 4
 ; IC8-NEXT:    [[TMP114:%.*]] = insertelement <4 x i32> [[TMP109]], i32 [[TMP113]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE35]]
@@ -1352,8 +1383,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP116:%.*]] = extractelement <4 x i1> [[TMP13]], i64 3
 ; IC8-NEXT:    br i1 [[TMP116]], label %[[PRED_LOAD_IF36:.*]], label %[[PRED_LOAD_CONTINUE37:.*]]
 ; IC8:       [[PRED_LOAD_IF36]]:
-; IC8-NEXT:    [[TMP117:%.*]] = extractelement <4 x i32> [[TMP21]], i64 3
-; IC8-NEXT:    [[TMP118:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP117]]
+; IC8-NEXT:    [[TMP165:%.*]] = extractelement <4 x i64> [[TMP51]], i64 3
+; IC8-NEXT:    [[TMP118:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP165]]
 ; IC8-NEXT:    [[TMP119:%.*]] = load i32, ptr [[TMP118]], align 4
 ; IC8-NEXT:    [[TMP120:%.*]] = insertelement <4 x i32> [[TMP115]], i32 [[TMP119]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE37]]
@@ -1362,8 +1393,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP122:%.*]] = extractelement <4 x i1> [[TMP14]], i64 0
 ; IC8-NEXT:    br i1 [[TMP122]], label %[[PRED_LOAD_IF38:.*]], label %[[PRED_LOAD_CONTINUE39:.*]]
 ; IC8:       [[PRED_LOAD_IF38]]:
-; IC8-NEXT:    [[TMP123:%.*]] = extractelement <4 x i32> [[TMP22]], i64 0
-; IC8-NEXT:    [[TMP124:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP123]]
+; IC8-NEXT:    [[TMP171:%.*]] = extractelement <4 x i64> [[TMP57]], i64 0
+; IC8-NEXT:    [[TMP124:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP171]]
 ; IC8-NEXT:    [[TMP125:%.*]] = load i32, ptr [[TMP124]], align 4
 ; IC8-NEXT:    [[TMP126:%.*]] = insertelement <4 x i32> poison, i32 [[TMP125]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE39]]
@@ -1372,8 +1403,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP128:%.*]] = extractelement <4 x i1> [[TMP14]], i64 1
 ; IC8-NEXT:    br i1 [[TMP128]], label %[[PRED_LOAD_IF40:.*]], label %[[PRED_LOAD_CONTINUE41:.*]]
 ; IC8:       [[PRED_LOAD_IF40]]:
-; IC8-NEXT:    [[TMP129:%.*]] = extractelement <4 x i32> [[TMP22]], i64 1
-; IC8-NEXT:    [[TMP130:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP129]]
+; IC8-NEXT:    [[TMP177:%.*]] = extractelement <4 x i64> [[TMP57]], i64 1
+; IC8-NEXT:    [[TMP130:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP177]]
 ; IC8-NEXT:    [[TMP131:%.*]] = load i32, ptr [[TMP130]], align 4
 ; IC8-NEXT:    [[TMP132:%.*]] = insertelement <4 x i32> [[TMP127]], i32 [[TMP131]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE41]]
@@ -1382,8 +1413,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP134:%.*]] = extractelement <4 x i1> [[TMP14]], i64 2
 ; IC8-NEXT:    br i1 [[TMP134]], label %[[PRED_LOAD_IF42:.*]], label %[[PRED_LOAD_CONTINUE43:.*]]
 ; IC8:       [[PRED_LOAD_IF42]]:
-; IC8-NEXT:    [[TMP135:%.*]] = extractelement <4 x i32> [[TMP22]], i64 2
-; IC8-NEXT:    [[TMP136:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP135]]
+; IC8-NEXT:    [[TMP183:%.*]] = extractelement <4 x i64> [[TMP57]], i64 2
+; IC8-NEXT:    [[TMP136:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP183]]
 ; IC8-NEXT:    [[TMP137:%.*]] = load i32, ptr [[TMP136]], align 4
 ; IC8-NEXT:    [[TMP138:%.*]] = insertelement <4 x i32> [[TMP133]], i32 [[TMP137]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE43]]
@@ -1392,8 +1423,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP140:%.*]] = extractelement <4 x i1> [[TMP14]], i64 3
 ; IC8-NEXT:    br i1 [[TMP140]], label %[[PRED_LOAD_IF44:.*]], label %[[PRED_LOAD_CONTINUE45:.*]]
 ; IC8:       [[PRED_LOAD_IF44]]:
-; IC8-NEXT:    [[TMP141:%.*]] = extractelement <4 x i32> [[TMP22]], i64 3
-; IC8-NEXT:    [[TMP142:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP141]]
+; IC8-NEXT:    [[TMP189:%.*]] = extractelement <4 x i64> [[TMP57]], i64 3
+; IC8-NEXT:    [[TMP142:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP189]]
 ; IC8-NEXT:    [[TMP143:%.*]] = load i32, ptr [[TMP142]], align 4
 ; IC8-NEXT:    [[TMP144:%.*]] = insertelement <4 x i32> [[TMP139]], i32 [[TMP143]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE45]]
@@ -1402,8 +1433,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP146:%.*]] = extractelement <4 x i1> [[TMP15]], i64 0
 ; IC8-NEXT:    br i1 [[TMP146]], label %[[PRED_LOAD_IF46:.*]], label %[[PRED_LOAD_CONTINUE47:.*]]
 ; IC8:       [[PRED_LOAD_IF46]]:
-; IC8-NEXT:    [[TMP147:%.*]] = extractelement <4 x i32> [[TMP23]], i64 0
-; IC8-NEXT:    [[TMP148:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP147]]
+; IC8-NEXT:    [[TMP195:%.*]] = extractelement <4 x i64> [[TMP63]], i64 0
+; IC8-NEXT:    [[TMP148:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP195]]
 ; IC8-NEXT:    [[TMP149:%.*]] = load i32, ptr [[TMP148]], align 4
 ; IC8-NEXT:    [[TMP150:%.*]] = insertelement <4 x i32> poison, i32 [[TMP149]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE47]]
@@ -1412,8 +1443,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP152:%.*]] = extractelement <4 x i1> [[TMP15]], i64 1
 ; IC8-NEXT:    br i1 [[TMP152]], label %[[PRED_LOAD_IF48:.*]], label %[[PRED_LOAD_CONTINUE49:.*]]
 ; IC8:       [[PRED_LOAD_IF48]]:
-; IC8-NEXT:    [[TMP153:%.*]] = extractelement <4 x i32> [[TMP23]], i64 1
-; IC8-NEXT:    [[TMP154:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP153]]
+; IC8-NEXT:    [[TMP201:%.*]] = extractelement <4 x i64> [[TMP63]], i64 1
+; IC8-NEXT:    [[TMP154:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP201]]
 ; IC8-NEXT:    [[TMP155:%.*]] = load i32, ptr [[TMP154]], align 4
 ; IC8-NEXT:    [[TMP156:%.*]] = insertelement <4 x i32> [[TMP151]], i32 [[TMP155]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE49]]
@@ -1422,8 +1453,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP158:%.*]] = extractelement <4 x i1> [[TMP15]], i64 2
 ; IC8-NEXT:    br i1 [[TMP158]], label %[[PRED_LOAD_IF50:.*]], label %[[PRED_LOAD_CONTINUE51:.*]]
 ; IC8:       [[PRED_LOAD_IF50]]:
-; IC8-NEXT:    [[TMP159:%.*]] = extractelement <4 x i32> [[TMP23]], i64 2
-; IC8-NEXT:    [[TMP160:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP159]]
+; IC8-NEXT:    [[TMP207:%.*]] = extractelement <4 x i64> [[TMP63]], i64 2
+; IC8-NEXT:    [[TMP160:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP207]]
 ; IC8-NEXT:    [[TMP161:%.*]] = load i32, ptr [[TMP160]], align 4
 ; IC8-NEXT:    [[TMP162:%.*]] = insertelement <4 x i32> [[TMP157]], i32 [[TMP161]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE51]]
@@ -1432,8 +1463,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP164:%.*]] = extractelement <4 x i1> [[TMP15]], i64 3
 ; IC8-NEXT:    br i1 [[TMP164]], label %[[PRED_LOAD_IF52:.*]], label %[[PRED_LOAD_CONTINUE53:.*]]
 ; IC8:       [[PRED_LOAD_IF52]]:
-; IC8-NEXT:    [[TMP165:%.*]] = extractelement <4 x i32> [[TMP23]], i64 3
-; IC8-NEXT:    [[TMP166:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP165]]
+; IC8-NEXT:    [[TMP213:%.*]] = extractelement <4 x i64> [[TMP63]], i64 3
+; IC8-NEXT:    [[TMP166:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP213]]
 ; IC8-NEXT:    [[TMP167:%.*]] = load i32, ptr [[TMP166]], align 4
 ; IC8-NEXT:    [[TMP168:%.*]] = insertelement <4 x i32> [[TMP163]], i32 [[TMP167]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE53]]
@@ -1442,8 +1473,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP170:%.*]] = extractelement <4 x i1> [[TMP16]], i64 0
 ; IC8-NEXT:    br i1 [[TMP170]], label %[[PRED_LOAD_IF54:.*]], label %[[PRED_LOAD_CONTINUE55:.*]]
 ; IC8:       [[PRED_LOAD_IF54]]:
-; IC8-NEXT:    [[TMP171:%.*]] = extractelement <4 x i32> [[TMP24]], i64 0
-; IC8-NEXT:    [[TMP172:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP171]]
+; IC8-NEXT:    [[TMP228:%.*]] = extractelement <4 x i64> [[TMP33]], i64 0
+; IC8-NEXT:    [[TMP172:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP228]]
 ; IC8-NEXT:    [[TMP173:%.*]] = load i32, ptr [[TMP172]], align 4
 ; IC8-NEXT:    [[TMP174:%.*]] = insertelement <4 x i32> poison, i32 [[TMP173]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE55]]
@@ -1452,8 +1483,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP176:%.*]] = extractelement <4 x i1> [[TMP16]], i64 1
 ; IC8-NEXT:    br i1 [[TMP176]], label %[[PRED_LOAD_IF56:.*]], label %[[PRED_LOAD_CONTINUE57:.*]]
 ; IC8:       [[PRED_LOAD_IF56]]:
-; IC8-NEXT:    [[TMP177:%.*]] = extractelement <4 x i32> [[TMP24]], i64 1
-; IC8-NEXT:    [[TMP178:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP177]]
+; IC8-NEXT:    [[TMP229:%.*]] = extractelement <4 x i64> [[TMP33]], i64 1
+; IC8-NEXT:    [[TMP178:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP229]]
 ; IC8-NEXT:    [[TMP179:%.*]] = load i32, ptr [[TMP178]], align 4
 ; IC8-NEXT:    [[TMP180:%.*]] = insertelement <4 x i32> [[TMP175]], i32 [[TMP179]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE57]]
@@ -1462,8 +1493,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP182:%.*]] = extractelement <4 x i1> [[TMP16]], i64 2
 ; IC8-NEXT:    br i1 [[TMP182]], label %[[PRED_LOAD_IF58:.*]], label %[[PRED_LOAD_CONTINUE59:.*]]
 ; IC8:       [[PRED_LOAD_IF58]]:
-; IC8-NEXT:    [[TMP183:%.*]] = extractelement <4 x i32> [[TMP24]], i64 2
-; IC8-NEXT:    [[TMP184:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP183]]
+; IC8-NEXT:    [[TMP230:%.*]] = extractelement <4 x i64> [[TMP33]], i64 2
+; IC8-NEXT:    [[TMP184:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP230]]
 ; IC8-NEXT:    [[TMP185:%.*]] = load i32, ptr [[TMP184]], align 4
 ; IC8-NEXT:    [[TMP186:%.*]] = insertelement <4 x i32> [[TMP181]], i32 [[TMP185]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE59]]
@@ -1472,8 +1503,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP188:%.*]] = extractelement <4 x i1> [[TMP16]], i64 3
 ; IC8-NEXT:    br i1 [[TMP188]], label %[[PRED_LOAD_IF60:.*]], label %[[PRED_LOAD_CONTINUE61:.*]]
 ; IC8:       [[PRED_LOAD_IF60]]:
-; IC8-NEXT:    [[TMP189:%.*]] = extractelement <4 x i32> [[TMP24]], i64 3
-; IC8-NEXT:    [[TMP190:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP189]]
+; IC8-NEXT:    [[TMP231:%.*]] = extractelement <4 x i64> [[TMP33]], i64 3
+; IC8-NEXT:    [[TMP190:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP231]]
 ; IC8-NEXT:    [[TMP191:%.*]] = load i32, ptr [[TMP190]], align 4
 ; IC8-NEXT:    [[TMP192:%.*]] = insertelement <4 x i32> [[TMP187]], i32 [[TMP191]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE61]]
@@ -1482,8 +1513,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP194:%.*]] = extractelement <4 x i1> [[TMP17]], i64 0
 ; IC8-NEXT:    br i1 [[TMP194]], label %[[PRED_LOAD_IF62:.*]], label %[[PRED_LOAD_CONTINUE63:.*]]
 ; IC8:       [[PRED_LOAD_IF62]]:
-; IC8-NEXT:    [[TMP195:%.*]] = extractelement <4 x i32> [[TMP25]], i64 0
-; IC8-NEXT:    [[TMP196:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP195]]
+; IC8-NEXT:    [[TMP232:%.*]] = extractelement <4 x i64> [[TMP69]], i64 0
+; IC8-NEXT:    [[TMP196:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP232]]
 ; IC8-NEXT:    [[TMP197:%.*]] = load i32, ptr [[TMP196]], align 4
 ; IC8-NEXT:    [[TMP198:%.*]] = insertelement <4 x i32> poison, i32 [[TMP197]], i64 0
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE63]]
@@ -1492,8 +1523,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP200:%.*]] = extractelement <4 x i1> [[TMP17]], i64 1
 ; IC8-NEXT:    br i1 [[TMP200]], label %[[PRED_LOAD_IF64:.*]], label %[[PRED_LOAD_CONTINUE65:.*]]
 ; IC8:       [[PRED_LOAD_IF64]]:
-; IC8-NEXT:    [[TMP201:%.*]] = extractelement <4 x i32> [[TMP25]], i64 1
-; IC8-NEXT:    [[TMP202:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP201]]
+; IC8-NEXT:    [[TMP233:%.*]] = extractelement <4 x i64> [[TMP69]], i64 1
+; IC8-NEXT:    [[TMP202:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP233]]
 ; IC8-NEXT:    [[TMP203:%.*]] = load i32, ptr [[TMP202]], align 4
 ; IC8-NEXT:    [[TMP204:%.*]] = insertelement <4 x i32> [[TMP199]], i32 [[TMP203]], i64 1
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE65]]
@@ -1502,8 +1533,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP206:%.*]] = extractelement <4 x i1> [[TMP17]], i64 2
 ; IC8-NEXT:    br i1 [[TMP206]], label %[[PRED_LOAD_IF66:.*]], label %[[PRED_LOAD_CONTINUE67:.*]]
 ; IC8:       [[PRED_LOAD_IF66]]:
-; IC8-NEXT:    [[TMP207:%.*]] = extractelement <4 x i32> [[TMP25]], i64 2
-; IC8-NEXT:    [[TMP208:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP207]]
+; IC8-NEXT:    [[TMP234:%.*]] = extractelement <4 x i64> [[TMP69]], i64 2
+; IC8-NEXT:    [[TMP208:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP234]]
 ; IC8-NEXT:    [[TMP209:%.*]] = load i32, ptr [[TMP208]], align 4
 ; IC8-NEXT:    [[TMP210:%.*]] = insertelement <4 x i32> [[TMP205]], i32 [[TMP209]], i64 2
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE67]]
@@ -1512,8 +1543,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    [[TMP212:%.*]] = extractelement <4 x i1> [[TMP17]], i64 3
 ; IC8-NEXT:    br i1 [[TMP212]], label %[[PRED_LOAD_IF68:.*]], label %[[PRED_LOAD_CONTINUE69]]
 ; IC8:       [[PRED_LOAD_IF68]]:
-; IC8-NEXT:    [[TMP213:%.*]] = extractelement <4 x i32> [[TMP25]], i64 3
-; IC8-NEXT:    [[TMP214:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[TMP213]]
+; IC8-NEXT:    [[TMP235:%.*]] = extractelement <4 x i64> [[TMP69]], i64 3
+; IC8-NEXT:    [[TMP214:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP235]]
 ; IC8-NEXT:    [[TMP215:%.*]] = load i32, ptr [[TMP214]], align 4
 ; IC8-NEXT:    [[TMP216:%.*]] = insertelement <4 x i32> [[TMP211]], i32 [[TMP215]], i64 3
 ; IC8-NEXT:    br label %[[PRED_LOAD_CONTINUE69]]
@@ -1562,7 +1593,8 @@ define i32 @clamped_load_predicated_ic_capped(ptr %A, i32 %n) {
 ; IC8-NEXT:    br i1 [[CMP]], label %[[THEN:.*]], label %[[LATCH]]
 ; IC8:       [[THEN]]:
 ; IC8-NEXT:    [[CLAMPED:%.*]] = urem i32 [[IV]], 16
-; IC8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[CLAMPED]]
+; IC8-NEXT:    [[TMP237:%.*]] = sext i32 [[CLAMPED]] to i64
+; IC8-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP237]]
 ; IC8-NEXT:    [[LV:%.*]] = load i32, ptr [[GEP_A]], align 4
 ; IC8-NEXT:    br label %[[LATCH]]
 ; IC8:       [[LATCH]]:

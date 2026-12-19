@@ -71,7 +71,7 @@ define void @main() {
 
 ; CHECK: Entering function: main
 ; CHECK-NEXT:   %load_aggregate = load ptr, ptr @aggregate, align 8 => ptr 0xC [@value + 4]
-; CHECK-NEXT:   %val_aggregage = getelementptr i8, ptr getelementptr (i32, ptr @value, i64 1), i64 0 => ptr 0xC [@value + 4]
+; CHECK-NEXT:   %val_aggregage = getelementptr i8, ptr getelementptr (i8, ptr @value, i64 4), i64 0 => ptr 0xC [@value + 4]
 ; CHECK-NEXT:   %load_trunc = load i8, ptr @trunc, align 1 => i8 8
 ; CHECK-NEXT:   %val_trunc = add i8 trunc (i64 ptrtoaddr (ptr @value to i64) to i8), 0 => i8 8
 ; CHECK-NEXT:   %val_trunc_poison = add i8 trunc (i64 sub nuw (i64 ptrtoaddr (ptr @value to i64), i64 9) to i8), 0 => poison
@@ -92,11 +92,11 @@ define void @main() {
 ; CHECK-NEXT:   %val_shuffle = getelementptr i8, <2 x ptr> <ptr extractelement (<2 x ptr> insertelement (<2 x ptr> splat (ptr null), ptr @value, i64 sub (i64 ptrtoaddr (ptr @value to i64), i64 7)), i32 1), ptr extractelement (<2 x ptr> insertelement (<2 x ptr> splat (ptr null), ptr @value, i64 sub (i64 ptrtoaddr (ptr @value to i64), i64 7)), i32 1)>, i64 0 => { ptr 0x8 [@value], ptr 0x8 [@value] }
 ; CHECK-NEXT:   %val_shuffle_mixed = getelementptr i8, <2 x ptr> <ptr extractelement (<2 x ptr> insertelement (<2 x ptr> splat (ptr null), ptr @value, i64 sub (i64 ptrtoaddr (ptr @value to i64), i64 7)), i32 1), ptr null>, i64 0 => { ptr 0x8 [@value], ptr 0x0 [nullary] }
 ; CHECK-NEXT:   %load_gep = load ptr, ptr @gep, align 8 => ptr 0xC [@value + 4]
-; CHECK-NEXT:   %val_gep = getelementptr i8, ptr getelementptr (i32, ptr @value, i64 1), i64 0 => ptr 0xC [@value + 4]
-; CHECK-NEXT:   %val_gep_inbounds = getelementptr i8, ptr getelementptr inbounds (i32, ptr @value, i64 1), i64 0 => ptr 0xC [@value + 4]
-; CHECK-NEXT:   %val_gep_inbounds_oob = getelementptr i8, ptr getelementptr inbounds (i32, ptr @value, i64 2), i64 0 => poison
-; CHECK-NEXT:   %val_gep_vec1 = getelementptr i8, <2 x ptr> getelementptr (i32, ptr @value, <2 x i64> <i64 1, i64 2>), i64 0 => { ptr 0xC [@value + 4], ptr 0x10 [@value + 8] }
-; CHECK-NEXT:   %val_gep_vec2 = getelementptr i8, <2 x ptr> getelementptr (i32, <2 x ptr> insertelement (<2 x ptr> splat (ptr null), ptr @value, i64 sub (i64 ptrtoaddr (ptr @value to i64), i64 7)), <2 x i64> splat (i64 1)), i64 0 => { ptr 0x4 [nullary], ptr 0xC [@value + 4] }
+; CHECK-NEXT:   %val_gep = getelementptr i8, ptr getelementptr (i8, ptr @value, i64 4), i64 0 => ptr 0xC [@value + 4]
+; CHECK-NEXT:   %val_gep_inbounds = getelementptr i8, ptr getelementptr inbounds (i8, ptr @value, i64 4), i64 0 => ptr 0xC [@value + 4]
+; CHECK-NEXT:   %val_gep_inbounds_oob = getelementptr i8, ptr getelementptr inbounds (i8, ptr @value, i64 8), i64 0 => poison
+; CHECK-NEXT:   %val_gep_vec1 = getelementptr i8, <2 x ptr> getelementptr (i8, ptr @value, <2 x i64> <i64 4, i64 8>), i64 0 => { ptr 0xC [@value + 4], ptr 0x10 [@value + 8] }
+; CHECK-NEXT:   %val_gep_vec2 = getelementptr i8, <2 x ptr> getelementptr (i8, <2 x ptr> insertelement (<2 x ptr> splat (ptr null), ptr @value, i64 sub (i64 ptrtoaddr (ptr @value to i64), i64 7)), <2 x i64> splat (i64 4)), i64 0 => { ptr 0x4 [nullary], ptr 0xC [@value + 4] }
 ; CHECK-NEXT:   %load_add = load i64, ptr @add, align 4 => i64 16
 ; CHECK-NEXT:   %val_add = add i64 add (i64 ptrtoaddr (ptr @value to i64), i64 8), 0 => i64 16
 ; CHECK-NEXT:   %val_add_nuw_nsw = add i64 add nuw nsw (i64 ptrtoaddr (ptr @value to i64), i64 8), 0 => i64 16

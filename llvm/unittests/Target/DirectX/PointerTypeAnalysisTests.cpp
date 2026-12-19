@@ -102,8 +102,7 @@ TEST(PointerTypeAnalysis, DiscoverLoad) {
 TEST(PointerTypeAnalysis, DiscoverGEP) {
   StringRef Assembly = R"(
     define ptr @test(ptr %p) {
-      %p2 = getelementptr i64, ptr %p, i64 1
-      ret ptr %p2
+      ret ptr %p
     }
   )";
 
@@ -111,6 +110,16 @@ TEST(PointerTypeAnalysis, DiscoverGEP) {
   SMDiagnostic Error;
   auto M = parseAssemblyString(Assembly, Error, Context);
   ASSERT_TRUE(M) << "Bad assembly?";
+
+  // Create the GEP directly, as the IR parser would canonicalize it to an i8
+  // GEP.
+  Function *F = M->getFunction("test");
+  Instruction *Ret = F->getEntryBlock().getTerminator();
+  Value *GEP = GetElementPtrInst::Create(
+      Type::getInt64Ty(Context), F->getArg(0),
+      {ConstantInt::get(Type::getInt64Ty(Context), 1)}, "p2",
+      Ret->getIterator());
+  Ret->setOperand(0, GEP);
 
   PointerTypeMap Map = PointerTypeAnalysis::run(*M);
   ASSERT_EQ(Map.size(), 3u);
@@ -141,14 +150,14 @@ TEST(PointerTypeAnalysis, DiscoverConstantExprGEP) {
   PointerTypeMap Map = PointerTypeAnalysis::run(*M);
   ASSERT_EQ(Map.size(), 3u);
   Type *I32Ty = Type::getInt32Ty(Context);
-  Type *I32Ptr = TypedPointerType::get(I32Ty, 0);
-  Type *I32ArrPtr = TypedPointerType::get(ArrayType::get(I32Ty, 10), 0);
+  // The constant expression is canonicalized to an i8 GEP by the parser.
+  Type *I8Ptr = TypedPointerType::get(Type::getInt8Ty(Context), 0);
   Type *FnTy = FunctionType::get(I32Ty, {}, false);
 
-  EXPECT_THAT(Map, Contains(Pair(IsA<GlobalVariable>(), I32ArrPtr)));
+  EXPECT_THAT(Map, Contains(Pair(IsA<GlobalVariable>(), I8Ptr)));
   EXPECT_THAT(Map,
               Contains(Pair(IsA<Function>(), TypedPointerType::get(FnTy, 0))));
-  EXPECT_THAT(Map, Contains(Pair(IsA<ConstantExpr>(), I32Ptr)));
+  EXPECT_THAT(Map, Contains(Pair(IsA<ConstantExpr>(), I8Ptr)));
 }
 
 TEST(PointerTypeAnalysis, TraceIndirect) {

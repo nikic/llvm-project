@@ -1,5 +1,6 @@
 ; RUN: opt < %s -passes=nary-reassociate,early-cse -earlycse-debug-hash -S | FileCheck %s
 ; RUN: opt < %s -passes='nary-reassociate' -S | opt -passes=early-cse -S | FileCheck %s
+; RUN: opt < %s -irparser-canonicalize-geps=false -passes=nary-reassociate,early-cse -S | FileCheck %s --check-prefix=NOCANON
 
 target datalayout = "e-i64:64-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-unknown-unknown"
@@ -16,7 +17,7 @@ define void @reassociate_gep(ptr %a, i64 %i, i64 %j) {
 ; CHECK-LABEL: @reassociate_gep(
   %1 = add i64 %i, %j
   %2 = getelementptr float, ptr %a, i64 %i
-; CHECK: [[t1:[^ ]+]] = getelementptr float, ptr %a, i64 %i
+; CHECK: [[t1:[^ ]+]] = getelementptr [4 x i8], ptr %a, i64 %i
   call void @foo(ptr %2)
 ; CHECK: call void @foo(ptr [[t1]])
   %3 = getelementptr float, ptr %a, i64 %1
@@ -40,7 +41,7 @@ define void @reassociate_gep_nsw(ptr %a, i32 %i, i32 %j) {
 ; CHECK-LABEL: @reassociate_gep_nsw(
   %idxprom.j = sext i32 %j to i64
   %1 = getelementptr float, ptr %a, i64 %idxprom.j
-; CHECK: [[t1:[^ ]+]] = getelementptr float, ptr %a, i64 %idxprom.j
+; CHECK: [[t1:[^ ]+]] = getelementptr [4 x i8], ptr %a, i64 %idxprom.j
   call void @foo(ptr %1)
 ; CHECK: call void @foo(ptr [[t1]])
 
@@ -82,7 +83,7 @@ define void @reassociate_gep_assume(ptr %a, i32 %i, i32 %j) {
 
   %idxprom.j = zext i32 %j to i64
   %2 = getelementptr float, ptr %a, i64 %idxprom.j
-; CHECK: [[t1:[^ ]+]] = getelementptr float, ptr %a, i64 %idxprom.j
+; CHECK: [[t1:[^ ]+]] = getelementptr [4 x i8], ptr %a, i64 %idxprom.j
   call void @foo(ptr %2)
 ; CHECK: call void @foo(ptr [[t1]])
 
@@ -101,26 +102,38 @@ define void @reassociate_gep_no_nsw(ptr %a, i32 %i, i32 %j) {
 ; CHECK-LABEL: @reassociate_gep_no_nsw(
   %1 = add i32 %i, %j
   %2 = getelementptr float, ptr %a, i32 %j
-; CHECK: getelementptr float, ptr %a, i32 %j
+; CHECK: [[J_EXT:%[^ ]+]] = sext i32 %j to i64
+; CHECK: getelementptr [4 x i8], ptr %a, i64 [[J_EXT]]
   call void @foo(ptr %2)
   %3 = getelementptr float, ptr %a, i32 %1
-; CHECK: getelementptr float, ptr %a, i32 %1
+; CHECK: [[IJ_EXT:%[^ ]+]] = sext i32 %1 to i64
+; CHECK: getelementptr [4 x i8], ptr %a, i64 [[IJ_EXT]]
   call void @foo(ptr %3)
   ret void
 }
 
+; With GEP canonicalization in the IR parser, the i128 indices are truncated
+; to i64 before the GEPs, and trunc(i + j) is not reassociated.
 define void @reassociate_gep_128(ptr %a, i128 %i, i128 %j) {
 ; CHECK-LABEL: @reassociate_gep_128(
+; NOCANON-LABEL: @reassociate_gep_128(
   %1 = add i128 %i, %j
+; CHECK: [[ADD:%[^ ]+]] = add i128 %i, %j
   %2 = getelementptr float, ptr %a, i128 %i
-; CHECK: [[t1:[^ ]+]] = getelementptr float, ptr %a, i128 %i
+; CHECK: [[trunci:%[^ ]+]] = trunc i128 %i to i64
+; CHECK: [[t1:[^ ]+]] = getelementptr [4 x i8], ptr %a, i64 [[trunci]]
+; NOCANON: [[t1:[^ ]+]] = getelementptr float, ptr %a, i128 %i
   call void @foo(ptr %2)
 ; CHECK: call void @foo(ptr [[t1]])
+; NOCANON: call void @foo(ptr [[t1]])
   %3 = getelementptr float, ptr %a, i128 %1
-; CHECK: [[truncj:[^ ]+]] = trunc i128 %j to i64
-; CHECK: [[t2:[^ ]+]] = getelementptr [4 x i8], ptr [[t1]], i64 [[truncj]]
+; CHECK: [[truncadd:%[^ ]+]] = trunc i128 [[ADD]] to i64
+; CHECK: [[t2:[^ ]+]] = getelementptr [4 x i8], ptr %a, i64 [[truncadd]]
+; NOCANON: [[truncj:[^ ]+]] = trunc i128 %j to i64
+; NOCANON: [[t2:[^ ]+]] = getelementptr [4 x i8], ptr [[t1]], i64 [[truncj]]
   call void @foo(ptr %3)
 ; CHECK: call void @foo(ptr [[t2]])
+; NOCANON: call void @foo(ptr [[t2]])
   ret void
 }
 
@@ -130,7 +143,7 @@ declare void @bar(ptr)
 
 define void @different_types(ptr %input, i64 %i) {
 ; CHECK-LABEL: @different_types(
-; CHECK-NEXT: %t1 = getelementptr %struct.complex, ptr %input, i64 %i
+; CHECK-NEXT: %t1 = getelementptr [8 x i8], ptr %input, i64 %i
 ; CHECK-NEXT: call void @bar(ptr %t1)
 ; CHECK-NEXT: %t2 = getelementptr i8, ptr %t1, i64 40
 ; CHECK-NEXT: call void @foo(ptr %t2)

@@ -3,11 +3,11 @@
 ; Note: the LLParser already does some constant folding, check that output first:
 ; RUN: opt -passes=verify -S < %s | FileCheck %s --check-prefixes=ALL,LLPARSER
 ; We should be able to fold almost everything in InstSimplify other than the final test which requries InstCombine
-; RUN: opt -S -passes=instsimplify < %s | FileCheck %s --check-prefixes=ALL,CHECK,INSTSIMPLIFY
+; RUN: opt -S -passes=instsimplify < %s | FileCheck %s --check-prefixes=ALL,CHECK,INSTSIMPLIFY,INSTSIMPLIFY-I
 ; RUN: opt -S -passes=instcombine < %s | FileCheck %s --check-prefixes=ALL,CHECK,INSTCOMBINE
 ; Non-integral pointers limit certain transformations on pointers:
 ; RUN: sed -e 's/p:64:64:64:64/p:64:64:64:64-ni:1/g' %s | opt -S -passes=instsimplify | \
-; RUN:   FileCheck %s --check-prefixes=ALL,CHECK,INSTSIMPLIFY
+; RUN:   FileCheck %s --check-prefixes=ALL,CHECK,INSTSIMPLIFY,INSTSIMPLIFY-NI
 ; RUN: sed -e 's/p:64:64:64:64/p:64:64:64:64-ni:1/g' %s | opt -S -passes=instcombine | \
 ; RUN:   FileCheck %s --check-prefixes=ALL,CHECK,INSTCOMBINE
 target datalayout = "p:64:64:64:64"
@@ -23,10 +23,10 @@ define i64 @constant_fold_ptrtoint_gep_zero() {
 }
 define i64 @constant_fold_ptrtoint_gep_nonzero() {
 ; LLPARSER-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero() {
-; LLPARSER-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr (i32, ptr addrspace(1) null, i64 1234) to i64)
+; LLPARSER-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr (i8, ptr addrspace(1) null, i64 4936) to i64)
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero() {
-; INSTSIMPLIFY-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr (i32, ptr addrspace(1) null, i64 1234) to i64)
+; INSTSIMPLIFY-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr (i8, ptr addrspace(1) null, i64 4936) to i64)
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero() {
 ; INSTCOMBINE-NEXT:    ret i64 4936
@@ -46,10 +46,10 @@ define i64 @constant_fold_ptrtoint_gep_zero_inbounds() {
 ; TODO: should Clang special case ((INTEGER)&((TYPE *)0)->MEMBER) to emit a non-inbounds GEP?
 define i64 @constant_fold_ptrtoint_gep_nonzero_inbounds() {
 ; LLPARSER-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero_inbounds() {
-; LLPARSER-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr inbounds (i32, ptr addrspace(1) null, i64 1234) to i64)
+; LLPARSER-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr inbounds (i8, ptr addrspace(1) null, i64 4936) to i64)
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero_inbounds() {
-; INSTSIMPLIFY-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr inbounds (i32, ptr addrspace(1) null, i64 1234) to i64)
+; INSTSIMPLIFY-NEXT:    ret i64 ptrtoint (ptr addrspace(1) getelementptr inbounds (i8, ptr addrspace(1) null, i64 4936) to i64)
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@constant_fold_ptrtoint_gep_nonzero_inbounds() {
 ; INSTCOMBINE-NEXT:    ret i64 4936
@@ -293,14 +293,16 @@ define i64 @fold_ptrtoint_nullgep_variable_known_nonzero_inbounds_multiple_indic
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_variable_known_nonzero_inbounds_multiple_indices
 ; LLPARSER-SAME: (i64 [[VAL:%.*]]) {
 ; LLPARSER-NEXT:    [[NON_ZERO_OFFSET:%.*]] = or i64 [[VAL]], 1
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds [2 x i8], ptr addrspace(1) null, i64 [[NON_ZERO_OFFSET]], i32 1
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2 x i8], ptr addrspace(1) null, i64 [[NON_ZERO_OFFSET]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP1]], i64 1
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_variable_known_nonzero_inbounds_multiple_indices
 ; INSTSIMPLIFY-SAME: (i64 [[VAL:%.*]]) {
 ; INSTSIMPLIFY-NEXT:    [[NON_ZERO_OFFSET:%.*]] = or i64 [[VAL]], 1
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr inbounds [2 x i8], ptr addrspace(1) null, i64 [[NON_ZERO_OFFSET]], i32 1
+; INSTSIMPLIFY-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2 x i8], ptr addrspace(1) null, i64 [[NON_ZERO_OFFSET]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP1]], i64 1
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
@@ -321,13 +323,13 @@ define i64 @fold_ptrtoint_nullgep_variable_known_nonzero_inbounds_multiple_indic
 define i64 @fold_ptrtoint_nullgep_i32_variable(i64 %val) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_i32_variable
 ; LLPARSER-SAME: (i64 [[VAL:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr i32, ptr addrspace(1) null, i64 [[VAL]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[VAL]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_i32_variable
 ; INSTSIMPLIFY-SAME: (i64 [[VAL:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr i32, ptr addrspace(1) null, i64 [[VAL]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[VAL]]
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
@@ -415,14 +417,14 @@ define i64 @fold_complex_index_last_nonzero(i64 %x) local_unnamed_addr #0 {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_complex_index_last_nonzero
 ; LLPARSER-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
 ; LLPARSER-NEXT:  entry:
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr addrspace(1) null, i64 0, i32 0, i64 0, i32 0, i64 [[X]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) null, i64 [[X]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_complex_index_last_nonzero
 ; INSTSIMPLIFY-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
 ; INSTSIMPLIFY-NEXT:  entry:
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr addrspace(1) null, i64 0, i32 0, i64 0, i32 0, i64 [[X]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) null, i64 [[X]]
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
@@ -441,22 +443,30 @@ define i64 @fold_complex_index_multiple_nonzero(i64 %x) local_unnamed_addr #0 {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_complex_index_multiple_nonzero
 ; LLPARSER-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
 ; LLPARSER-NEXT:  entry:
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr addrspace(1) null, i64 1, i32 0, i64 1, i32 0, i64 [[X]]
+; LLPARSER-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) null, i64 96
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP0]], i64 [[X]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
-; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_complex_index_multiple_nonzero
-; INSTSIMPLIFY-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
-; INSTSIMPLIFY-NEXT:  entry:
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr addrspace(1) null, i64 1, i32 0, i64 1, i32 0, i64 [[X]]
-; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
-; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
+; INSTSIMPLIFY-I-LABEL: define {{[^@]+}}@fold_complex_index_multiple_nonzero
+; INSTSIMPLIFY-I-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
+; INSTSIMPLIFY-I-NEXT:  entry:
+; INSTSIMPLIFY-I-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) inttoptr (i64 96 to ptr addrspace(1)), i64 [[X]]
+; INSTSIMPLIFY-I-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
+; INSTSIMPLIFY-I-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_complex_index_multiple_nonzero
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
 ; INSTCOMBINE-NEXT:  entry:
 ; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[X]], 96
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
+;
+; INSTSIMPLIFY-NI-LABEL: define {{[^@]+}}@fold_complex_index_multiple_nonzero
+; INSTSIMPLIFY-NI-SAME: (i64 [[X:%.*]]) local_unnamed_addr {
+; INSTSIMPLIFY-NI-NEXT:  entry:
+; INSTSIMPLIFY-NI-NEXT:    [[PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(1) getelementptr inbounds nuw (i8, ptr addrspace(1) null, i64 96), i64 [[X]]
+; INSTSIMPLIFY-NI-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
+; INSTSIMPLIFY-NI-NEXT:    ret i64 [[RET]]
 ;
 entry:
   %ptr = getelementptr inbounds %struct.S, ptr addrspace(1) null, i64 1, i32 0, i64 1, i32 0, i64 %x
@@ -488,20 +498,22 @@ define i64 @fold_ptrtoint_inbounds_nullgep_of_nonzero_inbounds_nullgep() {
 define i64 @fold_ptrtoint_nullgep_array_one_var_1(i64 %x) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_1
 ; LLPARSER-SAME: (i64 [[X:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 3
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP1]], i64 6
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_1
 ; INSTSIMPLIFY-SAME: (i64 [[X:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 3
+; INSTSIMPLIFY-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP1]], i64 6
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_1
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]]) {
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT_IDX:%.*]] = shl i64 [[X]], 2
-; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[PTR_SPLIT_IDX]], 6
+; INSTCOMBINE-NEXT:    [[DOTIDX:%.*]] = shl i64 [[X]], 2
+; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[DOTIDX]], 6
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
 ;
   %ptr = getelementptr [2 x i16], ptr addrspace(1) null, i64 %x, i64 3
@@ -512,21 +524,28 @@ define i64 @fold_ptrtoint_nullgep_array_one_var_1(i64 %x) {
 define i64 @fold_ptrtoint_nullgep_array_one_var_2(i64 %x) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_2
 ; LLPARSER-SAME: (i64 [[X:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 7, i64 [[X]]
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr addrspace(1) null, i64 28
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[TMP1]], i64 [[X]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
-; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_2
-; INSTSIMPLIFY-SAME: (i64 [[X:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 7, i64 [[X]]
-; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
-; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
+; INSTSIMPLIFY-I-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_2
+; INSTSIMPLIFY-I-SAME: (i64 [[X:%.*]]) {
+; INSTSIMPLIFY-I-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) inttoptr (i64 28 to ptr addrspace(1)), i64 [[X]]
+; INSTSIMPLIFY-I-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
+; INSTSIMPLIFY-I-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_2
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]]) {
 ; INSTCOMBINE-NEXT:    [[PTR_IDX:%.*]] = shl i64 [[X]], 1
 ; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[PTR_IDX]], 28
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
+;
+; INSTSIMPLIFY-NI-LABEL: define {{[^@]+}}@fold_ptrtoint_nullgep_array_one_var_2
+; INSTSIMPLIFY-NI-SAME: (i64 [[X:%.*]]) {
+; INSTSIMPLIFY-NI-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) getelementptr (i8, ptr addrspace(1) null, i64 28), i64 [[X]]
+; INSTSIMPLIFY-NI-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
+; INSTSIMPLIFY-NI-NEXT:    ret i64 [[RET]]
 ;
   %ptr = getelementptr [2 x i16], ptr addrspace(1) null, i64 7, i64 %x
   %ret = ptrtoint ptr addrspace(1) %ptr to i64
@@ -536,21 +555,23 @@ define i64 @fold_ptrtoint_nullgep_array_one_var_2(i64 %x) {
 define i64 @fold_ptrtoint_nested_array_two_vars(i64 %x, i64 %y) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars
 ; LLPARSER-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 [[Y]]
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars
 ; INSTSIMPLIFY-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 [[Y]]
+; INSTSIMPLIFY-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT_IDX:%.*]] = shl i64 [[X]], 2
+; INSTCOMBINE-NEXT:    [[DOTIDX:%.*]] = shl i64 [[X]], 2
 ; INSTCOMBINE-NEXT:    [[PTR_IDX:%.*]] = shl i64 [[Y]], 1
-; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[PTR_SPLIT_IDX]], [[PTR_IDX]]
+; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[DOTIDX]], [[PTR_IDX]]
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
 ;
 
@@ -562,21 +583,23 @@ define i64 @fold_ptrtoint_nested_array_two_vars(i64 %x, i64 %y) {
 define i64 @fold_ptrtoint_nested_array_two_vars_plus_zero(i64 %x, i64 %y) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_zero
 ; LLPARSER-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x [2 x i16]], ptr addrspace(1) null, i64 [[X]], i64 [[Y]], i64 0
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr addrspace(1) null, i64 [[X]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_zero
 ; INSTSIMPLIFY-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x [2 x i16]], ptr addrspace(1) null, i64 [[X]], i64 [[Y]], i64 0
+; INSTSIMPLIFY-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr addrspace(1) null, i64 [[X]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_zero
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT_IDX:%.*]] = shl i64 [[X]], 3
+; INSTCOMBINE-NEXT:    [[DOTIDX:%.*]] = shl i64 [[X]], 3
 ; INSTCOMBINE-NEXT:    [[PTR_IDX:%.*]] = shl i64 [[Y]], 2
-; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[PTR_SPLIT_IDX]], [[PTR_IDX]]
+; INSTCOMBINE-NEXT:    [[RET:%.*]] = add i64 [[DOTIDX]], [[PTR_IDX]]
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
 ;
   %ptr = getelementptr [2 x [2 x i16]], ptr addrspace(1) null, i64 %x, i64 %y, i64 0
@@ -587,21 +610,25 @@ define i64 @fold_ptrtoint_nested_array_two_vars_plus_zero(i64 %x, i64 %y) {
 define i64 @fold_ptrtoint_nested_array_two_vars_plus_const(i64 %x, i64 %y) {
 ; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_const
 ; LLPARSER-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x [2 x i16]], ptr addrspace(1) null, i64 [[X]], i64 [[Y]], i64 1
+; LLPARSER-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr addrspace(1) null, i64 [[X]]
+; LLPARSER-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
+; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP2]], i64 2
 ; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; LLPARSER-NEXT:    ret i64 [[RET]]
 ;
 ; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_const
 ; INSTSIMPLIFY-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x [2 x i16]], ptr addrspace(1) null, i64 [[X]], i64 [[Y]], i64 1
+; INSTSIMPLIFY-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr addrspace(1) null, i64 [[X]]
+; INSTSIMPLIFY-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
+; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP2]], i64 2
 ; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
 ; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
 ;
 ; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_array_two_vars_plus_const
 ; INSTCOMBINE-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT_IDX:%.*]] = shl i64 [[X]], 3
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT1_IDX:%.*]] = shl i64 [[Y]], 2
-; INSTCOMBINE-NEXT:    [[TMP1:%.*]] = add i64 [[PTR_SPLIT_IDX]], [[PTR_SPLIT1_IDX]]
+; INSTCOMBINE-NEXT:    [[DOTIDX:%.*]] = shl i64 [[X]], 3
+; INSTCOMBINE-NEXT:    [[DOTIDX1:%.*]] = shl i64 [[Y]], 2
+; INSTCOMBINE-NEXT:    [[TMP1:%.*]] = add i64 [[DOTIDX]], [[DOTIDX1]]
 ; INSTCOMBINE-NEXT:    [[RET:%.*]] = or disjoint i64 [[TMP1]], 2
 ; INSTCOMBINE-NEXT:    ret i64 [[RET]]
 ;
@@ -612,27 +639,13 @@ define i64 @fold_ptrtoint_nested_array_two_vars_plus_const(i64 %x, i64 %y) {
 
 ; Negative test -- should not be folded since there are multiple GEP uses
 define i64 @fold_ptrtoint_nested_nullgep_array_variable_multiple_uses(i64 %x, i64 %y) {
-; LLPARSER-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_nullgep_array_variable_multiple_uses
-; LLPARSER-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; LLPARSER-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 [[Y]]
-; LLPARSER-NEXT:    call void @use_ptr(ptr addrspace(1) [[PTR]])
-; LLPARSER-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
-; LLPARSER-NEXT:    ret i64 [[RET]]
-;
-; INSTSIMPLIFY-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_nullgep_array_variable_multiple_uses
-; INSTSIMPLIFY-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTSIMPLIFY-NEXT:    [[PTR:%.*]] = getelementptr [2 x i16], ptr addrspace(1) null, i64 [[X]], i64 [[Y]]
-; INSTSIMPLIFY-NEXT:    call void @use_ptr(ptr addrspace(1) [[PTR]])
-; INSTSIMPLIFY-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
-; INSTSIMPLIFY-NEXT:    ret i64 [[RET]]
-;
-; INSTCOMBINE-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_nullgep_array_variable_multiple_uses
-; INSTCOMBINE-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
-; INSTCOMBINE-NEXT:    [[PTR_SPLIT:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
-; INSTCOMBINE-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[PTR_SPLIT]], i64 [[Y]]
-; INSTCOMBINE-NEXT:    call void @use_ptr(ptr addrspace(1) [[PTR]])
-; INSTCOMBINE-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
-; INSTCOMBINE-NEXT:    ret i64 [[RET]]
+; ALL-LABEL: define {{[^@]+}}@fold_ptrtoint_nested_nullgep_array_variable_multiple_uses
+; ALL-SAME: (i64 [[X:%.*]], i64 [[Y:%.*]]) {
+; ALL-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) null, i64 [[X]]
+; ALL-NEXT:    [[PTR:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[TMP1]], i64 [[Y]]
+; ALL-NEXT:    call void @use_ptr(ptr addrspace(1) [[PTR]])
+; ALL-NEXT:    [[RET:%.*]] = ptrtoint ptr addrspace(1) [[PTR]] to i64
+; ALL-NEXT:    ret i64 [[RET]]
 ;
   %ptr = getelementptr [2 x i16], ptr addrspace(1) null, i64 %x, i64 %y
   call void @use_ptr(ptr addrspace(1) %ptr)

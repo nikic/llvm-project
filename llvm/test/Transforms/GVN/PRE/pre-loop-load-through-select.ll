@@ -5,7 +5,7 @@
 define i32 @test_pointer_phi_select_same_object(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -15,7 +15,7 @@ define i32 @test_pointer_phi_select_same_object(ptr %ptr, ptr %end)  {
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -25,7 +25,7 @@ define i32 @test_pointer_phi_select_same_object(ptr %ptr, ptr %end)  {
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -34,7 +34,7 @@ define i32 @test_pointer_phi_select_same_object(ptr %ptr, ptr %end)  {
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -64,7 +64,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_lcssa(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_lcssa(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -74,7 +74,7 @@ define i32 @test_pointer_phi_select_same_object_lcssa(ptr %ptr, ptr %end)  {
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -84,7 +84,7 @@ define i32 @test_pointer_phi_select_same_object_lcssa(ptr %ptr, ptr %end)  {
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_lcssa(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -93,7 +93,7 @@ define i32 @test_pointer_phi_select_same_object_lcssa(ptr %ptr, ptr %end)  {
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -133,7 +133,7 @@ define i32 @test_pointer_phi_select_different_objects(ptr %A, ptr %B, ptr %end) 
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -151,7 +151,7 @@ define i32 @test_pointer_phi_select_different_objects(ptr %A, ptr %B, ptr %end) 
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -180,7 +180,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_multiple_loads_1(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_multiple_loads_1(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -190,7 +190,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_1(ptr %ptr, ptr %
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -200,7 +200,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_1(ptr %ptr, ptr %
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_multiple_loads_1(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -209,7 +209,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_1(ptr %ptr, ptr %
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -240,7 +240,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_multiple_loads_2(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_multiple_loads_2(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -250,7 +250,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_2(ptr %ptr, ptr %
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -260,7 +260,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_2(ptr %ptr, ptr %
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_multiple_loads_2(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -269,7 +269,7 @@ define i32 @test_pointer_phi_select_same_object_multiple_loads_2(ptr %ptr, ptr %
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -310,7 +310,8 @@ define i32 @test_pointer_phi_select_load_after(ptr %A, ptr %B, ptr %end)  {
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
 ; CHECK-NEXT:    [[L_3]] = load i32, ptr [[MIN_SELECT]], align 4
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_3]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[L_3]] to i64
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
@@ -339,7 +340,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_split_edge(ptr %ptr, ptr %end, i1 %c)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_split_edge(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    br i1 [[C:%.*]], label [[EXIT:%.*]], label [[LOOP_PREHEADER:%.*]]
 ; MDEP:       loop.preheader:
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
@@ -351,7 +352,7 @@ define i32 @test_pointer_phi_select_same_object_split_edge(ptr %ptr, ptr %end, i
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[LOOP_EXIT:%.*]], label [[LOOP]]
@@ -364,7 +365,7 @@ define i32 @test_pointer_phi_select_same_object_split_edge(ptr %ptr, ptr %end, i
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_split_edge(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br i1 [[C:%.*]], label [[EXIT:%.*]], label [[LOOP_PREHEADER:%.*]]
 ; MSSA:       loop.preheader:
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
@@ -375,7 +376,7 @@ define i32 @test_pointer_phi_select_same_object_split_edge(ptr %ptr, ptr %end, i
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[LOOP_EXIT:%.*]], label [[LOOP]]
 ; MSSA:       loop.exit:
@@ -425,7 +426,7 @@ define i32 @test_pointer_phi_select_load_may_not_execute_1(ptr %A, ptr %B, ptr %
 ; MDEP-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0:%.*]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -443,7 +444,7 @@ define i32 @test_pointer_phi_select_load_may_not_execute_1(ptr %A, ptr %B, ptr %
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -482,7 +483,7 @@ define i32 @test_pointer_phi_select_load_may_not_execute_2(ptr %A, ptr %B, ptr %
 ; MDEP-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0:%.*]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -500,7 +501,7 @@ define i32 @test_pointer_phi_select_load_may_not_execute_2(ptr %A, ptr %B, ptr %
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -530,7 +531,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_store_1(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_store_1(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
 ; MDEP-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -539,7 +540,7 @@ define i32 @test_pointer_phi_select_same_object_store_1(ptr %ptr, ptr %end)  {
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], 3
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0:%.*]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 3
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -548,7 +549,7 @@ define i32 @test_pointer_phi_select_same_object_store_1(ptr %ptr, ptr %end)  {
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_store_1(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -557,7 +558,7 @@ define i32 @test_pointer_phi_select_same_object_store_1(ptr %ptr, ptr %end)  {
 ; MSSA-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], 3
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -588,7 +589,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_store_2(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_same_object_store_2(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -598,7 +599,7 @@ define i32 @test_pointer_phi_select_same_object_store_2(ptr %ptr, ptr %end)  {
 ; CHECK-NEXT:    store i32 3, ptr [[MIN_PTR]], align 4
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
@@ -629,7 +630,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_store_3(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_same_object_store_3(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -638,7 +639,7 @@ define i32 @test_pointer_phi_select_same_object_store_3(ptr %ptr, ptr %end)  {
 ; CHECK-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    store i32 3, ptr [[MIN_PTR]], align 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -672,7 +673,7 @@ declare void @may_write()
 define i32 @test_pointer_phi_select_same_object_may_write_call_1(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_may_write_call_1(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
 ; MDEP-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -682,7 +683,7 @@ define i32 @test_pointer_phi_select_same_object_may_write_call_1(ptr %ptr, ptr %
 ; MDEP-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0:%.*]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -691,7 +692,7 @@ define i32 @test_pointer_phi_select_same_object_may_write_call_1(ptr %ptr, ptr %
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_may_write_call_1(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -701,7 +702,7 @@ define i32 @test_pointer_phi_select_same_object_may_write_call_1(ptr %ptr, ptr %
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -732,7 +733,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_may_write_call_2(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_same_object_may_write_call_2(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -742,7 +743,7 @@ define i32 @test_pointer_phi_select_same_object_may_write_call_2(ptr %ptr, ptr %
 ; CHECK-NEXT:    call void @may_write()
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
@@ -773,7 +774,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_may_write_call_3(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_same_object_may_write_call_3(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -783,7 +784,7 @@ define i32 @test_pointer_phi_select_same_object_may_write_call_3(ptr %ptr, ptr %
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
 ; CHECK-NEXT:    call void @may_write()
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
@@ -814,12 +815,12 @@ exit:
 define i32 @test_pointer_phi_select_same_object_header_exit(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_same_object_header_exit(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP_HEADER:%.*]]
 ; CHECK:       loop.header:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP_LATCH:%.*]] ]
 ; CHECK-NEXT:    [[MIN_PTR:%.*]] = phi ptr [ [[PTR]], [[ENTRY]] ], [ [[MIN_SELECT:%.*]], [[LOOP_LATCH]] ]
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP_LATCH]]
 ; CHECK:       loop.latch:
@@ -858,7 +859,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_ptr_use_cycle(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_ptr_use_cycle(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -868,7 +869,7 @@ define i32 @test_pointer_phi_select_same_object_ptr_use_cycle(ptr %ptr, ptr %end
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT_PREHEADER:%.*]], label [[LOOP]]
@@ -877,12 +878,12 @@ define i32 @test_pointer_phi_select_same_object_ptr_use_cycle(ptr %ptr, ptr %end
 ; MDEP:       exit:
 ; MDEP-NEXT:    [[P:%.*]] = phi ptr [ [[P_NEXT:%.*]], [[EXIT]] ], [ [[MIN_SELECT]], [[EXIT_PREHEADER]] ]
 ; MDEP-NEXT:    store i32 0, ptr [[P]], align 4
-; MDEP-NEXT:    [[P_NEXT]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; MDEP-NEXT:    [[P_NEXT]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; MDEP-NEXT:    br label [[EXIT]]
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_ptr_use_cycle(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -891,7 +892,7 @@ define i32 @test_pointer_phi_select_same_object_ptr_use_cycle(ptr %ptr, ptr %end
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT_PREHEADER:%.*]], label [[LOOP]]
 ; MSSA:       exit.preheader:
@@ -899,7 +900,7 @@ define i32 @test_pointer_phi_select_same_object_ptr_use_cycle(ptr %ptr, ptr %end
 ; MSSA:       exit:
 ; MSSA-NEXT:    [[P:%.*]] = phi ptr [ [[P_NEXT:%.*]], [[EXIT]] ], [ [[MIN_SELECT]], [[EXIT_PREHEADER]] ]
 ; MSSA-NEXT:    store i32 0, ptr [[P]], align 4
-; MSSA-NEXT:    [[P_NEXT]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; MSSA-NEXT:    [[P_NEXT]] = getelementptr inbounds i8, ptr [[P]], i64 4
 ; MSSA-NEXT:    br label [[EXIT]]
 ;
 entry:
@@ -927,7 +928,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -937,7 +938,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(ptr %ptr
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -948,7 +949,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(ptr %ptr
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -957,7 +958,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit(ptr %ptr
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -989,7 +990,7 @@ exit:
 define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -999,7 +1000,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(ptr %p
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT_1:%.*]], label [[LOOP]]
@@ -1010,7 +1011,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(ptr %p
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -1019,7 +1020,7 @@ define i32 @test_pointer_phi_select_same_object_maybe_clobbered_in_exit_2(ptr %p
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT_1:%.*]], label [[LOOP]]
 ; MSSA:       exit.1:
@@ -1057,7 +1058,7 @@ declare i32 @__CxxFrameHandler3(...)
 define i32 @test_pointer_phi_select_same_object_invoke_in_chain(ptr %ptr, ptr %end)  personality ptr @__CxxFrameHandler3 {
 ; MDEP-LABEL: @test_pointer_phi_select_same_object_invoke_in_chain(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -1067,7 +1068,7 @@ define i32 @test_pointer_phi_select_same_object_invoke_in_chain(ptr %ptr, ptr %e
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT_1:%.*]], label [[LOOP]]
@@ -1085,7 +1086,7 @@ define i32 @test_pointer_phi_select_same_object_invoke_in_chain(ptr %ptr, ptr %e
 ;
 ; MSSA-LABEL: @test_pointer_phi_select_same_object_invoke_in_chain(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -1094,7 +1095,7 @@ define i32 @test_pointer_phi_select_same_object_invoke_in_chain(ptr %ptr, ptr %e
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT_1:%.*]], label [[LOOP]]
 ; MSSA:       exit.1:
@@ -1143,7 +1144,7 @@ catch.object:
 define i32 @test_pointer_phi_select_used_by_others_in_loop(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_used_by_others_in_loop(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
@@ -1154,7 +1155,8 @@ define i32 @test_pointer_phi_select_used_by_others_in_loop(ptr %ptr, ptr %end)  
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
 ; CHECK-NEXT:    [[L_3]] = load i32, ptr [[MIN_SELECT]], align 4
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_3]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[L_3]] to i64
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:
@@ -1184,7 +1186,7 @@ exit:
 define i32 @test_pointer_phi_used_by_others_in_loop_1(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_used_by_others_in_loop_1(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -1195,7 +1197,8 @@ define i32 @test_pointer_phi_used_by_others_in_loop_1(ptr %ptr, ptr %end)  {
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_3]]
+; MDEP-NEXT:    [[TMP1:%.*]] = sext i32 [[L_3]] to i64
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP1]]
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP_LOOP_CRIT_EDGE]]
@@ -1208,7 +1211,7 @@ define i32 @test_pointer_phi_used_by_others_in_loop_1(ptr %ptr, ptr %end)  {
 ;
 ; MSSA-LABEL: @test_pointer_phi_used_by_others_in_loop_1(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -1217,7 +1220,8 @@ define i32 @test_pointer_phi_used_by_others_in_loop_1(ptr %ptr, ptr %end)  {
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_2]]
+; MSSA-NEXT:    [[TMP0:%.*]] = sext i32 [[L_2]] to i64
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP0]]
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -1248,7 +1252,7 @@ exit:
 define i32 @test_pointer_phi_used_by_others_in_loop_2(ptr %ptr, ptr %end)  {
 ; MDEP-LABEL: @test_pointer_phi_used_by_others_in_loop_2(
 ; MDEP-NEXT:  entry:
-; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MDEP-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MDEP-NEXT:    [[L_2_PRE:%.*]] = load i32, ptr [[PTR]], align 4
 ; MDEP-NEXT:    br label [[LOOP:%.*]]
 ; MDEP:       loop:
@@ -1258,9 +1262,10 @@ define i32 @test_pointer_phi_used_by_others_in_loop_2(ptr %ptr, ptr %end)  {
 ; MDEP-NEXT:    [[L_1:%.*]] = load i32, ptr [[PTR_IV]], align 4
 ; MDEP-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MDEP-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MDEP-NEXT:    [[GEP_MIN_PTR:%.*]] = getelementptr inbounds i32, ptr [[MIN_PTR]], i32 1
+; MDEP-NEXT:    [[GEP_MIN_PTR:%.*]] = getelementptr inbounds i8, ptr [[MIN_PTR]], i64 4
 ; MDEP-NEXT:    [[L_3:%.*]] = load i32, ptr [[GEP_MIN_PTR]], align 4
-; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_3]]
+; MDEP-NEXT:    [[TMP1:%.*]] = sext i32 [[L_3]] to i64
+; MDEP-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP1]]
 ; MDEP-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MDEP-NEXT:    [[TMP0]] = select i1 [[CMP_I_I_I]], i32 [[L_1]], i32 [[L_2]]
 ; MDEP-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
@@ -1270,7 +1275,7 @@ define i32 @test_pointer_phi_used_by_others_in_loop_2(ptr %ptr, ptr %end)  {
 ;
 ; MSSA-LABEL: @test_pointer_phi_used_by_others_in_loop_2(
 ; MSSA-NEXT:  entry:
-; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; MSSA-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; MSSA-NEXT:    br label [[LOOP:%.*]]
 ; MSSA:       loop:
 ; MSSA-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -1279,9 +1284,10 @@ define i32 @test_pointer_phi_used_by_others_in_loop_2(ptr %ptr, ptr %end)  {
 ; MSSA-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; MSSA-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 [[L_1]], [[L_2]]
 ; MSSA-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; MSSA-NEXT:    [[GEP_MIN_PTR:%.*]] = getelementptr inbounds i32, ptr [[MIN_PTR]], i32 1
+; MSSA-NEXT:    [[GEP_MIN_PTR:%.*]] = getelementptr inbounds i8, ptr [[MIN_PTR]], i64 4
 ; MSSA-NEXT:    [[L_3:%.*]] = load i32, ptr [[GEP_MIN_PTR]], align 4
-; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i32 [[L_3]]
+; MSSA-NEXT:    [[TMP0:%.*]] = sext i32 [[L_3]] to i64
+; MSSA-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds [4 x i8], ptr [[PTR_IV]], i64 [[TMP0]]
 ; MSSA-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; MSSA-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; MSSA:       exit:
@@ -1313,7 +1319,7 @@ exit:
 define i32 @test_pointer_phi_select_no_iter_load(ptr %ptr, ptr %end)  {
 ; CHECK-LABEL: @test_pointer_phi_select_no_iter_load(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i32, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[START_PTR:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 4
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[PTR_IV:%.*]] = phi ptr [ [[START_PTR]], [[ENTRY:%.*]] ], [ [[PTR_IV_NEXT:%.*]], [[LOOP]] ]
@@ -1321,7 +1327,7 @@ define i32 @test_pointer_phi_select_no_iter_load(ptr %ptr, ptr %end)  {
 ; CHECK-NEXT:    [[L_2:%.*]] = load i32, ptr [[MIN_PTR]], align 4
 ; CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp ult i32 10, [[L_2]]
 ; CHECK-NEXT:    [[MIN_SELECT]] = select i1 [[CMP_I_I_I]], ptr [[PTR_IV]], ptr [[MIN_PTR]]
-; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i32, ptr [[PTR_IV]], i64 1
+; CHECK-NEXT:    [[PTR_IV_NEXT]] = getelementptr inbounds i8, ptr [[PTR_IV]], i64 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq ptr [[PTR_IV_NEXT]], [[END:%.*]]
 ; CHECK-NEXT:    br i1 [[EC]], label [[EXIT:%.*]], label [[LOOP]]
 ; CHECK:       exit:

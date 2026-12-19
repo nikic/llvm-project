@@ -13,8 +13,9 @@ define i32 @test_motivation(ptr %p, ptr %q, i1 %C, i32 %index, i32 %len) {
 ; CHECK-LABEL: define i32 @test_motivation(
 ; CHECK-SAME: ptr [[P:%.*]], ptr [[Q:%.*]], i1 [[C:%.*]], i32 [[INDEX:%.*]], i32 [[LEN:%.*]]) {
 ; CHECK-NEXT:  [[BLOCK1:.*:]]
-; CHECK-NEXT:    [[EL1:%.*]] = getelementptr inbounds i32, ptr [[Q]], i32 [[INDEX]]
-; CHECK-NEXT:    [[EL2:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[INDEX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-NEXT:    [[EL1:%.*]] = getelementptr inbounds [4 x i8], ptr [[Q]], i64 [[TMP0]]
+; CHECK-NEXT:    [[EL2:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    br i1 [[C]], label %[[BLOCK2:.*]], label %[[BLOCK3:.*]]
 ; CHECK:       [[BLOCK2]]:
 ; CHECK-NEXT:    br label %[[BLOCK4:.*]]

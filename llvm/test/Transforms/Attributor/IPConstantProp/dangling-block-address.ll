@@ -44,9 +44,11 @@ define internal void @bar(ptr nocapture %pc) nounwind readonly {
 ; CGSCC-NEXT:    ret void
 ; CGSCC:       indirectgoto:
 ; CGSCC-NEXT:    [[INDVAR]] = phi i32 [ [[INDVAR_NEXT]], [[LAB0:%.*]] ], [ 0, [[ENTRY:%.*]] ]
-; CGSCC-NEXT:    [[PC_ADDR_0:%.*]] = getelementptr i32, ptr [[PC]], i32 [[INDVAR]]
+; CGSCC-NEXT:    [[TMP0:%.*]] = sext i32 [[INDVAR]] to i64
+; CGSCC-NEXT:    [[PC_ADDR_0:%.*]] = getelementptr [4 x i8], ptr [[PC]], i64 [[TMP0]]
 ; CGSCC-NEXT:    [[TMP1_PN:%.*]] = load i32, ptr [[PC_ADDR_0]], align 4
-; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST_IN:%.*]] = getelementptr inbounds [2 x ptr], ptr @bar.l, i32 0, i32 [[TMP1_PN]]
+; CGSCC-NEXT:    [[TMP1:%.*]] = sext i32 [[TMP1_PN]] to i64
+; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST_IN:%.*]] = getelementptr inbounds [8 x i8], ptr @bar.l, i64 [[TMP1]]
 ; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST:%.*]] = load ptr, ptr [[INDIRECT_GOTO_DEST_IN]], align 8
 ; CGSCC-NEXT:    indirectbr ptr [[INDIRECT_GOTO_DEST]], [label [[LAB0]], label %end]
 ;

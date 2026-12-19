@@ -4,7 +4,7 @@
 ; CHECK: @global = external global ptr
 @global = external global ptr
 
-; CHECK: @global_const_gep = global ptr getelementptr (i47, ptr @global, i64 1)
+; CHECK: @global_const_gep = global ptr getelementptr (i8, ptr @global, i64 8)
 @global_const_gep = global ptr getelementptr (i47, ptr @global, i64 1)
 
 ; CHECK: @fptr1 = external global ptr
@@ -56,7 +56,7 @@ define void @store(ptr %a, i32 %i) {
 }
 
 ; CHECK: define ptr @gep(ptr %a)
-; CHECK:     %res = getelementptr i8, ptr %a, i32 2
+; CHECK:     %res = getelementptr i8, ptr %a, i64 2
 ; CHECK:     ret ptr %res
 define ptr @gep(ptr %a) {
   %res = getelementptr i8, ptr %a, i32 2
@@ -64,7 +64,7 @@ define ptr @gep(ptr %a) {
 }
 
 ; CHECK: define <2 x ptr> @gep_vec1(ptr %a)
-; CHECK:     %res = getelementptr i8, ptr %a, <2 x i32> <i32 1, i32 2>
+; CHECK:     %res = getelementptr i8, ptr %a, <2 x i64> <i64 1, i64 2>
 ; CHECK:     ret <2 x ptr> %res
 define <2 x ptr> @gep_vec1(ptr %a) {
   %res = getelementptr i8, ptr %a, <2 x i32> <i32 1, i32 2>
@@ -72,7 +72,7 @@ define <2 x ptr> @gep_vec1(ptr %a) {
 }
 
 ; CHECK: define <2 x ptr> @gep_vec2(<2 x ptr> %a)
-; CHECK:     %res = getelementptr i8, <2 x ptr> %a, i32 2
+; CHECK:     %res = getelementptr i8, <2 x ptr> %a, i64 2
 ; CHECK:     ret <2 x ptr> %res
 define <2 x ptr> @gep_vec2(<2 x ptr> %a) {
   %res = getelementptr i8, <2 x ptr> %a, i32 2
@@ -80,19 +80,19 @@ define <2 x ptr> @gep_vec2(<2 x ptr> %a) {
 }
 
 ; CHECK: define ptr @gep_constexpr(ptr %a)
-; CHECK:     ret ptr getelementptr (i16, ptr null, i32 3)
+; CHECK:     ret ptr getelementptr (i8, ptr null, i64 6)
 define ptr @gep_constexpr(ptr %a) {
   ret ptr getelementptr (i16, ptr null, i32 3)
 }
 
 ; CHECK: define <2 x ptr> @gep_constexpr_vec1(ptr %a)
-; CHECK:     ret <2 x ptr> getelementptr (i16, ptr null, <2 x i32> <i32 3, i32 4>)
+; CHECK:     ret <2 x ptr> getelementptr (i8, ptr null, <2 x i64> <i64 6, i64 8>)
 define <2 x ptr> @gep_constexpr_vec1(ptr %a) {
   ret <2 x ptr> getelementptr (i16, ptr null, <2 x i32> <i32 3, i32 4>)
 }
 
 ; CHECK: define <2 x ptr> @gep_constexpr_vec2(<2 x ptr> %a)
-; CHECK:     ret <2 x ptr> getelementptr (i16, <2 x ptr> splat (ptr null), <2 x i32> splat (i32 3))
+; CHECK:     ret <2 x ptr> getelementptr (i8, <2 x ptr> splat (ptr null), <2 x i64> splat (i64 6))
 define <2 x ptr> @gep_constexpr_vec2(<2 x ptr> %a) {
   ret <2 x ptr> getelementptr (i16, <2 x ptr> zeroinitializer, i32 3)
 }

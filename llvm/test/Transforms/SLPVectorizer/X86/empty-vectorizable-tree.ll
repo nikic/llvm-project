@@ -9,21 +9,21 @@ define <8 x float> @foo(i32 %0, i32 %1, i32 %2) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[VECEXT_I615:%.*]] = extractelement <4 x i32> zeroinitializer, i64 0
 ; CHECK-NEXT:    [[IDX_EXT:%.*]] = sext i32 [[VECEXT_I615]] to i64
-; CHECK-NEXT:    [[__U_I613:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1:%.*]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT]]
+; CHECK-NEXT:    [[__U_I613:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT]]
 ; CHECK-NEXT:    [[IDX_EXT320:%.*]] = sext i32 [[TMP0]] to i64
-; CHECK-NEXT:    [[__U_I611:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT320]]
+; CHECK-NEXT:    [[__U_I611:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT320]]
 ; CHECK-NEXT:    [[IDX_EXT326:%.*]] = sext i32 [[TMP1]] to i64
-; CHECK-NEXT:    [[__U_I609:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT326]]
+; CHECK-NEXT:    [[__U_I609:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT326]]
 ; CHECK-NEXT:    [[IDX_EXT332:%.*]] = sext i32 [[TMP2]] to i64
-; CHECK-NEXT:    [[__U_I607:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT332]]
+; CHECK-NEXT:    [[__U_I607:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT332]]
 ; CHECK-NEXT:    [[IDX_EXT338:%.*]] = zext i32 [[TMP2]] to i64
-; CHECK-NEXT:    [[__U_I605:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT338]]
+; CHECK-NEXT:    [[__U_I605:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT338]]
 ; CHECK-NEXT:    [[IDX_EXT344:%.*]] = zext i32 [[TMP1]] to i64
-; CHECK-NEXT:    [[__U_I603:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT344]]
+; CHECK-NEXT:    [[__U_I603:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT344]]
 ; CHECK-NEXT:    [[IDX_EXT350:%.*]] = zext i32 0 to i64
-; CHECK-NEXT:    [[__U_I601:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT350]]
+; CHECK-NEXT:    [[__U_I601:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT350]]
 ; CHECK-NEXT:    [[IDX_EXT356:%.*]] = zext i32 [[TMP0]] to i64
-; CHECK-NEXT:    [[__U_I:%.*]] = getelementptr i8, ptr getelementptr inbounds ([[STRUCT_1]], ptr null, i64 -35, i32 37, i64 0, i64 0), i64 [[IDX_EXT356]]
+; CHECK-NEXT:    [[__U_I:%.*]] = getelementptr i8, ptr getelementptr inbounds (i8, ptr null, i64 -137216), i64 [[IDX_EXT356]]
 ; CHECK-NEXT:    ret <8 x float> zeroinitializer
 ;
 entry:

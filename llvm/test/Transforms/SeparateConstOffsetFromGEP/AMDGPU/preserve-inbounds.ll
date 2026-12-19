@@ -10,7 +10,7 @@ define ptr @maybe_oob(ptr %p, i64 %i) {
 ; CHECK-LABEL: @maybe_oob(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX1:%.*]] = sub i64 0, [[I:%.*]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[IDX1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[IDX1]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -25,7 +25,7 @@ define ptr @must_be_inbounds(ptr %p, i32 %i) {
 ; CHECK-LABEL: @must_be_inbounds(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[I_PROM:%.*]] = zext i32 [[I:%.*]] to i64
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 [[I_PROM]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[P:%.*]], i64 [[I_PROM]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -41,7 +41,7 @@ define ptr @sign_bit_clear(ptr %p, i64 %i) {
 ; CHECK-LABEL: @sign_bit_clear(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX:%.*]] = and i64 [[I:%.*]], 9223372036854775807
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[P:%.*]], i64 [[IDX]]
 ; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX]]
 ;
@@ -57,7 +57,7 @@ define ptr @sign_bit_not_clear(ptr %p, i64 %i) {
 ; CHECK-LABEL: @sign_bit_not_clear(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX:%.*]] = and i64 [[I:%.*]], -256
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[IDX]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -73,7 +73,7 @@ define ptr @only_sign_bit_not_clear(ptr %p, i64 %i) {
 ; CHECK-LABEL: @only_sign_bit_not_clear(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX:%.*]] = and i64 [[I:%.*]], -9223372036854775808
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[IDX]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -90,7 +90,8 @@ define ptr @multi_level_nonnegative(ptr %p, i64 %idx1, i64 %idx2) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[MASKED_IDX1:%.*]] = and i64 [[IDX1:%.*]], 255
 ; CHECK-NEXT:    [[MASKED_IDX2:%.*]] = and i64 [[IDX2:%.*]], 65535
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [10 x [20 x i32]], ptr [[P:%.*]], i64 0, i64 [[MASKED_IDX1]], i64 [[MASKED_IDX2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [80 x i8], ptr [[P:%.*]], i64 [[MASKED_IDX1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[MASKED_IDX2]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 180
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -109,7 +110,8 @@ define ptr @multi_level_mixed_okay(ptr %p, i64 %idx1, i64 %idx2) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[MASKED_IDX1:%.*]] = and i64 [[IDX1:%.*]], 255
 ; CHECK-NEXT:    [[MASKED_IDX2:%.*]] = and i64 [[IDX2:%.*]], 65535
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [10 x [20 x i32]], ptr [[P:%.*]], i64 0, i64 [[MASKED_IDX1]], i64 [[MASKED_IDX2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [80 x i8], ptr [[P:%.*]], i64 [[MASKED_IDX1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[MASKED_IDX2]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 156
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -128,7 +130,8 @@ define ptr @multi_level_mixed_not_okay(ptr %p, i64 %idx1, i64 %idx2) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[MASKED_IDX1:%.*]] = and i64 [[IDX1:%.*]], -256
 ; CHECK-NEXT:    [[MASKED_IDX2:%.*]] = and i64 [[IDX2:%.*]], 65535
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [10 x [20 x i32]], ptr [[P:%.*]], i64 0, i64 [[MASKED_IDX1]], i64 [[MASKED_IDX2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [80 x i8], ptr [[P:%.*]], i64 [[MASKED_IDX1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[TMP1]], i64 [[MASKED_IDX2]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr i8, ptr [[TMP0]], i64 156
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -145,7 +148,7 @@ entry:
 define ptr @nuw_implies_nuw(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_implies_nuw(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -158,7 +161,7 @@ entry:
 define ptr @nuw_implies_nuw_negative(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_implies_nuw_negative(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -171,7 +174,7 @@ entry:
 define ptr @nuw_inbounds_implies_nuw_inbounds(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -185,7 +188,7 @@ entry:
 define ptr @nuw_inbounds_implies_nuw_inbounds_negative(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_negative(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -198,7 +201,7 @@ entry:
 define ptr @nuw_nusw_implies_nuw_nusw(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_nusw_implies_nuw_nusw(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr nusw nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -212,7 +215,7 @@ entry:
 define ptr @nuw_implies_nuw_nusw_negative(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_implies_nuw_nusw_negative(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr nusw nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -226,7 +229,7 @@ entry:
 define ptr @nuw_inbounds_implies_nuw_inbounds_ordisjoint(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_ordisjoint(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -240,7 +243,7 @@ entry:
 define ptr @nuw_inbounds_implies_nuw_inbounds_ordisjoint_negative(ptr %p, i64 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_ordisjoint_negative(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -255,7 +258,7 @@ define ptr @or_no_disjoint(ptr %p, i64 %i) {
 ; CHECK-LABEL: @or_no_disjoint(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX:%.*]] = or i64 [[I:%.*]], 1
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[IDX]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX]]
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX]]
 ;
 entry:
@@ -267,7 +270,7 @@ entry:
 define ptr @no_nuw_inbounds_for_sub(ptr %p, i64 %i) {
 ; CHECK-LABEL: @no_nuw_inbounds_for_sub(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 -4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -280,7 +283,7 @@ entry:
 define ptr @no_nuw_inbounds_for_sub_negative(ptr %p, i64 %i) {
 ; CHECK-LABEL: @no_nuw_inbounds_for_sub_negative(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[I:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -296,7 +299,7 @@ define ptr @nuw_inbounds_trunc(ptr %p, i128 %i) {
 ; CHECK-LABEL: @nuw_inbounds_trunc(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = trunc i128 [[I:%.*]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -312,7 +315,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_trunc_nuw(ptr %p, i128 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_trunc_nuw(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = trunc i128 [[I:%.*]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -327,7 +330,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_sext(ptr %p, i32 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_sext(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I:%.*]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -342,7 +345,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_zext(ptr %p, i32 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_zext(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = zext i32 [[I:%.*]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -357,7 +360,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_zext_negative(ptr %p, i8 %i) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_zext_negative(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX_CONV:%.*]] = zext i8 [[I:%.*]] to i64
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[IDX_CONV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX_CONV]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[ARRAYIDX]], i64 960
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -376,7 +379,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_nested(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V_MASKED:%.*]] = and i64 [[V:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V_MASKED]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -393,7 +396,7 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_nested_negative(ptr %p, i64 %i, i6
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -410,7 +413,7 @@ define ptr @nuw_implies_nuw_nested(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -427,7 +430,7 @@ define ptr @nuw_implies_nuw_nested_negative(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -444,7 +447,7 @@ define ptr @nuw_nusw_implies_nuw_nusw_nested(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr nusw nuw i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -461,7 +464,7 @@ define ptr @nuw_nusw_implies_nuw_nusw_nested_negative(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw nuw [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr nusw nuw i8, ptr [[TMP0]], i64 -64
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -480,7 +483,7 @@ define ptr @nuw_inbounds_nested_not_all_nuw(ptr %p, i64 %i, i64 %v) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[V:%.*]] = and i64 [[V1:%.*]], -1152921488500719601
 ; CHECK-NEXT:    [[IDX22:%.*]] = add i64 [[I:%.*]], [[V]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 [[IDX22]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], i64 [[IDX22]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -495,7 +498,8 @@ entry:
 
 define ptr @nuw_inbounds_implies_nuw_inbounds_multilevel(ptr %src, i64 %i1, i64 %i2) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_multilevel(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i32], ptr [[SRC:%.*]], i64 [[I1:%.*]], i64 [[I2:%.*]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [16 x i8], ptr [[SRC:%.*]], i64 [[I1:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[I2:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 24
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -508,7 +512,8 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_multilevel(ptr %src, i64 %i1, i64 
 ; Neither inbounds nor nuw can be preserved.
 define ptr @nuw_inbounds_multilevel_not_all_nuw(ptr %src, i64 %i1, i64 %i2) {
 ; CHECK-LABEL: @nuw_inbounds_multilevel_not_all_nuw(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i32], ptr [[SRC:%.*]], i64 [[I1:%.*]], i64 [[I2:%.*]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [16 x i8], ptr [[SRC:%.*]], i64 [[I1:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[I2:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 24
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX3]]
 ;
@@ -521,7 +526,8 @@ define ptr @nuw_inbounds_multilevel_not_all_nuw(ptr %src, i64 %i1, i64 %i2) {
 ; Missing information about non-extracted indices does not matter.
 define ptr @nuw_inbounds_implies_nuw_inbounds_multilevel_one_unfolded(ptr %src, i64 %i1, i64 %v) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_multilevel_one_unfolded(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i32], ptr [[SRC:%.*]], i64 [[I1:%.*]], i64 [[V:%.*]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [16 x i8], ptr [[SRC:%.*]], i64 [[I1:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[V:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 16
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;
@@ -532,7 +538,8 @@ define ptr @nuw_inbounds_implies_nuw_inbounds_multilevel_one_unfolded(ptr %src, 
 
 define ptr @nuw_inbounds_implies_nuw_inbounds_multilevel_other_unfolded(ptr %src, i64 %i1, i64 %v) {
 ; CHECK-LABEL: @nuw_inbounds_implies_nuw_inbounds_multilevel_other_unfolded(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i32], ptr [[SRC:%.*]], i64 [[V:%.*]], i64 [[I1:%.*]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [16 x i8], ptr [[SRC:%.*]], i64 [[V:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[I1:%.*]]
 ; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX2]]
 ;

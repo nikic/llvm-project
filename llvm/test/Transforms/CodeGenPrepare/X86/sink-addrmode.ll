@@ -1,4 +1,5 @@
 ; RUN: opt -S -passes='require<profile-summary>,function(codegenprepare)' < %s | FileCheck %s
+; RUN: opt -irparser-canonicalize-geps=false -S -passes='require<profile-summary>,function(codegenprepare)' < %s | FileCheck %s --check-prefix=NOCANON
 
 target datalayout =
 "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v64:64:64-v128:128:128-a0:0:64-s0:64:64-f80:128:128"
@@ -213,8 +214,12 @@ rare.2:
 declare void @slowpath(i32, ptr)
 
 ; Make sure we don't end up in an infinite loop after we fail to sink.
+; The i32 index is what makes sinking fail; with GEP canonicalization the
+; parser turns it into an i64 index, so also check the non-canonical form.
 ; CHECK-LABEL: define void @test8
-; CHECK: %ptr = getelementptr i8, ptr %aFOO_load_ptr2int_2void, i32 undef
+; CHECK: %0 = bitcast ptr %aFOO_load_ptr2int_2void to ptr
+; NOCANON-LABEL: define void @test8
+; NOCANON: %ptr = getelementptr i8, ptr %aFOO_load_ptr2int_2void, i32 undef
 define void @test8() {
 allocas:
   %aFOO_load = load ptr, ptr undef

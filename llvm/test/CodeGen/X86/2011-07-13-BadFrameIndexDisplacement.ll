@@ -71,7 +71,7 @@ define i32 @f(i64 %a, i64 %b) nounwind readnone {
 ;
 ; X86-O0-LABEL: f:
 ; X86-O0:       # %bb.0: # %entry
-; X86-O0-NEXT:    subl $56, %esp
+; X86-O0-NEXT:    subl $52, %esp
 ; X86-O0-NEXT:    movl {{[0-9]+}}(%esp), %eax
 ; X86-O0-NEXT:    movl {{[0-9]+}}(%esp), %eax
 ; X86-O0-NEXT:    movl %eax, {{[-0-9]+}}(%e{{[sb]}}p) # 4-byte Spill
@@ -80,16 +80,13 @@ define i32 @f(i64 %a, i64 %b) nounwind readnone {
 ; X86-O0-NEXT:    movl %eax, {{[-0-9]+}}(%e{{[sb]}}p) # 4-byte Spill
 ; X86-O0-NEXT:    movl %esp, %eax
 ; X86-O0-NEXT:    leal {{[0-9]+}}(%esp), %ecx
-; X86-O0-NEXT:    movl %ecx, {{[-0-9]+}}(%e{{[sb]}}p) # 4-byte Spill
 ; X86-O0-NEXT:    movl %ecx, (%eax)
 ; X86-O0-NEXT:    calll bar@PLT
-; X86-O0-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %edx # 4-byte Reload
 ; X86-O0-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %ecx # 4-byte Reload
 ; X86-O0-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %eax # 4-byte Reload
-; X86-O0-NEXT:    addl %edx, %ecx
-; X86-O0-NEXT:    movb -2147483647(%eax,%ecx), %al
-; X86-O0-NEXT:    movsbl %al, %eax
-; X86-O0-NEXT:    addl $56, %esp
+; X86-O0-NEXT:    leal -2147483647(%eax,%ecx), %eax
+; X86-O0-NEXT:    movsbl 13(%esp,%eax), %eax
+; X86-O0-NEXT:    addl $52, %esp
 ; X86-O0-NEXT:    retl
 entry:
   %stack_main = alloca [39 x i8]

@@ -18,7 +18,7 @@
 ; We make sure that the instruction that is hoisted into the preheader
 ; does not have a debug location.
 ; CHECK: for.body.lr.ph:
-; CHECK: getelementptr{{.*}}%p.addr, i64 4{{$}}
+; CHECK: getelementptr{{.*}}%p.addr, i64 16{{$}}
 ; CHECK: for.body:
 ;
 ; ModuleID = 't.ll'

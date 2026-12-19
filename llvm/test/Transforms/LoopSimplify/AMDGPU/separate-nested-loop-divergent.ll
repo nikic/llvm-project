@@ -16,7 +16,8 @@ define amdgpu_kernel void @continue_loop(i32 %n, ptr addrspace(1) %p, ptr addrsp
 ; AMDGPU-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[HEADER_BACKEDGE:.*]] ]
 ; AMDGPU-NEXT:    [[ACC:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ACC_BE:%.*]], %[[HEADER_BACKEDGE]] ]
 ; AMDGPU-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; AMDGPU-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[P]], i32 [[I]]
+; AMDGPU-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; AMDGPU-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
 ; AMDGPU-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; AMDGPU-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; AMDGPU-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1
@@ -34,7 +35,8 @@ define amdgpu_kernel void @continue_loop(i32 %n, ptr addrspace(1) %p, ptr addrsp
 ; AMDGPU-NEXT:    br i1 [[C2]], label %[[HEADER_BACKEDGE]], label %[[EXIT]]
 ; AMDGPU:       [[EXIT]]:
 ; AMDGPU-NEXT:    [[R:%.*]] = phi i32 [ [[ACC]], %[[CONTINUE]] ], [ [[ACC_NEXT]], %[[UPDATE]] ]
-; AMDGPU-NEXT:    [[OUT_GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; AMDGPU-NEXT:    [[TMP1:%.*]] = sext i32 [[TID]] to i64
+; AMDGPU-NEXT:    [[OUT_GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP1]]
 ; AMDGPU-NEXT:    store i32 [[R]], ptr addrspace(1) [[OUT_GEP]], align 4
 ; AMDGPU-NEXT:    ret void
 ;
@@ -50,7 +52,8 @@ define amdgpu_kernel void @continue_loop(i32 %n, ptr addrspace(1) %p, ptr addrsp
 ; GENERIC:       [[HEADER]]:
 ; GENERIC-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT]], %[[CONTINUE:.*]] ], [ [[I_PH]], %[[HEADER_OUTER]] ]
 ; GENERIC-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; GENERIC-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[P]], i32 [[I]]
+; GENERIC-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; GENERIC-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
 ; GENERIC-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; GENERIC-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; GENERIC-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1
@@ -69,7 +72,8 @@ define amdgpu_kernel void @continue_loop(i32 %n, ptr addrspace(1) %p, ptr addrsp
 ; GENERIC-NEXT:    br label %[[EXIT]]
 ; GENERIC:       [[EXIT]]:
 ; GENERIC-NEXT:    [[R:%.*]] = phi i32 [ [[ACC_PH]], %[[EXIT_LOOPEXIT]] ], [ [[ACC_NEXT]], %[[EXIT_LOOPEXIT1]] ]
-; GENERIC-NEXT:    [[OUT_GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; GENERIC-NEXT:    [[TMP1:%.*]] = sext i32 [[TID]] to i64
+; GENERIC-NEXT:    [[OUT_GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP1]]
 ; GENERIC-NEXT:    store i32 [[R]], ptr addrspace(1) [[OUT_GEP]], align 4
 ; GENERIC-NEXT:    ret void
 ;
@@ -120,7 +124,8 @@ define amdgpu_kernel void @continue_loop_single_lane(i32 %n, ptr addrspace(1) %p
 ; AMDGPU:       [[HEADER]]:
 ; AMDGPU-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT]], %[[CONTINUE:.*]] ], [ [[I_PH]], %[[HEADER_OUTER]] ]
 ; AMDGPU-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; AMDGPU-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[P]], i32 [[I]]
+; AMDGPU-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; AMDGPU-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
 ; AMDGPU-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; AMDGPU-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; AMDGPU-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1
@@ -154,7 +159,8 @@ define amdgpu_kernel void @continue_loop_single_lane(i32 %n, ptr addrspace(1) %p
 ; GENERIC:       [[HEADER]]:
 ; GENERIC-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT]], %[[CONTINUE:.*]] ], [ [[I_PH]], %[[HEADER_OUTER]] ]
 ; GENERIC-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; GENERIC-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[P]], i32 [[I]]
+; GENERIC-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; GENERIC-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
 ; GENERIC-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; GENERIC-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; GENERIC-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1

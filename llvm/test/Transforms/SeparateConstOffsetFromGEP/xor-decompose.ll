@@ -35,7 +35,7 @@ define ptr @xor_decompose_constant_sign_bit(ptr %p, i32 %a) {
 ; CHECK-SAME: ptr [[P:%.*]], i32 [[A:%.*]]) {
 ; CHECK-NEXT:    [[XOR:%.*]] = xor i32 [[A]], -1
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[XOR]] to i64
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 [[IDXPROM]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 [[IDXPROM]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %xor = xor i32 %a, -1
@@ -86,7 +86,8 @@ define <4 x ptr> @xor_decompose_gep_vector(<4 x ptr> %p, i32 %x) {
 ; CHECK-LABEL: define <4 x ptr> @xor_decompose_gep_vector(
 ; CHECK-SAME: <4 x ptr> [[P:%.*]], i32 [[X:%.*]]) {
 ; CHECK-NEXT:    [[XOR:%.*]] = xor i32 [[X]], 33
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, <4 x ptr> [[P]], i32 [[XOR]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[XOR]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], <4 x ptr> [[P]], i64 [[TMP1]]
 ; CHECK-NEXT:    ret <4 x ptr> [[GEP]]
 ;
   %xor = xor i32 %x, 33

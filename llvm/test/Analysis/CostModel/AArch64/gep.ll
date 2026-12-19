@@ -6,7 +6,7 @@ target triple = "aarch64-linux-gnu"
 
 define i8 @test1(ptr %p) {
 ; CHECK-LABEL: 'test1'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 1
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -17,7 +17,7 @@ define i8 @test1(ptr %p) {
 
 define i16 @test2(ptr %p) {
 ; CHECK-LABEL: 'test2'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i16, ptr %p, i32 1
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -28,7 +28,7 @@ define i16 @test2(ptr %p) {
 
 define i32 @test3(ptr %p) {
 ; CHECK-LABEL: 'test3'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i32, ptr %p, i32 1
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -39,7 +39,7 @@ define i32 @test3(ptr %p) {
 
 define i64 @test4(ptr %p) {
 ; CHECK-LABEL: 'test4'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i64, ptr %p, i32 1
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -50,7 +50,7 @@ define i64 @test4(ptr %p) {
 
 define i8 @test5(ptr %p) {
 ; CHECK-LABEL: 'test5'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 1024
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 1024
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -61,7 +61,7 @@ define i8 @test5(ptr %p) {
 
 define i16 @test6(ptr %p) {
 ; CHECK-LABEL: 'test6'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i16, ptr %p, i32 1024
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 2048
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -72,7 +72,7 @@ define i16 @test6(ptr %p) {
 
 define i32 @test7(ptr %p) {
 ; CHECK-LABEL: 'test7'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i32, ptr %p, i32 1024
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 4096
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -83,7 +83,7 @@ define i32 @test7(ptr %p) {
 
 define i64 @test8(ptr %p) {
 ; CHECK-LABEL: 'test8'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i64, ptr %p, i32 1024
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 8192
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -94,7 +94,7 @@ define i64 @test8(ptr %p) {
 
 define i8 @test9(ptr %p) {
 ; CHECK-LABEL: 'test9'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i32 4096
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 4096
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -105,7 +105,7 @@ define i8 @test9(ptr %p) {
 
 define i16 @test10(ptr %p) {
 ; CHECK-LABEL: 'test10'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i16, ptr %p, i32 4096
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 8192
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -116,7 +116,7 @@ define i16 @test10(ptr %p) {
 
 define i32 @test11(ptr %p) {
 ; CHECK-LABEL: 'test11'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i32, ptr %p, i32 4096
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 16384
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -127,7 +127,7 @@ define i32 @test11(ptr %p) {
 
 define i64 @test12(ptr %p) {
 ; CHECK-LABEL: 'test12'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 4096
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 32768
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -138,7 +138,7 @@ define i64 @test12(ptr %p) {
 
 define i8 @test13(ptr %p) {
 ; CHECK-LABEL: 'test13'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 -64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -64
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -149,7 +149,7 @@ define i8 @test13(ptr %p) {
 
 define i16 @test14(ptr %p) {
 ; CHECK-LABEL: 'test14'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i16, ptr %p, i32 -64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -128
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -160,7 +160,7 @@ define i16 @test14(ptr %p) {
 
 define i32 @test15(ptr %p) {
 ; CHECK-LABEL: 'test15'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i32, ptr %p, i32 -64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -256
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -171,7 +171,7 @@ define i32 @test15(ptr %p) {
 
 define i64 @test16(ptr %p) {
 ; CHECK-LABEL: 'test16'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 -64
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -512
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -182,7 +182,7 @@ define i64 @test16(ptr %p) {
 
 define i8 @test17(ptr %p) {
 ; CHECK-LABEL: 'test17'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i32 -1024
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -1024
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -193,7 +193,7 @@ define i8 @test17(ptr %p) {
 
 define i16 @test18(ptr %p) {
 ; CHECK-LABEL: 'test18'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i16, ptr %p, i32 -1024
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -2048
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -204,7 +204,7 @@ define i16 @test18(ptr %p) {
 
 define i32 @test19(ptr %p) {
 ; CHECK-LABEL: 'test19'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i32, ptr %p, i32 -1024
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -4096
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -215,7 +215,7 @@ define i32 @test19(ptr %p) {
 
 define i64 @test20(ptr %p) {
 ; CHECK-LABEL: 'test20'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 -1024
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -8192
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -226,7 +226,8 @@ define i64 @test20(ptr %p) {
 
 define i8 @test21(ptr %p, i32 %i) {
 ; CHECK-LABEL: 'test21'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 %i
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %1 = sext i32 %i to i64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 %1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -237,7 +238,8 @@ define i8 @test21(ptr %p, i32 %i) {
 
 define i16 @test22(ptr %p, i32 %i) {
 ; CHECK-LABEL: 'test22'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i16, ptr %p, i32 %i
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %1 = sext i32 %i to i64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds [2 x i8], ptr %p, i64 %1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -248,7 +250,8 @@ define i16 @test22(ptr %p, i32 %i) {
 
 define i32 @test23(ptr %p, i32 %i) {
 ; CHECK-LABEL: 'test23'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i32, ptr %p, i32 %i
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %1 = sext i32 %i to i64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds [4 x i8], ptr %p, i64 %1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -259,7 +262,8 @@ define i32 @test23(ptr %p, i32 %i) {
 
 define i64 @test24(ptr %p, i32 %i) {
 ; CHECK-LABEL: 'test24'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i64, ptr %p, i32 %i
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %1 = sext i32 %i to i64
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds [8 x i8], ptr %p, i64 %1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -270,7 +274,7 @@ define i64 @test24(ptr %p, i32 %i) {
 
 define i8 @test25(ptr %p) {
 ; CHECK-LABEL: 'test25'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 -128
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -128
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -281,7 +285,7 @@ define i8 @test25(ptr %p) {
 
 define i16 @test26(ptr %p) {
 ; CHECK-LABEL: 'test26'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i16, ptr %p, i32 -128
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -256
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -292,7 +296,7 @@ define i16 @test26(ptr %p) {
 
 define i32 @test27(ptr %p) {
 ; CHECK-LABEL: 'test27'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i32, ptr %p, i32 -128
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -512
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -303,7 +307,7 @@ define i32 @test27(ptr %p) {
 
 define i64 @test28(ptr %p) {
 ; CHECK-LABEL: 'test28'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 -128
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -1024
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -314,7 +318,7 @@ define i64 @test28(ptr %p) {
 
 define i8 @test29(ptr %p) {
 ; CHECK-LABEL: 'test29'
-; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i32 -256
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %a = getelementptr inbounds i8, ptr %p, i64 -256
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -325,7 +329,7 @@ define i8 @test29(ptr %p) {
 
 define i16 @test30(ptr %p) {
 ; CHECK-LABEL: 'test30'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i16, ptr %p, i32 -256
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -512
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -336,7 +340,7 @@ define i16 @test30(ptr %p) {
 
 define i32 @test31(ptr %p) {
 ; CHECK-LABEL: 'test31'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i32, ptr %p, i32 -256
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -1024
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -347,7 +351,7 @@ define i32 @test31(ptr %p) {
 
 define i64 @test32(ptr %p) {
 ; CHECK-LABEL: 'test32'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 -256
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -2048
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;
@@ -358,7 +362,7 @@ define i64 @test32(ptr %p) {
 
 define i8 @test33(ptr %p) {
 ; CHECK-LABEL: 'test33'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i32 -512
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -512
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i8, ptr %a, align 1
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i8 %v
 ;
@@ -369,7 +373,7 @@ define i8 @test33(ptr %p) {
 
 define i16 @test34(ptr %p) {
 ; CHECK-LABEL: 'test34'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i16, ptr %p, i32 -512
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -1024
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i16, ptr %a, align 2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i16 %v
 ;
@@ -380,7 +384,7 @@ define i16 @test34(ptr %p) {
 
 define i32 @test35(ptr %p) {
 ; CHECK-LABEL: 'test35'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i32, ptr %p, i32 -512
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -2048
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i32, ptr %a, align 4
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i32 %v
 ;
@@ -391,7 +395,7 @@ define i32 @test35(ptr %p) {
 
 define i64 @test36(ptr %p) {
 ; CHECK-LABEL: 'test36'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i64, ptr %p, i32 -512
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %a = getelementptr inbounds i8, ptr %p, i64 -4096
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:1 CodeSize:1 Lat:4 SizeLat:1 for: %v = load i64, ptr %a, align 8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret i64 %v
 ;

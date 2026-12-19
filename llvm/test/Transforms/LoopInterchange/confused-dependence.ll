@@ -19,8 +19,14 @@ define void @may_alias(ptr %p0, ptr %p1) {
 ; CHECK-NEXT:    br label %[[FOR_J:.*]]
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR_I_HEADER]] ], [ [[J_INC:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds [4 x [4 x float]], ptr [[P0]], i32 0, i32 [[J]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds [4 x [4 x float]], ptr [[P1]], i32 0, i32 [[I]], i32 [[J]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[P0]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[P1]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load float, ptr [[IDX_0]], align 4
 ; CHECK-NEXT:    store float [[TMP0]], ptr [[IDX_1]], align 4
 ; CHECK-NEXT:    [[J_INC]] = add nuw nsw i32 [[J]], 1

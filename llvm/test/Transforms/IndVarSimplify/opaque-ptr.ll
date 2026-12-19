@@ -6,14 +6,19 @@ declare void @c(ptr)
 define void @test(ptr %arg) {
 ; CHECK-LABEL: @test(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[O:%.*]] = getelementptr ptr, ptr [[ARG:%.*]], i64 16
+; CHECK-NEXT:    [[O:%.*]] = getelementptr i8, ptr [[ARG:%.*]], i64 128
 ; CHECK-NEXT:    call void @c(ptr [[O]])
-; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr i8, ptr [[ARG]], i64 16
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[IDX:%.*]] = phi i32 [ 1, [[ENTRY:%.*]] ], [ [[INC:%.*]], [[LOOP]] ]
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    [[C:%.*]] = icmp ne i32 [[INC]], 16
+; CHECK-NEXT:    [[P:%.*]] = getelementptr i8, ptr [[ARG]], i64 16
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[NEG:%.*]] = sub nsw i32 0, [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[NEG]] to i64
+; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr [8 x i8], ptr [[P1]], i64 [[TMP1]]
 ; CHECK-NEXT:    call void @c(ptr [[UGLYGEP]])
 ; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[END:%.*]]
 ; CHECK:       end:

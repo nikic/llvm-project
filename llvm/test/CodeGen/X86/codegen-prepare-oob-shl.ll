@@ -11,7 +11,8 @@ target datalayout = "e-p:8:8"
 define dso_local void @main(i32 %a, ptr %p) {
 ; CHECK-LABEL: @main(
 ; CHECK-NEXT:    [[SHL:%.*]] = shl i32 [[A:%.*]], -1229216766
-; CHECK-NEXT:    [[ARRAYIDX926:%.*]] = getelementptr inbounds [3 x ptr], ptr [[P:%.*]], i32 0, i32 [[SHL]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i32 [[SHL]] to i8
+; CHECK-NEXT:    [[ARRAYIDX926:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i8 [[TMP1]]
 ; CHECK-NEXT:    [[L0:%.*]] = load ptr, ptr [[ARRAYIDX926]], align 1
 ; CHECK-NEXT:    ret void
 ;

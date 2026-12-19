@@ -387,7 +387,7 @@ define void @dont_merge_noalias_complex_2(i32 %arg, i32 %arg1)  {
 
 ; CHECK-LABEL: storebb:
 ; CHECK-NEXT:  %iv.add2 = add nuw nsw i64 %iv, 2
-; CHECK-NEXT:  %p.2 = getelementptr inbounds [32 x i32], ptr %tmp, i64 0, i64 %iv.add2
+; CHECK-NEXT:  %p.2 = getelementptr inbounds [4 x i8], ptr %tmp, i64 %iv.add2
 ; CHECK-NEXT:  ; MemoryUse(4)
 ; CHECK-NEXT:  %l.2 = load i32, ptr %p.2, align 4
 ; CHECK-NEXT:  ; 2 = MemoryDef(4)
@@ -478,9 +478,10 @@ while.cond:                                       ; preds = %entry, %while.cond.
 
 ; CHECK-LABEL: land.rhs:
 ; CHECK-NEXT: %sub = add nsw i32 %depth.1, -1
-; CHECK-NEXT: %arrayidx = getelementptr inbounds [12 x i32], ptr %nodeStack, i32 0, i32 %sub
+; CHECK-NEXT: [[SUB_EXT:%.*]] = sext i32 %sub to i64
+; CHECK-NEXT: %arrayidx = getelementptr inbounds [4 x i8], ptr %nodeStack, i64 [[SUB_EXT]]
 ; CHECK-NEXT: ; MemoryUse([[NO6]])
-; CHECK-NEXT: %0 = load i32, ptr %arrayidx, align 4
+; CHECK-NEXT: %{{.*}} = load i32, ptr %arrayidx, align 4
 
 land.rhs:                                         ; preds = %while.cond
   %sub = add nsw i32 %depth.1, -1
@@ -519,7 +520,8 @@ define void @another_loop_clobber_inc() {
 ; CHECK-NEXT:  %use = load i32, ptr %ptr.1, align 4
 ; CHECK-NEXT:  ; 2 = MemoryDef(4)
 ; CHECK-NEXT:  %c.2 = call i1 @cond(i32 %use)
-; CHECK-NEXT:  %ptr.10 = getelementptr inbounds [12 x i32], ptr %nodeStack, i32 0, i32 %inc
+; CHECK-NEXT:  [[INC_EXT:%.*]] = sext i32 %inc to i64
+; CHECK-NEXT:  %ptr.10 = getelementptr inbounds [4 x i8], ptr %nodeStack, i64 [[INC_EXT]]
 ; CHECK-NEXT:  ; 3 = MemoryDef(2)
 ; CHECK-NEXT:  store i32 10, ptr %ptr.2, align 4
 
@@ -558,7 +560,7 @@ define void @another_loop_clobber_dec() {
 ; CHECK-NEXT:  %use = load i32, ptr %ptr.1, align 4
 ; CHECK-NEXT:  ; 2 = MemoryDef(4)
 ; CHECK-NEXT:  %c.2 = call i1 @cond(i32 %use)
-; CHECK-NEXT:  %ptr.10 = getelementptr inbounds [12 x i32], ptr %nodeStack, i32 0, i64 %sub
+; CHECK-NEXT:  %ptr.10 = getelementptr inbounds [4 x i8], ptr %nodeStack, i64 %sub
 ; CHECK-NEXT:  ; 3 = MemoryDef(2)
 ; CHECK-NEXT:  store i32 10, ptr %ptr.2, align 4
 

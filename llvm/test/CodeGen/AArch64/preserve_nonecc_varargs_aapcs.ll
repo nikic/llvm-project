@@ -16,7 +16,7 @@ define preserve_nonecc i32 @callee(i32 %a1, i32 %a2, i32 %a3, i32 %a4, i32 %a5, 
 ; CHECK-NEXT:    stp x9, x8, [sp, #176]
 ; CHECK-NEXT:    add x9, x10, #24
 ; CHECK-NEXT:    add x10, sp, #192
-; CHECK-NEXT:    mov w8, #-24 // =0xffffffe8
+; CHECK-NEXT:    mov x8, #-24 // =0xffffffffffffffe8
 ; CHECK-NEXT:    str x5, [sp, #136]
 ; CHECK-NEXT:    stp q0, q1, [sp]
 ; CHECK-NEXT:    stp q2, q3, [sp, #32]
@@ -31,7 +31,7 @@ define preserve_nonecc i32 @callee(i32 %a1, i32 %a2, i32 %a3, i32 %a4, i32 %a5, 
 ; CHECK-NEXT:    b.gt .LBB0_3
 ; CHECK-NEXT:  // %bb.2: // %in_reg
 ; CHECK-NEXT:    ldr x9, [sp, #168]
-; CHECK-NEXT:    add x8, x9, w8, sxtw
+; CHECK-NEXT:    add x8, x9, x8
 ; CHECK-NEXT:    b .LBB0_4
 ; CHECK-NEXT:  .LBB0_3: // %on_stack
 ; CHECK-NEXT:    ldr x8, [sp, #160]

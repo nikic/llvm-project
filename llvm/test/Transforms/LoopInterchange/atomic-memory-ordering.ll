@@ -103,8 +103,10 @@ define void @atomic_load_store(ptr noalias %A, ptr noalias %B) {
 ; CHECK-NEXT:    br label %[[FOR_J:.*]]
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[FOR_I_HEADER]] ], [ [[J_NEXT:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[I]]
 ; CHECK-NEXT:    [[VAL_A:%.*]] = load atomic i8, ptr [[GEP_A]] monotonic, align 1
 ; CHECK-NEXT:    store atomic i8 [[VAL_A]], ptr [[GEP_B]] monotonic, align 1
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1

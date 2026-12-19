@@ -15,7 +15,10 @@ define void @reduction_smax_store(ptr %A) {
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR_I_HEADER]] ], [ [[J_INC:%.*]], %[[FOR_J]] ]
 ; CHECK-NEXT:    [[MAX_J:%.*]] = phi i32 [ [[MAX_I]], %[[FOR_I_HEADER]] ], [ [[MAX_J_NEXT:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[MAX_J_NEXT]] = tail call i32 @llvm.smax.i32(i32 [[MAX_J]], i32 [[A]])
 ; CHECK-NEXT:    store i32 [[MAX_J_NEXT]], ptr [[IDX]], align 4

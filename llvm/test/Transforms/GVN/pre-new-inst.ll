@@ -14,7 +14,8 @@ define i8 @foo(i64 %in, ptr %arr, i1 %arg) {
 ; CHECK-NEXT:    br label %[[NEXT]]
 ; CHECK:       [[NEXT]]:
 ; CHECK-NEXT:    store i64 [[IN]], ptr [[ADDR]], align 4
-; CHECK-NEXT:    [[RESPTR:%.*]] = getelementptr i8, ptr [[ARR]], i32 [[DEAD]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[DEAD]] to i64
+; CHECK-NEXT:    [[RESPTR:%.*]] = getelementptr i8, ptr [[ARR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[RES:%.*]] = load i8, ptr [[RESPTR]], align 1
 ; CHECK-NEXT:    ret i8 [[RES]]
 ;

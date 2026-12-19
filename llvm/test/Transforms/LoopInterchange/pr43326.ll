@@ -38,7 +38,8 @@ define void @pr43326() {
 ; CHECK-NEXT:    br label %[[INNER1_HEADER_SPLIT]]
 ; CHECK:       [[INNER2_HEADER_SPLIT]]:
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[K]] to i64
-; CHECK-NEXT:    [[ARRAYIDX9:%.*]] = getelementptr inbounds [1 x [1 x i32]], ptr @e, i64 0, i64 [[IDXPROM]], i64 [[IDXPROM8]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr @e, i64 [[IDXPROM]]
+; CHECK-NEXT:    [[ARRAYIDX9:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[IDXPROM8]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX9]], align 4
 ; CHECK-NEXT:    [[XOR]] = xor i32 [[XOR5]], [[TMP1]]
 ; CHECK-NEXT:    br label %[[FOR_INC:.*]]
@@ -58,14 +59,14 @@ define void @pr43326() {
 ; CHECK-NEXT:    br label %[[FOR_INC_SPLIT]]
 ; CHECK:       [[FOR_INC10_SPLIT]]:
 ; CHECK-NEXT:    [[XOR_LCSSA]] = phi i32 [ [[XOR]], %[[FOR_INC_SPLIT]] ]
-; CHECK-NEXT:    [[TMP4:%.*]] = phi i32 [ [[TMP2]], %[[FOR_INC_SPLIT]] ]
+; CHECK-NEXT:    [[TMP7:%.*]] = phi i32 [ [[TMP2]], %[[FOR_INC_SPLIT]] ]
 ; CHECK-NEXT:    [[TMP5]] = add i8 [[J]], -1
 ; CHECK-NEXT:    [[TMP6:%.*]] = icmp sgt i8 [[TMP5]], -10
 ; CHECK-NEXT:    br i1 [[TMP6]], label %[[INNER1_HEADER]], label %[[FOR_END11:.*]]
 ; CHECK:       [[FOR_END11]]:
 ; CHECK-NEXT:    [[XOR_LCSSA_LCSSA]] = phi i32 [ [[XOR_LCSSA]], %[[FOR_INC10_SPLIT]] ]
 ; CHECK-NEXT:    [[DEC_LCSSA:%.*]] = phi i8 [ [[TMP5]], %[[FOR_INC10_SPLIT]] ]
-; CHECK-NEXT:    [[INC_LCSSA_LCSSA:%.*]] = phi i32 [ [[TMP4]], %[[FOR_INC10_SPLIT]] ]
+; CHECK-NEXT:    [[INC_LCSSA_LCSSA:%.*]] = phi i32 [ [[TMP7]], %[[FOR_INC10_SPLIT]] ]
 ; CHECK-NEXT:    br label %[[FOR_INC12]]
 ; CHECK:       [[FOR_INC12]]:
 ; CHECK-NEXT:    [[INC13]] = add nsw i32 [[INC1312]], 1

@@ -14,7 +14,7 @@ define ptr @preceding_index(i8 %x) {
 ; SPLIT-SAME: i8 [[X:%.*]]) {
 ; SPLIT-NEXT:    [[SUM:%.*]] = add i8 [[X]], 1
 ; SPLIT-NEXT:    [[INDEX:%.*]] = sext i8 [[SUM]] to i64
-; SPLIT-NEXT:    [[TMP1:%.*]] = getelementptr [128 x i8], ptr @array, i64 0, i64 [[INDEX]]
+; SPLIT-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr @array, i64 [[INDEX]]
 ; SPLIT-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP1]], i64 128
 ; SPLIT-NEXT:    ret ptr [[P1]]
 ;
@@ -39,7 +39,7 @@ define ptr @negative_offset(i8 %x) {
 ; CHECK-SAME: i8 [[X:%.*]]) {
 ; CHECK-NEXT:    [[SUM:%.*]] = add i8 [[X]], -1
 ; CHECK-NEXT:    [[INDEX:%.*]] = sext i8 [[SUM]] to i64
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [256 x i8], ptr @array, i64 0, i64 [[INDEX]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds i8, ptr @array, i64 [[INDEX]]
 ; CHECK-NEXT:    ret ptr [[P]]
 ;
   %sum = add i8 %x, -1
@@ -56,7 +56,7 @@ define ptr @interior_base(i8 %x) {
 ; SPLIT-SAME: i8 [[X:%.*]]) {
 ; SPLIT-NEXT:    [[SUM:%.*]] = add i8 [[X]], 1
 ; SPLIT-NEXT:    [[INDEX:%.*]] = sext i8 [[SUM]] to i64
-; SPLIT-NEXT:    [[TMP1:%.*]] = getelementptr [256 x i8], ptr @array, i64 0, i64 [[INDEX]]
+; SPLIT-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr @array, i64 [[INDEX]]
 ; SPLIT-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP1]], i64 128
 ; SPLIT-NEXT:    ret ptr [[P1]]
 ;
@@ -85,7 +85,8 @@ define ptr @repeated_index(i8 %x) {
 ; SPLIT-NEXT:    [[SUM:%.*]] = add i8 [[X]], -1
 ; SPLIT-NEXT:    [[TMP1:%.*]] = sext i8 [[SUM]] to i64
 ; SPLIT-NEXT:    [[TMP2:%.*]] = sext i8 [[X]] to i64
-; SPLIT-NEXT:    [[TMP3:%.*]] = getelementptr [256 x i8], ptr @array, i64 [[TMP2]], i64 [[TMP1]]
+; SPLIT-NEXT:    [[TMP4:%.*]] = getelementptr [256 x i8], ptr @array, i64 [[TMP2]]
+; SPLIT-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP4]], i64 [[TMP1]]
 ; SPLIT-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP3]], i64 -256
 ; SPLIT-NEXT:    ret ptr [[P2]]
 ;

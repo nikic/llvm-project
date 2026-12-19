@@ -22,57 +22,73 @@ define amdgpu_kernel void @runtime_unroll_uniform_trip_count(ptr addrspace(1) no
 ; CHECK-NEXT:    %indvars.iv = phi i32 [ 0, %entry.new ], [ %indvars.iv.next.7, %for.body ]
 ; CHECK-NEXT:    %sum.02 = phi i32 [ 0, %entry.new ], [ %add.7, %for.body ]
 ; CHECK-NEXT:    %niter = phi i32 [ 0, %entry.new ], [ %niter.next.7, %for.body ]
-; CHECK-NEXT:    %arrayidx.in = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv
-; CHECK-NEXT:    %arrayidx.out = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv
+; CHECK-NEXT:    %2 = sext i32 %indvars.iv to i64
+; CHECK-NEXT:    %arrayidx.in = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %2
+; CHECK-NEXT:    %3 = sext i32 %indvars.iv to i64
+; CHECK-NEXT:    %arrayidx.out = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %3
 ; CHECK-NEXT:    %load = load i32, ptr addrspace(1) %arrayidx.in, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add = add i32 %load, %sum.02
 ; CHECK-NEXT:    store i32 %add, ptr addrspace(1) %arrayidx.out, align 4
 ; CHECK-NEXT:    %indvars.iv.next = add nuw nsw i32 %indvars.iv, 1
-; CHECK-NEXT:    %arrayidx.in.1 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next
-; CHECK-NEXT:    %arrayidx.out.1 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next
+; CHECK-NEXT:    %4 = sext i32 %indvars.iv.next to i64
+; CHECK-NEXT:    %arrayidx.in.1 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %4
+; CHECK-NEXT:    %5 = sext i32 %indvars.iv.next to i64
+; CHECK-NEXT:    %arrayidx.out.1 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %5
 ; CHECK-NEXT:    %load.1 = load i32, ptr addrspace(1) %arrayidx.in.1, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.1 = add i32 %load.1, %add
 ; CHECK-NEXT:    store i32 %add.1, ptr addrspace(1) %arrayidx.out.1, align 4
 ; CHECK-NEXT:    %indvars.iv.next.1 = add nuw nsw i32 %indvars.iv, 2
-; CHECK-NEXT:    %arrayidx.in.2 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.1
-; CHECK-NEXT:    %arrayidx.out.2 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.1
+; CHECK-NEXT:    %6 = sext i32 %indvars.iv.next.1 to i64
+; CHECK-NEXT:    %arrayidx.in.2 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %6
+; CHECK-NEXT:    %7 = sext i32 %indvars.iv.next.1 to i64
+; CHECK-NEXT:    %arrayidx.out.2 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %7
 ; CHECK-NEXT:    %load.2 = load i32, ptr addrspace(1) %arrayidx.in.2, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.2 = add i32 %load.2, %add.1
 ; CHECK-NEXT:    store i32 %add.2, ptr addrspace(1) %arrayidx.out.2, align 4
 ; CHECK-NEXT:    %indvars.iv.next.2 = add nuw nsw i32 %indvars.iv, 3
-; CHECK-NEXT:    %arrayidx.in.3 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.2
-; CHECK-NEXT:    %arrayidx.out.3 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.2
+; CHECK-NEXT:    %8 = sext i32 %indvars.iv.next.2 to i64
+; CHECK-NEXT:    %arrayidx.in.3 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %8
+; CHECK-NEXT:    %9 = sext i32 %indvars.iv.next.2 to i64
+; CHECK-NEXT:    %arrayidx.out.3 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %9
 ; CHECK-NEXT:    %load.3 = load i32, ptr addrspace(1) %arrayidx.in.3, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.3 = add i32 %load.3, %add.2
 ; CHECK-NEXT:    store i32 %add.3, ptr addrspace(1) %arrayidx.out.3, align 4
 ; CHECK-NEXT:    %indvars.iv.next.3 = add nuw nsw i32 %indvars.iv, 4
-; CHECK-NEXT:    %arrayidx.in.4 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.3
-; CHECK-NEXT:    %arrayidx.out.4 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.3
+; CHECK-NEXT:    %10 = sext i32 %indvars.iv.next.3 to i64
+; CHECK-NEXT:    %arrayidx.in.4 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %10
+; CHECK-NEXT:    %11 = sext i32 %indvars.iv.next.3 to i64
+; CHECK-NEXT:    %arrayidx.out.4 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %11
 ; CHECK-NEXT:    %load.4 = load i32, ptr addrspace(1) %arrayidx.in.4, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.4 = add i32 %load.4, %add.3
 ; CHECK-NEXT:    store i32 %add.4, ptr addrspace(1) %arrayidx.out.4, align 4
 ; CHECK-NEXT:    %indvars.iv.next.4 = add nuw nsw i32 %indvars.iv, 5
-; CHECK-NEXT:    %arrayidx.in.5 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.4
-; CHECK-NEXT:    %arrayidx.out.5 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.4
+; CHECK-NEXT:    %12 = sext i32 %indvars.iv.next.4 to i64
+; CHECK-NEXT:    %arrayidx.in.5 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %12
+; CHECK-NEXT:    %13 = sext i32 %indvars.iv.next.4 to i64
+; CHECK-NEXT:    %arrayidx.out.5 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %13
 ; CHECK-NEXT:    %load.5 = load i32, ptr addrspace(1) %arrayidx.in.5, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.5 = add i32 %load.5, %add.4
 ; CHECK-NEXT:    store i32 %add.5, ptr addrspace(1) %arrayidx.out.5, align 4
 ; CHECK-NEXT:    %indvars.iv.next.5 = add nuw nsw i32 %indvars.iv, 6
-; CHECK-NEXT:    %arrayidx.in.6 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.5
-; CHECK-NEXT:    %arrayidx.out.6 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.5
+; CHECK-NEXT:    %14 = sext i32 %indvars.iv.next.5 to i64
+; CHECK-NEXT:    %arrayidx.in.6 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %14
+; CHECK-NEXT:    %15 = sext i32 %indvars.iv.next.5 to i64
+; CHECK-NEXT:    %arrayidx.out.6 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %15
 ; CHECK-NEXT:    %load.6 = load i32, ptr addrspace(1) %arrayidx.in.6, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.6 = add i32 %load.6, %add.5
 ; CHECK-NEXT:    store i32 %add.6, ptr addrspace(1) %arrayidx.out.6, align 4
 ; CHECK-NEXT:    %indvars.iv.next.6 = add nuw nsw i32 %indvars.iv, 7
-; CHECK-NEXT:    %arrayidx.in.7 = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.next.6
-; CHECK-NEXT:    %arrayidx.out.7 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.next.6
+; CHECK-NEXT:    %16 = sext i32 %indvars.iv.next.6 to i64
+; CHECK-NEXT:    %arrayidx.in.7 = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %16
+; CHECK-NEXT:    %17 = sext i32 %indvars.iv.next.6 to i64
+; CHECK-NEXT:    %arrayidx.out.7 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %17
 ; CHECK-NEXT:    %load.7 = load i32, ptr addrspace(1) %arrayidx.in.7, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.7 = add i32 %load.7, %add.6
@@ -96,8 +112,10 @@ define amdgpu_kernel void @runtime_unroll_uniform_trip_count(ptr addrspace(1) no
 ; CHECK-NEXT:    %indvars.iv.epil = phi i32 [ %indvars.iv.next.epil, %for.body.epil ], [ %indvars.iv.epil.init, %for.body.epil.preheader ]
 ; CHECK-NEXT:    %sum.02.epil = phi i32 [ %add.epil, %for.body.epil ], [ %sum.02.epil.init, %for.body.epil.preheader ]
 ; CHECK-NEXT:    %epil.iter = phi i32 [ 0, %for.body.epil.preheader ], [ %epil.iter.next, %for.body.epil ]
-; CHECK-NEXT:    %arrayidx.in.epil = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv.epil
-; CHECK-NEXT:    %arrayidx.out.epil = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv.epil
+; CHECK-NEXT:    %18 = sext i32 %indvars.iv.epil to i64
+; CHECK-NEXT:    %arrayidx.in.epil = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %18
+; CHECK-NEXT:    %19 = sext i32 %indvars.iv.epil to i64
+; CHECK-NEXT:    %arrayidx.out.epil = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %19
 ; CHECK-NEXT:    %load.epil = load i32, ptr addrspace(1) %arrayidx.in.epil, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add.epil = add i32 %load.epil, %sum.02.epil
@@ -145,8 +163,10 @@ define amdgpu_kernel void @runtime_unroll_divergent_trip_count(ptr addrspace(1) 
 ; CHECK:       for.body:
 ; CHECK-NEXT:    %indvars.iv = phi i32 [ %indvars.iv.next, %for.body ], [ 0, %entry ]
 ; CHECK-NEXT:    %sum.02 = phi i32 [ %add, %for.body ], [ 0, %entry ]
-; CHECK-NEXT:    %arrayidx.in = getelementptr inbounds i32, ptr addrspace(1) %in, i32 %indvars.iv
-; CHECK-NEXT:    %arrayidx.out = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %indvars.iv
+; CHECK-NEXT:    %0 = sext i32 %indvars.iv to i64
+; CHECK-NEXT:    %arrayidx.in = getelementptr inbounds [4 x i8], ptr addrspace(1) %in, i64 %0
+; CHECK-NEXT:    %1 = sext i32 %indvars.iv to i64
+; CHECK-NEXT:    %arrayidx.out = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %1
 ; CHECK-NEXT:    %load = load i32, ptr addrspace(1) %arrayidx.in, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier() #4
 ; CHECK-NEXT:    %add = add i32 %load, %sum.02
@@ -192,7 +212,8 @@ define amdgpu_kernel void @runtime_unroll_trip_count_from_divergent_exit_loop(pt
 ; CHECK-NEXT:    br label %count
 ; CHECK:       count:
 ; CHECK-NEXT:    %n = phi i32 [ 0, %entry ], [ %n.next, %count ]
-; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr addrspace(1) %data, i32 %n
+; CHECK-NEXT:    %0 = sext i32 %n to i64
+; CHECK-NEXT:    %p = getelementptr inbounds [4 x i8], ptr addrspace(1) %data, i64 %0
 ; CHECK-NEXT:    %d = load i32, ptr addrspace(1) %p, align 4
 ; CHECK-NEXT:    %n.next = add nuw nsw i32 %n, 1
 ; CHECK-NEXT:    %stop = icmp sgt i32 %d, %tid
@@ -248,7 +269,8 @@ define amdgpu_kernel void @runtime_unroll_trip_count_loaded_in_divergent_exit_lo
 ; CHECK-NEXT:    br label %search
 ; CHECK:       search:
 ; CHECK-NEXT:    %k = phi i32 [ 0, %entry ], [ %k.next, %search ]
-; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr addrspace(1) %data, i32 %k
+; CHECK-NEXT:    %0 = sext i32 %k to i64
+; CHECK-NEXT:    %p = getelementptr inbounds [4 x i8], ptr addrspace(1) %data, i64 %0
 ; CHECK-NEXT:    %x = load i32, ptr addrspace(1) %p, align 4
 ; CHECK-NEXT:    %k.next = add nuw nsw i32 %k, 1
 ; CHECK-NEXT:    %found = icmp sgt i32 %x, %tid
@@ -365,7 +387,8 @@ define amdgpu_kernel void @runtime_unroll_trip_count_from_header_divergent_exit_
 ; CHECK-NEXT:    %skip = icmp ult i32 %n, %tid
 ; CHECK-NEXT:    br i1 %skip, label %count.latch, label %count.exiting
 ; CHECK:       count.exiting:
-; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr addrspace(1) %data, i32 %n
+; CHECK-NEXT:    %0 = sext i32 %n to i64
+; CHECK-NEXT:    %p = getelementptr inbounds [4 x i8], ptr addrspace(1) %data, i64 %0
 ; CHECK-NEXT:    %d = load i32, ptr addrspace(1) %p, align 4
 ; CHECK-NEXT:    %stop = icmp sgt i32 %d, %m
 ; CHECK-NEXT:    br i1 %stop, label %loop.ph, label %count.latch
@@ -427,17 +450,18 @@ define amdgpu_kernel void @runtime_unroll_trip_count_from_uniform_exit_loop(ptr 
 ; CHECK-NEXT:    br label %count
 ; CHECK:       count:
 ; CHECK-NEXT:    %n = phi i32 [ 0, %entry ], [ %n.next, %count ]
-; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr addrspace(1) %data, i32 %n
+; CHECK-NEXT:    %0 = sext i32 %n to i64
+; CHECK-NEXT:    %p = getelementptr inbounds [4 x i8], ptr addrspace(1) %data, i64 %0
 ; CHECK-NEXT:    %d = load i32, ptr addrspace(1) %p, align 4
 ; CHECK-NEXT:    %n.next = add nuw nsw i32 %n, 1
 ; CHECK-NEXT:    %stop = icmp sgt i32 %d, %m
 ; CHECK-NEXT:    br i1 %stop, label %loop.ph, label %count
 ; CHECK:       loop.ph:
 ; CHECK-NEXT:    %n.lcssa = phi i32 [ %n.next, %count ]
-; CHECK-NEXT:    %0 = add i32 %n.lcssa, -1
+; CHECK-NEXT:    %1 = add i32 %n.lcssa, -1
 ; CHECK-NEXT:    %xtraiter = and i32 %n.lcssa, 7
-; CHECK-NEXT:    %1 = icmp ult i32 %0, 7
-; CHECK-NEXT:    br i1 %1, label %loop.epil.preheader, label %loop.ph.new
+; CHECK-NEXT:    %2 = icmp ult i32 %1, 7
+; CHECK-NEXT:    br i1 %2, label %loop.epil.preheader, label %loop.ph.new
 ; CHECK:       loop.ph.new:
 ; CHECK-NEXT:    %unroll_iter = sub i32 %n.lcssa, %xtraiter
 ; CHECK-NEXT:    br label %loop

@@ -14,7 +14,8 @@ define void @const_exit_bound_above_latch_count(ptr %p, i32 %n) {
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    br i1 true, label %[[LATCH]], label %[[FAIL:.*]]
 ; CHECK:       [[LATCH]]:
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i32, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[G]], align 4
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[END]], label %[[LOOP]], label %[[EXIT_LOOPEXIT:.*]]
@@ -62,7 +63,8 @@ define void @const_exit_bound_within_latch_count(ptr %p, i32 %n) {
 ; CHECK-NEXT:    [[IN_RANGE:%.*]] = icmp samesign ult i32 [[I]], 2147483646
 ; CHECK-NEXT:    br i1 [[IN_RANGE]], label %[[LATCH]], label %[[FAIL:.*]]
 ; CHECK:       [[LATCH]]:
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i32, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[G]], align 4
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[END]], label %[[LOOP]], label %[[EXIT_LOOPEXIT:.*]]
@@ -107,7 +109,8 @@ define void @iv_ugt_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 false to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -147,7 +150,8 @@ define void @iv_ne_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 false to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -187,7 +191,8 @@ define void @iv_ule_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 true to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -227,7 +232,8 @@ define void @iv_eq_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 true to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -267,7 +273,8 @@ define void @iv_uge_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 true to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -307,7 +314,8 @@ define void @iv_ult_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 false to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -349,7 +357,8 @@ define void @iv_slt_umin_iv_n(ptr %p, i32 %n) {
 ; CHECK-NEXT:    [[M:%.*]] = call i32 @llvm.umin.i32(i32 [[I]], i32 [[N]])
 ; CHECK-NEXT:    [[C:%.*]] = icmp slt i32 [[I]], [[M]]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 [[C]] to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -391,7 +400,8 @@ define void @iv_ugt_umin_n_k(ptr %p, i32 %n, i32 %k) {
 ; CHECK-NEXT:    [[M:%.*]] = call i32 @llvm.umin.i32(i32 [[N]], i32 [[K]])
 ; CHECK-NEXT:    [[C:%.*]] = icmp ugt i32 [[I]], [[M]]
 ; CHECK-NEXT:    [[Z:%.*]] = zext i1 [[C]] to i8
-; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i8 [[Z]], ptr [[G]], align 1
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
 ; CHECK-NEXT:    [[END:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]

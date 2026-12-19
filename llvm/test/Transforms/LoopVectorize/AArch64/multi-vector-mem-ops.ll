@@ -33,8 +33,8 @@ define void @mixed_i64_i32_accesses(ptr %x, ptr %y, i64 %n) {
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i64, ptr [[X]], i64 [[INDEX]]
-; CHECK-NEXT:    [[TMP4:%.*]] = load <vscale x 16 x i64>, ptr [[TMP3]], align 8, !alias.scope [[META3:![0-9]+]], !noalias [[META6:![0-9]+]]
+; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [8 x i8], ptr [[X]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP4:%.*]] = load <vscale x 16 x i64>, ptr [[TMP18]], align 8, !alias.scope [[META3:![0-9]+]], !noalias [[META6:![0-9]+]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv16i64(<vscale x 16 x i64> [[TMP4]], i64 0)
 ; CHECK-NEXT:    [[TMP7:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv16i64(<vscale x 16 x i64> [[TMP4]], i64 4)
 ; CHECK-NEXT:    [[TMP8:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv16i64(<vscale x 16 x i64> [[TMP4]], i64 8)
@@ -47,9 +47,9 @@ define void @mixed_i64_i32_accesses(ptr %x, ptr %y, i64 %n) {
 ; CHECK-NEXT:    [[TMP30:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP16]], <vscale x 4 x i64> [[TMP11]], i64 4)
 ; CHECK-NEXT:    [[TMP14:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP30]], <vscale x 4 x i64> [[TMP12]], i64 8)
 ; CHECK-NEXT:    [[TMP15:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP14]], <vscale x 4 x i64> [[TMP13]], i64 12)
-; CHECK-NEXT:    store <vscale x 16 x i64> [[TMP15]], ptr [[TMP3]], align 8, !alias.scope [[META3]], !noalias [[META6]]
-; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i32, ptr [[Y]], i64 [[INDEX]]
-; CHECK-NEXT:    [[TMP17:%.*]] = load <vscale x 16 x i32>, ptr [[TMP18]], align 4, !alias.scope [[META6]]
+; CHECK-NEXT:    store <vscale x 16 x i64> [[TMP15]], ptr [[TMP18]], align 8, !alias.scope [[META3]], !noalias [[META6]]
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr inbounds [4 x i8], ptr [[Y]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP17:%.*]] = load <vscale x 16 x i32>, ptr [[TMP36]], align 4, !alias.scope [[META6]]
 ; CHECK-NEXT:    [[TMP19:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP17]], i64 0)
 ; CHECK-NEXT:    [[TMP20:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP17]], i64 4)
 ; CHECK-NEXT:    [[TMP21:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP17]], i64 8)
@@ -62,7 +62,7 @@ define void @mixed_i64_i32_accesses(ptr %x, ptr %y, i64 %n) {
 ; CHECK-NEXT:    [[TMP27:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP32]], <vscale x 4 x i32> [[TMP24]], i64 4)
 ; CHECK-NEXT:    [[TMP28:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP27]], <vscale x 4 x i32> [[TMP25]], i64 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP28]], <vscale x 4 x i32> [[TMP26]], i64 12)
-; CHECK-NEXT:    store <vscale x 16 x i32> [[TMP29]], ptr [[TMP18]], align 4, !alias.scope [[META6]]
+; CHECK-NEXT:    store <vscale x 16 x i32> [[TMP29]], ptr [[TMP36]], align 4, !alias.scope [[META6]]
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], [[TMP1]]
 ; CHECK-NEXT:    [[TMP31:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N_VEC]]
 ; CHECK-NEXT:    br i1 [[TMP31]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP8:![0-9]+]]
@@ -91,24 +91,24 @@ define void @mixed_i64_i32_accesses(ptr %x, ptr %y, i64 %n) {
 ; CHECK-UF2-TF:       [[VECTOR_BODY]]:
 ; CHECK-UF2-TF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH1]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 8 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH1]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i64, ptr [[X]], i64 [[INDEX]]
-; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = call <vscale x 8 x i64> @llvm.masked.load.nxv8i64.p0(ptr align 8 [[TMP4]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i64> poison), !alias.scope [[META3:![0-9]+]], !noalias [[META6:![0-9]+]]
+; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[X]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = call <vscale x 8 x i64> @llvm.masked.load.nxv8i64.p0(ptr align 8 [[TMP7]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i64> poison), !alias.scope [[META3:![0-9]+]], !noalias [[META6:![0-9]+]]
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD8:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv8i64(<vscale x 8 x i64> [[TMP8]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD9:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv8i64(<vscale x 8 x i64> [[TMP8]], i64 4)
 ; CHECK-UF2-TF-NEXT:    [[TMP12:%.*]] = add <vscale x 4 x i64> [[WIDE_MASKED_LOAD8]], splat (i64 1)
 ; CHECK-UF2-TF-NEXT:    [[TMP13:%.*]] = add <vscale x 4 x i64> [[WIDE_MASKED_LOAD9]], splat (i64 1)
 ; CHECK-UF2-TF-NEXT:    [[TMP18:%.*]] = call <vscale x 8 x i64> @llvm.vector.insert.nxv8i64.nxv4i64(<vscale x 8 x i64> poison, <vscale x 4 x i64> [[TMP12]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = call <vscale x 8 x i64> @llvm.vector.insert.nxv8i64.nxv4i64(<vscale x 8 x i64> [[TMP18]], <vscale x 4 x i64> [[TMP13]], i64 4)
-; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i64.p0(<vscale x 8 x i64> [[TMP19]], ptr align 8 [[TMP4]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]]), !alias.scope [[META3]], !noalias [[META6]]
-; CHECK-UF2-TF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i32, ptr [[Y]], i64 [[INDEX]]
-; CHECK-UF2-TF-NEXT:    [[TMP25:%.*]] = call <vscale x 8 x i32> @llvm.masked.load.nxv8i32.p0(ptr align 4 [[TMP14]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i32> poison), !alias.scope [[META6]]
+; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i64.p0(<vscale x 8 x i64> [[TMP19]], ptr align 8 [[TMP7]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]]), !alias.scope [[META3]], !noalias [[META6]]
+; CHECK-UF2-TF-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[Y]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP25:%.*]] = call <vscale x 8 x i32> @llvm.masked.load.nxv8i32.p0(ptr align 4 [[TMP28]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i32> poison), !alias.scope [[META6]]
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP25]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP25]], i64 4)
 ; CHECK-UF2-TF-NEXT:    [[TMP20:%.*]] = add <vscale x 4 x i32> [[WIDE_MASKED_LOAD12]], splat (i32 1)
 ; CHECK-UF2-TF-NEXT:    [[TMP21:%.*]] = add <vscale x 4 x i32> [[WIDE_MASKED_LOAD13]], splat (i32 1)
 ; CHECK-UF2-TF-NEXT:    [[TMP26:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> poison, <vscale x 4 x i32> [[TMP20]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP27:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> [[TMP26]], <vscale x 4 x i32> [[TMP21]], i64 4)
-; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i32.p0(<vscale x 8 x i32> [[TMP27]], ptr align 4 [[TMP14]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]]), !alias.scope [[META6]]
+; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i32.p0(<vscale x 8 x i32> [[TMP27]], ptr align 4 [[TMP28]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]]), !alias.scope [[META6]]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK_NEXT]] = call <vscale x 8 x i1> @llvm.get.active.lane.mask.nxv8i1.i64(i64 [[INDEX]], i64 [[TRIP_COUNT_MINUS_VF]])
 ; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = extractelement <vscale x 8 x i1> [[ACTIVE_LANE_MASK_NEXT]], i64 0
 ; CHECK-UF2-TF-NEXT:    [[TMP23:%.*]] = xor i1 [[TMP22]], true
@@ -155,7 +155,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i64, ptr [[X]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [8 x i8], ptr [[X]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = load <vscale x 16 x i64>, ptr [[TMP3]], align 8
 ; CHECK-NEXT:    [[TMP6:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv16i64(<vscale x 16 x i64> [[TMP4]], i64 0)
 ; CHECK-NEXT:    [[TMP7:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv16i64(<vscale x 16 x i64> [[TMP4]], i64 4)
@@ -170,7 +170,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-NEXT:    [[TMP14:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP30]], <vscale x 4 x i64> [[TMP12]], i64 8)
 ; CHECK-NEXT:    [[TMP15:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP14]], <vscale x 4 x i64> [[TMP13]], i64 12)
 ; CHECK-NEXT:    store <vscale x 16 x i64> [[TMP15]], ptr [[TMP3]], align 8
-; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i32, ptr [[Y]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [4 x i8], ptr [[Y]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP17:%.*]] = load <vscale x 16 x i32>, ptr [[TMP18]], align 4
 ; CHECK-NEXT:    [[TMP19:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP17]], i64 0)
 ; CHECK-NEXT:    [[TMP20:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP17]], i64 4)
@@ -185,7 +185,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-NEXT:    [[TMP28:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP27]], <vscale x 4 x i32> [[TMP25]], i64 8)
 ; CHECK-NEXT:    [[TMP29:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP28]], <vscale x 4 x i32> [[TMP26]], i64 12)
 ; CHECK-NEXT:    store <vscale x 16 x i32> [[TMP29]], ptr [[TMP18]], align 4
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i32, ptr [[Z]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP46:%.*]] = load <vscale x 16 x i32>, ptr [[TMP31]], align 4
 ; CHECK-NEXT:    [[TMP32:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP46]], i64 0)
 ; CHECK-NEXT:    [[TMP33:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv16i32(<vscale x 16 x i32> [[TMP46]], i64 4)
@@ -219,7 +219,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-UF2-TF:       [[VECTOR_BODY]]:
 ; CHECK-UF2-TF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 8 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i64, ptr [[X]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[X]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP5:%.*]] = call <vscale x 8 x i64> @llvm.masked.load.nxv8i64.p0(ptr align 8 [[TMP4]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i64> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD8:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv8i64(<vscale x 8 x i64> [[TMP5]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD9:%.*]] = call <vscale x 4 x i64> @llvm.vector.extract.nxv4i64.nxv8i64(<vscale x 8 x i64> [[TMP5]], i64 4)
@@ -228,7 +228,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-UF2-TF-NEXT:    [[TMP9:%.*]] = call <vscale x 8 x i64> @llvm.vector.insert.nxv8i64.nxv4i64(<vscale x 8 x i64> poison, <vscale x 4 x i64> [[TMP12]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP10:%.*]] = call <vscale x 8 x i64> @llvm.vector.insert.nxv8i64.nxv4i64(<vscale x 8 x i64> [[TMP9]], <vscale x 4 x i64> [[TMP13]], i64 4)
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i64.p0(<vscale x 8 x i64> [[TMP10]], ptr align 8 [[TMP4]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]])
-; CHECK-UF2-TF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i32, ptr [[Y]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i8], ptr [[Y]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP15:%.*]] = call <vscale x 8 x i32> @llvm.masked.load.nxv8i32.p0(ptr align 4 [[TMP14]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP15]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP15]], i64 4)
@@ -237,7 +237,7 @@ define void @mixed_i32_more_frequent_than_i64(ptr noalias %x, ptr noalias %y, pt
 ; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> poison, <vscale x 4 x i32> [[TMP20]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP18:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> [[TMP17]], <vscale x 4 x i32> [[TMP21]], i64 4)
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i32.p0(<vscale x 8 x i32> [[TMP18]], ptr align 4 [[TMP14]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]])
-; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i32, ptr [[Z]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP23:%.*]] = call <vscale x 8 x i32> @llvm.masked.load.nxv8i32.p0(ptr align 4 [[TMP22]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD16:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP23]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD17:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP23]], i64 4)
@@ -291,7 +291,7 @@ define void @first_order_recurrence_i64_scaled_load_and_store(ptr noalias %src, 
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[VECTOR_RECUR:%.*]] = phi <2 x i64> [ [[VECTOR_RECUR_INIT]], %[[VECTOR_PH]] ], [ [[WIDE_LOAD3:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP0:%.*]] = add nuw i64 1, [[INDEX]]
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 16
 ; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 32
 ; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 48
@@ -307,7 +307,7 @@ define void @first_order_recurrence_i64_scaled_load_and_store(ptr noalias %src, 
 ; CHECK-NEXT:    [[TMP10:%.*]] = add <2 x i64> [[TMP6]], [[WIDE_LOAD1]]
 ; CHECK-NEXT:    [[TMP11:%.*]] = add <2 x i64> [[TMP7]], [[WIDE_LOAD2]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = add <2 x i64> [[TMP8]], [[WIDE_LOAD3]]
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 32
 ; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 48
@@ -340,7 +340,7 @@ define void @first_order_recurrence_i64_scaled_load_and_store(ptr noalias %src, 
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 4 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD7:%.*]] = phi <vscale x 2 x i64> [ [[VECTOR_RECUR_INIT]], %[[VECTOR_PH]] ], [ [[WIDE_MASKED_LOAD9:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[TMP6:%.*]] = add nuw i64 1, [[INDEX]]
-; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[TMP6]]
+; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP6]]
 ; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = call <vscale x 4 x i64> @llvm.masked.load.nxv4i64.p0(ptr align 8 [[TMP7]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i64> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD8:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP8]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD9]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP8]], i64 2)
@@ -348,7 +348,7 @@ define void @first_order_recurrence_i64_scaled_load_and_store(ptr noalias %src, 
 ; CHECK-UF2-TF-NEXT:    [[TMP16:%.*]] = call <vscale x 2 x i64> @llvm.vector.splice.right.nxv2i64(<vscale x 2 x i64> [[WIDE_MASKED_LOAD8]], <vscale x 2 x i64> [[WIDE_MASKED_LOAD9]], i32 1)
 ; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = add <vscale x 2 x i64> [[TMP15]], [[WIDE_MASKED_LOAD8]]
 ; CHECK-UF2-TF-NEXT:    [[TMP20:%.*]] = add <vscale x 2 x i64> [[TMP16]], [[WIDE_MASKED_LOAD9]]
-; CHECK-UF2-TF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP6]]
+; CHECK-UF2-TF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP6]]
 ; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = call <vscale x 4 x i64> @llvm.vector.insert.nxv4i64.nxv2i64(<vscale x 4 x i64> poison, <vscale x 2 x i64> [[TMP19]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP18:%.*]] = call <vscale x 4 x i64> @llvm.vector.insert.nxv4i64.nxv2i64(<vscale x 4 x i64> [[TMP17]], <vscale x 2 x i64> [[TMP20]], i64 2)
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv4i64.p0(<vscale x 4 x i64> [[TMP18]], ptr align 8 [[TMP21]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]])
@@ -398,7 +398,7 @@ define i64 @i64_sum_reduction_scaled_partial_reduce(ptr noalias %a, i64 %n) {
 ; CHECK-NEXT:    [[VEC_PHI1:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP9:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[VEC_PHI2:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP10:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[VEC_PHI3:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP11:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i64, ptr [[A]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP13:%.*]] = load <vscale x 8 x i64>, ptr [[TMP3]], align 8
 ; CHECK-NEXT:    [[TMP4:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv8i64(<vscale x 8 x i64> [[TMP13]], i64 0)
 ; CHECK-NEXT:    [[TMP5:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv8i64(<vscale x 8 x i64> [[TMP13]], i64 2)
@@ -431,7 +431,7 @@ define i64 @i64_sum_reduction_scaled_partial_reduce(ptr noalias %a, i64 %n) {
 ; CHECK-UF2-TF-NEXT:    [[VEC_PHI9:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP17:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK5:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK6:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK]], i64 2)
-; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i64, ptr [[A]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP6:%.*]] = call <vscale x 4 x i64> @llvm.masked.load.nxv4i64.p0(ptr align 8 [[TMP4]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i64> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD11:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP6]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP6]], i64 2)
@@ -487,7 +487,7 @@ define i64 @find_last_i64_scaled_load(i64 %n, ptr noalias %data, i64 %threshold)
 ; CHECK-NEXT:    [[TMP3:%.*]] = phi <vscale x 2 x i1> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP25:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP4:%.*]] = phi <vscale x 2 x i1> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP26:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP5:%.*]] = phi <vscale x 2 x i1> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP33:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i64, ptr [[DATA]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [8 x i8], ptr [[DATA]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP17:%.*]] = load <vscale x 8 x i64>, ptr [[TMP6]], align 8
 ; CHECK-NEXT:    [[TMP7:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv8i64(<vscale x 8 x i64> [[TMP17]], i64 0)
 ; CHECK-NEXT:    [[TMP8:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv8i64(<vscale x 8 x i64> [[TMP17]], i64 2)
@@ -539,7 +539,7 @@ define i64 @find_last_i64_scaled_load(i64 %n, ptr noalias %data, i64 %threshold)
 ; CHECK-UF2-TF-NEXT:    [[TMP6:%.*]] = phi <vscale x 2 x i1> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP32:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK5:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK6:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK]], i64 2)
-; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[DATA]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DATA]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = call <vscale x 4 x i64> @llvm.masked.load.nxv4i64.p0(ptr align 8 [[TMP7]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i64> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD11:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP8]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <vscale x 2 x i64> @llvm.vector.extract.nxv2i64.nxv4i64(<vscale x 4 x i64> [[TMP8]], i64 2)
@@ -600,7 +600,7 @@ define void @extending_load(ptr noalias %dst, ptr %src, i64 %n) {
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw i32, ptr [[SRC]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = shl nuw nsw i64 [[TMP2]], 1
 ; CHECK-NEXT:    [[TMP5:%.*]] = mul nuw nsw i64 [[TMP2]], 3
 ; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP3]], i64 [[TMP2]]
@@ -618,7 +618,7 @@ define void @extending_load(ptr noalias %dst, ptr %src, i64 %n) {
 ; CHECK-NEXT:    [[TMP14:%.*]] = mul nsw <vscale x 4 x i64> [[TMP10]], splat (i64 42)
 ; CHECK-NEXT:    [[TMP15:%.*]] = mul nsw <vscale x 4 x i64> [[TMP11]], splat (i64 42)
 ; CHECK-NEXT:    [[TMP16:%.*]] = mul nsw <vscale x 4 x i64> [[TMP12]], splat (i64 42)
-; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr inbounds nuw i64, ptr [[DST]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP18:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> poison, <vscale x 4 x i64> [[TMP13]], i64 0)
 ; CHECK-NEXT:    [[TMP19:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP18]], <vscale x 4 x i64> [[TMP14]], i64 4)
 ; CHECK-NEXT:    [[TMP20:%.*]] = call <vscale x 16 x i64> @llvm.vector.insert.nxv16i64.nxv4i64(<vscale x 16 x i64> [[TMP19]], <vscale x 4 x i64> [[TMP15]], i64 8)
@@ -645,7 +645,7 @@ define void @extending_load(ptr noalias %dst, ptr %src, i64 %n) {
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK1:%.*]] = phi <vscale x 4 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK1]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK6:%.*]] = call <vscale x 2 x i1> @llvm.vector.extract.nxv2i1.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK1]], i64 2)
-; CHECK-UF2-TF-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw i32, ptr [[SRC]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP3]], i64 [[TMP1]]
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD8:%.*]] = call <vscale x 2 x i32> @llvm.masked.load.nxv2i32.p0(ptr align 4 [[TMP3]], <vscale x 2 x i1> [[ACTIVE_LANE_MASK]], <vscale x 2 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD9:%.*]] = call <vscale x 2 x i32> @llvm.masked.load.nxv2i32.p0(ptr align 4 [[TMP8]], <vscale x 2 x i1> [[ACTIVE_LANE_MASK6]], <vscale x 2 x i32> poison)
@@ -653,7 +653,7 @@ define void @extending_load(ptr noalias %dst, ptr %src, i64 %n) {
 ; CHECK-UF2-TF-NEXT:    [[TMP12:%.*]] = sext <vscale x 2 x i32> [[WIDE_MASKED_LOAD9]] to <vscale x 2 x i64>
 ; CHECK-UF2-TF-NEXT:    [[TMP15:%.*]] = mul nsw <vscale x 2 x i64> [[TMP11]], splat (i64 42)
 ; CHECK-UF2-TF-NEXT:    [[TMP16:%.*]] = mul nsw <vscale x 2 x i64> [[TMP12]], splat (i64 42)
-; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds nuw i64, ptr [[DST]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP14:%.*]] = call <vscale x 4 x i64> @llvm.vector.insert.nxv4i64.nxv2i64(<vscale x 4 x i64> poison, <vscale x 2 x i64> [[TMP15]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP13:%.*]] = call <vscale x 4 x i64> @llvm.vector.insert.nxv4i64.nxv2i64(<vscale x 4 x i64> [[TMP14]], <vscale x 2 x i64> [[TMP16]], i64 2)
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv4i64.p0(<vscale x 4 x i64> [[TMP13]], ptr align 8 [[TMP17]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK1]])
@@ -707,7 +707,7 @@ define void @reverse_stride(ptr noalias %c, ptr noalias  %a, ptr noalias %b, i64
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP6:%.*]] = sub i64 [[N]], [[INDEX]]
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = sub nuw nsw i64 [[TMP4]], 1
 ; CHECK-NEXT:    [[TMP9:%.*]] = sub i64 0, [[TMP8]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP7]], i64 [[TMP9]]
@@ -723,7 +723,7 @@ define void @reverse_stride(ptr noalias %c, ptr noalias  %a, ptr noalias %b, i64
 ; CHECK-NEXT:    [[TMP12:%.*]] = load <vscale x 4 x i32>, ptr [[TMP28]], align 4
 ; CHECK-NEXT:    [[TMP13:%.*]] = load <vscale x 4 x i32>, ptr [[TMP34]], align 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = load <vscale x 4 x i32>, ptr [[TMP37]], align 4
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds nuw i32, ptr [[B]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[B]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP15]], i64 [[TMP9]]
 ; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP15]], i64 [[TMP27]]
 ; CHECK-NEXT:    [[TMP39:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP15]], i64 [[TMP33]]
@@ -736,7 +736,7 @@ define void @reverse_stride(ptr noalias %c, ptr noalias  %a, ptr noalias %b, i64
 ; CHECK-NEXT:    [[TMP22:%.*]] = add nsw <vscale x 4 x i32> [[TMP18]], [[TMP12]]
 ; CHECK-NEXT:    [[TMP23:%.*]] = add nsw <vscale x 4 x i32> [[TMP19]], [[TMP13]]
 ; CHECK-NEXT:    [[TMP24:%.*]] = add nsw <vscale x 4 x i32> [[TMP20]], [[TMP14]]
-; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds nuw i32, ptr [[C]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[C]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP25]], i64 [[TMP9]]
 ; CHECK-NEXT:    [[TMP30:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP25]], i64 [[TMP27]]
 ; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP25]], i64 [[TMP33]]
@@ -771,7 +771,7 @@ define void @reverse_stride(ptr noalias %c, ptr noalias  %a, ptr noalias %b, i64
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK5:%.*]] = phi <vscale x 4 x i1> [ [[EXTRACT_ENTRY_ALM_PART]], %[[VECTOR_PH]] ], [ [[EXTRACT_NEXT_ALM_PART:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK6:%.*]] = phi <vscale x 4 x i1> [ [[EXTRACT_ENTRY_ALM_PART1]], %[[VECTOR_PH]] ], [ [[EXTRACT_NEXT_ALM_PART7:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[TMP6:%.*]] = sub i64 [[N]], [[INDEX]]
-; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i64 [[TMP6]]
+; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-UF2-TF-NEXT:    [[TMP8:%.*]] = sub nuw nsw i64 [[TMP4]], 1
 ; CHECK-UF2-TF-NEXT:    [[TMP9:%.*]] = sub i64 0, [[TMP8]]
 ; CHECK-UF2-TF-NEXT:    [[TMP15:%.*]] = getelementptr [4 x i8], ptr [[TMP7]], i64 [[TMP9]]
@@ -781,14 +781,14 @@ define void @reverse_stride(ptr noalias %c, ptr noalias  %a, ptr noalias %b, i64
 ; CHECK-UF2-TF-NEXT:    [[REVERSE9:%.*]] = call <vscale x 4 x i1> @llvm.vector.reverse.nxv4i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK6]])
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD11:%.*]] = call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0(ptr align 4 [[TMP15]], <vscale x 4 x i1> [[REVERSE8]], <vscale x 4 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0(ptr align 4 [[TMP18]], <vscale x 4 x i1> [[REVERSE9]], <vscale x 4 x i32> poison)
-; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds nuw i32, ptr [[B]], i64 [[TMP6]]
+; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[B]], i64 [[TMP6]]
 ; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = getelementptr [4 x i8], ptr [[TMP19]], i64 [[TMP9]]
 ; CHECK-UF2-TF-NEXT:    [[TMP23:%.*]] = getelementptr [4 x i8], ptr [[TMP19]], i64 [[TMP17]]
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD15:%.*]] = call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0(ptr align 4 [[TMP22]], <vscale x 4 x i1> [[REVERSE8]], <vscale x 4 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[WIDE_MASKED_LOAD16:%.*]] = call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0(ptr align 4 [[TMP23]], <vscale x 4 x i1> [[REVERSE9]], <vscale x 4 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[TMP26:%.*]] = add nsw <vscale x 4 x i32> [[WIDE_MASKED_LOAD15]], [[WIDE_MASKED_LOAD11]]
 ; CHECK-UF2-TF-NEXT:    [[TMP27:%.*]] = add nsw <vscale x 4 x i32> [[WIDE_MASKED_LOAD16]], [[WIDE_MASKED_LOAD12]]
-; CHECK-UF2-TF-NEXT:    [[TMP28:%.*]] = getelementptr inbounds nuw i32, ptr [[C]], i64 [[TMP6]]
+; CHECK-UF2-TF-NEXT:    [[TMP28:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[C]], i64 [[TMP6]]
 ; CHECK-UF2-TF-NEXT:    [[TMP31:%.*]] = getelementptr [4 x i8], ptr [[TMP28]], i64 [[TMP9]]
 ; CHECK-UF2-TF-NEXT:    [[TMP32:%.*]] = getelementptr [4 x i8], ptr [[TMP28]], i64 [[TMP17]]
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv4i32.p0(<vscale x 4 x i32> [[TMP26]], ptr align 4 [[TMP31]], <vscale x 4 x i1> [[REVERSE8]])
@@ -855,10 +855,10 @@ define void @gather_nxv4i32_stride2(ptr noalias %a, ptr noalias %b, i64 %n) {
 ; CHECK-NEXT:    [[TMP17:%.*]] = shl i64 [[TMP7]], 1
 ; CHECK-NEXT:    [[TMP18:%.*]] = shl i64 [[TMP11]], 1
 ; CHECK-NEXT:    [[TMP19:%.*]] = shl i64 [[TMP15]], 1
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP16]]
-; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP17]]
-; CHECK-NEXT:    [[TMP22:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP18]]
-; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP19]]
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP16]]
+; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP17]]
+; CHECK-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP18]]
+; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP19]]
 ; CHECK-NEXT:    [[WIDE_VEC:%.*]] = load <vscale x 8 x float>, ptr [[TMP20]], align 4
 ; CHECK-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x float>, <vscale x 4 x float> } @llvm.vector.deinterleave2.nxv8f32(<vscale x 8 x float> [[WIDE_VEC]])
 ; CHECK-NEXT:    [[TMP24:%.*]] = extractvalue { <vscale x 4 x float>, <vscale x 4 x float> } [[STRIDED_VEC]], 0
@@ -871,7 +871,7 @@ define void @gather_nxv4i32_stride2(ptr noalias %a, ptr noalias %b, i64 %n) {
 ; CHECK-NEXT:    [[WIDE_VEC6:%.*]] = load <vscale x 8 x float>, ptr [[TMP23]], align 4
 ; CHECK-NEXT:    [[STRIDED_VEC7:%.*]] = call { <vscale x 4 x float>, <vscale x 4 x float> } @llvm.vector.deinterleave2.nxv8f32(<vscale x 8 x float> [[WIDE_VEC6]])
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractvalue { <vscale x 4 x float>, <vscale x 4 x float> } [[STRIDED_VEC7]], 0
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr inbounds float, ptr [[A]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP30:%.*]] = call <vscale x 16 x float> @llvm.vector.insert.nxv16f32.nxv4f32(<vscale x 16 x float> poison, <vscale x 4 x float> [[TMP24]], i64 0)
 ; CHECK-NEXT:    [[TMP31:%.*]] = call <vscale x 16 x float> @llvm.vector.insert.nxv16f32.nxv4f32(<vscale x 16 x float> [[TMP30]], <vscale x 4 x float> [[TMP25]], i64 4)
 ; CHECK-NEXT:    [[TMP32:%.*]] = call <vscale x 16 x float> @llvm.vector.insert.nxv16f32.nxv4f32(<vscale x 16 x float> [[TMP31]], <vscale x 4 x float> [[TMP26]], i64 8)
@@ -900,17 +900,17 @@ define void @gather_nxv4i32_stride2(ptr noalias %a, ptr noalias %b, i64 %n) {
 ; CHECK-UF2-TF-NEXT:    [[TMP10:%.*]] = shl i64 [[TMP4]], 1
 ; CHECK-UF2-TF-NEXT:    br i1 [[ACTIVE_LANE_MASK2]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7:.*]]
 ; CHECK-UF2-TF:       [[PRED_STORE_IF6]]:
-; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP9]]
+; CHECK-UF2-TF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP9]]
 ; CHECK-UF2-TF-NEXT:    [[TMP18:%.*]] = load float, ptr [[TMP17]], align 4
-; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds float, ptr [[A]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    store float [[TMP18]], ptr [[TMP19]], align 4
 ; CHECK-UF2-TF-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
 ; CHECK-UF2-TF:       [[PRED_STORE_CONTINUE7]]:
 ; CHECK-UF2-TF-NEXT:    br i1 [[ACTIVE_LANE_MASK3]], label %[[PRED_STORE_IF8:.*]], label %[[PRED_STORE_CONTINUE9]]
 ; CHECK-UF2-TF:       [[PRED_STORE_IF8]]:
-; CHECK-UF2-TF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds float, ptr [[B]], i64 [[TMP10]]
+; CHECK-UF2-TF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP10]]
 ; CHECK-UF2-TF-NEXT:    [[TMP21:%.*]] = load float, ptr [[TMP20]], align 4
-; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds float, ptr [[A]], i64 [[TMP4]]
+; CHECK-UF2-TF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP4]]
 ; CHECK-UF2-TF-NEXT:    store float [[TMP21]], ptr [[TMP22]], align 4
 ; CHECK-UF2-TF-NEXT:    br label %[[PRED_STORE_CONTINUE9]]
 ; CHECK-UF2-TF:       [[PRED_STORE_CONTINUE9]]:
@@ -1140,7 +1140,7 @@ define void @i32_fold_wide_active_lane_mask(ptr noalias %x) vscale_range(1, 2) {
 ; CHECK-UF2-TF-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK-UF2-TF:       [[VECTOR_BODY]]:
 ; CHECK-UF2-TF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-UF2-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[X]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP3:%.*]] = load <vscale x 8 x i32>, ptr [[TMP2]], align 4
 ; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP3]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP5:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP3]], i64 4)
@@ -1194,7 +1194,7 @@ define void @wide_active_lane_mask_all_true_incoming(ptr noalias %p) vscale_rang
 ; CHECK-NEXT:    [[STEP_ADD:%.*]] = add <vscale x 4 x i32> [[VEC_IND]], [[TMP3]]
 ; CHECK-NEXT:    [[STEP_ADD_2:%.*]] = add <vscale x 4 x i32> [[STEP_ADD]], [[TMP3]]
 ; CHECK-NEXT:    [[STEP_ADD_3:%.*]] = add <vscale x 4 x i32> [[STEP_ADD_2]], [[TMP3]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i32, ptr [[P]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> poison, <vscale x 4 x i32> [[VEC_IND]], i64 0)
 ; CHECK-NEXT:    [[TMP7:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP6]], <vscale x 4 x i32> [[STEP_ADD]], i64 4)
 ; CHECK-NEXT:    [[TMP8:%.*]] = call <vscale x 16 x i32> @llvm.vector.insert.nxv16i32.nxv4i32(<vscale x 16 x i32> [[TMP7]], <vscale x 4 x i32> [[STEP_ADD_2]], i64 8)
@@ -1225,7 +1225,7 @@ define void @wide_active_lane_mask_all_true_incoming(ptr noalias %p) vscale_rang
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 8 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[VEC_IND:%.*]] = phi <vscale x 4 x i32> [ [[TMP4]], %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[STEP_ADD:%.*]] = add <vscale x 4 x i32> [[VEC_IND]], [[TMP3]]
-; CHECK-UF2-TF-NEXT:    [[TMP5:%.*]] = getelementptr i32, ptr [[P]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP6:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> poison, <vscale x 4 x i32> [[VEC_IND]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP7:%.*]] = call <vscale x 8 x i32> @llvm.vector.insert.nxv8i32.nxv4i32(<vscale x 8 x i32> [[TMP6]], <vscale x 4 x i32> [[STEP_ADD]], i64 4)
 ; CHECK-UF2-TF-NEXT:    call void @llvm.masked.store.nxv8i32.p0(<vscale x 8 x i32> [[TMP7]], ptr align 4 [[TMP5]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]])
@@ -1315,7 +1315,7 @@ define void @i32_single_iteration_uf4(ptr noalias %x) {
 ; CHECK-UF2-TF:       [[VECTOR_BODY]]:
 ; CHECK-UF2-TF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-UF2-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 8 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-UF2-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[X]], i64 [[INDEX]]
+; CHECK-UF2-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[INDEX]]
 ; CHECK-UF2-TF-NEXT:    [[TMP3:%.*]] = call <vscale x 8 x i32> @llvm.masked.load.nxv8i32.p0(ptr align 4 [[TMP2]], <vscale x 8 x i1> [[ACTIVE_LANE_MASK]], <vscale x 8 x i32> poison)
 ; CHECK-UF2-TF-NEXT:    [[TMP4:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP3]], i64 0)
 ; CHECK-UF2-TF-NEXT:    [[TMP5:%.*]] = call <vscale x 4 x i32> @llvm.vector.extract.nxv4i32.nxv8i32(<vscale x 8 x i32> [[TMP3]], i64 4)

@@ -27,10 +27,12 @@ define void @optimize_trap(i32 %block_size) {
 ; CHECK-NEXT:    call void @llvm.trap()
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP6:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    store i8 [[TMP4]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -111,10 +113,12 @@ define void @optimize_two_trap(i32 %block_size, i32 %onebound, i32 %otherbound) 
 ; CHECK-NEXT:    call void @llvm.trap()
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END5]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP9:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP9]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = xor i8 [[TMP0]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP11:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP11]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -189,10 +193,12 @@ define void @no_optimize_atomic(i32 %block_size) {
 ; CHECK-NEXT:    call void @llvm.trap()
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    store atomic i8 [[TMP4]], ptr [[ARRAYIDX7]] unordered, align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -259,10 +265,12 @@ define void @no_optimize_volatile(i32 %block_size) {
 ; CHECK-NEXT:    call void @llvm.trap()
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    store volatile i8 [[TMP4]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -329,10 +337,12 @@ define void @no_optimize_call(i32 %block_size) {
 ; CHECK-NEXT:    call void @llvm.trap()
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    call void @x(ptr null)
 ; CHECK-NEXT:    store volatile i8 [[TMP4]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
@@ -403,10 +413,12 @@ define void @optimize_ubsan_trap(i32 %block_size) {
 ; CHECK-NEXT:    call void @llvm.ubsantrap(i8 1)
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP6:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    store i8 [[TMP4]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -473,10 +485,12 @@ define void @no_optimize_arbitrary_call(i32 %block_size) {
 ; CHECK-NEXT:    call void @noreturn_with_argmem(ptr [[FOO_ARR]])
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i8 [[TMP3]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP5:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP5]]
 ; CHECK-NEXT:    store i8 [[TMP4]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -546,10 +560,12 @@ define void @no_optimize_two_exits(i32 %block_size) {
 ; CHECK-NEXT:    call void @noreturn(ptr [[FOO_ARR]])
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP2:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = xor i8 [[TMP0]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -623,10 +639,12 @@ define void @no_optimize_two_exits2(i32 %block_size) {
 ; CHECK-NEXT:    call void @noreturn(ptr [[FOO_ARR]])
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP2:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = xor i8 [[TMP0]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -698,10 +716,12 @@ define void @no_optimize_dependent_ubsan_trap(i32 %block_size) {
 ; CHECK-NEXT:    call void @noreturn_with_i32(i32 [[I_015_LCSSA]])
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP2:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = xor i8 [[TMP0]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]
@@ -769,10 +789,12 @@ define void @no_optimize_dependent_load_trap(i32 %block_size) {
 ; CHECK-NEXT:    call void @noreturn_with_i8(i8 [[I_015_LCSSA]])
 ; CHECK-NEXT:    unreachable
 ; CHECK:       [[IF_END4]]:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr [[FOO_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP2:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i8, ptr [[FOO_ARR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i8, ptr [[ARRAYIDX]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = xor i8 [[TMP0]], 54
-; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw [1025 x i8], ptr [[BAR_ARR]], i64 0, i32 [[I_015]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[I_015]] to i64
+; CHECK-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds nuw i8, ptr [[BAR_ARR]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i8 [[TMP1]], ptr [[ARRAYIDX7]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i32 [[I_015]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[INC]], [[BLOCK_SIZE]]

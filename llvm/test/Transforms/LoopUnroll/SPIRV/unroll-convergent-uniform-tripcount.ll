@@ -21,35 +21,43 @@ define spir_kernel void @runtime_unroll_uniform_trip_count(ptr addrspace(1) %out
 ; CHECK-NEXT:    %iv = phi i32 [ 0, %entry.new ], [ %iv.next.7, %for.body ]
 ; CHECK-NEXT:    %niter = phi i32 [ 0, %entry.new ], [ %niter.next.7, %for.body ]
 ; CHECK-NEXT:    %red = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv)
-; CHECK-NEXT:    %arrayidx = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv
+; CHECK-NEXT:    %3 = sext i32 %iv to i64
+; CHECK-NEXT:    %arrayidx = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %3
 ; CHECK-NEXT:    store i32 %red, ptr addrspace(1) %arrayidx, align 4
 ; CHECK-NEXT:    %iv.next = add nuw nsw i32 %iv, 1
 ; CHECK-NEXT:    %red.1 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next)
-; CHECK-NEXT:    %arrayidx.1 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next
+; CHECK-NEXT:    %4 = sext i32 %iv.next to i64
+; CHECK-NEXT:    %arrayidx.1 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %4
 ; CHECK-NEXT:    store i32 %red.1, ptr addrspace(1) %arrayidx.1, align 4
 ; CHECK-NEXT:    %iv.next.1 = add nuw nsw i32 %iv, 2
 ; CHECK-NEXT:    %red.2 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.1)
-; CHECK-NEXT:    %arrayidx.2 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.1
+; CHECK-NEXT:    %5 = sext i32 %iv.next.1 to i64
+; CHECK-NEXT:    %arrayidx.2 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %5
 ; CHECK-NEXT:    store i32 %red.2, ptr addrspace(1) %arrayidx.2, align 4
 ; CHECK-NEXT:    %iv.next.2 = add nuw nsw i32 %iv, 3
 ; CHECK-NEXT:    %red.3 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.2)
-; CHECK-NEXT:    %arrayidx.3 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.2
+; CHECK-NEXT:    %6 = sext i32 %iv.next.2 to i64
+; CHECK-NEXT:    %arrayidx.3 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %6
 ; CHECK-NEXT:    store i32 %red.3, ptr addrspace(1) %arrayidx.3, align 4
 ; CHECK-NEXT:    %iv.next.3 = add nuw nsw i32 %iv, 4
 ; CHECK-NEXT:    %red.4 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.3)
-; CHECK-NEXT:    %arrayidx.4 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.3
+; CHECK-NEXT:    %7 = sext i32 %iv.next.3 to i64
+; CHECK-NEXT:    %arrayidx.4 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %7
 ; CHECK-NEXT:    store i32 %red.4, ptr addrspace(1) %arrayidx.4, align 4
 ; CHECK-NEXT:    %iv.next.4 = add nuw nsw i32 %iv, 5
 ; CHECK-NEXT:    %red.5 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.4)
-; CHECK-NEXT:    %arrayidx.5 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.4
+; CHECK-NEXT:    %8 = sext i32 %iv.next.4 to i64
+; CHECK-NEXT:    %arrayidx.5 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %8
 ; CHECK-NEXT:    store i32 %red.5, ptr addrspace(1) %arrayidx.5, align 4
 ; CHECK-NEXT:    %iv.next.5 = add nuw nsw i32 %iv, 6
 ; CHECK-NEXT:    %red.6 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.5)
-; CHECK-NEXT:    %arrayidx.6 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.5
+; CHECK-NEXT:    %9 = sext i32 %iv.next.5 to i64
+; CHECK-NEXT:    %arrayidx.6 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %9
 ; CHECK-NEXT:    store i32 %red.6, ptr addrspace(1) %arrayidx.6, align 4
 ; CHECK-NEXT:    %iv.next.6 = add nuw nsw i32 %iv, 7
 ; CHECK-NEXT:    %red.7 = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.next.6)
-; CHECK-NEXT:    %arrayidx.7 = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.next.6
+; CHECK-NEXT:    %10 = sext i32 %iv.next.6 to i64
+; CHECK-NEXT:    %arrayidx.7 = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %10
 ; CHECK-NEXT:    store i32 %red.7, ptr addrspace(1) %arrayidx.7, align 4
 ; CHECK-NEXT:    %iv.next.7 = add i32 %iv, 8
 ; CHECK-NEXT:    %niter.next.7 = add i32 %niter, 8
@@ -68,7 +76,8 @@ define spir_kernel void @runtime_unroll_uniform_trip_count(ptr addrspace(1) %out
 ; CHECK-NEXT:    %iv.epil = phi i32 [ %iv.next.epil, %for.body.epil ], [ %iv.epil.init, %for.body.epil.preheader ]
 ; CHECK-NEXT:    %epil.iter = phi i32 [ 0, %for.body.epil.preheader ], [ %epil.iter.next, %for.body.epil ]
 ; CHECK-NEXT:    %red.epil = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv.epil)
-; CHECK-NEXT:    %arrayidx.epil = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv.epil
+; CHECK-NEXT:    %11 = sext i32 %iv.epil to i64
+; CHECK-NEXT:    %arrayidx.epil = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %11
 ; CHECK-NEXT:    store i32 %red.epil, ptr addrspace(1) %arrayidx.epil, align 4
 ; CHECK-NEXT:    %iv.next.epil = add i32 %iv.epil, 1
 ; CHECK-NEXT:    %exitcond.epil = icmp eq i32 %iv.next.epil, %n
@@ -107,7 +116,8 @@ define spir_kernel void @runtime_unroll_divergent_trip_count(ptr addrspace(1) %o
 ; CHECK:       for.body:
 ; CHECK-NEXT:    %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ]
 ; CHECK-NEXT:    %red = call spir_func i32 @_Z32sub_group_non_uniform_reduce_addi(i32 %iv)
-; CHECK-NEXT:    %arrayidx = getelementptr inbounds i32, ptr addrspace(1) %out, i32 %iv
+; CHECK-NEXT:    %0 = sext i32 %iv to i64
+; CHECK-NEXT:    %arrayidx = getelementptr inbounds [4 x i8], ptr addrspace(1) %out, i64 %0
 ; CHECK-NEXT:    store i32 %red, ptr addrspace(1) %arrayidx, align 4
 ; CHECK-NEXT:    %iv.next = add i32 %iv, 1
 ; CHECK-NEXT:    %exitcond = icmp eq i32 %iv.next, %n

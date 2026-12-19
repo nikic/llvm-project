@@ -18,8 +18,9 @@ define i64 @test(i64* %p) {
 ; Make sure no bitcast generated.
 define void @test_gep() {
 ; CHECK-LABEL: define void @test_gep() {
-; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds [20 x [6 x float]], ptr addrspace(3) @gs, i64 0, i64 3
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr inbounds [6 x float], ptr addrspace(3) [[BASE]], i64 0, i64 2
+; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @gs, i32 72
+; CHECK-NEXT:    [[ADDR1:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[BASE]], i32 8
+; CHECK-NEXT:    [[ADDR:%.*]] = bitcast ptr addrspace(3) [[ADDR1]] to ptr addrspace(3)
 ; CHECK-NEXT:    store float 1.000000e+00, ptr addrspace(3) [[ADDR]], align 4
 ; CHECK-NEXT:    ret void
 ;

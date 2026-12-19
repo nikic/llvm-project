@@ -26,7 +26,10 @@ define void @reduction_add(ptr %A) {
 ; CHECK-NEXT:    [[SUM_I]] = phi i32 [ [[SUM_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 0, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[SUM_J_NEXT]] = add i32 [[SUM_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1
@@ -97,7 +100,10 @@ define void @reduction_mul(ptr %A) {
 ; CHECK-NEXT:    [[PROD_I]] = phi i32 [ [[PROD_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 1, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[PROD_J_NEXT]] = mul i32 [[PROD_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1

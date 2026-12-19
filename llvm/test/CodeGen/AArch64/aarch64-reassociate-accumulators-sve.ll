@@ -3,24 +3,8 @@
 
 define i64 @sabalb_i32_to_i64_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalb_i32_to_i64_accumulation:
-; CHECK:    sabdlb z0.d, z0.s, z1.s
-; CHECK:    sabalb z2.d, z3.s, z4.s
-; CHECK:    sabalb z0.d, z4.s, z1.s
-; CHECK:    sabdlb z1.d, z3.s, z1.s
-; CHECK:    sabalb z1.d, z4.s, z3.s
-; CHECK:    sabalb z2.d, z3.s, z4.s
-; CHECK:    sabalb z0.d, z3.s, z4.s
-; CHECK:    sabalb z1.d, z3.s, z4.s
-; CHECK:    sabalb z2.d, z3.s, z4.s
-; CHECK:    sabalb z0.d, z3.s, z4.s
-; CHECK:    sabalb z1.d, z3.s, z4.s
-; CHECK:    sabalb z2.d, z3.s, z4.s
-; CHECK:    sabalb z0.d, z3.s, z4.s
-; CHECK:    sabalb z1.d, z3.s, z4.s
-; CHECK:    sabalb z2.d, z3.s, z4.s
-; CHECK:    add z1.d, z1.d, z2.d
-; CHECK:    sabalb z0.d, z3.s, z4.s
-; CHECK:    add z0.d, z1.d, z0.d
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalb z0.d, z1.s, z2.s
 ; CHECK:    uaddv d0, p0, z0.d
 entry:
   br label %loop
@@ -48,24 +32,8 @@ declare i64 @llvm.vector.reduce.add.nxv2i64(<vscale x 2 x i64>)
 
 define i32 @sabalb_i16_to_i32_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalb_i16_to_i32_accumulation:
-; CHECK:    sabdlb z0.s, z0.h, z1.h
-; CHECK:    sabalb z2.s, z3.h, z4.h
-; CHECK:    sabalb z0.s, z4.h, z1.h
-; CHECK:    sabdlb z1.s, z3.h, z1.h
-; CHECK:    sabalb z1.s, z4.h, z3.h
-; CHECK:    sabalb z2.s, z3.h, z4.h
-; CHECK:    sabalb z0.s, z3.h, z4.h
-; CHECK:    sabalb z1.s, z3.h, z4.h
-; CHECK:    sabalb z2.s, z3.h, z4.h
-; CHECK:    sabalb z0.s, z3.h, z4.h
-; CHECK:    sabalb z1.s, z3.h, z4.h
-; CHECK:    sabalb z2.s, z3.h, z4.h
-; CHECK:    sabalb z0.s, z3.h, z4.h
-; CHECK:    sabalb z1.s, z3.h, z4.h
-; CHECK:    sabalb z2.s, z3.h, z4.h
-; CHECK:    add z1.s, z1.s, z2.s
-; CHECK:    sabalb z0.s, z3.h, z4.h
-; CHECK:    add z0.s, z1.s, z0.s
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalb z0.s, z1.h, z2.h
 ; CHECK:    uaddv d0, p0, z0.s
 entry:
   br label %loop
@@ -93,24 +61,8 @@ declare i32 @llvm.vector.reduce.add.nxv4i32(<vscale x 4 x i32>)
 
 define i16 @sabalb_i8_to_i16_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalb_i8_to_i16_accumulation:
-; CHECK:    sabdlb z0.h, z0.b, z1.b
-; CHECK:    sabalb z2.h, z3.b, z4.b
-; CHECK:    sabalb z0.h, z4.b, z1.b
-; CHECK:    sabdlb z1.h, z3.b, z1.b
-; CHECK:    sabalb z1.h, z4.b, z3.b
-; CHECK:    sabalb z2.h, z3.b, z4.b
-; CHECK:    sabalb z0.h, z3.b, z4.b
-; CHECK:    sabalb z1.h, z3.b, z4.b
-; CHECK:    sabalb z2.h, z3.b, z4.b
-; CHECK:    sabalb z0.h, z3.b, z4.b
-; CHECK:    sabalb z1.h, z3.b, z4.b
-; CHECK:    sabalb z2.h, z3.b, z4.b
-; CHECK:    sabalb z0.h, z3.b, z4.b
-; CHECK:    sabalb z1.h, z3.b, z4.b
-; CHECK:    sabalb z2.h, z3.b, z4.b
-; CHECK:    add z1.h, z1.h, z2.h
-; CHECK:    sabalb z0.h, z3.b, z4.b
-; CHECK:    add z0.h, z1.h, z0.h
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalb z0.h, z1.b, z2.b
 ; CHECK:    uaddv d0, p0, z0.h
 entry:
   br label %loop
@@ -138,24 +90,8 @@ declare i16 @llvm.vector.reduce.add.nxv8i16(<vscale x 8 x i16>)
 
 define i64 @sabalt_i32_to_i64_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalt_i32_to_i64_accumulation:
-; CHECK:    sabdlt z0.d, z0.s, z1.s
-; CHECK:    sabalt z2.d, z3.s, z4.s
-; CHECK:    sabalt z0.d, z4.s, z1.s
-; CHECK:    sabdlt z1.d, z3.s, z1.s
-; CHECK:    sabalt z1.d, z4.s, z3.s
-; CHECK:    sabalt z2.d, z3.s, z4.s
-; CHECK:    sabalt z0.d, z3.s, z4.s
-; CHECK:    sabalt z1.d, z3.s, z4.s
-; CHECK:    sabalt z2.d, z3.s, z4.s
-; CHECK:    sabalt z0.d, z3.s, z4.s
-; CHECK:    sabalt z1.d, z3.s, z4.s
-; CHECK:    sabalt z2.d, z3.s, z4.s
-; CHECK:    sabalt z0.d, z3.s, z4.s
-; CHECK:    sabalt z1.d, z3.s, z4.s
-; CHECK:    sabalt z2.d, z3.s, z4.s
-; CHECK:    add z1.d, z1.d, z2.d
-; CHECK:    sabalt z0.d, z3.s, z4.s
-; CHECK:    add z0.d, z1.d, z0.d
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalt z0.d, z1.s, z2.s
 ; CHECK:    uaddv d0, p0, z0.d
 entry:
   br label %loop
@@ -182,24 +118,8 @@ declare <vscale x  2 x i64> @llvm.aarch64.sve.sabalt.nxv2i64(<vscale x 2 x i64>,
 
 define i32 @sabalt_i16_to_i32_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalt_i16_to_i32_accumulation:
-; CHECK:    sabdlt z0.s, z0.h, z1.h
-; CHECK:    sabalt z2.s, z3.h, z4.h
-; CHECK:    sabalt z0.s, z4.h, z1.h
-; CHECK:    sabdlt z1.s, z3.h, z1.h
-; CHECK:    sabalt z1.s, z4.h, z3.h
-; CHECK:    sabalt z2.s, z3.h, z4.h
-; CHECK:    sabalt z0.s, z3.h, z4.h
-; CHECK:    sabalt z1.s, z3.h, z4.h
-; CHECK:    sabalt z2.s, z3.h, z4.h
-; CHECK:    sabalt z0.s, z3.h, z4.h
-; CHECK:    sabalt z1.s, z3.h, z4.h
-; CHECK:    sabalt z2.s, z3.h, z4.h
-; CHECK:    sabalt z0.s, z3.h, z4.h
-; CHECK:    sabalt z1.s, z3.h, z4.h
-; CHECK:    sabalt z2.s, z3.h, z4.h
-; CHECK:    add z1.s, z1.s, z2.s
-; CHECK:    sabalt z0.s, z3.h, z4.h
-; CHECK:    add z0.s, z1.s, z0.s
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalt z0.s, z1.h, z2.h
 ; CHECK:    uaddv d0, p0, z0.s
 entry:
   br label %loop
@@ -226,24 +146,8 @@ declare <vscale x 4 x i32> @llvm.aarch64.sve.sabalt.nxv4i32(<vscale x 4 x i32>, 
 
 define i16 @sabalt_i8_to_i16_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: sabalt_i8_to_i16_accumulation:
-; CHECK:    sabdlt z0.h, z0.b, z1.b
-; CHECK:    sabalt z2.h, z3.b, z4.b
-; CHECK:    sabalt z0.h, z4.b, z1.b
-; CHECK:    sabdlt z1.h, z3.b, z1.b
-; CHECK:    sabalt z1.h, z4.b, z3.b
-; CHECK:    sabalt z2.h, z3.b, z4.b
-; CHECK:    sabalt z0.h, z3.b, z4.b
-; CHECK:    sabalt z1.h, z3.b, z4.b
-; CHECK:    sabalt z2.h, z3.b, z4.b
-; CHECK:    sabalt z0.h, z3.b, z4.b
-; CHECK:    sabalt z1.h, z3.b, z4.b
-; CHECK:    sabalt z2.h, z3.b, z4.b
-; CHECK:    sabalt z0.h, z3.b, z4.b
-; CHECK:    sabalt z1.h, z3.b, z4.b
-; CHECK:    sabalt z2.h, z3.b, z4.b
-; CHECK:    add z1.h, z1.h, z2.h
-; CHECK:    sabalt z0.h, z3.b, z4.b
-; CHECK:    add z0.h, z1.h, z0.h
+; CHECK:    add w8, w8, #1
+; CHECK:    sabalt z0.h, z1.b, z2.b
 ; CHECK:    uaddv d0, p0, z0.h
 entry:
   br label %loop
@@ -270,24 +174,8 @@ declare <vscale x 8 x i16> @llvm.aarch64.sve.sabalt.nxv8i16(<vscale x 8 x i16>, 
 
 define i64 @uabalb_i32_to_i64_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalb_i32_to_i64_accumulation:
-; CHECK:    uabdlb z0.d, z0.s, z1.s
-; CHECK:    uabalb z2.d, z3.s, z4.s
-; CHECK:    uabalb z0.d, z4.s, z1.s
-; CHECK:    uabdlb z1.d, z3.s, z1.s
-; CHECK:    uabalb z1.d, z4.s, z3.s
-; CHECK:    uabalb z2.d, z3.s, z4.s
-; CHECK:    uabalb z0.d, z3.s, z4.s
-; CHECK:    uabalb z1.d, z3.s, z4.s
-; CHECK:    uabalb z2.d, z3.s, z4.s
-; CHECK:    uabalb z0.d, z3.s, z4.s
-; CHECK:    uabalb z1.d, z3.s, z4.s
-; CHECK:    uabalb z2.d, z3.s, z4.s
-; CHECK:    uabalb z0.d, z3.s, z4.s
-; CHECK:    uabalb z1.d, z3.s, z4.s
-; CHECK:    uabalb z2.d, z3.s, z4.s
-; CHECK:    add z1.d, z1.d, z2.d
-; CHECK:    uabalb z0.d, z3.s, z4.s
-; CHECK:    add z0.d, z1.d, z0.d
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalb z0.d, z1.s, z2.s
 ; CHECK:    uaddv d0, p0, z0.d
 entry:
   br label %loop
@@ -314,24 +202,8 @@ declare <vscale x  2 x i64> @llvm.aarch64.sve.uabalb.nxv2i64(<vscale x 2 x i64>,
 
 define i32 @uabalb_i16_to_i32_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalb_i16_to_i32_accumulation:
-; CHECK:    uabdlb z0.s, z0.h, z1.h
-; CHECK:    uabalb z2.s, z3.h, z4.h
-; CHECK:    uabalb z0.s, z4.h, z1.h
-; CHECK:    uabdlb z1.s, z3.h, z1.h
-; CHECK:    uabalb z1.s, z4.h, z3.h
-; CHECK:    uabalb z2.s, z3.h, z4.h
-; CHECK:    uabalb z0.s, z3.h, z4.h
-; CHECK:    uabalb z1.s, z3.h, z4.h
-; CHECK:    uabalb z2.s, z3.h, z4.h
-; CHECK:    uabalb z0.s, z3.h, z4.h
-; CHECK:    uabalb z1.s, z3.h, z4.h
-; CHECK:    uabalb z2.s, z3.h, z4.h
-; CHECK:    uabalb z0.s, z3.h, z4.h
-; CHECK:    uabalb z1.s, z3.h, z4.h
-; CHECK:    uabalb z2.s, z3.h, z4.h
-; CHECK:    add z1.s, z1.s, z2.s
-; CHECK:    uabalb z0.s, z3.h, z4.h
-; CHECK:    add z0.s, z1.s, z0.s
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalb z0.s, z1.h, z2.h
 ; CHECK:    uaddv d0, p0, z0.s
 entry:
   br label %loop
@@ -358,24 +230,8 @@ declare <vscale x 4 x i32> @llvm.aarch64.sve.uabalb.nxv4i32(<vscale x 4 x i32>, 
 
 define i16 @uabalb_i8_to_i16_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalb_i8_to_i16_accumulation:
-; CHECK:    uabdlb z0.h, z0.b, z1.b
-; CHECK:    uabalb z2.h, z3.b, z4.b
-; CHECK:    uabalb z0.h, z4.b, z1.b
-; CHECK:    uabdlb z1.h, z3.b, z1.b
-; CHECK:    uabalb z1.h, z4.b, z3.b
-; CHECK:    uabalb z2.h, z3.b, z4.b
-; CHECK:    uabalb z0.h, z3.b, z4.b
-; CHECK:    uabalb z1.h, z3.b, z4.b
-; CHECK:    uabalb z2.h, z3.b, z4.b
-; CHECK:    uabalb z0.h, z3.b, z4.b
-; CHECK:    uabalb z1.h, z3.b, z4.b
-; CHECK:    uabalb z2.h, z3.b, z4.b
-; CHECK:    uabalb z0.h, z3.b, z4.b
-; CHECK:    uabalb z1.h, z3.b, z4.b
-; CHECK:    uabalb z2.h, z3.b, z4.b
-; CHECK:    add z1.h, z1.h, z2.h
-; CHECK:    uabalb z0.h, z3.b, z4.b
-; CHECK:    add z0.h, z1.h, z0.h
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalb z0.h, z1.b, z2.b
 ; CHECK:    uaddv d0, p0, z0.h
 entry:
   br label %loop
@@ -402,24 +258,8 @@ declare <vscale x 8 x i16> @llvm.aarch64.sve.uabalb.nxv8i16(<vscale x 8 x i16>, 
 
 define i64 @uabalt_i32_to_i64_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalt_i32_to_i64_accumulation:
-; CHECK:    uabdlt z0.d, z0.s, z1.s
-; CHECK:    uabalt z2.d, z3.s, z4.s
-; CHECK:    uabalt z0.d, z4.s, z1.s
-; CHECK:    uabdlt z1.d, z3.s, z1.s
-; CHECK:    uabalt z1.d, z4.s, z3.s
-; CHECK:    uabalt z2.d, z3.s, z4.s
-; CHECK:    uabalt z0.d, z3.s, z4.s
-; CHECK:    uabalt z1.d, z3.s, z4.s
-; CHECK:    uabalt z2.d, z3.s, z4.s
-; CHECK:    uabalt z0.d, z3.s, z4.s
-; CHECK:    uabalt z1.d, z3.s, z4.s
-; CHECK:    uabalt z2.d, z3.s, z4.s
-; CHECK:    uabalt z0.d, z3.s, z4.s
-; CHECK:    uabalt z1.d, z3.s, z4.s
-; CHECK:    uabalt z2.d, z3.s, z4.s
-; CHECK:    add z1.d, z1.d, z2.d
-; CHECK:    uabalt z0.d, z3.s, z4.s
-; CHECK:    add z0.d, z1.d, z0.d
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalt z0.d, z1.s, z2.s
 ; CHECK:    uaddv d0, p0, z0.d
 entry:
   br label %loop
@@ -446,24 +286,8 @@ declare <vscale x  2 x i64> @llvm.aarch64.sve.uabalt.nxv2i64(<vscale x 2 x i64>,
 
 define i32 @uabalt_i16_to_i32_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalt_i16_to_i32_accumulation:
-; CHECK:    uabdlt z0.s, z0.h, z1.h
-; CHECK:    uabalt z2.s, z3.h, z4.h
-; CHECK:    uabalt z0.s, z4.h, z1.h
-; CHECK:    uabdlt z1.s, z3.h, z1.h
-; CHECK:    uabalt z1.s, z4.h, z3.h
-; CHECK:    uabalt z2.s, z3.h, z4.h
-; CHECK:    uabalt z0.s, z3.h, z4.h
-; CHECK:    uabalt z1.s, z3.h, z4.h
-; CHECK:    uabalt z2.s, z3.h, z4.h
-; CHECK:    uabalt z0.s, z3.h, z4.h
-; CHECK:    uabalt z1.s, z3.h, z4.h
-; CHECK:    uabalt z2.s, z3.h, z4.h
-; CHECK:    uabalt z0.s, z3.h, z4.h
-; CHECK:    uabalt z1.s, z3.h, z4.h
-; CHECK:    uabalt z2.s, z3.h, z4.h
-; CHECK:    add z1.s, z1.s, z2.s
-; CHECK:    uabalt z0.s, z3.h, z4.h
-; CHECK:    add z0.s, z1.s, z0.s
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalt z0.s, z1.h, z2.h
 ; CHECK:    uaddv d0, p0, z0.s
 entry:
   br label %loop
@@ -490,24 +314,8 @@ declare <vscale x 4 x i32> @llvm.aarch64.sve.uabalt.nxv4i32(<vscale x 4 x i32>, 
 
 define i16 @uabalt_i8_to_i16_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalt_i8_to_i16_accumulation:
-; CHECK:    uabdlt z0.h, z0.b, z1.b
-; CHECK:    uabalt z2.h, z3.b, z4.b
-; CHECK:    uabalt z0.h, z4.b, z1.b
-; CHECK:    uabdlt z1.h, z3.b, z1.b
-; CHECK:    uabalt z1.h, z4.b, z3.b
-; CHECK:    uabalt z2.h, z3.b, z4.b
-; CHECK:    uabalt z0.h, z3.b, z4.b
-; CHECK:    uabalt z1.h, z3.b, z4.b
-; CHECK:    uabalt z2.h, z3.b, z4.b
-; CHECK:    uabalt z0.h, z3.b, z4.b
-; CHECK:    uabalt z1.h, z3.b, z4.b
-; CHECK:    uabalt z2.h, z3.b, z4.b
-; CHECK:    uabalt z0.h, z3.b, z4.b
-; CHECK:    uabalt z1.h, z3.b, z4.b
-; CHECK:    uabalt z2.h, z3.b, z4.b
-; CHECK:    add z1.h, z1.h, z2.h
-; CHECK:    uabalt z0.h, z3.b, z4.b
-; CHECK:    add z0.h, z1.h, z0.h
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalt z0.h, z1.b, z2.b
 ; CHECK:    uaddv d0, p0, z0.h
 entry:
   br label %loop
@@ -534,44 +342,11 @@ declare <vscale x 8 x i16> @llvm.aarch64.sve.uabalt.nxv8i16(<vscale x 8 x i16>, 
 
 define i16 @uabalt_and_uabalb_accumulation(ptr %ptr1, ptr %ptr2) {
 ; CHECK-LABEL: uabalt_and_uabalb_accumulation:
-; CHECK:    uabalb z3.h, z1.b, z2.b
-; CHECK:    uabalt z0.h, z1.b, z2.b
-; CHECK:    uabalb z3.h, z6.b, z7.b
-; CHECK:    uabalt z0.h, z6.b, z7.b
-; CHECK:    uabdlb z7.h, z1.b, z2.b
-; CHECK:    uabdlt z1.h, z1.b, z2.b
-; CHECK:    uabalb z7.h, z6.b, z2.b
-; CHECK:    uabalt z1.h, z6.b, z2.b
-; CHECK:    uabdlb z6.h, z4.b, z5.b
-; CHECK:    uabdlt z4.h, z4.b, z5.b
-; CHECK:    uabalb z6.h, z2.b, z5.b
-; CHECK:    uabalt z4.h, z2.b, z5.b
-; CHECK:    uabalb z3.h, z2.b, z5.b
-; CHECK:    uabalt z0.h, z2.b, z5.b
-; CHECK:    uabalb z7.h, z2.b, z5.b
-; CHECK:    uabalt z1.h, z2.b, z5.b
-; CHECK:    uabalb z6.h, z2.b, z5.b
-; CHECK:    uabalt z4.h, z2.b, z5.b
-; CHECK:    uabalb z3.h, z2.b, z5.b
-; CHECK:    uabalt z0.h, z2.b, z5.b
-; CHECK:    uabalb z7.h, z2.b, z5.b
-; CHECK:    uabalt z1.h, z2.b, z5.b
-; CHECK:    uabalb z6.h, z2.b, z5.b
-; CHECK:    uabalt z4.h, z2.b, z5.b
-; CHECK:    uabalb z3.h, z2.b, z5.b
-; CHECK:    uabalt z0.h, z2.b, z5.b
-; CHECK:    uabalb z7.h, z2.b, z5.b
-; CHECK:    uabalt z1.h, z2.b, z5.b
-; CHECK:    uabalb z6.h, z2.b, z5.b
-; CHECK:    uabalt z4.h, z2.b, z5.b
-; CHECK:    add z1.h, z1.h, z4.h
-; CHECK:    uabalb z3.h, z2.b, z5.b
-; CHECK:    uabalt z0.h, z2.b, z5.b
-; CHECK:    add z2.h, z7.h, z6.h
-; CHECK:    add z2.h, z2.h, z3.h
-; CHECK:    add z0.h, z1.h, z0.h
-; CHECK:    add z2.h, p0/m, z2.h, z0.h
-; CHECK:    uaddv d0, p0, z2.h
+; CHECK:    add w8, w8, #1
+; CHECK:    uabalb z0.h, z2.b, z3.b
+; CHECK:    uabalt z1.h, z2.b, z3.b
+; CHECK:    add z0.h, p0/m, z0.h, z1.h
+; CHECK:    uaddv d0, p0, z0.h
 entry:
   br label %loop
 loop:

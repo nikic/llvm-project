@@ -73,10 +73,10 @@ for.end:
 define void @loop_invariant_sve_i128(ptr nocapture %ptr, i128 %val, i64 %N) vscale_range(1,16) {
 ; CHECK-LABEL: @loop_invariant_sve_i128
 ; CHECK: vector.body
-; CHECK: %[[GEP1:.*]] = getelementptr inbounds i128, ptr %ptr
-; CHECK-NEXT: %[[GEP2:.*]] = getelementptr inbounds i128, ptr %ptr
-; CHECK-NEXT: %[[GEP3:.*]] = getelementptr inbounds i128, ptr %ptr
-; CHECK-NEXT: %[[GEP4:.*]] = getelementptr inbounds i128, ptr %ptr
+; CHECK: %[[GEP1:.*]] = getelementptr inbounds [16 x i8], ptr %ptr
+; CHECK-NEXT: %[[GEP2:.*]] = getelementptr inbounds [16 x i8], ptr %ptr
+; CHECK-NEXT: %[[GEP3:.*]] = getelementptr inbounds [16 x i8], ptr %ptr
+; CHECK-NEXT: %[[GEP4:.*]] = getelementptr inbounds [16 x i8], ptr %ptr
 ; CHECK-NEXT: store i128 %val, ptr %[[GEP1]]
 ; CHECK-NEXT: store i128 %val, ptr %[[GEP2]]
 ; CHECK-NEXT: store i128 %val, ptr %[[GEP3]]

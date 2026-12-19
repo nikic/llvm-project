@@ -28,17 +28,21 @@ define i32 @double_loop_nest_inner_guard(i32 %m, i32 %n) {
 ; CHECK:       [[INNER1_BODY]]:
 ; CHECK-NEXT:    [[IV70:%.*]] = phi i64 [ [[IV_NEXT71:%.*]], %[[INNER1_BODY]] ], [ 0, %[[INNER1_PH]] ]
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[INNER1_BODY]] ], [ 0, %[[INNER1_PH]] ]
-; CHECK-NEXT:    [[IDX6:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @a, i64 0, i64 [[IV74]], i64 [[IV70]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [40 x i8], ptr @a, i64 [[IV74]]
+; CHECK-NEXT:    [[IDX6:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[IV70]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[IDX6]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], 2
-; CHECK-NEXT:    [[IDX10:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @b, i64 0, i64 [[IV74]], i64 [[IV70]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [40 x i8], ptr @b, i64 [[IV74]]
+; CHECK-NEXT:    [[IDX10:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[IV70]]
 ; CHECK-NEXT:    store i32 [[ADD]], ptr [[IDX10]], align 4
 ; CHECK-NEXT:    [[IV_NEXT71]] = add nuw nsw i64 [[IV70]], 1
 ; CHECK-NEXT:    [[EXITCOND73:%.*]] = icmp eq i64 [[IV_NEXT71]], [[WIDE_TRIP_COUNT72]]
-; CHECK-NEXT:    [[IDX27:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @a, i64 0, i64 [[IV66]], i64 [[IV]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [40 x i8], ptr @a, i64 [[IV66]]
+; CHECK-NEXT:    [[IDX27:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[IDX27]], align 4
 ; CHECK-NEXT:    [[MUL:%.*]] = shl nsw i32 [[TMP1]], 1
-; CHECK-NEXT:    [[IDX31:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @c, i64 0, i64 [[IV66]], i64 [[IV]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [40 x i8], ptr @c, i64 [[IV66]]
+; CHECK-NEXT:    [[IDX31:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP5]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[MUL]], ptr [[IDX31]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], [[WIDE_TRIP_COUNT72]]

@@ -13,7 +13,7 @@ define void @opcodes(ptr %p, ptr %arr) {
 ; CHECK:         %icmp4 = icmp ult i32 %sub, %load
 ; CHECK:         br i1 %icmp4, label %bbl5, label %bbl9
 ; CHECK-LABEL: bbl5:                                              ; preds = %bbl3
-; CHECK:         %getelementptr = getelementptr i32, ptr %arg, i32 %phi
+; CHECK:         %getelementptr = getelementptr [4 x i8], ptr %arg, i64 %sext
 ; CHECK:         %load6 = load i32, ptr %getelementptr, align 4
 ; CHECK:         %icmp7 = icmp eq i32 %load6, 0
 ; CHECK:         br i1 %icmp7, label %bbl2, label %bbl8

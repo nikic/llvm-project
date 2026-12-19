@@ -17,6 +17,7 @@
 ; CHECK-DAG:     %[[#null_s2:]] = OpConstantNull %[[#t_s2]]
 ; CHECK-DAG:  %[[#ptr_s1:]] = OpTypePointer Private %[[#t_s1]]
 ; CHECK-DAG:  %[[#ptr_s2:]] = OpTypePointer Private %[[#t_s2]]
+; CHECK-DAG:  %[[#t_s2_s_a_s_pp:]] = OpTypePointer Private %[[#t_s2_s_a_s]]
 
 %S1 = type { [10 x i32] }
 %S2 = type { { [10 x { i32, i32 } ] }, i32 }
@@ -41,7 +42,8 @@ define spir_func noundef i32 @bar(i64 noundef %index) local_unnamed_addr {
 ; CHECK: %[[#index:]] = OpFunctionParameter %[[#uint64]]
 entry:
 ; CHECK: %[[#idx:]] = OpUConvert %[[#uint]] %[[#index]]
-; CHECK: %[[#ptr:]] = OpInBoundsAccessChain %[[#uint_pp]] %[[#global2]] %[[#uint_0]] %[[#uint_0]] %[[#idx]] %[[#uint_1]]
+; CHECK: %[[#elt:]] = OpInBoundsAccessChain %[[#t_s2_s_a_s_pp]] %[[#global2]] %[[#uint_0]] %[[#uint_0]] %[[#idx]]
+; CHECK: %[[#ptr:]] = OpInBoundsAccessChain %[[#uint_pp]] %[[#elt]] %[[#uint_1]]
   %ptr = getelementptr inbounds %S2, ptr addrspace(10) @global2, i64 0, i32 0, i32 0, i64 %index, i32 1
 ; CHECK: %[[#val:]] = OpLoad %[[#uint]] %[[#ptr]]
   %val = load i32, ptr addrspace(10) %ptr
@@ -63,7 +65,8 @@ define spir_func void @bars(i64 noundef %index) local_unnamed_addr {
 ; CHECK: %[[#index:]] = OpFunctionParameter %[[#uint64]]
 entry:
 ; CHECK: %[[#idx:]] = OpUConvert %[[#uint]] %[[#index]]
-; CHECK: %[[#ptr:]] = OpInBoundsAccessChain %[[#uint_pp]] %[[#global2]] %[[#uint_0]] %[[#uint_0]] %[[#idx]] %[[#uint_1]]
+; CHECK: %[[#elt:]] = OpInBoundsAccessChain %[[#t_s2_s_a_s_pp]] %[[#global2]] %[[#uint_0]] %[[#uint_0]] %[[#idx]]
+; CHECK: %[[#ptr:]] = OpInBoundsAccessChain %[[#uint_pp]] %[[#elt]] %[[#uint_1]]
   %ptr = getelementptr inbounds %S2, ptr addrspace(10) @global2, i64 0, i32 0, i32 0, i64 %index, i32 1
 ; CHECK: OpStore %[[#ptr]] %[[#uint_0]]
   store i32 0, ptr addrspace(10) %ptr

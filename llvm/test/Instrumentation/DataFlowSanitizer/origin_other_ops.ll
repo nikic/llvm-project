@@ -73,23 +73,28 @@ define ptr @gepop(ptr %p, i32 %a, i32 %b, i32 %c) {
 ; CHECK-LABEL: define ptr @gepop(
 ; CHECK-SAME: ptr [[P:%.*]], i32 [[A:%.*]], i32 [[B:%.*]], i32 [[C:%.*]]) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 12), align 4
-; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 8), align 4
-; CHECK-NEXT:    [[TMP3:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 4), align 4
-; CHECK-NEXT:    [[TMP4:%.*]] = load i32, ptr @__dfsan_arg_origin_tls, align 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 6), align 2
+; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 8), align 4
 ; CHECK-NEXT:    [[TMP6:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 4), align 2
-; CHECK-NEXT:    [[TMP7:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 2), align 2
+; CHECK-NEXT:    [[TMP4:%.*]] = load i32, ptr @__dfsan_arg_origin_tls, align 4
 ; CHECK-NEXT:    [[TMP8:%.*]] = load i8, ptr @__dfsan_arg_tls, align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = load i32, ptr getelementptr inbounds (i8, ptr @__dfsan_arg_origin_tls, i64 4), align 4
+; CHECK-NEXT:    [[TMP7:%.*]] = load i8, ptr getelementptr (i8, ptr @__dfsan_arg_tls, i64 2), align 2
+; CHECK-NEXT:    [[TMP10:%.*]] = sext i32 [[A]] to i64
 ; CHECK-NEXT:    [[TMP9:%.*]] = or i8 [[TMP8]], [[TMP7]]
-; CHECK-NEXT:    [[TMP10:%.*]] = or i8 [[TMP9]], [[TMP6]]
-; CHECK-NEXT:    [[TMP11:%.*]] = or i8 [[TMP10]], [[TMP5]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = icmp ne i8 [[TMP7]], 0
 ; CHECK-NEXT:    [[TMP13:%.*]] = select i1 [[TMP12]], i32 [[TMP3]], i32 [[TMP4]]
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr [800 x i8], ptr [[P]], i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP21:%.*]] = sext i32 [[B]] to i64
+; CHECK-NEXT:    [[TMP22:%.*]] = or i8 [[TMP9]], [[TMP6]]
 ; CHECK-NEXT:    [[TMP14:%.*]] = icmp ne i8 [[TMP6]], 0
 ; CHECK-NEXT:    [[TMP15:%.*]] = select i1 [[TMP14]], i32 [[TMP2]], i32 [[TMP13]]
+; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr [80 x i8], ptr [[TMP20]], i64 [[TMP21]]
+; CHECK-NEXT:    [[TMP19:%.*]] = sext i32 [[C]] to i64
+; CHECK-NEXT:    [[TMP11:%.*]] = or i8 [[TMP22]], [[TMP5]]
 ; CHECK-NEXT:    [[TMP16:%.*]] = icmp ne i8 [[TMP5]], 0
 ; CHECK-NEXT:    [[TMP17:%.*]] = select i1 [[TMP16]], i32 [[TMP1]], i32 [[TMP15]]
-; CHECK-NEXT:    [[E:%.*]] = getelementptr [10 x [20 x i32]], ptr [[P]], i32 [[A]], i32 [[B]], i32 [[C]]
+; CHECK-NEXT:    [[E:%.*]] = getelementptr [4 x i8], ptr [[TMP18]], i64 [[TMP19]]
 ; CHECK-NEXT:    store i8 [[TMP11]], ptr @__dfsan_retval_tls, align 2
 ; CHECK-NEXT:    store i32 [[TMP17]], ptr @__dfsan_retval_origin_tls, align 4
 ; CHECK-NEXT:    ret ptr [[E]]

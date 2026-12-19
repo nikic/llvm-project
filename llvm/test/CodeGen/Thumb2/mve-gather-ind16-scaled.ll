@@ -553,47 +553,21 @@ entry:
 define arm_aapcs_vfpcc <8 x i16> @scaled_v8i16_i16_biggep7(ptr %base, ptr %offptr) {
 ; CHECK-LABEL: scaled_v8i16_i16_biggep7:
 ; CHECK:       @ %bb.0: @ %entry
-; CHECK-NEXT:    .save {r4, r5, r7, lr}
-; CHECK-NEXT:    push {r4, r5, r7, lr}
 ; CHECK-NEXT:    adr r1, .LCPI21_0
-; CHECK-NEXT:    adr r2, .LCPI21_1
-; CHECK-NEXT:    vldrw.u32 q0, [r1]
-; CHECK-NEXT:    vadd.i32 q0, q0, r0
-; CHECK-NEXT:    vmov r1, lr, d0
-; CHECK-NEXT:    vmov r3, r12, d1
-; CHECK-NEXT:    vldrw.u32 q0, [r2]
-; CHECK-NEXT:    vadd.i32 q0, q0, r0
-; CHECK-NEXT:    vmov r4, r5, d0
-; CHECK-NEXT:    vmov r0, r2, d1
-; CHECK-NEXT:    ldrh r1, [r1]
-; CHECK-NEXT:    ldrh.w lr, [lr]
-; CHECK-NEXT:    ldrh r3, [r3]
-; CHECK-NEXT:    ldrh.w r12, [r12]
-; CHECK-NEXT:    ldrh r4, [r4]
-; CHECK-NEXT:    ldrh r5, [r5]
-; CHECK-NEXT:    vmov.16 q0[0], r4
-; CHECK-NEXT:    ldrh r0, [r0]
-; CHECK-NEXT:    vmov.16 q0[1], r5
-; CHECK-NEXT:    ldrh r2, [r2]
-; CHECK-NEXT:    vmov.16 q0[2], r0
-; CHECK-NEXT:    vmov.16 q0[3], r2
-; CHECK-NEXT:    vmov.16 q0[4], r1
-; CHECK-NEXT:    vmov.16 q0[5], lr
-; CHECK-NEXT:    vmov.16 q0[6], r3
-; CHECK-NEXT:    vmov.16 q0[7], r12
-; CHECK-NEXT:    pop {r4, r5, r7, pc}
+; CHECK-NEXT:    vldrw.u32 q1, [r1]
+; CHECK-NEXT:    vldrh.u16 q0, [r0, q1]
+; CHECK-NEXT:    bx lr
 ; CHECK-NEXT:    .p2align 4
 ; CHECK-NEXT:  @ %bb.1:
 ; CHECK-NEXT:  .LCPI21_0:
-; CHECK-NEXT:    .long 1224 @ 0x4c8
-; CHECK-NEXT:    .long 1230 @ 0x4ce
-; CHECK-NEXT:    .long 1236 @ 0x4d4
-; CHECK-NEXT:    .long 1242 @ 0x4da
-; CHECK-NEXT:  .LCPI21_1:
-; CHECK-NEXT:    .long 128 @ 0x80
-; CHECK-NEXT:    .long 1206 @ 0x4b6
-; CHECK-NEXT:    .long 1212 @ 0x4bc
-; CHECK-NEXT:    .long 1218 @ 0x4c2
+; CHECK-NEXT:    .short 128 @ 0x80
+; CHECK-NEXT:    .short 1206 @ 0x4b6
+; CHECK-NEXT:    .short 1212 @ 0x4bc
+; CHECK-NEXT:    .short 1218 @ 0x4c2
+; CHECK-NEXT:    .short 1224 @ 0x4c8
+; CHECK-NEXT:    .short 1230 @ 0x4ce
+; CHECK-NEXT:    .short 1236 @ 0x4d4
+; CHECK-NEXT:    .short 1242 @ 0x4da
 entry:
   %ptrs = getelementptr inbounds i16, ptr %base, <8 x i16> <i16 65000, i16 3, i16 6, i16 9, i16 12, i16 15, i16 18, i16 21>
   %ptrs2 = getelementptr inbounds i16,<8 x ptr> %ptrs, i16 600

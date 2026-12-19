@@ -28,10 +28,12 @@ define void @all_neg_eq(ptr %A) {
 ; CHECK-NEXT:    br label %[[FOR_K:.*]]
 ; CHECK:       [[FOR_K]]:
 ; CHECK-NEXT:    [[K:%.*]] = phi i64 [ 0, %[[FOR_J_HEADER]] ], [ [[K_INC:%.*]], %[[FOR_K]] ]
-; CHECK-NEXT:    [[PTR_LOAD:%.*]] = getelementptr [256 x i8], ptr [[A]], i64 [[J]], i64 [[K]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [256 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[PTR_LOAD:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[K]]
 ; CHECK-NEXT:    [[LD:%.*]] = load i8, ptr [[PTR_LOAD]], align 1
 ; CHECK-NEXT:    [[ADD:%.*]] = add i8 [[LD]], 1
-; CHECK-NEXT:    [[PTR_STORE:%.*]] = getelementptr [256 x i8], ptr [[A]], i64 [[J_INC]], i64 [[K]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [256 x i8], ptr [[A]], i64 [[J_INC]]
+; CHECK-NEXT:    [[PTR_STORE:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[K]]
 ; CHECK-NEXT:    store i8 [[ADD]], ptr [[PTR_STORE]], align 1
 ; CHECK-NEXT:    [[K_INC]] = add i64 [[K]], 1
 ; CHECK-NEXT:    [[EC_K:%.*]] = icmp eq i64 [[K_INC]], 256

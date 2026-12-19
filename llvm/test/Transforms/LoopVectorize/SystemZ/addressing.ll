@@ -45,38 +45,38 @@ define void @foo(ptr nocapture %A) {
 ; CHECK-NEXT:    [[TMP46:%.*]] = shl nsw i64 [[TMP38]], 2
 ; CHECK-NEXT:    [[TMP29:%.*]] = shl nsw i64 [[TMP13]], 2
 ; CHECK-NEXT:    [[TMP47:%.*]] = shl nsw i64 [[TMP39]], 2
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[TMP15]]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP40]]
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP17]]
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP41]]
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP19]]
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP42]]
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP21]]
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP43]]
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP23]]
-; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP44]]
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP25]]
-; CHECK-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP45]]
-; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP27]]
-; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP46]]
-; CHECK-NEXT:    [[TMP28:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP29]]
-; CHECK-NEXT:    [[TMP30:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP47]]
-; CHECK-NEXT:    store i32 4, ptr [[TMP2]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP3]], align 4
+; CHECK-NEXT:    [[TMP48:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[TMP15]]
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP40]]
+; CHECK-NEXT:    [[TMP49:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP17]]
+; CHECK-NEXT:    [[TMP50:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP41]]
+; CHECK-NEXT:    [[TMP51:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP19]]
+; CHECK-NEXT:    [[TMP52:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP42]]
+; CHECK-NEXT:    [[TMP53:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP21]]
+; CHECK-NEXT:    [[TMP54:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP43]]
+; CHECK-NEXT:    [[TMP55:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP23]]
+; CHECK-NEXT:    [[TMP56:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP44]]
+; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP25]]
+; CHECK-NEXT:    [[TMP58:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP45]]
+; CHECK-NEXT:    [[TMP59:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP27]]
+; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP46]]
+; CHECK-NEXT:    [[TMP61:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP29]]
+; CHECK-NEXT:    [[TMP62:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP47]]
+; CHECK-NEXT:    store i32 4, ptr [[TMP48]], align 4
 ; CHECK-NEXT:    store i32 4, ptr [[TMP32]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP6]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP8]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP10]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP12]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP14]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP16]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP18]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP20]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP22]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP24]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP26]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP28]], align 4
-; CHECK-NEXT:    store i32 4, ptr [[TMP30]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP49]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP50]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP51]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP52]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP53]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP54]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP55]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP56]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP57]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP58]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP59]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP60]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP61]], align 4
+; CHECK-NEXT:    store i32 4, ptr [[TMP62]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 16
 ; CHECK-NEXT:    [[TMP4:%.*]] = icmp eq i64 [[INDEX_NEXT]], 10000
 ; CHECK-NEXT:    br i1 [[TMP4]], label [[MIDDLE_BLOCK:%.*]], label [[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
@@ -120,14 +120,14 @@ define void @foo1(ptr nocapture noalias %A, ptr nocapture %PtrPtr) {
 ; CHECK-NEXT:    [[TMP15:%.*]] = add i64 [[INDEX]], 5
 ; CHECK-NEXT:    [[TMP23:%.*]] = add i64 [[INDEX]], 6
 ; CHECK-NEXT:    [[TMP39:%.*]] = add i64 [[INDEX]], 7
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR:%.*]], i64 [[INDEX]]
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP0]]
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP7]]
-; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP11]]
-; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP13]]
-; CHECK-NEXT:    [[TMP43:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP15]]
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP23]]
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds ptr, ptr [[PTRPTR]], i64 [[TMP39]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR:%.*]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP11]]
+; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP13]]
+; CHECK-NEXT:    [[TMP43:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP15]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP23]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [8 x i8], ptr [[PTRPTR]], i64 [[TMP39]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[TMP1]], align 8
 ; CHECK-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[TMP2]], align 8
 ; CHECK-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[TMP16]], align 8
@@ -152,7 +152,7 @@ define void @foo1(ptr nocapture noalias %A, ptr nocapture %PtrPtr) {
 ; CHECK-NEXT:    [[TMP36:%.*]] = load i32, ptr [[TMP22]], align 4
 ; CHECK-NEXT:    [[TMP37:%.*]] = insertelement <2 x i32> poison, i32 [[TMP35]], i64 0
 ; CHECK-NEXT:    [[TMP38:%.*]] = insertelement <2 x i32> [[TMP37]], i32 [[TMP36]], i64 1
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP40:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 8
 ; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 16
 ; CHECK-NEXT:    [[TMP42:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 24

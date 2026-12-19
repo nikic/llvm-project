@@ -19,11 +19,11 @@ target triple = "x86_64-apple-macosx10.9.0"
 define void @bar(i1 %arg) {
 ; CHECK-LABEL: @bar(
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    [[I:%.*]] = getelementptr inbounds [[TMP0:%.*]], ptr undef, i64 0, i32 1, i32 0
-; CHECK-NEXT:    [[I1:%.*]] = getelementptr inbounds [[TMP0]], ptr undef, i64 0, i32 1, i32 1
-; CHECK-NEXT:    [[I2:%.*]] = getelementptr inbounds [[TMP0]], ptr undef, i64 0, i32 1, i32 0
-; CHECK-NEXT:    [[I3:%.*]] = getelementptr inbounds [[TMP0]], ptr undef, i64 0, i32 1, i32 1
-; CHECK-NEXT:    [[I4:%.*]] = getelementptr inbounds [[TMP0]], ptr undef, i64 0, i32 1, i32 0
+; CHECK-NEXT:    [[I:%.*]] = getelementptr inbounds i8, ptr undef, i64 16
+; CHECK-NEXT:    [[I1:%.*]] = getelementptr inbounds i8, ptr undef, i64 24
+; CHECK-NEXT:    [[I2:%.*]] = getelementptr inbounds i8, ptr undef, i64 16
+; CHECK-NEXT:    [[I3:%.*]] = getelementptr inbounds i8, ptr undef, i64 24
+; CHECK-NEXT:    [[I4:%.*]] = getelementptr inbounds i8, ptr undef, i64 16
 ; CHECK-NEXT:    br label [[BB6:%.*]]
 ; CHECK:       bb6:
 ; CHECK-NEXT:    [[I7:%.*]] = phi double [ 2.800000e+01, [[BB:%.*]] ], [ [[I10:%.*]], [[BB17:%.*]] ], [ [[I10]], [[BB16:%.*]] ], [ [[I10]], [[BB16]] ]
@@ -31,7 +31,7 @@ define void @bar(i1 %arg) {
 ; CHECK-NEXT:    store double [[I8]], ptr [[I]], align 8
 ; CHECK-NEXT:    store double [[I7]], ptr [[I1]], align 8
 ; CHECK-NEXT:    [[I10]] = load double, ptr [[I3]], align 8
-; CHECK-NEXT:    [[TMP0]] = load <2 x double>, ptr [[I2]], align 8
+; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x double>, ptr [[I2]], align 8
 ; CHECK-NEXT:    br i1 [[ARG:%.*]], label [[BB11:%.*]], label [[BB12:%.*]]
 ; CHECK:       bb11:
 ; CHECK-NEXT:    ret void

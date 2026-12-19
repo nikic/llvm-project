@@ -15,11 +15,11 @@
 ;; Note that there is a getelementptr with index 0, make sure we can analyze this case.
 define void @t1(ptr %a) {
 ; CHECK-LABEL: 't1'
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx6, align 4 --> Dst: %2 = load i32, ptr %arrayidx6, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx6, align 4 --> Dst: %3 = load i32, ptr %arrayidx6, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx6, align 4 --> Dst: store i32 %2, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx6, align 4 --> Dst: store i32 %3, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - anti [1 -2]!
-; CHECK-NEXT:  Src: store i32 %2, ptr %arrayidx10, align 4 --> Dst: store i32 %2, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: store i32 %3, ptr %arrayidx10, align 4 --> Dst: store i32 %3, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - none!
 ;
 entry:
@@ -55,17 +55,17 @@ for.end13:                                        ; preds = %for.inc11
 
 define void @t2(ptr %a) {
 ; CHECK-LABEL: 't2'
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx6, align 4 --> Dst: %2 = load i32, ptr %arrayidx6, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx6, align 4 --> Dst: %3 = load i32, ptr %arrayidx6, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx6, align 4 --> Dst: %call = call ptr @func_with_returned_arg(ptr returned %a)
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx6, align 4 --> Dst: %call = call ptr @func_with_returned_arg(ptr returned %a)
 ; CHECK-NEXT:    da analyze - confused!
-; CHECK-NEXT:  Src: %2 = load i32, ptr %arrayidx6, align 4 --> Dst: store i32 %2, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: %3 = load i32, ptr %arrayidx6, align 4 --> Dst: store i32 %3, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - anti [1 -2]!
 ; CHECK-NEXT:  Src: %call = call ptr @func_with_returned_arg(ptr returned %a) --> Dst: %call = call ptr @func_with_returned_arg(ptr returned %a)
 ; CHECK-NEXT:    da analyze - confused!
-; CHECK-NEXT:  Src: %call = call ptr @func_with_returned_arg(ptr returned %a) --> Dst: store i32 %2, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: %call = call ptr @func_with_returned_arg(ptr returned %a) --> Dst: store i32 %3, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - confused!
-; CHECK-NEXT:  Src: store i32 %2, ptr %arrayidx10, align 4 --> Dst: store i32 %2, ptr %arrayidx10, align 4
+; CHECK-NEXT:  Src: store i32 %3, ptr %arrayidx10, align 4 --> Dst: store i32 %3, ptr %arrayidx10, align 4
 ; CHECK-NEXT:    da analyze - none!
 ;
 entry:
@@ -112,11 +112,11 @@ declare ptr @func_with_returned_arg(ptr returned %arg)
 
 define void @t3(ptr %a) {
 ; CHECK-LABEL: 't3'
-; CHECK-NEXT:  Src: %4 = load i32, ptr %arrayidx26, align 4 --> Dst: %4 = load i32, ptr %arrayidx26, align 4
+; CHECK-NEXT:  Src: %8 = load i32, ptr %arrayidx26, align 4 --> Dst: %8 = load i32, ptr %arrayidx26, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %4 = load i32, ptr %arrayidx26, align 4 --> Dst: store i32 %4, ptr %arrayidx36, align 4
+; CHECK-NEXT:  Src: %8 = load i32, ptr %arrayidx26, align 4 --> Dst: store i32 %8, ptr %arrayidx36, align 4
 ; CHECK-NEXT:    da analyze - anti [1 -2 0 -3 2]!
-; CHECK-NEXT:  Src: store i32 %4, ptr %arrayidx36, align 4 --> Dst: store i32 %4, ptr %arrayidx36, align 4
+; CHECK-NEXT:  Src: store i32 %8, ptr %arrayidx36, align 4 --> Dst: store i32 %8, ptr %arrayidx36, align 4
 ; CHECK-NEXT:    da analyze - none!
 ;
 entry:

@@ -22,7 +22,8 @@ define void @convergent_in_outer_header(ptr noalias %A, i32 %x) {
 ; CHECK-NEXT:    br label %[[INNER:.*]]
 ; CHECK:       [[INNER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_NEXT:%.*]], %[[INNER]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [128 x i32], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [512 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store i32 [[V]], ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[J_NEXT]] = add nuw nsw i64 [[J]], 1
 ; CHECK-NEXT:    [[J_CMP:%.*]] = icmp ult i64 [[J_NEXT]], 128
@@ -75,7 +76,8 @@ define void @convergent_in_inner_body(ptr noalias %A, i32 %x) {
 ; CHECK:       [[INNER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_NEXT:%.*]], %[[INNER]] ]
 ; CHECK-NEXT:    [[V:%.*]] = call i32 @convergent_op(i32 [[X]])
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [128 x i32], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [512 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store i32 [[V]], ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[J_NEXT]] = add nuw nsw i64 [[J]], 1
 ; CHECK-NEXT:    [[J_CMP:%.*]] = icmp ult i64 [[J_NEXT]], 128

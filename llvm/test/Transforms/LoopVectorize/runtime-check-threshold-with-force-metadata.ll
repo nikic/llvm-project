@@ -12,7 +12,7 @@ define i16 @runtime_checks_needed(ptr %src, ptr %dst) {
 ; LIMIT0:       [[LOOP]]:
 ; LIMIT0-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[INDEX_NEXT:%.*]], %[[LOOP]] ]
 ; LIMIT0-NEXT:    [[L:%.*]] = load i16, ptr [[SRC]], align 1
-; LIMIT0-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i16, ptr [[DST]], i64 [[INDEX]]
+; LIMIT0-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[INDEX]]
 ; LIMIT0-NEXT:    store i16 [[L]], ptr [[TMP1]], align 1
 ; LIMIT0-NEXT:    [[INDEX_NEXT]] = add nuw nsw i64 [[INDEX]], 1
 ; LIMIT0-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[INDEX_NEXT]], 1000
@@ -39,8 +39,8 @@ define i16 @runtime_checks_needed(ptr %src, ptr %dst) {
 ; LIMIT1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; LIMIT1:       [[VECTOR_BODY]]:
 ; LIMIT1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; LIMIT1-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i16, ptr [[DST]], i64 [[INDEX]]
-; LIMIT1-NEXT:    store <2 x i16> [[BROADCAST_SPLAT]], ptr [[TMP1]], align 1, !alias.scope [[META3:![0-9]+]], !noalias [[META0]]
+; LIMIT1-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[INDEX]]
+; LIMIT1-NEXT:    store <2 x i16> [[BROADCAST_SPLAT]], ptr [[TMP3]], align 1, !alias.scope [[META3:![0-9]+]], !noalias [[META0]]
 ; LIMIT1-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2
 ; LIMIT1-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[INDEX_NEXT]], 1000
 ; LIMIT1-NEXT:    br i1 [[TMP2]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP5:![0-9]+]]
@@ -51,7 +51,7 @@ define i16 @runtime_checks_needed(ptr %src, ptr %dst) {
 ; LIMIT1:       [[LOOP]]:
 ; LIMIT1-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; LIMIT1-NEXT:    [[L:%.*]] = load i16, ptr [[SRC]], align 1
-; LIMIT1-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds i16, ptr [[DST]], i64 [[IV]]
+; LIMIT1-NEXT:    [[GEP_DST:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[IV]]
 ; LIMIT1-NEXT:    store i16 [[L]], ptr [[GEP_DST]], align 1
 ; LIMIT1-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; LIMIT1-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], 1000

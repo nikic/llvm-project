@@ -61,7 +61,8 @@ define void @test(ptr %src, i64 %n) {
 ; CHECK-NEXT:    br label %[[LOOP_3:.*]]
 ; CHECK:       [[LOOP_3]]:
 ; CHECK-NEXT:    [[IV_3:%.*]] = phi i64 [ 0, %[[LOOP_2_HEADER]] ], [ [[IV_3_NEXT:%.*]], %[[LOOP_3]] ]
-; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [2000 x i32], ptr [[SRC]], i64 [[IV_1]], i64 [[IV_3]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [8000 x i8], ptr [[SRC]], i64 [[IV_1]]
+; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP9]], i64 [[IV_3]]
 ; CHECK-NEXT:    [[L1:%.*]] = load i32, ptr [[GEP_SRC]], align 4
 ; CHECK-NEXT:    [[MUL:%.*]] = mul nsw i32 [[L1]], 10
 ; CHECK-NEXT:    store i32 [[MUL]], ptr [[GEP_SRC]], align 4

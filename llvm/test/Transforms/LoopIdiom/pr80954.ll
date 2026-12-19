@@ -26,7 +26,8 @@ define void @test(ptr %p, i8 %arg, i64 %arg1, i32 %arg2) {
 ; CHECK-NEXT:    br label [[LOOP2:%.*]]
 ; CHECK:       loop2:
 ; CHECK-NEXT:    [[IV2:%.*]] = phi i64 [ [[IV2_NEXT:%.*]], [[LOOP2]] ], [ 0, [[LOOP]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[IV]], i64 [[IV2]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP7]], i64 [[IV2]]
 ; CHECK-NEXT:    [[IV2_NEXT]] = add i64 [[IV2]], 1
 ; CHECK-NEXT:    [[ICMP:%.*]] = icmp eq i64 [[IV2_NEXT]], 0
 ; CHECK-NEXT:    br i1 [[ICMP]], label [[LATCH]], label [[LOOP2]]

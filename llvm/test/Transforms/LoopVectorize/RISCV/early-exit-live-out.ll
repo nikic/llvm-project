@@ -21,7 +21,7 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; RV64-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; RV64:       [[VECTOR_BODY]]:
 ; RV64-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
-; RV64-NEXT:    [[TMP4:%.*]] = getelementptr i32, ptr [[P]], i64 [[INDEX]]
+; RV64-NEXT:    [[TMP4:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[INDEX]]
 ; RV64-NEXT:    [[WIDE_LOAD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP4]], align 4
 ; RV64-NEXT:    [[TMP5:%.*]] = icmp ne <vscale x 4 x i32> [[WIDE_LOAD]], zeroinitializer
 ; RV64-NEXT:    [[TMP6:%.*]] = freeze <vscale x 4 x i1> [[TMP5]]
@@ -43,7 +43,7 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; RV64-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; RV64:       [[LOOP_HEADER]]:
 ; RV64-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LATCH:.*]] ]
-; RV64-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i64 [[IV]]
+; RV64-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[IV]]
 ; RV64-NEXT:    [[LD:%.*]] = load i32, ptr [[GEP]], align 4
 ; RV64-NEXT:    [[C:%.*]] = icmp eq i32 [[LD]], 0
 ; RV64-NEXT:    br i1 [[C]], label %[[LATCH]], label %[[EXIT]]
@@ -68,7 +68,8 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; RV32-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; RV32:       [[VECTOR_BODY]]:
 ; RV32-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
-; RV32-NEXT:    [[TMP4:%.*]] = getelementptr i32, ptr [[P]], i64 [[INDEX]]
+; RV32-NEXT:    [[TMP2:%.*]] = trunc i64 [[INDEX]] to i32
+; RV32-NEXT:    [[TMP4:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[TMP2]]
 ; RV32-NEXT:    [[WIDE_LOAD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP4]], align 4
 ; RV32-NEXT:    [[TMP5:%.*]] = icmp ne <vscale x 4 x i32> [[WIDE_LOAD]], zeroinitializer
 ; RV32-NEXT:    [[TMP6:%.*]] = freeze <vscale x 4 x i1> [[TMP5]]
@@ -90,7 +91,8 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; RV32-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; RV32:       [[LOOP_HEADER]]:
 ; RV32-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LATCH:.*]] ]
-; RV32-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i64 [[IV]]
+; RV32-NEXT:    [[TMP10:%.*]] = trunc i64 [[IV]] to i32
+; RV32-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[TMP10]]
 ; RV32-NEXT:    [[LD:%.*]] = load i32, ptr [[GEP]], align 4
 ; RV32-NEXT:    [[C:%.*]] = icmp eq i32 [[LD]], 0
 ; RV32-NEXT:    br i1 [[C]], label %[[LATCH]], label %[[EXIT]]
@@ -115,7 +117,8 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; ZVE32X-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; ZVE32X:       [[VECTOR_BODY]]:
 ; ZVE32X-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
-; ZVE32X-NEXT:    [[TMP4:%.*]] = getelementptr i32, ptr [[P]], i64 [[INDEX]]
+; ZVE32X-NEXT:    [[TMP2:%.*]] = trunc i64 [[INDEX]] to i32
+; ZVE32X-NEXT:    [[TMP4:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[TMP2]]
 ; ZVE32X-NEXT:    [[WIDE_LOAD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP4]], align 4
 ; ZVE32X-NEXT:    [[TMP5:%.*]] = icmp ne <vscale x 4 x i32> [[WIDE_LOAD]], zeroinitializer
 ; ZVE32X-NEXT:    [[TMP6:%.*]] = freeze <vscale x 4 x i1> [[TMP5]]
@@ -137,7 +140,8 @@ define i32 @early_exit_live_out(ptr align 4 dereferenceable(4096) %p) {
 ; ZVE32X-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; ZVE32X:       [[LOOP_HEADER]]:
 ; ZVE32X-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LATCH:.*]] ]
-; ZVE32X-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i64 [[IV]]
+; ZVE32X-NEXT:    [[TMP10:%.*]] = trunc i64 [[IV]] to i32
+; ZVE32X-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 [[TMP10]]
 ; ZVE32X-NEXT:    [[LD:%.*]] = load i32, ptr [[GEP]], align 4
 ; ZVE32X-NEXT:    [[C:%.*]] = icmp eq i32 [[LD]], 0
 ; ZVE32X-NEXT:    br i1 [[C]], label %[[LATCH]], label %[[EXIT]]
@@ -266,8 +270,9 @@ define i64 @strided_search(ptr align 8 dereferenceable(14784) %p) {
 ; RV32-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; RV32:       [[LOOP_HEADER]]:
 ; RV32-NEXT:    [[IDX:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IDX_NEXT:%.*]], %[[LATCH:.*]] ]
-; RV32-NEXT:    [[PTR:%.*]] = getelementptr inbounds nuw i8, ptr [[P]], i64 [[IDX]]
-; RV32-NEXT:    [[FIELDP:%.*]] = getelementptr inbounds nuw i8, ptr [[PTR]], i64 88
+; RV32-NEXT:    [[TMP18:%.*]] = trunc nuw nsw i64 [[IDX]] to i32
+; RV32-NEXT:    [[PTR:%.*]] = getelementptr inbounds nuw i8, ptr [[P]], i32 [[TMP18]]
+; RV32-NEXT:    [[FIELDP:%.*]] = getelementptr inbounds nuw i8, ptr [[PTR]], i32 88
 ; RV32-NEXT:    [[V:%.*]] = load i64, ptr [[FIELDP]], align 8
 ; RV32-NEXT:    [[HIT:%.*]] = icmp eq i64 [[V]], 0
 ; RV32-NEXT:    br i1 [[HIT]], label %[[EXIT]], label %[[LATCH]]
@@ -285,8 +290,9 @@ define i64 @strided_search(ptr align 8 dereferenceable(14784) %p) {
 ; ZVE32X-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; ZVE32X:       [[LOOP_HEADER]]:
 ; ZVE32X-NEXT:    [[IDX:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IDX_NEXT:%.*]], %[[LATCH:.*]] ]
-; ZVE32X-NEXT:    [[PTR:%.*]] = getelementptr inbounds nuw i8, ptr [[P]], i64 [[IDX]]
-; ZVE32X-NEXT:    [[FIELDP:%.*]] = getelementptr inbounds nuw i8, ptr [[PTR]], i64 88
+; ZVE32X-NEXT:    [[TMP0:%.*]] = trunc nuw nsw i64 [[IDX]] to i32
+; ZVE32X-NEXT:    [[PTR:%.*]] = getelementptr inbounds nuw i8, ptr [[P]], i32 [[TMP0]]
+; ZVE32X-NEXT:    [[FIELDP:%.*]] = getelementptr inbounds nuw i8, ptr [[PTR]], i32 88
 ; ZVE32X-NEXT:    [[V:%.*]] = load i64, ptr [[FIELDP]], align 8
 ; ZVE32X-NEXT:    [[HIT:%.*]] = icmp eq i64 [[V]], 0
 ; ZVE32X-NEXT:    br i1 [[HIT]], label %[[EXIT:.*]], label %[[LATCH]]

@@ -37,7 +37,9 @@ define void @interchange_08(i32 %t){
 ; CHECK:       [[FOR_BODY6_SPLIT1]]:
 ; CHECK-NEXT:    br label %[[FOR_COND4_PREHEADER_PREHEADER1]]
 ; CHECK:       [[FOR_COND1_PREHEADER_PREHEADER]]:
-; CHECK-NEXT:    [[ARRAYIDX8:%.*]] = getelementptr inbounds [100 x [100 x [100 x i32]]], ptr @D, i64 0, i64 [[K_026]], i64 [[J_027]], i64 [[I_028]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [40000 x i8], ptr @D, i64 [[K_026]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [400 x i8], ptr [[TMP7]], i64 [[J_027]]
+; CHECK-NEXT:    [[ARRAYIDX8:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP8]], i64 [[I_028]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX8]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[T]]
 ; CHECK-NEXT:    store i32 [[ADD]], ptr [[ARRAYIDX8]], align 4

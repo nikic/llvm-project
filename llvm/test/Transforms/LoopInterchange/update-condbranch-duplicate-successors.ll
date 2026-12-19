@@ -23,7 +23,8 @@ define void @foo(i1 %cmp) {
 ; CHECK-NEXT:    [[INNER_IV:%.*]] = phi i64 [ [[TMP0:%.*]], %[[INNER_HEADER_SPLIT:.*]] ], [ 5, %[[INNER_HEADER_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[BB1]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [1000 x [1000 x i32]], ptr @global, i64 0, i64 [[INNER_IV]], i64 [[OUTER_IV]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4000 x i8], ptr @global, i64 [[INNER_IV]]
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[OUTER_IV]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i32, ptr [[PTR]], align 4
 ; CHECK-NEXT:    [[V:%.*]] = mul i32 [[LV]], 100
 ; CHECK-NEXT:    store i32 [[V]], ptr [[PTR]], align 4
@@ -94,7 +95,8 @@ define void @foo1(i1 %cmp) {
 ; CHECK-NEXT:    [[INNER_IV:%.*]] = phi i64 [ [[TMP0:%.*]], %[[INNER_HEADER_SPLIT:.*]] ], [ 5, %[[INNER_HEADER_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [1000 x [1000 x i32]], ptr @global, i64 0, i64 [[INNER_IV]], i64 [[OUTER_IV]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4000 x i8], ptr @global, i64 [[INNER_IV]]
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[OUTER_IV]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i32, ptr [[PTR]], align 4
 ; CHECK-NEXT:    [[V:%.*]] = mul i32 [[LV]], 100
 ; CHECK-NEXT:    store i32 [[V]], ptr [[PTR]], align 4

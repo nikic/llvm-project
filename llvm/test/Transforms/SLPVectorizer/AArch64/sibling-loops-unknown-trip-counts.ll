@@ -273,7 +273,7 @@ define double @fma_producer(ptr %p, ptr %in, ptr %out, i1 %c1, i1 %c2) {
 ; CHECK-NEXT:    br label %[[MAIN_LOOP:.*]]
 ; CHECK:       [[MAIN_LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[MAIN_LOOP]] ]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds double, ptr [[IN]], i64 [[IV]]
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds [8 x i8], ptr [[IN]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x double>, ptr [[G0]], align 8
 ; CHECK-NEXT:    [[TMP1:%.*]] = fadd <2 x double> [[TMP0]], <double 1.000000e+00, double 2.000000e+00>
 ; CHECK-NEXT:    [[TMP2:%.*]] = fsub <2 x double> [[TMP1]], <double 3.500000e+00, double 4.500000e+00>
@@ -357,7 +357,7 @@ define i32 @once_used_producer(ptr %p, ptr %in, i1 %c1, i1 %c2) {
 ; CHECK-NEXT:    br label %[[MAIN_LOOP:.*]]
 ; CHECK:       [[MAIN_LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[MAIN_LOOP]] ]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i32, ptr [[IN]], i64 [[IV]]
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds [4 x i8], ptr [[IN]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x i32>, ptr [[G0]], align 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = add <2 x i32> [[TMP0]], <i32 3, i32 5>
 ; CHECK-NEXT:    [[TMP2:%.*]] = mul <2 x i32> [[TMP1]], <i32 17, i32 19>
@@ -539,24 +539,24 @@ define void @runtime_alias_split_exit(ptr %p, ptr %a, ptr %b, ptr noalias %out, 
 ; CHECK-NEXT:    [[TB_REM_SCALAR:%.*]] = urem i32 [[TMP15]], 65521
 ; CHECK-NEXT:    [[TA_X_SCALAR:%.*]] = xor i32 [[TA_REM_SCALAR]], 3
 ; CHECK-NEXT:    [[TB_X_SCALAR:%.*]] = xor i32 [[TB_REM_SCALAR]], 5
-; CHECK-NEXT:    [[O1_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 1
+; CHECK-NEXT:    [[O1_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[OUT]], i64 4
 ; CHECK-NEXT:    store i32 [[TA_X_SCALAR]], ptr [[OUT]], align 4
 ; CHECK-NEXT:    store i32 [[TB_X_SCALAR]], ptr [[O1_SCALAR]], align 4
 ; CHECK-NEXT:    [[A0_SCALAR:%.*]] = load i32, ptr [[A]], align 4
 ; CHECK-NEXT:    [[A0P_SCALAR:%.*]] = add i32 [[A0_SCALAR]], 1
 ; CHECK-NEXT:    store i32 [[A0P_SCALAR]], ptr [[B]], align 4
-; CHECK-NEXT:    [[A1P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 1
-; CHECK-NEXT:    [[B1P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 1
+; CHECK-NEXT:    [[A1P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 4
+; CHECK-NEXT:    [[B1P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 4
 ; CHECK-NEXT:    [[A1_SCALAR:%.*]] = load i32, ptr [[A1P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A1Q_SCALAR:%.*]] = add i32 [[A1_SCALAR]], 2
 ; CHECK-NEXT:    store i32 [[A1Q_SCALAR]], ptr [[B1P_SCALAR]], align 4
-; CHECK-NEXT:    [[A2P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 2
-; CHECK-NEXT:    [[B2P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 2
+; CHECK-NEXT:    [[A2P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 8
+; CHECK-NEXT:    [[B2P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 8
 ; CHECK-NEXT:    [[A2_SCALAR:%.*]] = load i32, ptr [[A2P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A2Q_SCALAR:%.*]] = add i32 [[A2_SCALAR]], 3
 ; CHECK-NEXT:    store i32 [[A2Q_SCALAR]], ptr [[B2P_SCALAR]], align 4
-; CHECK-NEXT:    [[A3P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 3
-; CHECK-NEXT:    [[B3P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 3
+; CHECK-NEXT:    [[A3P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 12
+; CHECK-NEXT:    [[B3P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 12
 ; CHECK-NEXT:    [[A3_SCALAR:%.*]] = load i32, ptr [[A3P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A3Q_SCALAR:%.*]] = add i32 [[A3_SCALAR]], 4
 ; CHECK-NEXT:    store i32 [[A3Q_SCALAR]], ptr [[B3P_SCALAR]], align 4
@@ -632,7 +632,7 @@ define void @once_used_both(ptr %p, ptr %in, i1 %c1, i1 %c2) {
 ; CHECK-NEXT:    br label %[[MAIN_LOOP:.*]]
 ; CHECK:       [[MAIN_LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[MAIN_LOOP]] ]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i32, ptr [[IN]], i64 [[IV]]
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds [4 x i8], ptr [[IN]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x i32>, ptr [[G0]], align 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = add <2 x i32> [[TMP0]], <i32 3, i32 5>
 ; CHECK-NEXT:    [[TMP2:%.*]] = mul <2 x i32> [[TMP1]], <i32 17, i32 19>
@@ -817,7 +817,7 @@ define double @fma_phi_incoming(ptr %p, ptr %in, ptr %out, i1 %c0, i1 %c1, i1 %c
 ; CHECK-NEXT:    br i1 [[C0]], label %[[MAIN_LOOP:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[MAIN_LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[MAIN_LOOP]] ]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds double, ptr [[IN]], i64 [[IV]]
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds [8 x i8], ptr [[IN]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x double>, ptr [[G0]], align 8
 ; CHECK-NEXT:    [[TMP1:%.*]] = fadd <2 x double> [[TMP0]], <double 1.000000e+00, double 2.000000e+00>
 ; CHECK-NEXT:    [[TMP2:%.*]] = fsub <2 x double> [[TMP1]], <double 3.500000e+00, double 4.500000e+00>
@@ -935,9 +935,11 @@ define i32 @trimmed_subtree_in_exit(ptr %p, ptr %q0, ptr %q1, ptr %q2, ptr %q3, 
 ; CHECK-NEXT:    [[TMP24:%.*]] = sub <2 x i32> [[TMP22]], [[TMP23]]
 ; CHECK-NEXT:    [[TMP25:%.*]] = xor <2 x i32> [[TMP24]], [[TMP8]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractelement <2 x i32> [[TMP25]], i64 0
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[TMP26]]
+; CHECK-NEXT:    [[TMP30:%.*]] = sext i32 [[TMP26]] to i64
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP30]]
 ; CHECK-NEXT:    [[TMP27:%.*]] = extractelement <2 x i32> [[TMP25]], i64 1
-; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[TMP27]]
+; CHECK-NEXT:    [[TMP31:%.*]] = sext i32 [[TMP27]] to i64
+; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP31]]
 ; CHECK-NEXT:    [[V0:%.*]] = load i32, ptr [[G0]], align 4
 ; CHECK-NEXT:    [[V1:%.*]] = load i32, ptr [[G1]], align 4
 ; CHECK-NEXT:    [[RES:%.*]] = add i32 [[V0]], [[V1]]
@@ -1054,7 +1056,7 @@ define double @fma_preempt_order(ptr %p, ptr %out, double %x0, double %x1, i1 %c
 ; CHECK-NEXT:    br i1 [[C2]], label %[[EXIT:.*]], label %[[TAIL_LOOP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    [[TMP8:%.*]] = urem <2 x i32> [[TMP7]], splat (i32 65521)
-; CHECK-NEXT:    [[O2:%.*]] = getelementptr inbounds double, ptr [[OUT]], i64 2
+; CHECK-NEXT:    [[O2:%.*]] = getelementptr inbounds i8, ptr [[OUT]], i64 16
 ; CHECK-NEXT:    [[TMP9:%.*]] = sitofp <2 x i32> [[TMP8]] to <2 x double>
 ; CHECK-NEXT:    [[TMP10:%.*]] = extractelement <2 x double> [[TMP9]], i64 0
 ; CHECK-NEXT:    [[M0:%.*]] = fmul contract double [[TMP10]], [[X0]]
@@ -1214,7 +1216,7 @@ define void @outer_loop_iv(ptr %p, ptr %out, i64 %n, i1 %c1, i1 %c2) {
 ; CHECK-NEXT:    [[TMP11:%.*]] = extractelement <2 x i32> [[TMP10]], i64 0
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <2 x i32> [[TMP10]], i64 1
 ; CHECK-NEXT:    [[RES:%.*]] = or i32 [[TMP11]], [[TMP12]]
-; CHECK-NEXT:    [[OP:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[I]]
+; CHECK-NEXT:    [[OP:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[I]]
 ; CHECK-NEXT:    store i32 [[RES]], ptr [[OP]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i64 [[I]], 1
 ; CHECK-NEXT:    [[COND:%.*]] = icmp ult i64 [[I_NEXT]], [[N]]
@@ -1279,13 +1281,13 @@ define double @fma_candidate_other_region(ptr %a, ptr %h, ptr %out, ptr %q, i64 
 ; CHECK:       [[HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LATCH:.*]] ]
 ; CHECK-NEXT:    [[ACC:%.*]] = phi double [ 0.000000e+00, %[[ENTRY]] ], [ [[ACC_NEXT:%.*]], %[[LATCH]] ]
-; CHECK-NEXT:    [[PC:%.*]] = getelementptr double, ptr [[Q]], i64 [[I]]
+; CHECK-NEXT:    [[PC:%.*]] = getelementptr [8 x i8], ptr [[Q]], i64 [[I]]
 ; CHECK-NEXT:    [[C:%.*]] = load double, ptr [[PC]], align 8
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp fast une double [[C]], 0.000000e+00
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[BODY:.*]], label %[[LATCH]]
 ; CHECK:       [[BODY]]:
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr double, ptr [[A]], i64 [[I]]
-; CHECK-NEXT:    [[PA1:%.*]] = getelementptr double, ptr [[PA0]], i64 1
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[I]]
+; CHECK-NEXT:    [[PA1:%.*]] = getelementptr i8, ptr [[PA0]], i64 8
 ; CHECK-NEXT:    [[A0:%.*]] = load double, ptr [[PA0]], align 8
 ; CHECK-NEXT:    [[X:%.*]] = fsub fast double [[A0]], 1.000000e+00
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <2 x double>, ptr [[PA1]], align 8
@@ -1439,8 +1441,8 @@ define void @versioned_sibling_root(ptr noalias %dst, ptr %a, ptr %b, i64 %n, i6
 ; CHECK:       [[MERGE]]:
 ; CHECK-NEXT:    [[P0:%.*]] = phi i32 [ [[VA0]], %[[LOOP_A]] ], [ [[VB0]], %[[LOOP_B]] ], [ [[C0_RTMERGE:%.*]], %[[LOOP_C_RTCONT]] ]
 ; CHECK-NEXT:    [[P1:%.*]] = phi i32 [ [[VA1]], %[[LOOP_A]] ], [ [[VB1]], %[[LOOP_B]] ], [ [[C1_RTMERGE:%.*]], %[[LOOP_C_RTCONT]] ]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 0
-; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 1
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 0
+; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 4
 ; CHECK-NEXT:    store i32 [[P0]], ptr [[G0]], align 4
 ; CHECK-NEXT:    store i32 [[P1]], ptr [[G1]], align 4
 ; CHECK-NEXT:    ret void
@@ -1464,18 +1466,18 @@ define void @versioned_sibling_root(ptr noalias %dst, ptr %a, ptr %b, i64 %n, i6
 ; CHECK-NEXT:    [[A0_SCALAR:%.*]] = load i32, ptr [[A]], align 4
 ; CHECK-NEXT:    [[A0P_SCALAR:%.*]] = add i32 [[A0_SCALAR]], 1
 ; CHECK-NEXT:    store i32 [[A0P_SCALAR]], ptr [[B]], align 4
-; CHECK-NEXT:    [[A1P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 1
-; CHECK-NEXT:    [[B1P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 1
+; CHECK-NEXT:    [[A1P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 4
+; CHECK-NEXT:    [[B1P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 4
 ; CHECK-NEXT:    [[A1_SCALAR:%.*]] = load i32, ptr [[A1P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A1Q_SCALAR:%.*]] = add i32 [[A1_SCALAR]], 2
 ; CHECK-NEXT:    store i32 [[A1Q_SCALAR]], ptr [[B1P_SCALAR]], align 4
-; CHECK-NEXT:    [[A2P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 2
-; CHECK-NEXT:    [[B2P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 2
+; CHECK-NEXT:    [[A2P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 8
+; CHECK-NEXT:    [[B2P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 8
 ; CHECK-NEXT:    [[A2_SCALAR:%.*]] = load i32, ptr [[A2P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A2Q_SCALAR:%.*]] = add i32 [[A2_SCALAR]], 3
 ; CHECK-NEXT:    store i32 [[A2Q_SCALAR]], ptr [[B2P_SCALAR]], align 4
-; CHECK-NEXT:    [[A3P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 3
-; CHECK-NEXT:    [[B3P_SCALAR:%.*]] = getelementptr inbounds i32, ptr [[B]], i64 3
+; CHECK-NEXT:    [[A3P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 12
+; CHECK-NEXT:    [[B3P_SCALAR:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 12
 ; CHECK-NEXT:    [[A3_SCALAR:%.*]] = load i32, ptr [[A3P_SCALAR]], align 4
 ; CHECK-NEXT:    [[A3Q_SCALAR:%.*]] = add i32 [[A3_SCALAR]], 4
 ; CHECK-NEXT:    store i32 [[A3Q_SCALAR]], ptr [[B3P_SCALAR]], align 4
@@ -1574,7 +1576,7 @@ define i32 @equal_trip_count_middle_loop(ptr %p, ptr %out, i64 %n, i1 %c2) {
 ; CHECK-NEXT:    br i1 [[CMP1]], label %[[L1]], label %[[L2:.*]]
 ; CHECK:       [[L2]]:
 ; CHECK-NEXT:    [[I2:%.*]] = phi i64 [ 0, %[[L1]] ], [ [[I2_NEXT:%.*]], %[[L2]] ]
-; CHECK-NEXT:    [[OP:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[I2]]
+; CHECK-NEXT:    [[OP:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[I2]]
 ; CHECK-NEXT:    store i32 7, ptr [[OP]], align 4
 ; CHECK-NEXT:    [[I2_NEXT]] = add nuw i64 [[I2]], 1
 ; CHECK-NEXT:    [[CMP2:%.*]] = icmp ult i64 [[I2_NEXT]], [[N]]

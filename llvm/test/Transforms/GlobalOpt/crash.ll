@@ -58,7 +58,7 @@ entry:
 
 @data8 = internal global [8000 x i8] zeroinitializer, align 16
 define void @memset_with_strange_user() ssp {
-  call void @llvm.memset.p0.i64(ptr align 16 @data8, i8 undef, i64 ptrtoint (ptr getelementptr ([8000 x i8], ptr @data8, i64 1, i64 sub (i64 0, i64 ptrtoint (ptr @data8 to i64))) to i64), i1 false)
+  call void @llvm.memset.p0.i64(ptr align 16 @data8, i8 undef, i64 ptrtoint (ptr getelementptr ([8000 x i8], ptr @data8, i32 1, i32 sub (i32 0, i32 ptrtoint (ptr @data8 to i32))) to i64), i1 false)
   ret void
 }
 declare void @llvm.memset.p0.i64(ptr nocapture, i8, i64, i1) nounwind

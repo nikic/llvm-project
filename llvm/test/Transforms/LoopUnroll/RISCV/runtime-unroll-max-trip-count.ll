@@ -20,31 +20,19 @@ define void @test(i32 %start, ptr %p) {
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ [[START]], [[ENTRY:%.*]] ], [ [[IV_NEXT_3:%.*]], [[LOOP_3:%.*]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[P:%.*]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[V:%.*]] = load volatile i32, ptr [[GEP]], align 4
 ; CHECK-NEXT:    store volatile i32 [[V]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[IV_NEXT:%.*]] = add nuw i32 [[IV]], 1
 ; CHECK-NEXT:    [[CMP_3:%.*]] = icmp ult i32 [[IV_NEXT]], [[END]]
-; CHECK-NEXT:    br i1 [[CMP_3]], label [[LOOP_1:%.*]], label [[EXIT:%.*]]
+; CHECK-NEXT:    br i1 [[CMP_3]], label [[LOOP_3]], label [[EXIT:%.*]]
 ; CHECK:       loop.1:
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[IV_NEXT]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IV_NEXT]] to i64
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[V_1:%.*]] = load volatile i32, ptr [[GEP_1]], align 4
 ; CHECK-NEXT:    store volatile i32 [[V_1]], ptr [[GEP_1]], align 4
-; CHECK-NEXT:    [[IV_NEXT_1:%.*]] = add nuw i32 [[IV]], 2
-; CHECK-NEXT:    [[CMP_1:%.*]] = icmp ult i32 [[IV_NEXT_1]], [[END]]
-; CHECK-NEXT:    br i1 [[CMP_1]], label [[LOOP_2:%.*]], label [[EXIT]]
-; CHECK:       loop.2:
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[IV_NEXT_1]]
-; CHECK-NEXT:    [[V_2:%.*]] = load volatile i32, ptr [[GEP_2]], align 4
-; CHECK-NEXT:    store volatile i32 [[V_2]], ptr [[GEP_2]], align 4
-; CHECK-NEXT:    [[IV_NEXT_2:%.*]] = add nuw i32 [[IV]], 3
-; CHECK-NEXT:    [[CMP_2:%.*]] = icmp ult i32 [[IV_NEXT_2]], [[END]]
-; CHECK-NEXT:    br i1 [[CMP_2]], label [[LOOP_3]], label [[EXIT]]
-; CHECK:       loop.3:
-; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[IV_NEXT_2]]
-; CHECK-NEXT:    [[V_3:%.*]] = load volatile i32, ptr [[GEP_3]], align 4
-; CHECK-NEXT:    store volatile i32 [[V_3]], ptr [[GEP_3]], align 4
-; CHECK-NEXT:    [[IV_NEXT_3]] = add nuw i32 [[IV]], 4
+; CHECK-NEXT:    [[IV_NEXT_3]] = add nuw i32 [[IV]], 2
 ; CHECK-NEXT:    [[CMP_4:%.*]] = icmp ult i32 [[IV_NEXT_3]], [[END]]
 ; CHECK-NEXT:    br i1 [[CMP_4]], label [[LOOP]], label [[EXIT]]
 ; CHECK:       exit:

@@ -5,127 +5,66 @@
 ; The stores to %a[2 * i] and %a[2 * i + 1] are independent and do not need
 ; to be checked against each other. The stencil loads of %b are merged.
 define void @stencil_loads_and_independent_stores_with_unknown_deps(ptr %a, ptr %b, ptr %c, i64 %off, i64 %m, i64 %n) {
-; FORCE-LABEL: 'stencil_loads_and_independent_stores_with_unknown_deps'
-; FORCE-NEXT:    loop:
-; FORCE-NEXT:      Memory dependences are safe with run-time checks
-; FORCE-NEXT:      Dependences:
-; FORCE-NEXT:      Run-time memory checks:
-; FORCE-NEXT:      Check 0:
-; FORCE-NEXT:        Comparing group GRP0:
-; FORCE-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; FORCE-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; FORCE-NEXT:        Against group GRP1:
-; FORCE-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; FORCE-NEXT:      Check 1:
-; FORCE-NEXT:        Comparing group GRP0:
-; FORCE-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; FORCE-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; FORCE-NEXT:        Against group GRP2:
-; FORCE-NEXT:          %gep.a.off = getelementptr inbounds i32, ptr %a, i64 %iv.2.off
-; FORCE-NEXT:      Check 2:
-; FORCE-NEXT:        Comparing group GRP0:
-; FORCE-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; FORCE-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; FORCE-NEXT:        Against group GRP3:
-; FORCE-NEXT:          %gep.b.2 = getelementptr inbounds i32, ptr %b, i64 %iv.m.2
-; FORCE-NEXT:          %gep.b.1 = getelementptr inbounds i32, ptr %b, i64 %iv.m
-; FORCE-NEXT:          %gep.b.0 = getelementptr inbounds i32, ptr %b, i64 %iv
-; FORCE-NEXT:      Check 3:
-; FORCE-NEXT:        Comparing group GRP1:
-; FORCE-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; FORCE-NEXT:        Against group GRP2:
-; FORCE-NEXT:          %gep.a.off = getelementptr inbounds i32, ptr %a, i64 %iv.2.off
-; FORCE-NEXT:      Check 4:
-; FORCE-NEXT:        Comparing group GRP1:
-; FORCE-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; FORCE-NEXT:        Against group GRP3:
-; FORCE-NEXT:          %gep.b.2 = getelementptr inbounds i32, ptr %b, i64 %iv.m.2
-; FORCE-NEXT:          %gep.b.1 = getelementptr inbounds i32, ptr %b, i64 %iv.m
-; FORCE-NEXT:          %gep.b.0 = getelementptr inbounds i32, ptr %b, i64 %iv
-; FORCE-NEXT:      Grouped accesses:
-; FORCE-NEXT:        Group GRP0:
-; FORCE-NEXT:          (Low: %a High: ((8 * %n) + %a))
-; FORCE-NEXT:            Member: {%a,+,8}<nuw><%loop>
-; FORCE-NEXT:            Member: {(4 + %a)<nuw>,+,8}<nuw><%loop>
-; FORCE-NEXT:        Group GRP1:
-; FORCE-NEXT:          (Low: %c High: ((4 * %n) + %c))
-; FORCE-NEXT:            Member: {%c,+,4}<nuw><%loop>
-; FORCE-NEXT:        Group GRP2:
-; FORCE-NEXT:          (Low: ((4 * %off) + %a) High: (-4 + (4 * %off) + (8 * %n) + %a))
-; FORCE-NEXT:            Member: {((4 * %off) + %a),+,8}<%loop>
-; FORCE-NEXT:        Group GRP3:
-; FORCE-NEXT:          (Low: %b High: ((4 * %n) + (8 * %m) + %b))
-; FORCE-NEXT:            Member: {((8 * %m) + %b),+,4}<%loop>
-; FORCE-NEXT:            Member: {((4 * %m) + %b),+,4}<%loop>
-; FORCE-NEXT:            Member: {%b,+,4}<nuw><%loop>
-; FORCE-EMPTY:
-; FORCE-NEXT:      Non vectorizable stores to invariant address were not found in loop.
-; FORCE-NEXT:      SCEV assumptions:
-; FORCE-NEXT:      Compare predicate: %m sgt) 0
-; FORCE-NEXT:      Compare predicate: %m sle) 1152921504606846975
-; FORCE-EMPTY:
-; FORCE-NEXT:      Expressions re-written:
-;
-; AUTO-LABEL: 'stencil_loads_and_independent_stores_with_unknown_deps'
-; AUTO-NEXT:    loop:
-; AUTO-NEXT:      Memory dependences are safe with run-time checks
-; AUTO-NEXT:      Dependences:
-; AUTO-NEXT:      Run-time memory checks:
-; AUTO-NEXT:      Check 0:
-; AUTO-NEXT:        Comparing group GRP0:
-; AUTO-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; AUTO-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; AUTO-NEXT:        Against group GRP1:
-; AUTO-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; AUTO-NEXT:      Check 1:
-; AUTO-NEXT:        Comparing group GRP0:
-; AUTO-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; AUTO-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; AUTO-NEXT:        Against group GRP2:
-; AUTO-NEXT:          %gep.a.off = getelementptr inbounds i32, ptr %a, i64 %iv.2.off
-; AUTO-NEXT:      Check 2:
-; AUTO-NEXT:        Comparing group GRP0:
-; AUTO-NEXT:          %gep.a.0 = getelementptr inbounds i32, ptr %a, i64 %iv.2
-; AUTO-NEXT:          %gep.a.1 = getelementptr inbounds i32, ptr %gep.a.0, i64 1
-; AUTO-NEXT:        Against group GRP3:
-; AUTO-NEXT:          %gep.b.2 = getelementptr inbounds i32, ptr %b, i64 %iv.m.2
-; AUTO-NEXT:          %gep.b.1 = getelementptr inbounds i32, ptr %b, i64 %iv.m
-; AUTO-NEXT:          %gep.b.0 = getelementptr inbounds i32, ptr %b, i64 %iv
-; AUTO-NEXT:      Check 3:
-; AUTO-NEXT:        Comparing group GRP1:
-; AUTO-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; AUTO-NEXT:        Against group GRP2:
-; AUTO-NEXT:          %gep.a.off = getelementptr inbounds i32, ptr %a, i64 %iv.2.off
-; AUTO-NEXT:      Check 4:
-; AUTO-NEXT:        Comparing group GRP1:
-; AUTO-NEXT:          %gep.c = getelementptr inbounds i32, ptr %c, i64 %iv
-; AUTO-NEXT:        Against group GRP3:
-; AUTO-NEXT:          %gep.b.2 = getelementptr inbounds i32, ptr %b, i64 %iv.m.2
-; AUTO-NEXT:          %gep.b.1 = getelementptr inbounds i32, ptr %b, i64 %iv.m
-; AUTO-NEXT:          %gep.b.0 = getelementptr inbounds i32, ptr %b, i64 %iv
-; AUTO-NEXT:      Grouped accesses:
-; AUTO-NEXT:        Group GRP0:
-; AUTO-NEXT:          (Low: %a High: ((8 * %n) + %a))
-; AUTO-NEXT:            Member: {%a,+,8}<nuw><%loop>
-; AUTO-NEXT:            Member: {(4 + %a)<nuw>,+,8}<nuw><%loop>
-; AUTO-NEXT:        Group GRP1:
-; AUTO-NEXT:          (Low: %c High: ((4 * %n) + %c))
-; AUTO-NEXT:            Member: {%c,+,4}<nuw><%loop>
-; AUTO-NEXT:        Group GRP2:
-; AUTO-NEXT:          (Low: ((4 * %off) + %a) High: (-4 + (4 * %off) + (8 * %n) + %a))
-; AUTO-NEXT:            Member: {((4 * %off) + %a),+,8}<%loop>
-; AUTO-NEXT:        Group GRP3:
-; AUTO-NEXT:          (Low: %b High: ((4 * %n) + (8 * %m) + %b))
-; AUTO-NEXT:            Member: {((8 * %m) + %b),+,4}<%loop>
-; AUTO-NEXT:            Member: {((4 * %m) + %b),+,4}<%loop>
-; AUTO-NEXT:            Member: {%b,+,4}<nuw><%loop>
-; AUTO-EMPTY:
-; AUTO-NEXT:      Non vectorizable stores to invariant address were not found in loop.
-; AUTO-NEXT:      SCEV assumptions:
-; AUTO-NEXT:      Compare predicate: %m sgt) 0
-; AUTO-NEXT:      Compare predicate: %m sle) 1152921504606846975
-; AUTO-EMPTY:
-; AUTO-NEXT:      Expressions re-written:
+; CHECK-LABEL: 'stencil_loads_and_independent_stores_with_unknown_deps'
+; CHECK-NEXT:    loop:
+; CHECK-NEXT:      Memory dependences are safe with run-time checks
+; CHECK-NEXT:      Dependences:
+; CHECK-NEXT:      Run-time memory checks:
+; CHECK-NEXT:      Check 0:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %gep.a.0 = getelementptr inbounds [4 x i8], ptr %a, i64 %iv.2
+; CHECK-NEXT:          %gep.a.1 = getelementptr inbounds i8, ptr %gep.a.0, i64 4
+; CHECK-NEXT:        Against group GRP1:
+; CHECK-NEXT:          %gep.c = getelementptr inbounds [4 x i8], ptr %c, i64 %iv
+; CHECK-NEXT:      Check 1:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %gep.a.0 = getelementptr inbounds [4 x i8], ptr %a, i64 %iv.2
+; CHECK-NEXT:          %gep.a.1 = getelementptr inbounds i8, ptr %gep.a.0, i64 4
+; CHECK-NEXT:        Against group GRP2:
+; CHECK-NEXT:          %gep.a.off = getelementptr inbounds [4 x i8], ptr %a, i64 %iv.2.off
+; CHECK-NEXT:      Check 2:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %gep.a.0 = getelementptr inbounds [4 x i8], ptr %a, i64 %iv.2
+; CHECK-NEXT:          %gep.a.1 = getelementptr inbounds i8, ptr %gep.a.0, i64 4
+; CHECK-NEXT:        Against group GRP3:
+; CHECK-NEXT:          %gep.b.2 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv.m.2
+; CHECK-NEXT:          %gep.b.1 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv.m
+; CHECK-NEXT:          %gep.b.0 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
+; CHECK-NEXT:      Check 3:
+; CHECK-NEXT:        Comparing group GRP1:
+; CHECK-NEXT:          %gep.c = getelementptr inbounds [4 x i8], ptr %c, i64 %iv
+; CHECK-NEXT:        Against group GRP2:
+; CHECK-NEXT:          %gep.a.off = getelementptr inbounds [4 x i8], ptr %a, i64 %iv.2.off
+; CHECK-NEXT:      Check 4:
+; CHECK-NEXT:        Comparing group GRP1:
+; CHECK-NEXT:          %gep.c = getelementptr inbounds [4 x i8], ptr %c, i64 %iv
+; CHECK-NEXT:        Against group GRP3:
+; CHECK-NEXT:          %gep.b.2 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv.m.2
+; CHECK-NEXT:          %gep.b.1 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv.m
+; CHECK-NEXT:          %gep.b.0 = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
+; CHECK-NEXT:      Grouped accesses:
+; CHECK-NEXT:        Group GRP0:
+; CHECK-NEXT:          (Low: %a High: ((8 * %n) + %a))
+; CHECK-NEXT:            Member: {%a,+,8}<nuw><%loop>
+; CHECK-NEXT:            Member: {(4 + %a)<nuw>,+,8}<nuw><%loop>
+; CHECK-NEXT:        Group GRP1:
+; CHECK-NEXT:          (Low: %c High: ((4 * %n) + %c))
+; CHECK-NEXT:            Member: {%c,+,4}<nuw><%loop>
+; CHECK-NEXT:        Group GRP2:
+; CHECK-NEXT:          (Low: ((4 * %off) + %a) High: (-4 + (4 * %off) + (8 * %n) + %a))
+; CHECK-NEXT:            Member: {((4 * %off) + %a),+,8}<%loop>
+; CHECK-NEXT:        Group GRP3:
+; CHECK-NEXT:          (Low: %b High: ((4 * %n) + (8 * %m) + %b))
+; CHECK-NEXT:            Member: {((8 * %m) + %b),+,4}<%loop>
+; CHECK-NEXT:            Member: {((4 * %m) + %b),+,4}<%loop>
+; CHECK-NEXT:            Member: {%b,+,4}<nuw><%loop>
+; CHECK-EMPTY:
+; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
+; CHECK-NEXT:      SCEV assumptions:
+; CHECK-NEXT:      Compare predicate: %m sgt) 0
+; CHECK-NEXT:      Compare predicate: %m sle) 1152921504606846975
+; CHECK-EMPTY:
+; CHECK-NEXT:      Expressions re-written:
 ;
 entry:
   %m.2 = shl i64 %m, 1
@@ -159,4 +98,5 @@ exit:
   ret void
 }
 ;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; CHECK: {{.*}}
+; AUTO: {{.*}}
+; FORCE: {{.*}}

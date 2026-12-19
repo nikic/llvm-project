@@ -23,7 +23,8 @@ define void @loop(i32 %tid, ptr %array) #0 {
 ; CHECK-NEXT:    br label [[EXIT:%.*]]
 ; CHECK:       if.then.i:
 ; CHECK-NEXT:    [[HLSL_WAVE_ACTIVE_MAX2_I:%.*]] = call spir_func i32 @llvm.spv.wave.reduce.umax.i32(i32 [[TID]]) [ "convergencectrl"(token [[TMP1]]) ]
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[ARRAY:%.*]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARRAY:%.*]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[HLSL_WAVE_ACTIVE_MAX2_I]], ptr [[TMP2]], align 4
 ; CHECK-NEXT:    br label [[EXIT]]
 ; CHECK:       exit:

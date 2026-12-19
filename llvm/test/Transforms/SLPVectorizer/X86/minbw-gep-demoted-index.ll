@@ -4,9 +4,9 @@
 define void @zext_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, ptr %tab2) {
 ; CHECK-LABEL: define void @zext_index_used_by_icmp(
 ; CHECK-SAME: ptr noalias [[P:%.*]], ptr noalias [[Q:%.*]], ptr [[BIG:%.*]], ptr [[TAB2:%.*]]) #[[ATTR0:[0-9]+]] {
-; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i32, ptr [[BIG]], i64 256
+; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i8, ptr [[BIG]], i64 1024
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 0
-; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 0
+; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <8 x i8>, ptr [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = insertelement <8 x ptr> poison, ptr [[BASE]], i64 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <8 x ptr> [[TMP2]], <8 x ptr> poison, <8 x i32> zeroinitializer
@@ -126,9 +126,9 @@ define void @zext_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, p
 define void @sext_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, ptr %tab2) {
 ; CHECK-LABEL: define void @sext_index_used_by_icmp(
 ; CHECK-SAME: ptr noalias [[P:%.*]], ptr noalias [[Q:%.*]], ptr [[BIG:%.*]], ptr [[TAB2:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i32, ptr [[BIG]], i64 256
+; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i8, ptr [[BIG]], i64 1024
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 0
-; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 0
+; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <8 x i8>, ptr [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = insertelement <8 x ptr> poison, ptr [[BASE]], i64 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <8 x ptr> [[TMP2]], <8 x ptr> poison, <8 x i32> zeroinitializer
@@ -249,14 +249,13 @@ define void @sext_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, p
 define void @zext_i32_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, ptr %tab2) {
 ; CHECK-LABEL: define void @zext_i32_index_used_by_icmp(
 ; CHECK-SAME: ptr noalias [[P:%.*]], ptr noalias [[Q:%.*]], ptr [[BIG:%.*]], ptr [[TAB2:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i32, ptr [[BIG]], i64 256
+; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i8, ptr [[BIG]], i64 1024
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 0
-; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 0
+; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <8 x i8>, ptr [[PA0]], align 1
+; CHECK-NEXT:    [[TMP14:%.*]] = zext <8 x i8> [[TMP1]] to <8 x i64>
 ; CHECK-NEXT:    [[TMP2:%.*]] = insertelement <8 x ptr> poison, ptr [[BASE]], i64 0
 ; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <8 x ptr> [[TMP2]], <8 x ptr> poison, <8 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP4:%.*]] = zext <8 x i8> [[TMP1]] to <8 x i32>
-; CHECK-NEXT:    [[TMP14:%.*]] = sext <8 x i32> [[TMP4]] to <8 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], <8 x ptr> [[TMP3]], <8 x i64> [[TMP14]]
 ; CHECK-NEXT:    [[TMP6:%.*]] = call <8 x i32> @llvm.masked.gather.v8i32.v8p0(<8 x ptr> align 4 [[TMP5]], <8 x i1> splat (i1 true), <8 x i32> poison)
 ; CHECK-NEXT:    [[TMP7:%.*]] = icmp ult <8 x i8> [[TMP1]], splat (i8 -6)
@@ -372,9 +371,9 @@ define void @zext_i32_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %bi
 define void @xor_index_used_by_icmp(ptr noalias %p, ptr noalias %q, ptr %big, ptr %tab2) {
 ; CHECK-LABEL: define void @xor_index_used_by_icmp(
 ; CHECK-SAME: ptr noalias [[P:%.*]], ptr noalias [[Q:%.*]], ptr [[BIG:%.*]], ptr [[TAB2:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i32, ptr [[BIG]], i64 256
+; CHECK-NEXT:    [[BASE:%.*]] = getelementptr inbounds i8, ptr [[BIG]], i64 1024
 ; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 0
-; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i32, ptr [[Q]], i64 0
+; CHECK-NEXT:    [[PQ0:%.*]] = getelementptr inbounds i8, ptr [[Q]], i64 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <16 x i8>, ptr [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = xor <16 x i8> [[TMP1]], splat (i8 -1)
 ; CHECK-NEXT:    [[TMP3:%.*]] = insertelement <16 x ptr> poison, ptr [[BASE]], i64 0

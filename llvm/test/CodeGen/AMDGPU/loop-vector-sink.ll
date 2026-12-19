@@ -422,7 +422,8 @@ define amdgpu_kernel void @test_sink_f32_scalar_splat_loop(ptr addrspace(1) %ptr
 ; OPT-NEXT:    br label %[[LOOP:.*]]
 ; OPT:       [[LOOP]]:
 ; OPT-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; OPT-NEXT:    [[GEP:%.*]] = getelementptr <2 x float>, ptr addrspace(1) [[PTR]], i32 [[I]]
+; OPT-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; OPT-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr addrspace(1) [[PTR]], i64 [[TMP2]]
 ; OPT-NEXT:    [[X:%.*]] = load <2 x float>, ptr addrspace(1) [[GEP]], align 8
 ; OPT-NEXT:    [[TMP0:%.*]] = insertelement <2 x float> poison, float [[S]], i64 0
 ; OPT-NEXT:    [[TMP1:%.*]] = shufflevector <2 x float> [[TMP0]], <2 x float> poison, <2 x i32> zeroinitializer

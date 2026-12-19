@@ -39,7 +39,7 @@ define void @widened_strided_load_runtime(ptr %in0, ptr %out0, i64 %stride) {
 ;
 ; ZVL4096-LABEL: @widened_strided_load_runtime(
 ; ZVL4096-NEXT:  entry:
-; ZVL4096-NEXT:    [[IN1:%.*]] = getelementptr <8 x i8>, ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
+; ZVL4096-NEXT:    [[IN1:%.*]] = getelementptr [8 x i8], ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
 ; ZVL4096-NEXT:    [[L0:%.*]] = load <8 x i8>, ptr [[IN0]], align 2
 ; ZVL4096-NEXT:    [[L1:%.*]] = load <8 x i8>, ptr [[IN1]], align 2
 ; ZVL4096-NEXT:    [[TMP0:%.*]] = shufflevector <8 x i8> [[L0]], <8 x i8> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
@@ -124,7 +124,7 @@ define void @doubly_widened_strided_load_runtime(ptr %in0, ptr %out0, i64 %strid
 ;
 ; ZVL4096-LABEL: @doubly_widened_strided_load_runtime(
 ; ZVL4096-NEXT:  entry:
-; ZVL4096-NEXT:    [[IN2:%.*]] = getelementptr <2 x i8>, ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
+; ZVL4096-NEXT:    [[IN2:%.*]] = getelementptr [2 x i8], ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
 ; ZVL4096-NEXT:    [[TMP0:%.*]] = load <4 x i8>, ptr [[IN0]], align 2
 ; ZVL4096-NEXT:    [[TMP1:%.*]] = load <4 x i8>, ptr [[IN2]], align 2
 ; ZVL4096-NEXT:    [[TMP2:%.*]] = shufflevector <4 x i8> [[TMP0]], <4 x i8> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
@@ -157,7 +157,7 @@ define void @too_wide(ptr %in0, ptr %out0) {
 ; SIFIVEP870-NEXT:  entry:
 ; SIFIVEP870-NEXT:    [[TMP0:%.*]] = insertelement <2 x ptr> poison, ptr [[IN0:%.*]], i64 0
 ; SIFIVEP870-NEXT:    [[TMP1:%.*]] = shufflevector <2 x ptr> [[TMP0]], <2 x ptr> poison, <2 x i32> zeroinitializer
-; SIFIVEP870-NEXT:    [[TMP2:%.*]] = getelementptr [2 x i8], <2 x ptr> [[TMP1]], <2 x i64> <i64 0, i64 16>
+; SIFIVEP870-NEXT:    [[TMP2:%.*]] = getelementptr i8, <2 x ptr> [[TMP1]], <2 x i64> <i64 0, i64 32>
 ; SIFIVEP870-NEXT:    [[TMP3:%.*]] = shufflevector <2 x ptr> [[TMP2]], <2 x ptr> poison, <16 x i32> <i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 1, i32 1, i32 1, i32 1, i32 1, i32 1, i32 1, i32 1>
 ; SIFIVEP870-NEXT:    [[TMP4:%.*]] = getelementptr [2 x i8], <16 x ptr> [[TMP3]], <16 x i64> <i64 0, i64 1, i64 2, i64 3, i64 4, i64 5, i64 6, i64 7, i64 0, i64 1, i64 2, i64 3, i64 4, i64 5, i64 6, i64 7>
 ; SIFIVEP870-NEXT:    [[TMP5:%.*]] = call <16 x i16> @llvm.masked.gather.v16i16.v16p0(<16 x ptr> align 2 [[TMP4]], <16 x i1> splat (i1 true), <16 x i16> poison)
@@ -184,7 +184,7 @@ entry:
 define void @too_wide_runtime(ptr %in0, ptr %out0, i64 %stride) {
 ; CHECK-LABEL: @too_wide_runtime(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[IN1:%.*]] = getelementptr <8 x i16>, ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
+; CHECK-NEXT:    [[IN1:%.*]] = getelementptr [16 x i8], ptr [[IN0:%.*]], i64 [[STRIDE:%.*]]
 ; CHECK-NEXT:    [[L0:%.*]] = load <8 x i16>, ptr [[IN0]], align 2
 ; CHECK-NEXT:    [[L1:%.*]] = load <8 x i16>, ptr [[IN1]], align 2
 ; CHECK-NEXT:    [[TMP0:%.*]] = shufflevector <8 x i16> [[L0]], <8 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>

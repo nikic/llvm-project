@@ -12,10 +12,8 @@
 ; CHECK-DAG: %[[#TyInt8:]] = OpTypeInt 8 0
 ; CHECK-DAG: %[[#Const8:]] = OpConstant %[[#TyInt32]] 8
 ; CHECK-DAG: %[[#TyArr:]] = OpTypeArray %[[#TyInt8]] %[[#Const8]]
-; CHECK-DAG: %[[#TyStruct1:]] = OpTypeStruct %[[#TyArr]]
-; CHECK-DAG: %[[#TyStruct2:]] = OpTypeStruct %[[#TyStruct1]]
-; CHECK-DAG: %[[#TyPtrStruct2:]] = OpTypePointer Generic %[[#TyStruct2]]
-; CHECK-DAG: %[[#TyFun:]] = OpTypeFunction %[[#TyVoid]] %[[#TyPtrStruct2]] %[[#]]
+; CHECK-DAG: %[[#TyPtrArr:]] = OpTypePointer Generic %[[#TyArr]]
+; CHECK-DAG: %[[#TyFun:]] = OpTypeFunction %[[#TyVoid]] %[[#TyPtrArr]] %[[#]]
 ; CHECK-DAG: %[[#TyPtrFun:]] = OpTypePointer Generic %[[#TyFun]]
 ; CHECK-DAG: %[[#TyPtrPtrFun:]] = OpTypePointer Generic %[[#TyPtrFun]]
 
@@ -27,7 +25,7 @@
 ; CHECK: %[[#Foo]] = OpFunction
 ; CHECK-COUNT-4: OpFunctionParameter
 
-; CHECK: %[[#Arg1:]] = OpPhi %[[#TyPtrStruct2]]
+; CHECK: %[[#Arg1:]] = OpPhi %[[#TyPtrArr]]
 ; CHECK: %[[#VTbl:]] = OpBitcast %[[#TyPtrPtrFun]] %[[#]]
 ; CHECK: %[[#FP:]] = OpLoad %[[#TyPtrFun]] %[[#VTbl]]
 ; CHECK: %[[#]] = OpFunctionPointerCallINTEL %[[#TyVoid]] %[[#FP]] %[[#Arg1]] %[[#]]

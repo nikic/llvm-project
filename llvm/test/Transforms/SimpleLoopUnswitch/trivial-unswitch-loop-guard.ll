@@ -38,10 +38,12 @@ define void @perfect_nest_guard(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -123,10 +125,12 @@ define void @perfect_nest_guard2(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER1]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -196,10 +200,12 @@ define void @not_perfect_nest_guard(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -271,10 +277,12 @@ define void @not_perfect_nest_guard2(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -356,10 +364,12 @@ define void @bad_outer_latch(i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -460,10 +470,12 @@ define i32 @exit_phi(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i32 [ [[SUM_NEW_INIT]], %[[INNER_PREHEADER]] ], [ [[SUM_NEXT:%.*]], %[[INNER_LATCH]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    [[SUM_NEXT]] = add i32 [[SUM_INNER]], [[INC]]
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
@@ -571,10 +583,12 @@ define i32 @exit_phi2(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -669,10 +683,12 @@ define void @multiple_inner_loops(i32 %M, i32 %N, i32 %N2, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -687,10 +703,12 @@ define void @multiple_inner_loops(i32 %M, i32 %N, i32 %N2, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER2_HEADER:.*]]
 ; CHECK:       [[INNER2_HEADER]]:
 ; CHECK-NEXT:    [[I2:%.*]] = phi i32 [ 0, %[[INNER2_PREHEADER]] ], [ [[I_NEXT2:%.*]], %[[INNER2_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[VAL2:%.*]] = load i32, ptr [[GEP_B2]], align 4
 ; CHECK-NEXT:    [[INC2:%.*]] = add i32 [[VAL2]], 1
-; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[INC2]], ptr [[GEP_A2]], align 4
 ; CHECK-NEXT:    br label %[[INNER2_LATCH]]
 ; CHECK:       [[INNER2_LATCH]]:
@@ -804,10 +822,12 @@ define void @multiple_inner_loops2(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -822,10 +842,12 @@ define void @multiple_inner_loops2(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER2_HEADER:.*]]
 ; CHECK:       [[INNER2_HEADER]]:
 ; CHECK-NEXT:    [[I2:%.*]] = phi i32 [ 0, %[[INNER2_PREHEADER]] ], [ [[I_NEXT2:%.*]], %[[INNER2_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[VAL2:%.*]] = load i32, ptr [[GEP_B2]], align 4
 ; CHECK-NEXT:    [[INC2:%.*]] = add i32 [[VAL2]], 1
-; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[INC2]], ptr [[GEP_A2]], align 4
 ; CHECK-NEXT:    br label %[[INNER2_LATCH]]
 ; CHECK:       [[INNER2_LATCH]]:
@@ -937,10 +959,12 @@ define void @multiple_inner_loops3(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[INNER_PREHEADER]] ], [ [[I_NEXT:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[INC:%.*]] = add i32 [[VAL]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[INC]], ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
@@ -951,10 +975,12 @@ define void @multiple_inner_loops3(i32 %M, i32 %N, ptr %A, ptr %B) {
 ; CHECK-NEXT:    br label %[[INNER2_HEADER:.*]]
 ; CHECK:       [[INNER2_HEADER]]:
 ; CHECK-NEXT:    [[I2:%.*]] = phi i32 [ 0, %[[INNER2_PREHEADER]] ], [ [[I_NEXT2:%.*]], %[[INNER2_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds i32, ptr [[B]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_B2:%.*]] = getelementptr inbounds [4 x i8], ptr [[B]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[VAL2:%.*]] = load i32, ptr [[GEP_B2]], align 4
 ; CHECK-NEXT:    [[INC2:%.*]] = add i32 [[VAL2]], 1
-; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds i32, ptr [[A]], i32 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I2]] to i64
+; CHECK-NEXT:    [[GEP_A2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[INC2]], ptr [[GEP_A2]], align 4
 ; CHECK-NEXT:    br label %[[INNER2_LATCH]]
 ; CHECK:       [[INNER2_LATCH]]:

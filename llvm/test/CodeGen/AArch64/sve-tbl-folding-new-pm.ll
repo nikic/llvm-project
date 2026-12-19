@@ -14,7 +14,7 @@ define void @zext_nxv8i16_to_nxv8i64_deinterleave_in_loop(ptr %src, ptr %dst, <v
 ; CHECK-NEXT:    [[ACC_G_I64:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[ENTRY]] ], [ [[ADD_G_I64:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[ACC_R_I64:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[ENTRY]] ], [ [[ADD_R_I64:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[ACC_A_I64:%.*]] = phi <vscale x 2 x i64> [ zeroinitializer, %[[ENTRY]] ], [ [[ADD_A_I64:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[SRC_GEP:%.*]] = getelementptr inbounds nuw [4 x i16], ptr [[SRC]], i64 [[IV]]
+; CHECK-NEXT:    [[SRC_GEP:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[SRC]], i64 [[IV]]
 ; CHECK-NEXT:    [[BGRA:%.*]] = call <vscale x 8 x i16> @llvm.masked.load.nxv8i16.p0(ptr [[SRC_GEP]], <vscale x 8 x i1> [[MASK]], <vscale x 8 x i16> zeroinitializer)
 ; CHECK-NEXT:    [[TMP0:%.*]] = call <vscale x 2 x i64> @llvm.stepvector.nxv2i64()
 ; CHECK-NEXT:    [[TMP1:%.*]] = mul nuw <vscale x 2 x i64> [[TMP0]], splat (i64 4)
@@ -53,11 +53,17 @@ define void @zext_nxv8i16_to_nxv8i64_deinterleave_in_loop(ptr %src, ptr %dst, <v
 ; CHECK-NEXT:    [[ADD_R_I64_LCSSA:%.*]] = phi <vscale x 2 x i64> [ [[ADD_R_I64]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[ADD_A_I64_LCSSA:%.*]] = phi <vscale x 2 x i64> [ [[ADD_A_I64]], %[[LOOP]] ]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[ADD_B_I64_LCSSA]], ptr [[DST]], align 16
-; CHECK-NEXT:    [[G_I64_GEP:%.*]] = getelementptr <vscale x 2 x i64>, ptr [[DST]], i64 1
+; CHECK-NEXT:    [[TMP24:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP25:%.*]] = mul i64 [[TMP24]], 1
+; CHECK-NEXT:    [[G_I64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP25]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[ADD_G_I64_LCSSA]], ptr [[G_I64_GEP]], align 16
-; CHECK-NEXT:    [[R_I64_GEP:%.*]] = getelementptr <vscale x 2 x i64>, ptr [[DST]], i64 2
+; CHECK-NEXT:    [[TMP26:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP27:%.*]] = mul i64 [[TMP26]], 2
+; CHECK-NEXT:    [[R_I64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP27]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[ADD_R_I64_LCSSA]], ptr [[R_I64_GEP]], align 16
-; CHECK-NEXT:    [[A_I64_GEP:%.*]] = getelementptr <vscale x 2 x i64>, ptr [[DST]], i64 3
+; CHECK-NEXT:    [[TMP28:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP29:%.*]] = mul i64 [[TMP28]], 3
+; CHECK-NEXT:    [[A_I64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP29]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[ADD_A_I64_LCSSA]], ptr [[A_I64_GEP]], align 16
 ; CHECK-NEXT:    ret void
 ;
@@ -115,7 +121,7 @@ define void @uitofp_nxv8i16_to_nxv8f64_deinterleave_in_loop(ptr %src, ptr %dst, 
 ; CHECK-NEXT:    [[ACC_G_F64:%.*]] = phi <vscale x 2 x double> [ zeroinitializer, %[[ENTRY]] ], [ [[FADD_G_F64:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[ACC_R_F64:%.*]] = phi <vscale x 2 x double> [ zeroinitializer, %[[ENTRY]] ], [ [[FADD_R_F64:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[ACC_A_F64:%.*]] = phi <vscale x 2 x double> [ zeroinitializer, %[[ENTRY]] ], [ [[FADD_A_F64:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[SRC_GEP:%.*]] = getelementptr inbounds nuw [4 x i16], ptr [[SRC]], i64 [[IV]]
+; CHECK-NEXT:    [[SRC_GEP:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[SRC]], i64 [[IV]]
 ; CHECK-NEXT:    [[BGRA:%.*]] = call <vscale x 8 x i16> @llvm.masked.load.nxv8i16.p0(ptr [[SRC_GEP]], <vscale x 8 x i1> [[MASK]], <vscale x 8 x i16> zeroinitializer)
 ; CHECK-NEXT:    [[TMP0:%.*]] = call <vscale x 2 x i64> @llvm.stepvector.nxv2i64()
 ; CHECK-NEXT:    [[TMP1:%.*]] = mul nuw <vscale x 2 x i64> [[TMP0]], splat (i64 4)
@@ -158,11 +164,17 @@ define void @uitofp_nxv8i16_to_nxv8f64_deinterleave_in_loop(ptr %src, ptr %dst, 
 ; CHECK-NEXT:    [[FADD_R_F64_LCSSA:%.*]] = phi <vscale x 2 x double> [ [[FADD_R_F64]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[FADD_A_F64_LCSSA:%.*]] = phi <vscale x 2 x double> [ [[FADD_A_F64]], %[[LOOP]] ]
 ; CHECK-NEXT:    store <vscale x 2 x double> [[FADD_B_F64_LCSSA]], ptr [[DST]], align 16
-; CHECK-NEXT:    [[G_F64_GEP:%.*]] = getelementptr <vscale x 2 x double>, ptr [[DST]], i64 1
+; CHECK-NEXT:    [[TMP28:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP29:%.*]] = mul i64 [[TMP28]], 1
+; CHECK-NEXT:    [[G_F64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP29]]
 ; CHECK-NEXT:    store <vscale x 2 x double> [[FADD_G_F64_LCSSA]], ptr [[G_F64_GEP]], align 16
-; CHECK-NEXT:    [[R_F64_GEP:%.*]] = getelementptr <vscale x 2 x double>, ptr [[DST]], i64 2
+; CHECK-NEXT:    [[TMP30:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP31:%.*]] = mul i64 [[TMP30]], 2
+; CHECK-NEXT:    [[R_F64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP31]]
 ; CHECK-NEXT:    store <vscale x 2 x double> [[FADD_R_F64_LCSSA]], ptr [[R_F64_GEP]], align 16
-; CHECK-NEXT:    [[A_F64_GEP:%.*]] = getelementptr <vscale x 2 x double>, ptr [[DST]], i64 3
+; CHECK-NEXT:    [[TMP32:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP33:%.*]] = mul i64 [[TMP32]], 3
+; CHECK-NEXT:    [[A_F64_GEP:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP33]]
 ; CHECK-NEXT:    store <vscale x 2 x double> [[FADD_A_F64_LCSSA]], ptr [[A_F64_GEP]], align 16
 ; CHECK-NEXT:    ret void
 ;

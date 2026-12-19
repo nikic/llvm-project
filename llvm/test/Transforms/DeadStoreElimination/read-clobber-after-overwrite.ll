@@ -12,8 +12,9 @@ define i32 @test() {
 ; CHECK-NEXT:    br label [[LOOP_2:%.*]]
 ; CHECK:       loop.2:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, [[LOOP_1]] ], [ [[IV_NEXT:%.*]], [[LOOP_2]] ]
-; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds [4 x i32], ptr [[M0]], i64 3, i64 [[IV]]
-; CHECK-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds [4 x i32], ptr [[M0]], i64 0, i64 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i8, ptr [[M0]], i64 48
+; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[IV]]
+; CHECK-NEXT:    [[PTR_2:%.*]] = getelementptr inbounds [4 x i8], ptr [[M0]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 20, ptr [[PTR_2]], align 4
 ; CHECK-NEXT:    store i32 30, ptr [[PTR_1]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
@@ -23,7 +24,7 @@ define i32 @test() {
 ; CHECK-NEXT:    [[C_2:%.*]] = call i1 @cond()
 ; CHECK-NEXT:    br i1 [[C_2]], label [[EXIT:%.*]], label [[LOOP_1]]
 ; CHECK:       exit:
-; CHECK-NEXT:    [[PTR_3:%.*]] = getelementptr inbounds [4 x i32], ptr [[M0]], i64 0, i64 1
+; CHECK-NEXT:    [[PTR_3:%.*]] = getelementptr inbounds i8, ptr [[M0]], i64 4
 ; CHECK-NEXT:    [[LV:%.*]] = load i32, ptr [[PTR_3]], align 16
 ; CHECK-NEXT:    ret i32 [[LV]]
 ;

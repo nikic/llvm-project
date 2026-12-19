@@ -62,7 +62,8 @@ define amdgpu_kernel void @temporal_divergence_ballot_chain(ptr addrspace(1) %ou
 ; PASS-CHECK-NEXT:    br label %[[H:.*]]
 ; PASS-CHECK:       [[H]]:
 ; PASS-CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC:%.*]], %[[H]] ]
-; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[DATA]], i32 [[I]]
+; PASS-CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[DATA]], i64 [[TMP1]]
 ; PASS-CHECK-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; PASS-CHECK-NEXT:    [[X:%.*]] = icmp sgt i32 [[V]], 0
 ; PASS-CHECK-NEXT:    [[BALLOT:%.*]] = call i32 @llvm.amdgcn.ballot.i32(i1 [[X]])
@@ -75,7 +76,8 @@ define amdgpu_kernel void @temporal_divergence_ballot_chain(ptr addrspace(1) %ou
 ; PASS-CHECK-NEXT:    [[BALLOT2:%.*]] = call i32 @llvm.amdgcn.ballot.i32(i1 [[TMP0]])
 ; PASS-CHECK-NEXT:    [[ANY:%.*]] = icmp ne i32 [[BALLOT2]], 0
 ; PASS-CHECK-NEXT:    [[Z:%.*]] = zext i1 [[ANY]] to i32
-; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; PASS-CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TID]] to i64
+; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; PASS-CHECK-NEXT:    store i32 [[Z]], ptr addrspace(1) [[OG]], align 4
 ; PASS-CHECK-NEXT:    ret void
 ;
@@ -134,7 +136,8 @@ define amdgpu_kernel void @temporal_divergence_ballot_user_outside(ptr addrspace
 ; PASS-CHECK-NEXT:    br label %[[H:.*]]
 ; PASS-CHECK:       [[H]]:
 ; PASS-CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC:%.*]], %[[H]] ]
-; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[DATA]], i32 [[I]]
+; PASS-CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[DATA]], i64 [[TMP1]]
 ; PASS-CHECK-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; PASS-CHECK-NEXT:    [[X:%.*]] = icmp sgt i32 [[V]], 0
 ; PASS-CHECK-NEXT:    [[BALLOT:%.*]] = call i32 @llvm.amdgcn.ballot.i32(i1 [[X]])
@@ -147,7 +150,8 @@ define amdgpu_kernel void @temporal_divergence_ballot_user_outside(ptr addrspace
 ; PASS-CHECK-NEXT:    [[BALLOT2:%.*]] = call i32 @llvm.amdgcn.ballot.i32(i1 [[TMP0]])
 ; PASS-CHECK-NEXT:    [[ANY:%.*]] = icmp ne i32 [[BALLOT2]], 0
 ; PASS-CHECK-NEXT:    [[Z:%.*]] = zext i1 [[ANY]] to i32
-; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; PASS-CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TID]] to i64
+; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; PASS-CHECK-NEXT:    store i32 [[Z]], ptr addrspace(1) [[OG]], align 4
 ; PASS-CHECK-NEXT:    ret void
 ;
@@ -206,7 +210,8 @@ define amdgpu_kernel void @temporal_divergence_readlane_of_not(ptr addrspace(1) 
 ; PASS-CHECK-NEXT:    br label %[[H:.*]]
 ; PASS-CHECK:       [[H]]:
 ; PASS-CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC:%.*]], %[[H]] ]
-; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr addrspace(1) [[DATA]], i32 [[I]]
+; PASS-CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; PASS-CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[DATA]], i64 [[TMP1]]
 ; PASS-CHECK-NEXT:    [[V:%.*]] = load i32, ptr addrspace(1) [[GEP]], align 4
 ; PASS-CHECK-NEXT:    [[X:%.*]] = icmp sgt i32 [[V]], 0
 ; PASS-CHECK-NEXT:    [[BALLOT:%.*]] = call i32 @llvm.amdgcn.ballot.i32(i1 [[X]])
@@ -218,7 +223,8 @@ define amdgpu_kernel void @temporal_divergence_readlane_of_not(ptr addrspace(1) 
 ; PASS-CHECK-NEXT:    [[NONE:%.*]] = icmp eq i32 [[BALLOT]], 0
 ; PASS-CHECK-NEXT:    [[RL:%.*]] = call i1 @llvm.amdgcn.readlane.i1(i1 [[TMP0]], i32 0)
 ; PASS-CHECK-NEXT:    [[EXT:%.*]] = zext i1 [[RL]] to i32
-; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; PASS-CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TID]] to i64
+; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; PASS-CHECK-NEXT:    store i32 [[EXT]], ptr addrspace(1) [[OG]], align 4
 ; PASS-CHECK-NEXT:    ret void
 ;
@@ -323,7 +329,8 @@ define amdgpu_kernel void @temporal_divergence_header_branch(ptr addrspace(1) %o
 ; PASS-CHECK-NEXT:    br i1 [[DONE]], label %[[EXIT]], label %[[H]]
 ; PASS-CHECK:       [[EXIT]]:
 ; PASS-CHECK-NEXT:    [[RL:%.*]] = call i32 @llvm.amdgcn.readlane.i32(i32 [[I]], i32 0)
-; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; PASS-CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP0]]
 ; PASS-CHECK-NEXT:    store i32 [[RL]], ptr addrspace(1) [[OG]], align 4
 ; PASS-CHECK-NEXT:    ret void
 ;
@@ -399,7 +406,8 @@ define amdgpu_kernel void @header_branch_divergent_exit_phi(ptr addrspace(1) %ou
 ; PASS-CHECK:       [[EXIT]]:
 ; PASS-CHECK-NEXT:    [[V:%.*]] = phi i32 [ 1, %[[A]] ], [ 2, %[[X]] ]
 ; PASS-CHECK-NEXT:    [[RL:%.*]] = call i32 @llvm.amdgcn.readlane.i32(i32 [[V]], i32 0)
-; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr i32, ptr addrspace(1) [[OUT]], i32 [[TID]]
+; PASS-CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; PASS-CHECK-NEXT:    [[OG:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP0]]
 ; PASS-CHECK-NEXT:    store i32 [[RL]], ptr addrspace(1) [[OG]], align 4
 ; PASS-CHECK-NEXT:    br label %[[END]]
 ; PASS-CHECK:       [[END]]:

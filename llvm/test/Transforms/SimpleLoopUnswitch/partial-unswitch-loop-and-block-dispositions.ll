@@ -52,7 +52,8 @@ define void @test_pr58564(i16 %a, i1 %c.1, ptr %dst) {
 ; CHECK-NEXT:    br label [[LOOP_5_US6:%.*]]
 ; CHECK:       loop.5.us10:
 ; CHECK-NEXT:    [[IV_US7:%.*]] = phi i16 [ 0, [[LOOP_4_HEADER_US5]] ], [ [[IV_NEXT_US9:%.*]], [[LOOP_5_US6]] ]
-; CHECK-NEXT:    [[GEP_US8:%.*]] = getelementptr inbounds ptr, ptr [[DST:%.*]], i16 [[IV_US7]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i16 [[IV_US7]] to i64
+; CHECK-NEXT:    [[GEP_US8:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST:%.*]], i64 [[TMP4]]
 ; CHECK-NEXT:    store ptr null, ptr [[GEP_US8]], align 8
 ; CHECK-NEXT:    [[IV_NEXT_US9]] = add nuw nsw i16 [[IV_US7]], 1
 ; CHECK-NEXT:    [[EC_US10:%.*]] = icmp ne i16 [[IV_US7]], 10000
@@ -151,7 +152,8 @@ define void @test_pr58564(i16 %a, i1 %c.1, ptr %dst) {
 ; CHECK-NEXT:    br label [[LOOP_5_US:%.*]]
 ; CHECK:       loop.5.us:
 ; CHECK-NEXT:    [[IV_US:%.*]] = phi i16 [ 0, [[LOOP_4_HEADER_US]] ], [ [[IV_NEXT_US:%.*]], [[LOOP_5_US]] ]
-; CHECK-NEXT:    [[GEP_US:%.*]] = getelementptr inbounds ptr, ptr [[DST]], i16 [[IV_US]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i16 [[IV_US]] to i64
+; CHECK-NEXT:    [[GEP_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP5]]
 ; CHECK-NEXT:    store ptr null, ptr [[GEP_US]], align 8
 ; CHECK-NEXT:    [[IV_NEXT_US]] = add nuw nsw i16 [[IV_US]], 1
 ; CHECK-NEXT:    [[EC_US:%.*]] = icmp ne i16 [[IV_US]], 10000
@@ -164,7 +166,8 @@ define void @test_pr58564(i16 %a, i1 %c.1, ptr %dst) {
 ; CHECK-NEXT:    br label [[LOOP_5:%.*]]
 ; CHECK:       loop.5:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i16 [ 0, [[LOOP_4_HEADER]] ], [ [[IV_NEXT:%.*]], [[LOOP_5]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds ptr, ptr [[DST]], i16 [[IV]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i16 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP6]]
 ; CHECK-NEXT:    store ptr null, ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i16 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp ne i16 [[IV]], 10000

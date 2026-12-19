@@ -15,7 +15,8 @@ define void @test(i32 %N, ptr %dst) {
 ; CHECK-NEXT:    [[FNEG46:%.*]] = phi float [ 0.000000e+00, %[[ENTRY]] ], [ [[FNEG:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[FNEG]] = fneg float [[FNEG137]]
 ; CHECK-NEXT:    [[FNEG1]] = fneg float [[FNEG46]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr float, ptr [[DST]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP0]]
 ; CHECK-NEXT:    store float [[FNEG1]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i32 [[IV]], [[N]]

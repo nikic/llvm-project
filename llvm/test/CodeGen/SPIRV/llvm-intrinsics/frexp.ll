@@ -19,17 +19,15 @@
 ; CHECK-DAG: %[[#float_64_type:]] = OpTypeFloat 64
 ; CHECK-DAG: %[[#vec2_double_type:]] = OpTypeVector %[[#float_64_type]] 2
 ; CHECK-DAG: %[[#void_type:]] = OpTypeVoid
-; CHECK-DAG: %[[#const_1:]] = OpConstant %[[#int_32_type]] 1
-; CHECK-DAG: %[[#int_null:]] = OpConstantNull %[[#int_32_type]]
 ; CHECK-DAG: %[[#float_16_type:]] = OpTypeFloat 16
-; CHECK-DAG: %[[#struct_f16_i32:]] = OpTypeStruct %[[#float_16_type]] %[[#int_32_type]]
-; CHECK-DAG: %[[#fn_ptr_type_struct_f16:]] = OpTypePointer Function %[[#struct_f16_i32]]
 ; CHECK-DAG: %[[#fn_ptr_type_f16:]] = OpTypePointer Function %[[#float_16_type]]
-; CHECK-DAG: %[[#struct_f32_i32:]] = OpTypeStruct %[[#float_32_type]] %[[#int_32_type]]
-; CHECK-DAG: %[[#fn_ptr_type_struct_f32:]] = OpTypePointer Function %[[#struct_f32_i32]]
+; CHECK-DAG: %[[#int_8_type:]] = OpTypeInt 8 0
+; CHECK-DAG: %[[#fn_ptr_type_i8:]] = OpTypePointer Function %[[#int_8_type]]
+; CHECK-DAG: %[[#int_64_type:]] = OpTypeInt 64 0
+; CHECK-DAG: %[[#long_null:]] = OpConstantNull %[[#int_64_type]]
+; CHECK-DAG: %[[#long_4:]] = OpConstant %[[#int_64_type]] 4
+; CHECK-DAG: %[[#long_8:]] = OpConstant %[[#int_64_type]] 8
 ; CHECK-DAG: %[[#fn_ptr_type_f32:]] = OpTypePointer Function %[[#float_32_type]]
-; CHECK-DAG: %[[#struct_f64_i32:]] = OpTypeStruct %[[#float_64_type]] %[[#int_32_type]]
-; CHECK-DAG: %[[#fn_ptr_type_struct_f64:]] = OpTypePointer Function %[[#struct_f64_i32]]
 ; CHECK-DAG: %[[#fn_ptr_type_f64:]] = OpTypePointer Function %[[#float_64_type]]
 
 ; CHECK: %[[#]] = OpFunctionParameter %[[#float_32_type]]
@@ -163,14 +161,16 @@ define <2 x i32> @frexp_exponent_only_vector(<2 x float> %x) {
   ret <2 x i32> %exp_part
 }
 
-; CHECK: %[[#out_param_f16:]] = OpFunctionParameter %[[#fn_ptr_type_struct_f16]]
+; CHECK: %[[#out_param_f16:]] = OpFunctionParameter %[[#fn_ptr_type_i8]]
 ; CHECK: %[[#x_var_f16:]] = OpFunctionParameter %[[#float_16_type]]
 ; CHECK: %[[#var_f16:]] = OpVariable %[[#fn_ptr_type_i32]] Function
 ; CHECK: %[[#extinst_f16:]] = OpExtInst %[[#float_16_type]] %[[#extinst_id]] frexp %[[#x_var_f16]] %[[#var_f16]]
 ; CHECK: %[[#exp_load_f16:]] = OpLoad %[[#int_32_type]] %[[#var_f16]]
-; CHECK: %[[#mantissa_ptr_f16:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_f16]] %[[#out_param_f16]] %[[#int_null]] %[[#int_null]]
-; CHECK: %[[#exp_ptr_f16:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i32]] %[[#out_param_f16]] %[[#int_null]] %[[#const_1]]
+; CHECK: %[[#mantissa_gep_f16:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f16]] %[[#long_null]]
+; CHECK: %[[#exp_gep_f16:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f16]] %[[#long_4]]
+; CHECK: %[[#mantissa_ptr_f16:]] = OpBitcast %[[#fn_ptr_type_f16]] %[[#mantissa_gep_f16]]
 ; CHECK: OpStore %[[#mantissa_ptr_f16]] %[[#extinst_f16]] Aligned 2
+; CHECK: %[[#exp_ptr_f16:]] = OpBitcast %[[#fn_ptr_type_i32]] %[[#exp_gep_f16]]
 ; CHECK: OpStore %[[#exp_ptr_f16]] %[[#exp_load_f16]] Aligned 4
 ; CHECK: OpReturn
 define void @frexp_f16(ptr %out, half %x) {
@@ -186,14 +186,16 @@ define void @frexp_f16(ptr %out, half %x) {
   ret void
 }
 
-; CHECK: %[[#out_param_f32:]] = OpFunctionParameter %[[#fn_ptr_type_struct_f32]]
+; CHECK: %[[#out_param_f32:]] = OpFunctionParameter %[[#fn_ptr_type_i8]]
 ; CHECK: %[[#x_var_f32:]] = OpFunctionParameter %[[#float_32_type]]
 ; CHECK: %[[#var_f32:]] = OpVariable %[[#fn_ptr_type_i32]] Function
 ; CHECK: %[[#extinst_f32:]] = OpExtInst %[[#float_32_type]] %[[#extinst_id]] frexp %[[#x_var_f32]] %[[#var_f32]]
 ; CHECK: %[[#exp_load_f32:]] = OpLoad %[[#int_32_type]] %[[#var_f32]]
-; CHECK: %[[#mantissa_ptr_f32:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_f32]] %[[#out_param_f32]] %[[#int_null]] %[[#int_null]]
-; CHECK: %[[#exp_ptr_f32:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i32]] %[[#out_param_f32]] %[[#int_null]] %[[#const_1]]
+; CHECK: %[[#mantissa_gep_f32:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f32]] %[[#long_null]]
+; CHECK: %[[#exp_gep_f32:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f32]] %[[#long_4]]
+; CHECK: %[[#mantissa_ptr_f32:]] = OpBitcast %[[#fn_ptr_type_f32]] %[[#mantissa_gep_f32]]
 ; CHECK: OpStore %[[#mantissa_ptr_f32]] %[[#extinst_f32]] Aligned 4
+; CHECK: %[[#exp_ptr_f32:]] = OpBitcast %[[#fn_ptr_type_i32]] %[[#exp_gep_f32]]
 ; CHECK: OpStore %[[#exp_ptr_f32]] %[[#exp_load_f32]] Aligned 4
 ; CHECK: OpReturn
 define void @frexp_f32(ptr %out, float %x) {
@@ -209,14 +211,16 @@ define void @frexp_f32(ptr %out, float %x) {
   ret void
 }
 
-; CHECK: %[[#out_param_f64:]] = OpFunctionParameter %[[#fn_ptr_type_struct_f64]]
+; CHECK: %[[#out_param_f64:]] = OpFunctionParameter %[[#fn_ptr_type_i8]]
 ; CHECK: %[[#x_var_f64:]] = OpFunctionParameter %[[#float_64_type]]
 ; CHECK: %[[#var_f64:]] = OpVariable %[[#fn_ptr_type_i32]] Function
 ; CHECK: %[[#extinst_f64:]] = OpExtInst %[[#float_64_type]] %[[#extinst_id]] frexp %[[#x_var_f64]] %[[#var_f64]]
 ; CHECK: %[[#exp_load_f64:]] = OpLoad %[[#int_32_type]] %[[#var_f64]]
-; CHECK: %[[#mantissa_ptr_f64:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_f64]] %[[#out_param_f64]] %[[#int_null]] %[[#int_null]]
-; CHECK: %[[#exp_ptr_f64:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i32]] %[[#out_param_f64]] %[[#int_null]] %[[#const_1]]
+; CHECK: %[[#mantissa_gep_f64:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f64]] %[[#long_null]]
+; CHECK: %[[#exp_gep_f64:]] = OpInBoundsPtrAccessChain %[[#fn_ptr_type_i8]] %[[#out_param_f64]] %[[#long_8]]
+; CHECK: %[[#mantissa_ptr_f64:]] = OpBitcast %[[#fn_ptr_type_f64]] %[[#mantissa_gep_f64]]
 ; CHECK: OpStore %[[#mantissa_ptr_f64]] %[[#extinst_f64]] Aligned 8
+; CHECK: %[[#exp_ptr_f64:]] = OpBitcast %[[#fn_ptr_type_i32]] %[[#exp_gep_f64]]
 ; CHECK: OpStore %[[#exp_ptr_f64]] %[[#exp_load_f64]] Aligned 4
 ; CHECK: OpReturn
 define void @frexp_f64(ptr %out, double %x) {

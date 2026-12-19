@@ -1,4 +1,4 @@
-; RUN: llvm-as < %s | llvm-dis | llvm-as | llvm-dis | FileCheck %s
+; RUN: llvm-as -irparser-canonicalize-geps=false < %s | llvm-dis | llvm-as -irparser-canonicalize-geps=false | llvm-dis | FileCheck %s
 ; RUN: verify-uselistorder %s
 
 @A = external global [2 x [3 x [5 x [7 x i32]]]]

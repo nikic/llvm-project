@@ -87,21 +87,21 @@ define i1 @icmp_samesign(i32 %x, i32 %y) {
 }
 
 ; CHECK-LABEL: in function gep_inbounds:
-; CHECK: {{^ *<}} {{.*}}getelementptr inbounds i32
+; CHECK: {{^ *<}} {{.*}}getelementptr inbounds [4 x i8]
 define ptr @gep_inbounds(ptr %p, i64 %i) {
   %r = getelementptr inbounds i32, ptr %p, i64 %i
   ret ptr %r
 }
 
 ; CHECK-LABEL: in function gep_inbounds_nuw:
-; CHECK: {{^ *<}} {{.*}}getelementptr inbounds nuw i32
+; CHECK: {{^ *<}} {{.*}}getelementptr inbounds nuw [4 x i8]
 define ptr @gep_inbounds_nuw(ptr %p, i64 %i) {
   %r = getelementptr inbounds nuw i32, ptr %p, i64 %i
   ret ptr %r
 }
 
 ; CHECK-LABEL: in function gep_nusw:
-; CHECK: {{^ *<}} {{.*}}getelementptr nusw i32
+; CHECK: {{^ *<}} {{.*}}getelementptr nusw [4 x i8]
 define ptr @gep_nusw(ptr %p, i64 %i) {
   %r = getelementptr nusw i32, ptr %p, i64 %i
   ret ptr %r

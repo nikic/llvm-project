@@ -34,7 +34,8 @@ define void @nested(i32 %tidx, i32 %tidy, ptr %array) #0 {
 ; CHECK-NEXT:    br label [[CLEANUP_I]]
 ; CHECK:       if.then.i:
 ; CHECK-NEXT:    [[HLSL_WAVE_ACTIVE_MAX7_I:%.*]] = call spir_func i32 @llvm.spv.wave.reduce.umax.i32(i32 [[ADD_I]]) [ "convergencectrl"(token [[TMP2]]) ]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[ARRAY:%.*]], i32 [[ADD_I]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[ADD_I]] to i64
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARRAY:%.*]], i64 [[TMP4]]
 ; CHECK-NEXT:    store i32 [[HLSL_WAVE_ACTIVE_MAX7_I]], ptr [[TMP3]], align 4
 ; CHECK-NEXT:    br label [[CLEANUP_I]]
 ; CHECK:       cleanup.i:

@@ -357,7 +357,9 @@ TEST_F(FunctionSpecializationTest, Misc) {
   Instruction &Icmp = *BlockIter++;
   Instruction &Zext = *BlockIter++;
   Instruction &Select = *BlockIter++;
+  // The struct GEP is canonicalized into a variable and a constant offset GEP.
   Instruction &Gep = *BlockIter++;
+  Instruction &Gep2 = *BlockIter++;
   Instruction &Load = *BlockIter++;
   Instruction &Freeze = *BlockIter++;
   Instruction &Smax = *BlockIter++;
@@ -374,9 +376,10 @@ TEST_F(FunctionSpecializationTest, Misc) {
   EXPECT_EQ(Test, Ref);
   EXPECT_TRUE(Test > 0);
 
-  // gep + load + freeze + smax
-  Ref = getCodeSizeSavings(Gep) + getCodeSizeSavings(Load) +
-        getCodeSizeSavings(Freeze) + getCodeSizeSavings(Smax);
+  // gep + gep + load + freeze + smax
+  Ref = getCodeSizeSavings(Gep) + getCodeSizeSavings(Gep2) +
+        getCodeSizeSavings(Load) + getCodeSizeSavings(Freeze) +
+        getCodeSizeSavings(Smax);
   Test = Visitor.getCodeSizeSavingsForArg(F->getArg(2), GV);
   EXPECT_EQ(Test, Ref);
   EXPECT_TRUE(Test > 0);

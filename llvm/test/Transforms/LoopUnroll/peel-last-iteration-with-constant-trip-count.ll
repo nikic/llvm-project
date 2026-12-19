@@ -471,7 +471,8 @@ define i32 @peel_loop_with_branch_and_phi_uses(ptr %x, i1 %c) {
 ; CHECK-NEXT:    tail call void @foo(i32 10)
 ; CHECK-NEXT:    br label %[[LOOP_LATCH]]
 ; CHECK:       [[LOOP_LATCH]]:
-; CHECK-NEXT:    [[GEP_X1:%.*]] = getelementptr inbounds nuw i32, ptr [[X]], i32 [[IV1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[IV1]] to i64
+; CHECK-NEXT:    [[GEP_X1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[X]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[L1:%.*]] = load i32, ptr [[GEP_X1]], align 4
 ; CHECK-NEXT:    [[ADD1]] = add nsw i32 [[L1]], [[RED1]]
 ; CHECK-NEXT:    [[IV_NEXT1]] = add nuw nsw i32 [[IV1]], 1
@@ -488,7 +489,8 @@ define i32 @peel_loop_with_branch_and_phi_uses(ptr %x, i1 %c) {
 ; CHECK-NEXT:    tail call void @foo(i32 10)
 ; CHECK-NEXT:    br label %[[LOOP_LATCH_PEEL]]
 ; CHECK:       [[LOOP_LATCH_PEEL]]:
-; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr inbounds nuw i32, ptr [[X]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[IV]] to i64
+; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[X]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[L:%.*]] = load i32, ptr [[GEP_X]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[L]], [[RED]]
 ; CHECK-NEXT:    [[IV_NEXT:%.*]] = add nuw nsw i32 [[IV]], 1

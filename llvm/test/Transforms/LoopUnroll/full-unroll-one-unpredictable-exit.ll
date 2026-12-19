@@ -12,10 +12,10 @@ define i1 @test_latch() {
 ; CHECK-NEXT:    [[A1:%.*]] = alloca [2 x i64], align 8
 ; CHECK-NEXT:    [[A2:%.*]] = alloca [2 x i64], align 8
 ; CHECK-NEXT:    store i64 -5015437470765251660, ptr [[A1]], align 8
-; CHECK-NEXT:    [[A1_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A1]], i64 0, i64 1
+; CHECK-NEXT:    [[A1_1:%.*]] = getelementptr inbounds i8, ptr [[A1]], i64 8
 ; CHECK-NEXT:    store i64 -8661621401413125213, ptr [[A1_1]], align 8
 ; CHECK-NEXT:    store i64 -5015437470765251660, ptr [[A2]], align 8
-; CHECK-NEXT:    [[A2_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A2]], i64 0, i64 1
+; CHECK-NEXT:    [[A2_1:%.*]] = getelementptr inbounds i8, ptr [[A2]], i64 8
 ; CHECK-NEXT:    store i64 -8661621401413125213, ptr [[A2_1]], align 8
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
@@ -24,8 +24,8 @@ define i1 @test_latch() {
 ; CHECK-NEXT:    [[EXITCOND2:%.*]] = icmp eq i64 [[LOAD1]], [[LOAD2]]
 ; CHECK-NEXT:    br i1 [[EXITCOND2]], label [[LATCH:%.*]], label [[EXIT:%.*]]
 ; CHECK:       latch:
-; CHECK-NEXT:    [[GEP1_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A1]], i64 0, i64 1
-; CHECK-NEXT:    [[GEP2_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A2]], i64 0, i64 1
+; CHECK-NEXT:    [[GEP1_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A1]], i64 1
+; CHECK-NEXT:    [[GEP2_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A2]], i64 1
 ; CHECK-NEXT:    [[LOAD1_1:%.*]] = load i64, ptr [[GEP1_1]], align 8
 ; CHECK-NEXT:    [[LOAD2_1:%.*]] = load i64, ptr [[GEP2_1]], align 8
 ; CHECK-NEXT:    [[EXITCOND2_1:%.*]] = icmp eq i64 [[LOAD1_1]], [[LOAD2_1]]
@@ -72,10 +72,10 @@ define i1 @test_non_latch() {
 ; CHECK-NEXT:    [[A1:%.*]] = alloca [2 x i64], align 8
 ; CHECK-NEXT:    [[A2:%.*]] = alloca [2 x i64], align 8
 ; CHECK-NEXT:    store i64 -5015437470765251660, ptr [[A1]], align 8
-; CHECK-NEXT:    [[A1_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A1]], i64 0, i64 1
+; CHECK-NEXT:    [[A1_1:%.*]] = getelementptr inbounds i8, ptr [[A1]], i64 8
 ; CHECK-NEXT:    store i64 -8661621401413125213, ptr [[A1_1]], align 8
 ; CHECK-NEXT:    store i64 -5015437470765251660, ptr [[A2]], align 8
-; CHECK-NEXT:    [[A2_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A2]], i64 0, i64 1
+; CHECK-NEXT:    [[A2_1:%.*]] = getelementptr inbounds i8, ptr [[A2]], i64 8
 ; CHECK-NEXT:    store i64 -8661621401413125213, ptr [[A2_1]], align 8
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
@@ -88,8 +88,8 @@ define i1 @test_non_latch() {
 ; CHECK:       loop.1:
 ; CHECK-NEXT:    br label [[LATCH_1:%.*]]
 ; CHECK:       latch.1:
-; CHECK-NEXT:    [[GEP1_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A1]], i64 0, i64 1
-; CHECK-NEXT:    [[GEP2_1:%.*]] = getelementptr inbounds [2 x i64], ptr [[A2]], i64 0, i64 1
+; CHECK-NEXT:    [[GEP1_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A1]], i64 1
+; CHECK-NEXT:    [[GEP2_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A2]], i64 1
 ; CHECK-NEXT:    [[LOAD1_1:%.*]] = load i64, ptr [[GEP1_1]], align 8
 ; CHECK-NEXT:    [[LOAD2_1:%.*]] = load i64, ptr [[GEP2_1]], align 8
 ; CHECK-NEXT:    [[EXITCOND2_1:%.*]] = icmp eq i64 [[LOAD1_1]], [[LOAD2_1]]

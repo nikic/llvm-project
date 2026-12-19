@@ -16,22 +16,25 @@ define amdgpu_kernel void @simple_write2_one_val_f32(ptr addrspace(1) %C, ptr ad
 ; CHECK-NEXT:    s_load_dwordx2 s[0:1], s[8:9], 0x8
 ; CHECK-NEXT:  .Ltmp0:
 ; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:1 <- $vgpr0
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:5 <- [DW_OP_plus_uconst 8, DW_OP_stack_value] $vgpr0
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:3 <- undef
-; CHECK-NEXT:    .loc 1 2 1 ; <stdin>:2:1
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:7 <- [DW_OP_plus_uconst 8, DW_OP_stack_value] $vgpr0
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:8 <- [DW_OP_plus_uconst 8, DW_OP_LLVM_convert 32 5, DW_OP_LLVM_convert 64 5, DW_OP_stack_value] $vgpr0
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:5 <- undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:4 <- undef
+; CHECK-NEXT:    .loc 1 3 1 ; <stdin>:3:1
 ; CHECK-NEXT:    v_lshlrev_b32_e32 v0, 2, v0
 ; CHECK-NEXT:  .Ltmp1:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:4 <- $vgpr0
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:6 <- $vgpr0
 ; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:2 <- undef
-; CHECK-NEXT:    .loc 1 3 1 ; <stdin>:3:1
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:3 <- undef
+; CHECK-NEXT:    .loc 1 4 1 ; <stdin>:4:1
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    global_load_dword v1, v0, s[0:1]
 ; CHECK-NEXT:  .Ltmp2:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:6 <- [DW_OP_plus_uconst 32, DW_OP_stack_value] $vgpr0
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_write2_one_val_f32:9 <- [DW_OP_plus_uconst 32, DW_OP_stack_value] $vgpr0
 ; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 ; <stdin>:0
 ; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    ds_write2_b32 v0, v1, v1 offset1:8
-; CHECK-NEXT:    .loc 1 9 1 is_stmt 1 ; <stdin>:9:1
+; CHECK-NEXT:    .loc 1 12 1 is_stmt 1 ; <stdin>:12:1
 ; CHECK-NEXT:    s_endpgm
 ; CHECK-NEXT:  .Ltmp3:
   %x.i = tail call i32 @llvm.amdgcn.workitem.id.x() #1
@@ -52,30 +55,33 @@ define amdgpu_kernel void @simple_read2_f32(ptr addrspace(1) %out) #0 {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_escape 0x0f, 0x04, 0x30, 0x36, 0xe9, 0x02 ; CFA is 0 in private_wave aspace
 ; CHECK-NEXT:    .cfi_undefined 16
-; CHECK-NEXT:    .loc 1 11 1 prologue_end ; <stdin>:11:1
+; CHECK-NEXT:    .loc 1 15 1 prologue_end ; <stdin>:15:1
 ; CHECK-NEXT:    v_lshlrev_b32_e32 v2, 2, v0
 ; CHECK-NEXT:  .Ltmp4:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:8 <- $vgpr2
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:12 <- $vgpr2
 ; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 ; <stdin>:0
 ; CHECK-NEXT:    ds_read2_b32 v[0:1], v2 offset1:8
 ; CHECK-NEXT:  .Ltmp5:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:9 <- undef
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:11 <- [DW_OP_plus_uconst 32, DW_OP_stack_value] $vgpr2
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:12 <- undef
-; CHECK-NEXT:    .loc 1 10 1 is_stmt 1 ; <stdin>:10:1
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:13 <- undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:16 <- [DW_OP_plus_uconst 32, DW_OP_stack_value] $vgpr2
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:17 <- undef
+; CHECK-NEXT:    .loc 1 13 1 is_stmt 1 ; <stdin>:13:1
 ; CHECK-NEXT:    s_load_dwordx2 s[0:1], s[8:9], 0x0
 ; CHECK-NEXT:  .Ltmp6:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:7 <- undef
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:10 <- [DW_OP_plus_uconst 8, DW_OP_stack_value] undef
-; CHECK-NEXT:    .loc 1 16 1 ; <stdin>:16:1
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:10 <- undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:14 <- [DW_OP_plus_uconst 8, DW_OP_stack_value] undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:15 <- [DW_OP_plus_uconst 8, DW_OP_LLVM_convert 32 5, DW_OP_LLVM_convert 64 5, DW_OP_stack_value] undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:11 <- undef
+; CHECK-NEXT:    .loc 1 21 1 ; <stdin>:21:1
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    v_add_f32_e32 v0, v0, v1
 ; CHECK-NEXT:  .Ltmp7:
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:13 <- $vgpr0
-; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:14 <- undef
-; CHECK-NEXT:    .loc 1 18 1 ; <stdin>:18:1
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:18 <- $vgpr0
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:19 <- undef
+; CHECK-NEXT:    ;DEBUG_VALUE: simple_read2_f32:20 <- undef
+; CHECK-NEXT:    .loc 1 24 1 ; <stdin>:24:1
 ; CHECK-NEXT:    global_store_dword v2, v0, s[0:1]
-; CHECK-NEXT:    .loc 1 19 1 ; <stdin>:19:1
+; CHECK-NEXT:    .loc 1 25 1 ; <stdin>:25:1
 ; CHECK-NEXT:    s_endpgm
 ; CHECK-NEXT:  .Ltmp8:
   %x.i = tail call i32 @llvm.amdgcn.workitem.id.x() #1

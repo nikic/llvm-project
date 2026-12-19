@@ -25,7 +25,8 @@ define i32 @live_out(ptr noalias %p, i32 %n) {
 ; CHECK-NEXT:    Successor(s): vector.body.split, vector.latch
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body.split:
-; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%iv>
+; CHECK-NEXT:      EMIT ir<%0> = sext ir<%iv> to i64
+; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%0>
 ; CHECK-NEXT:      EMIT-SCALAR ir<%x> = load ir<%gep>
 ; CHECK-NEXT:      EMIT ir<%y> = add ir<%x>, ir<1>
 ; CHECK-NEXT:      EMIT store ir<%y>, ir<%gep>
@@ -59,7 +60,8 @@ define i32 @live_out(ptr noalias %p, i32 %n) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr i32, ptr %p, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    IR   %x = load i32, ptr %gep, align 4
 ; CHECK-NEXT:    IR   %y = add i32 %x, 1
 ; CHECK-NEXT:    IR   store i32 %y, ptr %gep, align 4
@@ -109,14 +111,15 @@ define i32 @conditional_live_out(ptr noalias %p, i32 %n, i1 %c) {
 ; CHECK-NEXT:    Successor(s): vector.body.split, vector.latch
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body.split:
-; CHECK-NEXT:      EMIT branch-on-cond ir<%c>
+; CHECK-NEXT:      EMIT branch-on-cond ir<%c> (!vplan.prof.estimated estimated {1073741824, 1073741824})
 ; CHECK-NEXT:    Successor(s): if, latch
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    if:
-; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%iv>
-; CHECK-NEXT:      EMIT-SCALAR ir<%x> = load ir<%gep>
-; CHECK-NEXT:      EMIT ir<%y> = add ir<%x>, ir<1>
-; CHECK-NEXT:      EMIT store ir<%y>, ir<%gep>
+; CHECK-NEXT:      EMIT ir<%0> = sext ir<%iv> to i64 (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%0> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:      EMIT-SCALAR ir<%x> = load ir<%gep> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:      EMIT ir<%y> = add ir<%x>, ir<1> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:      EMIT store ir<%y>, ir<%gep> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
 ; CHECK-NEXT:    Successor(s): latch
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    latch:
@@ -280,7 +283,8 @@ define i32 @reduction(ptr noalias %p, i32 %n) {
 ; CHECK-NEXT:    Successor(s): vector.body.split, vector.latch
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body.split:
-; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%iv>
+; CHECK-NEXT:      EMIT ir<%0> = sext ir<%iv> to i64
+; CHECK-NEXT:      EMIT ir<%gep> = getelementptr ir<%p>, ir<%0>
 ; CHECK-NEXT:      EMIT-SCALAR ir<%x> = load ir<%gep>
 ; CHECK-NEXT:      EMIT ir<%rdx.next> = add ir<%rdx>, ir<%x>
 ; CHECK-NEXT:      EMIT ir<%iv.next> = add ir<%iv>, ir<1>
@@ -319,7 +323,8 @@ define i32 @reduction(ptr noalias %p, i32 %n) {
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
 ; CHECK-NEXT:    IR   %rdx = phi i32 [ 0, %entry ], [ %rdx.next, %loop ] (extra operand: vp<%bc.merge.rdx> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr i32, ptr %p, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    IR   %x = load i32, ptr %gep, align 4
 ; CHECK-NEXT:    IR   %rdx.next = add i32 %rdx, %x
 ; CHECK-NEXT:    IR   %iv.next = add i32 %iv, 1

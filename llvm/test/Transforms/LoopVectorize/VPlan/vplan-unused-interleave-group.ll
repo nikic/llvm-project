@@ -7,9 +7,49 @@
 
 define void @test_unused_interleave(ptr %src, i32 %length) {
 ; CHECK-LABEL: 'test_unused_interleave'
+; CHECK-NEXT:  LV: Loop hints: force=? width=4 interleave=0
+; CHECK-NEXT:  LV: Found a loop: for.body
+; CHECK-NEXT:  LV: Found an induction variable.
+; CHECK-NEXT:  LV: Loop passed LoopVectorizationLegality checks!
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: Found trip count: 0
+; CHECK-NEXT:  LV: Found maximum trip count: 4294967295
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: The max safe fixed VF is: 268435456.
+; CHECK-NEXT:  LV: The max safe scalable VF is: vscale x 0.
+; CHECK:  LV: VPlan created successfully. Loop can be vectorized.
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:  LV: Memory widening: InterleaveCost = 1, GatherScatterCost = Invalid, ScalarizationCost = 8
+; CHECK-NEXT:  LV: Setting widening decision to Interleave for VF 4 and instruction: %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:  LV: Setting widening decision to Interleave for VF 4 and instruction: %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:  LV: Found uniform instruction: %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:  LV: Found scalar instruction: %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
+; CHECK-NEXT:  LV: Found scalar instruction: %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  Precomputed costs for VF 4: 0
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT vp<%index.next> = add nuw vp<[[VP2:%[0-9]+]]>, vp<[[VP0:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 4: EMIT branch-on-count vp<%index.next>, vp<[[VP1:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 4: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 4: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP1]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %0 = sext i32 %iv to i64
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %1 = sext i32 %iv to i64
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %iv.next = add nuw nsw i32 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:  Cost of 1 for VF 4: EMIT vp<%cmp.n> = icmp eq ir<%length>, vp<[[VP1]]>
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Cost for VF 4: 3 (Estimated cost per lane: 0.75)
+; CHECK-NEXT:  LV: Using user VF 4.
 ; CHECK:  VPlan 'Initial VPlan for VF={4},UF>=1' {
-; CHECK-NEXT:  Live-in vp<[[VP0:%[0-9]+]]> = VF * UF
-; CHECK-NEXT:  Live-in vp<[[VP1:%[0-9]+]]> = vector-trip-count
+; CHECK-NEXT:  Live-in vp<[[VP0]]> = VF * UF
+; CHECK-NEXT:  Live-in vp<[[VP1]]> = vector-trip-count
 ; CHECK-NEXT:  Live-in ir<%length> = original trip-count
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<entry>:
@@ -19,7 +59,7 @@ define void @test_unused_interleave(ptr %src, i32 %length) {
 ; CHECK-NEXT:  Successor(s): vector loop
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  <x1> vector loop: {
-; CHECK-NEXT:  vp<[[VP2:%[0-9]+]]> = CANONICAL-IV
+; CHECK-NEXT:  vp<[[VP2]]> = CANONICAL-IV
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      EMIT vp<%index.next> = add nuw vp<[[VP2]]>, vp<[[VP0]]>
@@ -41,16 +81,149 @@ define void @test_unused_interleave(ptr %src, i32 %length) {
 ; CHECK-NEXT:  Successor(s): ir-bb<for.body>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
-; CHECK-NEXT:    IR   %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %next19.i.i = getelementptr inbounds %struct.foo, ptr %src, i32 %iv, i32 0
-; CHECK-NEXT:    IR   %load_p1 = load ptr, ptr %next19.i.i, align 4
-; CHECK-NEXT:    IR   %arrayidx15.i.i1427 = getelementptr inbounds %struct.foo, ptr %src, i32 %iv
-; CHECK-NEXT:    IR   %val.i.i = getelementptr inbounds %struct.foo, ptr %arrayidx15.i.i1427, i32 0, i32 1
-; CHECK-NEXT:    IR   %load_p2 = load ptr, ptr %val.i.i, align 4
-; CHECK-NEXT:    IR   %iv.next = add nuw nsw i32 %iv, 1
-; CHECK-NEXT:    IR   %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:    IR %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:    IR %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
+; CHECK-NEXT:    IR %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:    IR %1 = sext i32 %iv to i64
+; CHECK-NEXT:    IR %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:    IR %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:    IR %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:    IR %iv.next = add nuw nsw i32 %iv, 1
+; CHECK-NEXT:    IR %cond = icmp eq i32 %iv.next, %length
 ; CHECK-NEXT:  No successors
 ; CHECK-NEXT:  }
+; CHECK-NEXT:  Precomputed costs for VF 4: 0
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT vp<%index.next> = add nuw vp<[[VP2]]>, vp<[[VP0]]>
+; CHECK-NEXT:  Cost of 1 for VF 4: EMIT branch-on-count vp<%index.next>, vp<[[VP1]]>
+; CHECK-NEXT:  Cost of 1 for VF 4: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 4: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP1]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %0 = sext i32 %iv to i64
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %1 = sext i32 %iv to i64
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %iv.next = add nuw nsw i32 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 4: IR %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:  Cost of 1 for VF 4: EMIT vp<%cmp.n> = icmp eq ir<%length>, vp<[[VP1]]>
+; CHECK-NEXT:  Cost of 0 for VF 4: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Cost for VF 4: 3 (Estimated cost per lane: 0.75)
+; CHECK-NEXT:  LV: The target has 8 registers of Generic::ScalarRC register class
+; CHECK-NEXT:  LV: MaxInterleaveFactor for the target is 1
+; CHECK-NEXT:  LV: Loop cost is 3
+; CHECK-NEXT:  LV: IC is 1
+; CHECK-NEXT:  LV: VF is 4
+; CHECK-NEXT:  LV: Interleaving to reduce branch cost.
+; CHECK-NEXT:  LV: Interleaving is not beneficial.
+; CHECK-NEXT:  LV: Found a vectorizable loop (4) in <stdin>
+; CHECK-NEXT:  LV: Vectorizing: innermost loop.
+; CHECK-NEXT:  LEV: Epilogue vectorization is not profitable for this loop
+; CHECK-NEXT:  Executing best plan with VF=4, UF=1
+; CHECK:  VPlan 'Final VPlan for VF={4},UF={1}' {
+; CHECK-NEXT:  Live-in ir<%length> = original trip-count
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<entry>:
+; CHECK-NEXT:    EMIT vp<%min.iters.check> = icmp ult ir<%length>, ir<4>
+; CHECK-NEXT:    EMIT branch-on-cond vp<%min.iters.check>
+; CHECK-NEXT:  Successor(s): ir-bb<scalar.ph>, vector.ph
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.ph:
+; CHECK-NEXT:    EMIT vp<[[VP2]]> = and ir<%length>, ir<3>
+; CHECK-NEXT:    EMIT vp<%n.vec> = sub ir<%length>, vp<[[VP2]]>
+; CHECK-NEXT:  Successor(s): vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.body:
+; CHECK-NEXT:    EMIT-SCALAR vp<%index> = phi [ ir<0>, vector.ph ], [ vp<%index.next>, vector.body ]
+; CHECK-NEXT:    EMIT vp<%index.next> = add nuw vp<%index>, ir<4>
+; CHECK-NEXT:    EMIT vp<[[VP3:%[0-9]+]]> = icmp eq vp<%index.next>, vp<%n.vec>
+; CHECK-NEXT:    EMIT branch-on-cond vp<[[VP3]]>
+; CHECK-NEXT:  Successor(s): middle.block, vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  middle.block:
+; CHECK-NEXT:    EMIT vp<%cmp.n> = icmp eq ir<%length>, vp<%n.vec>
+; CHECK-NEXT:    EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Successor(s): ir-bb<for.end>, ir-bb<scalar.ph>
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<for.end>:
+; CHECK-NEXT:  No successors
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<scalar.ph>:
+; CHECK-NEXT:    EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<%n.vec>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Successor(s): ir-bb<for.body>
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<for.body>:
+; CHECK-NEXT:    IR %iv = phi i32 [ %iv.next, %for.body ], [ 0, %scalar.ph ] (extra operand: vp<%bc.resume.val> from ir-bb<scalar.ph>)
+; CHECK-NEXT:    IR %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
+; CHECK-NEXT:    IR %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:    IR %1 = sext i32 %iv to i64
+; CHECK-NEXT:    IR %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:    IR %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:    IR %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:    IR %iv.next = add nuw nsw i32 %iv, 1
+; CHECK-NEXT:    IR %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:  No successors
+; CHECK-NEXT:  }
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<entry> in BB: entry
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    %min.iters.check = icmp ult i32 %length, 4
+; CHECK-NEXT:    br i1 %min.iters.check, <null operand!>, <null operand!>
+; CHECK-NEXT:  LV: created vector.ph
+; CHECK-NEXT:  LV: draw edge from entry
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.ph in BB: vector.ph
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.ph: ; preds = %entry
+; CHECK-NEXT:    %0 = and i32 %length, 3
+; CHECK-NEXT:    %n.vec = sub i32 %length, %0
+; CHECK-NEXT:    unreachable
+; CHECK-NEXT:  LV: created vector.body
+; CHECK-NEXT:  LV: draw edge from vector.ph
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.body in BB: vector.body
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.body: ; preds = %vector.body, %vector.ph
+; CHECK-NEXT:    %index = phi i32 [ 0, %vector.ph ]
+; CHECK-NEXT:    %index.next = add nuw i32 %index, 4
+; CHECK-NEXT:    %1 = icmp eq i32 %index.next, %n.vec
+; CHECK-NEXT:    br i1 %1, <null operand!>, label %vector.body
+; CHECK-NEXT:  LV: created middle.block
+; CHECK-NEXT:  LV: draw edge from vector.body
+; CHECK-NEXT:  LV: vectorizing VPBB: middle.block in BB: middle.block
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  middle.block: ; preds = %vector.body
+; CHECK-NEXT:    %cmp.n = icmp eq i32 %length, %n.vec
+; CHECK-NEXT:    br i1 %cmp.n, <null operand!>, <null operand!>
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<for.end> in BB: for.end
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  for.end: ; preds = %for.body
+; CHECK-NEXT:    ret void
+; CHECK-NEXT:  LV: draw edge from middle.block
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<scalar.ph> in BB: scalar.ph
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  scalar.ph: ; No predecessors!
+; CHECK-NEXT:    %bc.resume.val = phi i32 [ %n.vec, %middle.block ], [ 0, %entry ]
+; CHECK-NEXT:    br label %for.body
+; CHECK-NEXT:  LV: draw edge from middle.block
+; CHECK-NEXT:  LV: draw edge from entry
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<for.body> in BB: for.body
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  for.body: ; preds = %for.body, %scalar.ph
+; CHECK-NEXT:    %iv = phi i32 [ %iv.next, %for.body ], [ %bc.resume.val, %scalar.ph ]
+; CHECK-NEXT:    %2 = sext i32 %iv to i64
+; CHECK-NEXT:    %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %2
+; CHECK-NEXT:    %load_p1 = load ptr, ptr %next19.i.i, align 4
+; CHECK-NEXT:    %3 = sext i32 %iv to i64
+; CHECK-NEXT:    %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %3
+; CHECK-NEXT:    %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:    %load_p2 = load ptr, ptr %val.i.i, align 4
+; CHECK-NEXT:    %iv.next = add nuw nsw i32 %iv, 1
+; CHECK-NEXT:    %cond = icmp eq i32 %iv.next, %length
+; CHECK-NEXT:    br i1 %cond, label %for.end, label %for.body
+; CHECK-NEXT:  LV: draw edge from scalar.ph
 ;
 entry:
   br label %for.body

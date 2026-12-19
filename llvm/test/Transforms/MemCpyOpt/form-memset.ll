@@ -10,25 +10,25 @@ define void @test1(i8 signext  %c) nounwind  {
 ; CHECK-LABEL: @test1(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[X:%.*]] = alloca [19 x i8], align 1
-; CHECK-NEXT:    [[TMP:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 0
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 1
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 2
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 3
-; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 4
-; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 5
-; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 6
-; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 7
-; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 8
-; CHECK-NEXT:    [[TMP37:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 9
-; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 10
-; CHECK-NEXT:    [[TMP45:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 11
-; CHECK-NEXT:    [[TMP49:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 12
-; CHECK-NEXT:    [[TMP53:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 13
-; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 14
-; CHECK-NEXT:    [[TMP61:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 15
-; CHECK-NEXT:    [[TMP65:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 16
-; CHECK-NEXT:    [[TMP69:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 17
-; CHECK-NEXT:    [[TMP73:%.*]] = getelementptr [19 x i8], ptr [[X]], i32 0, i32 18
+; CHECK-NEXT:    [[TMP:%.*]] = getelementptr i8, ptr [[X]], i32 0
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[X]], i32 1
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[X]], i32 2
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[X]], i32 3
+; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr i8, ptr [[X]], i32 4
+; CHECK-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[X]], i32 5
+; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[X]], i32 6
+; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr i8, ptr [[X]], i32 7
+; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[X]], i32 8
+; CHECK-NEXT:    [[TMP37:%.*]] = getelementptr i8, ptr [[X]], i32 9
+; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr i8, ptr [[X]], i32 10
+; CHECK-NEXT:    [[TMP45:%.*]] = getelementptr i8, ptr [[X]], i32 11
+; CHECK-NEXT:    [[TMP49:%.*]] = getelementptr i8, ptr [[X]], i32 12
+; CHECK-NEXT:    [[TMP53:%.*]] = getelementptr i8, ptr [[X]], i32 13
+; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr i8, ptr [[X]], i32 14
+; CHECK-NEXT:    [[TMP61:%.*]] = getelementptr i8, ptr [[X]], i32 15
+; CHECK-NEXT:    [[TMP65:%.*]] = getelementptr i8, ptr [[X]], i32 16
+; CHECK-NEXT:    [[TMP69:%.*]] = getelementptr i8, ptr [[X]], i32 17
+; CHECK-NEXT:    [[TMP73:%.*]] = getelementptr i8, ptr [[X]], i32 18
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 1 [[TMP]], i8 [[C:%.*]], i64 19, i1 false)
 ; CHECK-NEXT:    [[TMP76:%.*]] = call i32 (...) @bar(ptr [[X]]) #[[ATTR0:[0-9]+]]
 ; CHECK-NEXT:    ret void
@@ -86,52 +86,52 @@ define void @test2() nounwind  {
 ; CHECK-LABEL: @test2(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[REF_IDX:%.*]] = alloca [8 x i8], align 1
-; CHECK-NEXT:    [[LEFT_MVD:%.*]] = alloca [8 x %struct.MV], align 8
-; CHECK-NEXT:    [[UP_MVD:%.*]] = alloca [8 x %struct.MV], align 8
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 7
-; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 6
-; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 5
-; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 4
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 3
-; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 2
-; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 1
-; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr [8 x i8], ptr [[REF_IDX]], i32 0, i32 0
-; CHECK-NEXT:    [[TMP43:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 7, i32 0
+; CHECK-NEXT:    [[LEFT_MVD:%.*]] = alloca [8 x [[STRUCT_MV:%.*]]], align 8
+; CHECK-NEXT:    [[UP_MVD:%.*]] = alloca [8 x [[STRUCT_MV]]], align 8
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 7
+; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 6
+; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 5
+; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 4
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 3
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 2
+; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 1
+; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr i8, ptr [[REF_IDX]], i32 0
+; CHECK-NEXT:    [[TMP43:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 28
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 1 [[TMP41]], i8 -1, i64 8, i1 false)
-; CHECK-NEXT:    [[TMP46:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 7, i32 1
-; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 6, i32 0
-; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 6, i32 1
-; CHECK-NEXT:    [[TMP71:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 5, i32 0
-; CHECK-NEXT:    [[TMP74:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 5, i32 1
-; CHECK-NEXT:    [[TMP85:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 4, i32 0
-; CHECK-NEXT:    [[TMP88:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 4, i32 1
-; CHECK-NEXT:    [[TMP99:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 3, i32 0
-; CHECK-NEXT:    [[TMP102:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 3, i32 1
-; CHECK-NEXT:    [[TMP113:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 2, i32 0
-; CHECK-NEXT:    [[TMP116:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 2, i32 1
-; CHECK-NEXT:    [[TMP127:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 1, i32 0
-; CHECK-NEXT:    [[TMP130:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 1, i32 1
-; CHECK-NEXT:    [[TMP141:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 0, i32 0
-; CHECK-NEXT:    [[TMP144:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 0, i32 1
-; CHECK-NEXT:    [[TMP148:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 7, i32 0
+; CHECK-NEXT:    [[TMP46:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 30
+; CHECK-NEXT:    [[TMP57:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 24
+; CHECK-NEXT:    [[TMP60:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 26
+; CHECK-NEXT:    [[TMP71:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 20
+; CHECK-NEXT:    [[TMP74:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 22
+; CHECK-NEXT:    [[TMP85:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 16
+; CHECK-NEXT:    [[TMP88:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 18
+; CHECK-NEXT:    [[TMP99:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 12
+; CHECK-NEXT:    [[TMP102:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 14
+; CHECK-NEXT:    [[TMP113:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 8
+; CHECK-NEXT:    [[TMP116:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 10
+; CHECK-NEXT:    [[TMP127:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 4
+; CHECK-NEXT:    [[TMP130:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 6
+; CHECK-NEXT:    [[TMP141:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 0
+; CHECK-NEXT:    [[TMP144:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 2
+; CHECK-NEXT:    [[TMP148:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 28
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 8 [[TMP141]], i8 0, i64 32, i1 false)
-; CHECK-NEXT:    [[TMP151:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 7, i32 1
-; CHECK-NEXT:    [[TMP162:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 6, i32 0
-; CHECK-NEXT:    [[TMP165:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 6, i32 1
-; CHECK-NEXT:    [[TMP176:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 5, i32 0
-; CHECK-NEXT:    [[TMP179:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 5, i32 1
-; CHECK-NEXT:    [[TMP190:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 4, i32 0
-; CHECK-NEXT:    [[TMP193:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 4, i32 1
-; CHECK-NEXT:    [[TMP204:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 3, i32 0
-; CHECK-NEXT:    [[TMP207:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 3, i32 1
-; CHECK-NEXT:    [[TMP218:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 2, i32 0
-; CHECK-NEXT:    [[TMP221:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 2, i32 1
-; CHECK-NEXT:    [[TMP232:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 1, i32 0
-; CHECK-NEXT:    [[TMP235:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 1, i32 1
-; CHECK-NEXT:    [[TMP246:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 0, i32 0
-; CHECK-NEXT:    [[TMP249:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 0, i32 1
-; CHECK-NEXT:    [[UP_MVD252:%.*]] = getelementptr [8 x %struct.MV], ptr [[UP_MVD]], i32 0, i32 0
-; CHECK-NEXT:    [[LEFT_MVD253:%.*]] = getelementptr [8 x %struct.MV], ptr [[LEFT_MVD]], i32 0, i32 0
+; CHECK-NEXT:    [[TMP151:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 30
+; CHECK-NEXT:    [[TMP162:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 24
+; CHECK-NEXT:    [[TMP165:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 26
+; CHECK-NEXT:    [[TMP176:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 20
+; CHECK-NEXT:    [[TMP179:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 22
+; CHECK-NEXT:    [[TMP190:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 16
+; CHECK-NEXT:    [[TMP193:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 18
+; CHECK-NEXT:    [[TMP204:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 12
+; CHECK-NEXT:    [[TMP207:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 14
+; CHECK-NEXT:    [[TMP218:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 8
+; CHECK-NEXT:    [[TMP221:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 10
+; CHECK-NEXT:    [[TMP232:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 4
+; CHECK-NEXT:    [[TMP235:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 6
+; CHECK-NEXT:    [[TMP246:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 0
+; CHECK-NEXT:    [[TMP249:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 2
+; CHECK-NEXT:    [[UP_MVD252:%.*]] = getelementptr i8, ptr [[UP_MVD]], i32 0
+; CHECK-NEXT:    [[LEFT_MVD253:%.*]] = getelementptr i8, ptr [[LEFT_MVD]], i32 0
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 8 [[TMP246]], i8 0, i64 32, i1 false)
 ; CHECK-NEXT:    call void @foo(ptr [[UP_MVD252]], ptr [[LEFT_MVD253]], ptr [[TMP41]]) #[[ATTR0]]
 ; CHECK-NEXT:    ret void
@@ -234,8 +234,8 @@ declare void @foo(ptr, ptr, ptr)
 define void @test3(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test3(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 1
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 2
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 4
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 8
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[ARRAYIDX]], i8 0, i64 15, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -251,7 +251,7 @@ entry:
 define void @test4(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test4(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 1
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 4
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[P]], i8 0, i64 15, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -268,8 +268,8 @@ declare void @llvm.memset.p0.i64(ptr nocapture, i8, i64, i1) nounwind
 define void @test5(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test5(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 2
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[P]], i64 1
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 8
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 4
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[ARRAYIDX]], i8 0, i64 15, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -285,7 +285,7 @@ entry:
 define void @test6(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test6(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 3
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 12
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr [[P]], i8 0, i64 24, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -300,10 +300,10 @@ entry:
 ; rdar://9892684
 define void @test7(ptr nocapture %c) nounwind optsize {
 ; CHECK-LABEL: @test7(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[C:%.*]], i32 1
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[C]], i32 2
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[C]], i32 3
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[C]], i32 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[C:%.*]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, ptr [[C]], i32 8
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr [[C]], i32 12
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[C]], i32 16
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[C]], i8 -1, i64 20, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -375,7 +375,7 @@ define void @test10(ptr nocapture %P) nounwind {
 define void @test11(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test11(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 3
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 12
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[P]], i8 1, i64 23, i1 false)
 ; CHECK-NEXT:    ret void
 ;
@@ -390,7 +390,7 @@ entry:
 define void @test12(ptr nocapture %P) nounwind ssp {
 ; CHECK-LABEL: @test12(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i32, ptr [[P:%.*]], i64 1
+; CHECK-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i32 4
 ; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 4 [[P]], i8 0, i64 15, i1 false)
 ; CHECK-NEXT:    ret void
 ;

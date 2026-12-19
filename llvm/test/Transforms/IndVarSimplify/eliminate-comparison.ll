@@ -22,7 +22,7 @@ define void @foo(i64 %n, ptr nocapture %p) nounwind {
 ; CHECK-NEXT:    [[COND:%.*]] = and i1 [[TOBOOL_NOT]], true
 ; CHECK-NEXT:    br i1 [[COND]], label [[IF_THEN:%.*]], label [[FOR_INC]]
 ; CHECK:       if.then:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [0 x double], ptr @X, i64 0, i64 [[I]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr [8 x i8], ptr @X, i64 [[I]]
 ; CHECK-NEXT:    store double 3.200000e+00, ptr [[ARRAYIDX]], align 8
 ; CHECK-NEXT:    br label [[FOR_INC]]
 ; CHECK:       for.inc:
@@ -68,31 +68,32 @@ return:
 define i32 @_ZNK4llvm5APInt3ultERKS0_(i32 %tmp2.i1, ptr %tmp65, ptr %tmp73, ptr %tmp82, ptr %tmp90) {
 ; CHECK-LABEL: @_ZNK4llvm5APInt3ultERKS0_(
 ; CHECK-NEXT:  entry:
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TMP2_I1:%.*]] to i64
 ; CHECK-NEXT:    br label [[BB18:%.*]]
 ; CHECK:       bb13:
 ; CHECK-NEXT:    [[TMP66:%.*]] = load ptr, ptr [[TMP65:%.*]], align 4
-; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr inbounds i64, ptr [[TMP66]], i32 [[I:%.*]]
+; CHECK-NEXT:    [[TMP68:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP66]], i64 [[INDVARS_IV:%.*]]
 ; CHECK-NEXT:    [[TMP69:%.*]] = load i64, ptr [[TMP68]], align 4
 ; CHECK-NEXT:    [[TMP74:%.*]] = load ptr, ptr [[TMP73:%.*]], align 4
-; CHECK-NEXT:    [[TMP76:%.*]] = getelementptr inbounds i64, ptr [[TMP74]], i32 [[I]]
+; CHECK-NEXT:    [[TMP76:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP74]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP77:%.*]] = load i64, ptr [[TMP76]], align 4
 ; CHECK-NEXT:    [[TMP78:%.*]] = icmp ugt i64 [[TMP69]], [[TMP77]]
 ; CHECK-NEXT:    br i1 [[TMP78]], label [[BB20_LOOPEXIT:%.*]], label [[BB15:%.*]]
 ; CHECK:       bb15:
 ; CHECK-NEXT:    [[TMP83:%.*]] = load ptr, ptr [[TMP82:%.*]], align 4
-; CHECK-NEXT:    [[TMP85:%.*]] = getelementptr inbounds i64, ptr [[TMP83]], i32 [[I]]
+; CHECK-NEXT:    [[TMP85:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP83]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP86:%.*]] = load i64, ptr [[TMP85]], align 4
 ; CHECK-NEXT:    [[TMP91:%.*]] = load ptr, ptr [[TMP90:%.*]], align 4
-; CHECK-NEXT:    [[TMP93:%.*]] = getelementptr inbounds i64, ptr [[TMP91]], i32 [[I]]
+; CHECK-NEXT:    [[TMP93:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP91]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP94:%.*]] = load i64, ptr [[TMP93]], align 4
 ; CHECK-NEXT:    [[TMP95:%.*]] = icmp ult i64 [[TMP86]], [[TMP94]]
 ; CHECK-NEXT:    br i1 [[TMP95]], label [[BB20_LOOPEXIT]], label [[BB17:%.*]]
 ; CHECK:       bb17:
-; CHECK-NEXT:    [[TMP97:%.*]] = add nsw i32 [[I]], -1
+; CHECK-NEXT:    [[INDVARS_IV_NEXT:%.*]] = add nsw i64 [[INDVARS_IV]], -1
 ; CHECK-NEXT:    br label [[BB18]]
 ; CHECK:       bb18:
-; CHECK-NEXT:    [[I]] = phi i32 [ [[TMP2_I1:%.*]], [[ENTRY:%.*]] ], [ [[TMP97]], [[BB17]] ]
-; CHECK-NEXT:    [[TMP99:%.*]] = icmp sgt i32 [[I]], -1
+; CHECK-NEXT:    [[INDVARS_IV]] = phi i64 [ [[INDVARS_IV_NEXT]], [[BB17]] ], [ [[TMP0]], [[ENTRY:%.*]] ]
+; CHECK-NEXT:    [[TMP99:%.*]] = icmp sgt i64 [[INDVARS_IV]], -1
 ; CHECK-NEXT:    br i1 [[TMP99]], label [[BB13:%.*]], label [[BB20_LOOPEXIT]]
 ; CHECK:       bb20.loopexit:
 ; CHECK-NEXT:    [[TMP_0_PH:%.*]] = phi i32 [ 0, [[BB18]] ], [ 1, [[BB15]] ], [ 0, [[BB13]] ]
@@ -634,17 +635,17 @@ define i1 @func_18(ptr %tmp20, ptr %len.addr) {
 ; CHECK:       bb0.preheader:
 ; CHECK-NEXT:    br label [[BB0:%.*]]
 ; CHECK:       bb0:
-; CHECK-NEXT:    [[VAR_0_IN:%.*]] = phi i32 [ [[VAR_0:%.*]], [[BB1:%.*]] ], [ [[LEN]], [[BB0_PREHEADER]] ]
-; CHECK-NEXT:    [[VAR_1:%.*]] = phi i32 [ [[TMP30:%.*]], [[BB1]] ], [ 0, [[BB0_PREHEADER]] ]
+; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ [[INDVARS_IV_NEXT:%.*]], [[BB1:%.*]] ], [ 0, [[BB0_PREHEADER]] ]
+; CHECK-NEXT:    [[VAR_0_IN:%.*]] = phi i32 [ [[VAR_0:%.*]], [[BB1]] ], [ [[LEN]], [[BB0_PREHEADER]] ]
 ; CHECK-NEXT:    [[VAR_0]] = add nsw i32 [[VAR_0_IN]], -1
 ; CHECK-NEXT:    br i1 true, label [[STAY:%.*]], label [[BB2_LOOPEXIT:%.*]]
 ; CHECK:       stay:
-; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i16, ptr [[TMP20:%.*]], i32 [[VAR_1]]
+; CHECK-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [2 x i8], ptr [[TMP20:%.*]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = load i16, ptr [[TMP25]], align 2
 ; CHECK-NEXT:    [[TMP29:%.*]] = icmp eq i16 [[TMP26]], 0
 ; CHECK-NEXT:    br i1 [[TMP29]], label [[BB1]], label [[BB2_LOOPEXIT]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[TMP30]] = add nuw nsw i32 [[VAR_1]], 1
+; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
 ; CHECK-NEXT:    [[TMP31:%.*]] = icmp eq i32 [[VAR_0]], 0
 ; CHECK-NEXT:    br i1 [[TMP31]], label [[BB3:%.*]], label [[BB0]]
 ; CHECK:       bb2.loopexit:

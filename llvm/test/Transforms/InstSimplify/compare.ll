@@ -109,8 +109,8 @@ define i1 @gep7(ptr %x) {
 
 define i1 @gep8(ptr %x) {
 ; CHECK-LABEL: @gep8(
-; CHECK-NEXT:    [[A:%.*]] = getelementptr [[GEPT:%.*]], ptr [[X:%.*]], i32 1
-; CHECK-NEXT:    [[B:%.*]] = getelementptr [[GEPT]], ptr [[X]], i32 -1
+; CHECK-NEXT:    [[A:%.*]] = getelementptr i8, ptr [[X:%.*]], i32 8
+; CHECK-NEXT:    [[B:%.*]] = getelementptr i8, ptr [[X]], i32 -8
 ; CHECK-NEXT:    [[EQUAL:%.*]] = icmp ugt ptr [[A]], [[B]]
 ; CHECK-NEXT:    ret i1 [[EQUAL]]
 ;
@@ -264,8 +264,7 @@ define i1 @gep_nusw_may_be_null(ptr %ptr) {
 
 define i1 @gep14(ptr %ptr) {
 ; CHECK-LABEL: @gep14(
-; CHECK-NEXT:    [[X:%.*]] = getelementptr inbounds { {}, i8 }, ptr [[PTR:%.*]], i32 0, i32 1
-; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr [[X]], null
+; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr [[X:%.*]], null
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
 ; We can't simplify this because the offset of one in the GEP actually doesn't
@@ -289,7 +288,8 @@ define i1 @gep15(ptr %ptr, i32 %y) {
 define i1 @gep15_no_null_opt(ptr %ptr, i32 %y) #0 {
 ; We can't prove this GEP is non-null.
 ; CHECK-LABEL: @gep15_no_null_opt(
-; CHECK-NEXT:    [[X:%.*]] = getelementptr inbounds { {}, [4 x { i8, i8 }] }, ptr [[PTR:%.*]], i32 0, i32 1, i32 [[Y:%.*]], i32 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2 x i8], ptr [[PTR:%.*]], i32 [[Y:%.*]]
+; CHECK-NEXT:    [[X:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i32 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr [[X]], null
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -353,7 +353,7 @@ define i1 @extern_weak_may_be_null() {
 ; based on @A, but icmp isn't a dereference.
 define i1 @globals_might_be_adjacent() {
 ; CHECK-LABEL: @globals_might_be_adjacent(
-; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr getelementptr inbounds (i32, ptr @A, i64 1), @B
+; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr getelementptr inbounds (i8, ptr @A, i32 4), @B
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %cmp = icmp eq ptr getelementptr inbounds (i32, ptr @A, i64 1), @B
@@ -362,7 +362,7 @@ define i1 @globals_might_be_adjacent() {
 
 define i1 @globals_might_be_adjacent2() {
 ; CHECK-LABEL: @globals_might_be_adjacent2(
-; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr getelementptr inbounds (i64, ptr @A, i64 1), getelementptr inbounds (i64, ptr @B, i64 2)
+; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr getelementptr inbounds (i8, ptr @A, i32 8), getelementptr inbounds (i8, ptr @B, i32 16)
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %cmp = icmp eq ptr getelementptr inbounds (i64, ptr @A, i64 1), getelementptr inbounds (i64, ptr @B, i64 2)
@@ -448,8 +448,8 @@ define i1 @no.fold.addrspace.icmp.ne.null.gv() {
 ; Negative test: GEP inbounds may cross sign boundary.
 define i1 @gep_same_base_constant_indices(ptr %a) {
 ; CHECK-LABEL: @gep_same_base_constant_indices(
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i64 1
-; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 10
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i32 1
+; CHECK-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[A]], i32 10
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt ptr [[ARRAYIDX1]], [[ARRAYIDX2]]
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -1360,7 +1360,9 @@ define i1 @alloca_compare(i64 %idx) {
 define i1 @alloca_compare_no_null_opt(i64 %idx) #0 {
 ; CHECK-LABEL: @alloca_compare_no_null_opt(
 ; CHECK-NEXT:    [[SV:%.*]] = alloca { i32, i32, [124 x i32] }, align 8
-; CHECK-NEXT:    [[CMP:%.*]] = getelementptr inbounds { i32, i32, [124 x i32] }, ptr [[SV]], i32 0, i32 2, i64 [[IDX:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[IDX:%.*]] to i32
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, ptr [[SV]], i32 8
+; CHECK-NEXT:    [[CMP:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i32 [[TMP1]]
 ; CHECK-NEXT:    [[X:%.*]] = icmp eq ptr [[CMP]], null
 ; CHECK-NEXT:    ret i1 [[X]]
 ;
@@ -1374,7 +1376,7 @@ define i1 @infinite_gep() {
 ; CHECK-LABEL: @infinite_gep(
 ; CHECK-NEXT:    ret i1 true
 ; CHECK:       unreachableblock:
-; CHECK-NEXT:    [[X:%.*]] = getelementptr i32, ptr [[X]], i32 1
+; CHECK-NEXT:    [[X:%.*]] = getelementptr i8, ptr [[X]], i32 4
 ; CHECK-NEXT:    [[Y:%.*]] = icmp eq ptr [[X]], null
 ; CHECK-NEXT:    ret i1 [[Y]]
 ;
@@ -1444,7 +1446,10 @@ define i1 @alloca_gep(i64 %a, i64 %b) {
 define i1 @alloca_gep_no_null_opt(i64 %a, i64 %b) #0 {
 ; CHECK-LABEL: @alloca_gep_no_null_opt(
 ; CHECK-NEXT:    [[STRS:%.*]] = alloca [1000 x [1001 x i8]], align 16
-; CHECK-NEXT:    [[X:%.*]] = getelementptr inbounds [1000 x [1001 x i8]], ptr [[STRS]], i64 0, i64 [[A:%.*]], i64 [[B:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[A:%.*]] to i32
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [1001 x i8], ptr [[STRS]], i32 [[TMP1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = trunc nsw i64 [[B:%.*]] to i32
+; CHECK-NEXT:    [[X:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i32 [[TMP3]]
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp eq ptr [[X]], null
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -3308,7 +3313,7 @@ define i1 @byval_args_inequal(ptr byval(i32) %a, ptr byval(i32) %b) {
 ; Arguments can be adjacent on the stack
 define i1 @neg_args_adjacent(ptr byval(i32) %a, ptr byval(i32) %b) {
 ; CHECK-LABEL: @neg_args_adjacent(
-; CHECK-NEXT:    [[A_OFF:%.*]] = getelementptr i32, ptr [[A:%.*]], i32 1
+; CHECK-NEXT:    [[A_OFF:%.*]] = getelementptr i8, ptr [[A:%.*]], i32 4
 ; CHECK-NEXT:    [[RES:%.*]] = icmp ne ptr [[A_OFF]], [[B:%.*]]
 ; CHECK-NEXT:    ret i1 [[RES]]
 ;
@@ -3332,7 +3337,7 @@ define i1 @test_byval_alloca_inequal(ptr byval(i32) %a) {
 define i1 @neg_byval_alloca_adjacent(ptr byval(i32) %a) {
 ; CHECK-LABEL: @neg_byval_alloca_adjacent(
 ; CHECK-NEXT:    [[B:%.*]] = alloca i32, align 4
-; CHECK-NEXT:    [[A_OFF:%.*]] = getelementptr i32, ptr [[A:%.*]], i32 1
+; CHECK-NEXT:    [[A_OFF:%.*]] = getelementptr i8, ptr [[A:%.*]], i32 4
 ; CHECK-NEXT:    [[RES:%.*]] = icmp ne ptr [[A_OFF]], [[B]]
 ; CHECK-NEXT:    ret i1 [[RES]]
 ;
@@ -3684,7 +3689,7 @@ define i1 @icmp_eq_gep_of_arg_derefable_past_one(ptr dereferenceable(24) %p) {
 ; CHECK-LABEL: @icmp_eq_gep_of_arg_derefable_past_one(
 ; CHECK-NEXT:    [[Q:%.*]] = alloca [3 x double], align 8
 ; CHECK-NEXT:    call void @escape(ptr [[Q]])
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 24
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 24
 ; CHECK-NEXT:    [[C:%.*]] = icmp eq ptr [[P2]], [[Q]]
 ; CHECK-NEXT:    ret i1 [[C]]
 ;
@@ -3700,7 +3705,7 @@ define i1 @icmp_eq_gep_of_arg_derefable_negative_offset_2(ptr dereferenceable(24
 ; CHECK-LABEL: @icmp_eq_gep_of_arg_derefable_negative_offset_2(
 ; CHECK-NEXT:    [[Q:%.*]] = alloca [3 x double], align 8
 ; CHECK-NEXT:    call void @escape(ptr [[Q]])
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 -32
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P:%.*]], i32 -32
 ; CHECK-NEXT:    [[C:%.*]] = icmp eq ptr [[P2]], [[Q]]
 ; CHECK-NEXT:    ret i1 [[C]]
 ;
@@ -3715,7 +3720,7 @@ define i1 @icmp_eq_gep_of_alloca_past_one(ptr dereferenceable(24) %p) {
 ; CHECK-LABEL: @icmp_eq_gep_of_alloca_past_one(
 ; CHECK-NEXT:    [[Q:%.*]] = alloca [10 x double], align 8
 ; CHECK-NEXT:    call void @escape(ptr [[Q]])
-; CHECK-NEXT:    [[Q2:%.*]] = getelementptr i8, ptr [[Q]], i64 80
+; CHECK-NEXT:    [[Q2:%.*]] = getelementptr i8, ptr [[Q]], i32 80
 ; CHECK-NEXT:    [[C:%.*]] = icmp eq ptr [[P:%.*]], [[Q2]]
 ; CHECK-NEXT:    ret i1 [[C]]
 ;

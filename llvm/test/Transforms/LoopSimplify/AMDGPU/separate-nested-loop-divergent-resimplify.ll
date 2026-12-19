@@ -17,7 +17,8 @@ define i32 @continue_loop(i32 %n, ptr %p) {
 ; UNROLL-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[HEADER_BACKEDGE:.*]] ]
 ; UNROLL-NEXT:    [[ACC:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ACC_BE:%.*]], %[[HEADER_BACKEDGE]] ]
 ; UNROLL-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; UNROLL-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i32 [[I]]
+; UNROLL-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; UNROLL-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; UNROLL-NEXT:    [[V:%.*]] = load i32, ptr [[GEP]], align 4
 ; UNROLL-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; UNROLL-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1
@@ -46,7 +47,8 @@ define i32 @continue_loop(i32 %n, ptr %p) {
 ; VECTORIZE-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[HEADER_BACKEDGE:.*]] ]
 ; VECTORIZE-NEXT:    [[ACC:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[ACC_BE:%.*]], %[[HEADER_BACKEDGE]] ]
 ; VECTORIZE-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
-; VECTORIZE-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i32 [[I]]
+; VECTORIZE-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; VECTORIZE-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; VECTORIZE-NEXT:    [[V:%.*]] = load i32, ptr [[GEP]], align 4
 ; VECTORIZE-NEXT:    [[BITS:%.*]] = lshr i32 [[V]], [[TID]]
 ; VECTORIZE-NEXT:    [[BIT:%.*]] = and i32 [[BITS]], 1

@@ -3,7 +3,9 @@
 
 define ptr @scalable_vector_getelementptr(i64 %x) {
 ; CHECK-LABEL: @scalable_vector_getelementptr(
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr <vscale x 4 x i32>, ptr null, i64 1
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul nuw nsw i64 [[TMP1]], 1
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr [16 x i8], ptr null, i64 [[TMP2]]
 ; CHECK-NEXT:    ret ptr [[PTR]]
 ;
   %ptr = getelementptr <vscale x 4 x i32>, ptr null, i64 1

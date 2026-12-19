@@ -41,7 +41,8 @@ define void @test(i16 %g) {
 ; CHECK-GVN-NEXT:    store i16 7, ptr [[ARR]], align 1
 ; CHECK-GVN-NEXT:    br label [[STORE_DONE:%.*]]
 ; CHECK-GVN:       store.idx.i:
-; CHECK-GVN-NEXT:    [[ARR_I:%.*]] = getelementptr [4 x i16], ptr [[ARR]], i16 0, i16 [[I]]
+; CHECK-GVN-NEXT:    [[TMP0:%.*]] = sext i16 [[I]] to i64
+; CHECK-GVN-NEXT:    [[ARR_I:%.*]] = getelementptr [2 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-GVN-NEXT:    store i16 42, ptr [[ARR_I]], align 1
 ; CHECK-GVN-NEXT:    br label [[STORE_DONE]]
 ; CHECK-GVN:       store.done:
@@ -51,11 +52,13 @@ define void @test(i16 %g) {
 ; CHECK-GVN:       while.body.while.body_crit_edge:
 ; CHECK-GVN-NEXT:    br label [[WHILE_BODY]]
 ; CHECK-GVN:       while.end:
-; CHECK-GVN-NEXT:    [[ARR_J:%.*]] = getelementptr [4 x i16], ptr [[ARR]], i16 0, i16 [[I]]
+; CHECK-GVN-NEXT:    [[TMP1:%.*]] = sext i16 [[I]] to i64
+; CHECK-GVN-NEXT:    [[ARR_J:%.*]] = getelementptr [2 x i8], ptr [[ARR]], i64 [[TMP1]]
 ; CHECK-GVN-NEXT:    [[VALUE:%.*]] = load i16, ptr [[ARR_J]], align 1
 ; CHECK-GVN-NEXT:    tail call void @verify(i16 [[VALUE]])
 ; CHECK-GVN-NEXT:    [[NEXT_I]] = add i16 [[I]], 1
-; CHECK-GVN-NEXT:    [[ARR_NEXT_I:%.*]] = getelementptr [4 x i16], ptr [[ARR]], i16 0, i16 [[NEXT_I]]
+; CHECK-GVN-NEXT:    [[TMP2:%.*]] = sext i16 [[NEXT_I]] to i64
+; CHECK-GVN-NEXT:    [[ARR_NEXT_I:%.*]] = getelementptr [2 x i8], ptr [[ARR]], i64 [[TMP2]]
 ; CHECK-GVN-NEXT:    [[CMP4:%.*]] = icmp slt i16 [[NEXT_I]], 3
 ; CHECK-GVN-NEXT:    br i1 [[CMP4]], label [[FOR_BODY]], label [[FOR_END:%.*]]
 ; CHECK-GVN:       for.end:

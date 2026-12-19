@@ -192,7 +192,8 @@ define ptr @getelementptr_constant_foldable_3() {
 
 define ptr @getelementptr_not_constant_foldable(i64 %x) {
 ; CHECK-LABEL: @getelementptr_not_constant_foldable(
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr <vscale x 4 x i32>, ptr null, i64 1
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr [16 x i8], ptr null, i64 [[TMP1]]
 ; CHECK-NEXT:    ret ptr [[PTR]]
 ;
   %ptr = getelementptr <vscale x 4 x i32>, ptr null, i64 1

@@ -51,7 +51,8 @@ define void @single_access_no_preloop_no_offset(ptr %arr, ptr %a_len_ptr, i32 %n
 ; CHECK-NEXT: br i1 %abc.postloop, label %in.bounds.postloop, label %out.of.bounds
 
 ; CHECK: in.bounds.postloop:
-; CHECK-NEXT: %addr.postloop = getelementptr i32, ptr %arr, i32 %idx.postloop
+; CHECK-NEXT: [[IDX_EXT:%.*]] = sext i32 %idx.postloop to i64
+; CHECK-NEXT: %addr.postloop = getelementptr [4 x i8], ptr %arr, i64 [[IDX_EXT]]
 ; CHECK-NEXT: store i32 0, ptr %addr.postloop
 ; CHECK-NEXT: %next.postloop = icmp slt i32 %idx.next.postloop, %n
 ; CHECK-NEXT: br i1 %next.postloop, label %loop.postloop, label %exit.loopexit
@@ -237,7 +238,8 @@ merge:
 ; CHECK-NEXT: br i1 %abc.postloop, label %in.bounds.postloop, label %out.of.bounds
 
 ; CHECK: in.bounds.postloop:
-; CHECK-NEXT: %addr.postloop = getelementptr i32, ptr %arr, i32 %idx.postloop
+; CHECK-NEXT: [[IDX_EXT:%.*]] = sext i32 %idx.postloop to i64
+; CHECK-NEXT: %addr.postloop = getelementptr [4 x i8], ptr %arr, i64 [[IDX_EXT]]
 ; CHECK-NEXT: store i32 0, ptr %addr.postloop
 ; CHECK-NEXT: %next.postloop = icmp slt i32 %idx.next.postloop, %n
 ; CHECK-NEXT: br i1 %next.postloop, label %loop.postloop, label %exit.loopexit

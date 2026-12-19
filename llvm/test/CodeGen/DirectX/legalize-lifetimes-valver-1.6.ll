@@ -1,6 +1,6 @@
 ; RUN: opt -S -passes='dxil-op-lower' -mtriple=dxil-pc-shadermodel6.3-library %s | FileCheck %s --check-prefixes=CHECK,CHECK-SM63
 ; RUN: opt -S -passes='dxil-op-lower' -mtriple=dxil-pc-shadermodel6.6-library %s | FileCheck %s --check-prefixes=CHECK,CHECK-SM66
-; RUN: opt -S -dxil-prepare -dxil-embedder -mtriple=dxil-pc-shadermodel6.6-library %s | FileCheck %s --check-prefixes=CHECK,CHECK-EMBED
+; RUN: opt -S -irparser-canonicalize-geps=false -dxil-prepare -dxil-embedder -mtriple=dxil-pc-shadermodel6.6-library %s | FileCheck %s --check-prefixes=CHECK,CHECK-EMBED
 
 ; Lifetime intrinsics are not valid prior to shader model 6.6 and are instead
 ; replaced with undef stores, provided the validator version is 1.6 or greater
@@ -11,7 +11,9 @@
 
 ; CHECK-LABEL: define void @test_legal_lifetime() {
 ; CHECK-NEXT:       [[ACCUM_I_FLAT:%.*]] = alloca [1 x i32], align 4
-; CHECK-NEXT:       [[GEP:%.*]] = getelementptr i32, ptr [[ACCUM_I_FLAT]], i32 0
+; CHECK-SM63-NEXT:  [[GEP:%.*]] = getelementptr i8, ptr [[ACCUM_I_FLAT]], i32 0
+; CHECK-SM66-NEXT:  [[GEP:%.*]] = getelementptr i8, ptr [[ACCUM_I_FLAT]], i32 0
+; CHECK-EMBED-NEXT: [[GEP:%.*]] = getelementptr i32, ptr [[ACCUM_I_FLAT]], i32 0
 ; CHECK-SM63-NEXT:  store [1 x i32] undef, ptr [[ACCUM_I_FLAT]], align 4
 ; CHECK-SM66-NEXT:  call void @llvm.lifetime.start.p0(ptr nonnull [[ACCUM_I_FLAT]])
 ; CHECK-EMBED-NOT:  bitcast

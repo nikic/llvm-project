@@ -18,10 +18,11 @@
 ;
 ; IR:      polly.stmt.for.body:
 ; IR-NEXT:   %p_tmp1 = inttoptr i64 %{{[0-9]+}} to ptr
-; IR-NEXT:   %p_add.ptr2 = getelementptr inbounds i64, ptr %p_tmp1, i64 1
+; IR-NEXT:   %p_add.ptr2 = getelementptr inbounds i8, ptr %p_tmp1, i32 8
 ; IR-NEXT:   %p_tmp2 = ptrtoaddr ptr %p_add.ptr2 to i32
 ; IR-NEXT:   %p_tmp2.ext = zext i32 %p_tmp2 to i64
-; IR-NEXT:   %p_arrayidx = getelementptr inbounds i64, ptr %A, i64 %p_tmp2.ext
+; IR-NEXT:   %p_ = trunc nsw i64 %p_tmp2.ext to i32
+; IR-NEXT:   %p_arrayidx = getelementptr inbounds [8 x i8], ptr %A, i32 %p_
 ; IR-NEXT:   %tmp3_p_scalar_ = load i64, ptr %p_arrayidx, align 8, !alias.scope !2, !noalias !5
 ; IR-NEXT:   %tmp4_p_scalar_ = load i64, ptr %scevgep, align 8, !alias.scope !2, !noalias !5
 ; IR-NEXT:   %p_add4 = add nsw i64 %tmp4_p_scalar_, %tmp3_p_scalar_

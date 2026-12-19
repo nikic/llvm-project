@@ -21,7 +21,8 @@ define void @test1(i1 %c, i32 %arg) {
 ; CHECK-NEXT:    br label [[BB3]]
 ; CHECK:       bb3:
 ; CHECK-NEXT:    [[SHL3]] = shl i32 [[ARG]], 2
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr null, i32 [[SHL3]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[SHL3]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr null, i64 [[TMP1]]
 ; CHECK-NEXT:    [[V:%.*]] = load i32, ptr [[GEP]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[V]])
 ; CHECK-NEXT:    br label [[BB2]]

@@ -14,7 +14,7 @@ define ptr @test1(ptr %b, ptr %e) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 [[E_PTR]], [[B_PTR]]
 ; CHECK-NEXT:    [[SDIV:%.*]] = sdiv exact i64 [[SUB]], 7
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[B]], i64 [[SDIV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [7 x i8], ptr [[B]], i64 [[SDIV]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %e_ptr = ptrtoint ptr %e to i64
@@ -46,7 +46,7 @@ define ptr @test3(ptr %b, ptr %e) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 [[E_PTR]], [[B_PTR]]
 ; CHECK-NEXT:    [[ASHR:%.*]] = ashr exact i64 [[SUB]], 3
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[B]], i64 [[ASHR]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[B]], i64 [[ASHR]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %e_ptr = ptrtoint ptr %e to i64
@@ -65,7 +65,7 @@ define ptr @test4(ptr %b) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 0, [[B_PTR]]
 ; CHECK-NEXT:    [[SDIV:%.*]] = sdiv exact i64 [[SUB]], 7
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [[STRUCT_A:%.*]], ptr [[B]], i64 [[SDIV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [7 x i8], ptr [[B]], i64 [[SDIV]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %b_ptr = ptrtoint ptr %b to i64
@@ -80,7 +80,7 @@ define ptr @test4_inbounds(ptr %b) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 0, [[B_PTR]]
 ; CHECK-NEXT:    [[SDIV:%.*]] = sdiv exact i64 [[SUB]], 7
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[B]], i64 [[SDIV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [7 x i8], ptr [[B]], i64 [[SDIV]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %b_ptr = ptrtoint ptr %b to i64
@@ -121,7 +121,7 @@ define ptr @test6(ptr %b) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 0, [[B_PTR]]
 ; CHECK-NEXT:    [[ASHR:%.*]] = ashr exact i64 [[SUB]], 3
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i64, ptr [[B]], i64 [[ASHR]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[ASHR]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %b_ptr = ptrtoint ptr %b to i64
@@ -136,7 +136,7 @@ define ptr @test6_inbounds(ptr %b) {
 ; CHECK-NEXT:    [[B_PTR:%.*]] = ptrtoint ptr [[B:%.*]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 0, [[B_PTR]]
 ; CHECK-NEXT:    [[ASHR:%.*]] = ashr exact i64 [[SUB]], 3
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[B]], i64 [[ASHR]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[B]], i64 [[ASHR]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %b_ptr = ptrtoint ptr %b to i64
@@ -315,7 +315,7 @@ define ptr @D98611_1(ptr %c1, i64 %offset) {
 
 define ptr @D98611_2(ptr %c1, i64 %offset) {
 ; CHECK-LABEL: @D98611_2(
-; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[C1:%.*]], i64 [[OFFSET:%.*]]
+; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds [7 x i8], ptr [[C1:%.*]], i64 [[OFFSET:%.*]]
 ; CHECK-NEXT:    ret ptr [[C2]]
 ;
   %c2 = getelementptr inbounds %struct.A, ptr %c1, i64 %offset
@@ -329,7 +329,7 @@ define ptr @D98611_2(ptr %c1, i64 %offset) {
 
 define ptr @D98611_3(ptr %c1, i64 %offset) {
 ; CHECK-LABEL: @D98611_3(
-; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds i32, ptr [[C1:%.*]], i64 [[OFFSET:%.*]]
+; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds [4 x i8], ptr [[C1:%.*]], i64 [[OFFSET:%.*]]
 ; CHECK-NEXT:    ret ptr [[C2]]
 ;
   %c2 = getelementptr inbounds i32, ptr %c1, i64 %offset
@@ -349,7 +349,7 @@ define ptr @D98611_2_not_exact(ptr %c1, i64 %offset) {
 ; CHECK-NEXT:    [[PTRTOINT2:%.*]] = ptrtoint ptr [[C2]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 [[PTRTOINT2]], [[PTRTOINT1]]
 ; CHECK-NEXT:    [[SDIV:%.*]] = sdiv i64 [[SUB]], 7
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[C1]], i64 [[SDIV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [7 x i8], ptr [[C1]], i64 [[SDIV]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %c2 = getelementptr inbounds i8, ptr %c1, i64 %offset
@@ -368,7 +368,7 @@ define ptr @D98611_3_not_exact(ptr %c1, i64 %offset) {
 ; CHECK-NEXT:    [[PTRTOINT2:%.*]] = ptrtoint ptr [[C2]] to i64
 ; CHECK-NEXT:    [[SUB:%.*]] = sub i64 [[PTRTOINT2]], [[PTRTOINT1]]
 ; CHECK-NEXT:    [[ASHR:%.*]] = ashr i64 [[SUB]], 2
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[C1]], i64 [[ASHR]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[C1]], i64 [[ASHR]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %c2 = getelementptr inbounds i8, ptr %c1, i64 %offset
@@ -411,8 +411,12 @@ define <8 x ptr> @gep_vector_index_op3_poison_constant_index_afterwards(ptr %ptr
 
 define i64 @gep_array_of_scalable_vectors_ptrdiff(ptr %ptr) {
 ; CHECK-LABEL: @gep_array_of_scalable_vectors_ptrdiff(
-; CHECK-NEXT:    [[C1:%.*]] = getelementptr inbounds [8 x <vscale x 4 x i32>], ptr [[PTR:%.*]], i64 4
-; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds [8 x <vscale x 4 x i32>], ptr [[PTR]], i64 6
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul nsw i64 [[TMP1]], 4
+; CHECK-NEXT:    [[C1:%.*]] = getelementptr inbounds [128 x i8], ptr [[PTR:%.*]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP4:%.*]] = mul nsw i64 [[TMP3]], 6
+; CHECK-NEXT:    [[C2:%.*]] = getelementptr inbounds [128 x i8], ptr [[PTR]], i64 [[TMP4]]
 ; CHECK-NEXT:    [[C1_INT:%.*]] = ptrtoint ptr [[C1]] to i64
 ; CHECK-NEXT:    [[C2_INT:%.*]] = ptrtoint ptr [[C2]] to i64
 ; CHECK-NEXT:    [[DIFF:%.*]] = sub i64 [[C2_INT]], [[C1_INT]]
@@ -455,7 +459,7 @@ define ptr @gep_null_defined(i64 %idx) null_pointer_is_valid {
 
 define ptr @gep_null_inbounds_different_type(i64 %idx1, i64 %idx2) {
 ; CHECK-LABEL: @gep_null_inbounds_different_type(
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [0 x i8], ptr null, i64 [[IDX1:%.*]], i64 [[IDX2:%.*]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr null, i64 [[IDX2:%.*]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ;
   %gep = getelementptr inbounds [0 x i8], ptr null, i64 %idx1, i64 %idx2

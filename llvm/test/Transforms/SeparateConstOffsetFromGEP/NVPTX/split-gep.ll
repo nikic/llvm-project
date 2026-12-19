@@ -19,8 +19,9 @@ define ptr @struct(i32 %i) {
 ; CHECK-SAME: i32 [[I:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [1024 x [[STRUCT_S:%.*]]], ptr @struct_array, i64 0, i64 [[TMP0]], i32 1
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 80
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [16 x i8], ptr @struct_array, i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 0
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP2]], i64 88
 ; CHECK-NEXT:    ret ptr [[P2]]
 ;
 entry:
@@ -39,7 +40,8 @@ define ptr @sext_add(i32 %i, i32 %j) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[J]] to i64
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[TMP0]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr [[TMP3]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP2]], i64 120
 ; CHECK-NEXT:    ret ptr [[P1]]
 ;
@@ -63,7 +65,7 @@ define ptr @sext_add_alloca(i32 %i) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[ARR:%.*]] = alloca [32 x [32 x float]], align 4
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [32 x [32 x float]], ptr [[ARR]], i64 0, i64 [[TMP0]], i64 0
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [128 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP1]], i64 128
 ; CHECK-NEXT:    ret ptr [[P1]]
 ;
@@ -84,7 +86,7 @@ define ptr @sext_add_nonbase(i32 %i, ptr %unknown_arr) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i32 [[I]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TMP0]] to i64
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [32 x [32 x float]], ptr [[UNKNOWN_ARR]], i64 0, i64 [[TMP1]], i64 0
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [128 x i8], ptr [[UNKNOWN_ARR]], i64 [[TMP1]]
 ; CHECK-NEXT:    ret ptr [[P1]]
 ;
 entry:
@@ -103,10 +105,9 @@ define ptr @sext_add_nonzerooffset_inrange(i8 %i, i64 %size) {
 ; CHECK-SAME: i8 [[I:%.*]], i64 [[SIZE:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[ARR:%.*]] = alloca float, i64 [[SIZE]], align 4
-; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr float, ptr [[ARR]], i64 127
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr float, ptr [[OFFSETARR]], i64 [[TMP0]]
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 4
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 512
 ; CHECK-NEXT:    ret ptr [[P2]]
 ;
 entry:
@@ -146,9 +147,9 @@ define ptr @sext_add_unknownoffset_inrange(i8 %i, i64 %off) {
 ; CHECK-SAME: i8 [[I:%.*]], i64 [[OFF:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[ARR:%.*]] = alloca float, i64 126, align 4
-; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr float, ptr [[ARR]], i64 [[OFF]]
+; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[OFF]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr float, ptr [[OFFSETARR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[OFFSETARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 8
 ; CHECK-NEXT:    ret ptr [[P2]]
 ;
@@ -166,9 +167,9 @@ define ptr @sext_add_unknownoffset_inrange_neg(i8 %i, i64 %off) {
 ; CHECK-SAME: i8 [[I:%.*]], i64 [[OFF:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[ARR:%.*]] = alloca float, i64 125, align 4
-; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr float, ptr [[ARR]], i64 [[OFF]]
+; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[OFF]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr float, ptr [[OFFSETARR]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[OFFSETARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP1]], i64 -8
 ; CHECK-NEXT:    ret ptr [[P2]]
 ;
@@ -186,10 +187,10 @@ define ptr @sext_add_unknownoffset_outofrange(i8 %i, i64 %off) {
 ; CHECK-SAME: i8 [[I:%.*]], i64 [[OFF:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[ARR:%.*]] = alloca float, i64 127, align 4
-; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr float, ptr [[ARR]], i64 [[OFF]]
+; CHECK-NEXT:    [[OFFSETARR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[OFF]]
 ; CHECK-NEXT:    [[ADD:%.*]] = add i8 [[I]], 2
 ; CHECK-NEXT:    [[SEXT:%.*]] = sext i8 [[ADD]] to i64
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds float, ptr [[OFFSETARR]], i64 [[SEXT]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [4 x i8], ptr [[OFFSETARR]], i64 [[SEXT]]
 ; CHECK-NEXT:    ret ptr [[P]]
 ;
 entry:
@@ -208,7 +209,7 @@ define ptr @sext_add_nsw(i32 %i, ptr %unknown_arr) {
 ; CHECK-SAME: i32 [[I:%.*]], ptr [[UNKNOWN_ARR:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [32 x [32 x float]], ptr [[UNKNOWN_ARR]], i64 0, i64 [[TMP0]], i64 0
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [128 x i8], ptr [[UNKNOWN_ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP1]], i64 128
 ; CHECK-NEXT:    ret ptr [[P1]]
 ;
@@ -234,7 +235,8 @@ define ptr @ext_add_no_overflow(i64 %a, i32 %b, i64 %c, i32 %d) {
 ; CHECK-NEXT:    [[I2:%.*]] = add i64 [[A]], [[TMP1]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = zext i32 [[D]] to i64
 ; CHECK-NEXT:    [[J4:%.*]] = add i64 [[C]], [[TMP2]]
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[I2]], i64 [[J4]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[I2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [4 x i8], ptr [[TMP4]], i64 [[J4]]
 ; CHECK-NEXT:    [[P5:%.*]] = getelementptr i8, ptr [[TMP3]], i64 132
 ; CHECK-NEXT:    ret ptr [[P5]]
 ;
@@ -258,7 +260,8 @@ define void @sext_zext(i32 %a, i32 %b, ptr %out1, ptr %out2) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = add nsw i32 [[B]], 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TMP0]] to i48
 ; CHECK-NEXT:    [[TMP2:%.*]] = zext i48 [[TMP1]] to i64
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[TMP4]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[TMP13]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[P11:%.*]] = getelementptr i8, ptr [[TMP5]], i64 128
 ; CHECK-NEXT:    store ptr [[P11]], ptr [[OUT1]], align 8
 ; CHECK-NEXT:    [[TMP9:%.*]] = zext i32 [[A]] to i48
@@ -266,7 +269,8 @@ define void @sext_zext(i32 %a, i32 %b, ptr %out1, ptr %out2) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = add nsw i32 [[B]], 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = zext i32 [[TMP6]] to i48
 ; CHECK-NEXT:    [[TMP8:%.*]] = sext i48 [[TMP7]] to i64
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[TMP10]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr [4 x i8], ptr [[TMP12]], i64 [[TMP8]]
 ; CHECK-NEXT:    [[P22:%.*]] = getelementptr i8, ptr [[TMP11]], i64 384
 ; CHECK-NEXT:    store ptr [[P22]], ptr [[OUT2]], align 8
 ; CHECK-NEXT:    ret void
@@ -303,7 +307,8 @@ define ptr @sext_or(i64 %a, i32 %b) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = zext i32 [[B1]] to i64
 ; CHECK-NEXT:    [[I2:%.*]] = add i64 [[A]], [[TMP0]]
 ; CHECK-NEXT:    [[J:%.*]] = add i64 [[A]], [[B3_EXT]]
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[I2]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[I2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[J]]
 ; CHECK-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 128
 ; CHECK-NEXT:    ret ptr [[P3]]
 ;
@@ -328,7 +333,7 @@ define ptr @expr(i64 %a, i64 %b, ptr %out) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[B5:%.*]] = add i64 [[B]], 5
 ; CHECK-NEXT:    [[I2:%.*]] = add i64 [[B]], [[A]]
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[I2]], i64 0
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[I2]]
 ; CHECK-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[TMP0]], i64 640
 ; CHECK-NEXT:    store i64 [[B5]], ptr [[OUT]], align 8
 ; CHECK-NEXT:    ret ptr [[P3]]
@@ -352,7 +357,7 @@ define ptr @sext_expr(i32 %a, i32 %b, i32 %c, i64 %d) {
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i64 [[TMP1]], [[TMP2]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = add i64 [[TMP0]], [[TMP3]]
 ; CHECK-NEXT:    [[I1:%.*]] = add i64 [[D]], [[TMP4]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 0, i64 [[I1]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr @float_2d_array, i64 [[I1]]
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP5]], i64 32
 ; CHECK-NEXT:    ret ptr [[P2]]
 ;
@@ -371,7 +376,8 @@ define ptr @sub(i64 %i, i64 %j) {
 ; CHECK-LABEL: define ptr @sub(
 ; CHECK-SAME: i64 [[I:%.*]], i64 [[J:%.*]]) {
 ; CHECK-NEXT:    [[J22:%.*]] = sub i64 0, [[J]]
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 [[I]], i64 [[J22]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [128 x i8], ptr @float_2d_array, i64 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[J22]]
 ; CHECK-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 -620
 ; CHECK-NEXT:    ret ptr [[P3]]
 ;
@@ -391,8 +397,10 @@ define ptr @packed_struct(i32 %i, i32 %j) {
 ; CHECK-NEXT:    [[S:%.*]] = alloca [1024 x [[STRUCT_PACKED:%.*]]], align 16
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[J]] to i64
 ; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I]] to i64
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [1024 x [[STRUCT_PACKED]]], ptr [[S]], i64 0, i64 [[TMP3]], i32 1, i64 [[TMP1]]
-; CHECK-NEXT:    [[ARRAYIDX33:%.*]] = getelementptr i8, ptr [[TMP2]], i64 100
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [76 x i8], ptr [[S]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP2]], i64 0
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[TMP5]], i64 [[TMP1]]
+; CHECK-NEXT:    [[ARRAYIDX33:%.*]] = getelementptr i8, ptr [[TMP4]], i64 112
 ; CHECK-NEXT:    ret ptr [[ARRAYIDX33]]
 ;
 entry:
@@ -414,7 +422,7 @@ define ptr @zext_expr(i32 %a, i32 %b) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i32 [[B]], 8
 ; CHECK-NEXT:    [[TMP1:%.*]] = add nuw i32 [[A]], [[TMP0]]
 ; CHECK-NEXT:    [[I:%.*]] = zext i32 [[TMP1]] to i64
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 0, i64 [[I]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr @float_2d_array, i64 [[I]]
 ; CHECK-NEXT:    ret ptr [[P]]
 ;
 entry:
@@ -439,7 +447,7 @@ define ptr @i32_add(i32 %a) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[I:%.*]] = add i32 [[A]], 8
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[I]] to i64
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 0, i64 [[IDXPROM]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr @float_2d_array, i64 [[IDXPROM]]
 ; CHECK-NEXT:    ret ptr [[P]]
 ;
 entry:
@@ -458,7 +466,7 @@ define ptr @apint(i1 %a) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i1 [[A]] to i4
 ; CHECK-NEXT:    [[TMP1:%.*]] = zext i4 [[TMP0]] to i64
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 0, i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr @float_2d_array, i64 [[TMP1]]
 ; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[TMP2]], i64 60
 ; CHECK-NEXT:    ret ptr [[P1]]
 ;
@@ -477,7 +485,7 @@ define ptr @and(i64 %a) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = shl i64 [[A]], 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = and i64 [[TMP0]], 1
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [32 x [32 x float]], ptr @float_2d_array, i64 0, i64 0, i64 [[TMP1]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr @float_2d_array, i64 [[TMP1]]
 ; CHECK-NEXT:    ret ptr [[P]]
 ;
 entry:
@@ -494,7 +502,7 @@ define ptr @shl_add_or(i64 %a, ptr %ptr) {
 ; CHECK-SAME: i64 [[A:%.*]], ptr [[PTR:%.*]]) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[SHL:%.*]] = shl i64 [[A]], 2
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr float, ptr [[PTR]], i64 [[SHL]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[PTR]], i64 [[SHL]]
 ; CHECK-NEXT:    [[P3:%.*]] = getelementptr i8, ptr [[TMP0]], i64 52
 ; CHECK-NEXT:    ret ptr [[P3]]
 ;
@@ -522,8 +530,9 @@ define ptr @sign_mod_unsign(ptr %ptr, i64 %idx) {
 ; CHECK-LABEL: define ptr @sign_mod_unsign(
 ; CHECK-SAME: ptr [[PTR:%.*]], i64 [[IDX:%.*]]) {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [[STRUCT0:%.*]], ptr [[PTR]], i64 0, i32 3, i64 [[IDX]], i32 1
-; CHECK-NEXT:    [[PTR22:%.*]] = getelementptr i8, ptr [[TMP0]], i64 -64
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [32 x i8], ptr [[PTR]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP0]], i64 0
+; CHECK-NEXT:    [[PTR22:%.*]] = getelementptr i8, ptr [[TMP1]], i64 -40
 ; CHECK-NEXT:    ret ptr [[PTR22]]
 ;
 entry:
@@ -540,7 +549,10 @@ define ptr @trunk_explicit(ptr %ptr, i64 %idx) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[IDX0:%.*]] = trunc i64 1 to i32
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX0]] to i64
-; CHECK-NEXT:    [[PTR21:%.*]] = getelementptr inbounds [[STRUCT0:%.*]], ptr [[PTR]], i64 [[IDXPROM]], i32 3, i64 [[IDX]], i32 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [3216 x i8], ptr [[PTR]], i64 [[IDXPROM]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [32 x i8], ptr [[TMP1]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP2]], i64 0
+; CHECK-NEXT:    [[PTR21:%.*]] = getelementptr i8, ptr [[TMP3]], i64 24
 ; CHECK-NEXT:    ret ptr [[PTR21]]
 ;
 entry:
@@ -556,8 +568,9 @@ define ptr @trunk_long_idx(ptr %ptr, i64 %idx) {
 ; CHECK-LABEL: define ptr @trunk_long_idx(
 ; CHECK-SAME: ptr [[PTR:%.*]], i64 [[IDX:%.*]]) {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [[STRUCT0:%.*]], ptr [[PTR]], i64 0, i32 3, i64 [[IDX]], i32 1
-; CHECK-NEXT:    [[PTR21:%.*]] = getelementptr i8, ptr [[TMP0]], i64 3216
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [32 x i8], ptr [[PTR]], i64 [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP0]], i64 0
+; CHECK-NEXT:    [[PTR21:%.*]] = getelementptr i8, ptr [[TMP1]], i64 3240
 ; CHECK-NEXT:    ret ptr [[PTR21]]
 ;
 entry:
@@ -574,7 +587,7 @@ define void @large_offset(ptr %out, i32 %in) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
 ; CHECK-NEXT:    [[ADD:%.*]] = add nuw nsw i32 [[TMP0]], 536870912
 ; CHECK-NEXT:    [[IDX:%.*]] = zext nneg i32 [[ADD]] to i64
-; CHECK-NEXT:    [[GETELEM:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i64 [[IDX]]
+; CHECK-NEXT:    [[GETELEM:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[IDX]]
 ; CHECK-NEXT:    store i32 [[IN]], ptr [[GETELEM]], align 4
 ; CHECK-NEXT:    ret void
 ;

@@ -6,9 +6,9 @@ target datalayout = "e-m:e-i64:64-i128:128-n32:64-S128"
 define void @foo(ptr nocapture %P) {
 ; CHECK-LABEL: @foo(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i16, ptr [[P:%.*]], i64 1
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i16, ptr [[P:%.*]], i64 3
-; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 2 [[P:%.*]], i8 0, i64 8, i1 false)
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i8, ptr [[P:%.*]], i64 2
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 6
+; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 2 [[P]], i8 0, i64 8, i1 false)
 ; CHECK-NEXT:    ret void
 ;
 entry:

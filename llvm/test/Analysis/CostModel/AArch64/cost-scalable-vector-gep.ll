@@ -9,10 +9,18 @@ target datalayout = "e-m:e-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128"
 
 define void @gep_scalable_types(ptr %ptr) {
 ; CHECK-LABEL: 'gep_scalable_types'
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %gep1 = getelementptr <vscale x 16 x i8>, ptr %ptr, i32 2
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %gep2 = getelementptr [2 x <vscale x 16 x i8>], ptr %ptr, i32 2
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %gep3 = getelementptr target("aarch64.svcount"), ptr %ptr, i32 2
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %gep4 = getelementptr [2 x target("aarch64.svcount")], ptr %ptr, i32 2
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %1 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %2 = mul i64 %1, 2
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %gep1 = getelementptr [16 x i8], ptr %ptr, i64 %2
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %3 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %4 = mul i64 %3, 2
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %gep2 = getelementptr [32 x i8], ptr %ptr, i64 %4
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %5 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %6 = mul i64 %5, 2
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %gep3 = getelementptr [2 x i8], ptr %ptr, i64 %6
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %7 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %8 = mul i64 %7, 2
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %gep4 = getelementptr [4 x i8], ptr %ptr, i64 %8
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret void
 ;
   %gep1 = getelementptr <vscale x 16 x i8>, ptr %ptr, i32 2
@@ -25,7 +33,9 @@ define void @gep_scalable_types(ptr %ptr) {
 define ptr @sext_gep(ptr %p, i32 %a) {
 ; CHECK-LABEL: 'sext_gep'
 ; CHECK-NEXT:  Cost Model: Found costs of 1 for: %b = sext i32 %a to i64
-; CHECK-NEXT:  Cost Model: Found costs of 1 for: %r = getelementptr <vscale x 8 x half>, ptr %p, i64 %b
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %1 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:  Cost Model: Found costs of 1 for: %2 = mul i64 %1, %b
+; CHECK-NEXT:  Cost Model: Found costs of 0 for: %r = getelementptr [16 x i8], ptr %p, i64 %2
 ; CHECK-NEXT:  Cost Model: Found costs of RThru:0 CodeSize:1 Lat:1 SizeLat:1 for: ret ptr %r
 ;
   %b = sext i32 %a to i64

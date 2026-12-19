@@ -23,7 +23,7 @@ define void @single_stride(ptr noalias %A, ptr noalias %B, i64 %N, i64 %stride) 
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds i32, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [4 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(4 * %stride)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,4}<%loop>
 ;
@@ -68,7 +68,7 @@ define void @single_stride_nusw(ptr noalias %A, ptr noalias %B, i64 %N, i64 %str
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr nusw i32, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr nusw [4 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(4 * %stride)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,4}<%loop>
 ;
@@ -112,7 +112,7 @@ define void @single_stride_struct(ptr noalias %A, ptr noalias %B, i64 %N, i64 %s
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds { i32, i8 }, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [8 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(8 * %stride)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,8}<%loop>
 ;
@@ -145,9 +145,9 @@ define void @single_stride_array(ptr noalias %A, ptr noalias %B, i64 %N, i64 %st
 ; CHECK-LABEL: 'single_stride_array'
 ; CHECK-NEXT:    loop:
 ; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
-; CHECK-NEXT:  Backward loop carried data dependence.
+; CHECK-NEXT:  Unsafe indirect dependence.
 ; CHECK-NEXT:      Dependences:
-; CHECK-NEXT:        Backward:
+; CHECK-NEXT:        IndirectUnsafe:
 ; CHECK-NEXT:            %load = load [2 x i32], ptr %gep.A, align 4 ->
 ; CHECK-NEXT:            store [2 x i32] %ins, ptr %gep.A.next, align 4
 ; CHECK-EMPTY:
@@ -156,12 +156,8 @@ define void @single_stride_array(ptr noalias %A, ptr noalias %B, i64 %N, i64 %st
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
-; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [2 x i32], ptr %A, i64 %mul, i64 1:
-; CHECK-NEXT:        {(4 + %A),+,(8 * %stride)}<%loop>
-; CHECK-NEXT:        --> {(4 + %A),+,8}<%loop>
 ;
 entry:
   br label %loop
@@ -195,9 +191,9 @@ define void @single_stride_castexpr(i32 %offset, ptr %src, ptr %dst, i1 %cond) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.dst = getelementptr i32, ptr %dst, i64 %iv.2
+; CHECK-NEXT:          %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %iv.2
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.src = getelementptr inbounds i32, ptr %src, i32 %iv.3
+; CHECK-NEXT:          %gep.src = getelementptr inbounds [4 x i8], ptr %src, i64 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: ((4 * %iv.1) + %dst) High: (804 + (4 * %iv.1) + %dst))
@@ -211,7 +207,7 @@ define void @single_stride_castexpr(i32 %offset, ptr %src, ptr %dst, i1 %cond) {
 ; CHECK-NEXT:      Equal predicate: %offset == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.dst = getelementptr i32, ptr %dst, i64 %iv.2:
+; CHECK-NEXT:      [PSE] %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %iv.2:
 ; CHECK-NEXT:        {((4 * %iv.1) + %dst),+,(4 * (sext i32 %offset to i64))<nsw>}<%inner.loop>
 ; CHECK-NEXT:        --> {((4 * %iv.1) + %dst),+,4}<%inner.loop>
 ; CHECK-NEXT:    outer.header:
@@ -257,9 +253,9 @@ define void @single_stride_castexpr_multiuse(i32 %offset, ptr %src, ptr %dst, i1
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.dst = getelementptr i32, ptr %dst, i64 %iv.2
+; CHECK-NEXT:          %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %iv.2
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.src = getelementptr inbounds i32, ptr %src, i64 %iv.3
+; CHECK-NEXT:          %gep.src = getelementptr inbounds [4 x i8], ptr %src, i64 %iv.3
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: ((4 * %iv.1) + %dst) High: (804 + (4 * %iv.1) + (-4 * (zext i32 %offset to i64))<nsw> + %dst))
@@ -273,10 +269,10 @@ define void @single_stride_castexpr_multiuse(i32 %offset, ptr %src, ptr %dst, i1
 ; CHECK-NEXT:      Equal predicate: %offset == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.src = getelementptr inbounds i32, ptr %src, i64 %iv.3:
+; CHECK-NEXT:      [PSE] %gep.src = getelementptr inbounds [4 x i8], ptr %src, i64 %iv.3:
 ; CHECK-NEXT:        {((4 * (zext i32 %offset to i64))<nuw><nsw> + %src),+,4}<%inner.loop>
 ; CHECK-NEXT:        --> {(4 + %src),+,4}<%inner.loop>
-; CHECK-NEXT:      [PSE] %gep.dst = getelementptr i32, ptr %dst, i64 %iv.2:
+; CHECK-NEXT:      [PSE] %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %iv.2:
 ; CHECK-NEXT:        {((4 * %iv.1) + %dst),+,(4 * (sext i32 %offset to i64))<nsw>}<%inner.loop>
 ; CHECK-NEXT:        --> {((4 * %iv.1) + %dst),+,4}<%inner.loop>
 ; CHECK-NEXT:    outer.header:
@@ -328,7 +324,7 @@ define double @single_iteration_unknown_stride(i32 %x, ptr %y, i1 %cond) {
 ; CHECK-NEXT:      Equal predicate: %x == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep10 = getelementptr double, ptr %gep8, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep10 = getelementptr [8 x i8], ptr %gep8, i64 %mul:
 ; CHECK-NEXT:        {(8 + %y),+,(8 * (sext i32 %x to i64))<nsw>}<nw><%loop.body>
 ; CHECK-NEXT:        --> {(8 + %y),+,8}<nw><%loop.body>
 ;
@@ -383,10 +379,10 @@ define void @two_strides(ptr noalias %A, ptr noalias %B, i64 %N, i64 %stride.1, 
 ; CHECK-NEXT:      Equal predicate: %stride.1 == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds i32, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [4 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(4 * %stride.1)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,4}<%loop>
-; CHECK-NEXT:      [PSE] %gep.A.next = getelementptr inbounds i32, ptr %A, i64 %mul.2:
+; CHECK-NEXT:      [PSE] %gep.A.next = getelementptr inbounds [4 x i8], ptr %A, i64 %mul.2:
 ; CHECK-NEXT:        {((4 * %stride.2) + %A),+,(4 * %stride.2)}<%loop>
 ; CHECK-NEXT:        --> {(4 + %A),+,4}<%loop>
 ;
@@ -464,7 +460,7 @@ define void @unknown_stride_equalto_tc(i32 %N, ptr %A, ptr %B, i32 %j)  {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %A
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %A High: (4 + %A))
@@ -478,7 +474,7 @@ define void @unknown_stride_equalto_tc(i32 %N, ptr %A, ptr %B, i32 %j)  {
 ; CHECK-NEXT:      {%j,+,%N}<%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add:
+; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0:
 ; CHECK-NEXT:        ((2 * (sext i32 {%j,+,%N}<%loop> to i64))<nsw> + %B)
 ; CHECK-NEXT:        --> {((2 * (sext i32 %j to i64))<nsw> + %B),+,(2 * (sext i32 %N to i64))<nsw>}<%loop>
 ;
@@ -515,7 +511,7 @@ define void @unknown_stride_equalto_zext_tc(i16 zeroext %N, ptr %A, ptr %B, i32 
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %A
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %A High: (4 + %A))
@@ -529,7 +525,7 @@ define void @unknown_stride_equalto_zext_tc(i16 zeroext %N, ptr %A, ptr %B, i32 
 ; CHECK-NEXT:      {%j,+,(zext i16 %N to i32)}<nw><%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add:
+; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0:
 ; CHECK-NEXT:        ((2 * (sext i32 {%j,+,(zext i16 %N to i32)}<nw><%loop> to i64))<nsw> + %B)
 ; CHECK-NEXT:        --> {((2 * (sext i32 %j to i64))<nsw> + %B),+,(2 * (zext i16 %N to i64))<nuw><nsw>}<nw><%loop>
 ;
@@ -566,7 +562,7 @@ define void @unknown_stride_equalto_sext_tc(i16 %N, ptr %A, ptr %B, i32 %j) {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %A
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %A High: (4 + %A))
@@ -580,7 +576,7 @@ define void @unknown_stride_equalto_sext_tc(i16 %N, ptr %A, ptr %B, i32 %j) {
 ; CHECK-NEXT:      {%j,+,(sext i16 %N to i32)}<nw><%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add:
+; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0:
 ; CHECK-NEXT:        ((2 * (sext i32 {%j,+,(sext i16 %N to i32)}<nw><%loop> to i64))<nsw> + %B)
 ; CHECK-NEXT:        --> {((2 * (sext i32 %j to i64))<nsw> + %B),+,(2 * (sext i16 %N to i64))<nsw>}<nw><%loop>
 ;
@@ -617,7 +613,7 @@ define void @unknown_stride_equalto_trunc_tc(i64 %N, ptr %A, ptr %B, i32 %j) {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %A
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %A High: (4 + %A))
@@ -631,7 +627,7 @@ define void @unknown_stride_equalto_trunc_tc(i64 %N, ptr %A, ptr %B, i32 %j) {
 ; CHECK-NEXT:      {%j,+,(trunc i64 %N to i32)}<nw><%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds i16, ptr %B, i32 %add:
+; CHECK-NEXT:      [PSE] %arrayidx = getelementptr inbounds [2 x i8], ptr %B, i64 %0:
 ; CHECK-NEXT:        ((2 * (sext i32 {%j,+,(trunc i64 %N to i32)}<nw><%loop> to i64))<nsw> + %B)
 ; CHECK-NEXT:        --> {((2 * (sext i32 %j to i64))<nsw> + %B),+,(2 * (sext i32 (trunc i64 %N to i32) to i64))<nsw>}<%loop>
 ;
@@ -675,7 +671,7 @@ define void @single_stride_struct_field(ptr %A, i64 %N, i64 %stride) {
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds { i32, i32 }, ptr %A, i64 %mul, i32 0:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [8 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(8 * %stride)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,8}<%loop>
 ;
@@ -703,9 +699,9 @@ define void @single_stride_2d_fixed_col(ptr %A, i64 %N, i64 %stride) {
 ; CHECK-LABEL: 'single_stride_2d_fixed_col'
 ; CHECK-NEXT:    loop:
 ; CHECK-NEXT:      Report: unsafe dependent memory operations in loop. Use #pragma clang loop distribute(enable) to allow loop distribution to attempt to isolate the offending operations into a separate loop
-; CHECK-NEXT:  Backward loop carried data dependence.
+; CHECK-NEXT:  Unsafe indirect dependence.
 ; CHECK-NEXT:      Dependences:
-; CHECK-NEXT:        Backward:
+; CHECK-NEXT:        IndirectUnsafe:
 ; CHECK-NEXT:            %load = load double, ptr %gep.A, align 8 ->
 ; CHECK-NEXT:            store double %add, ptr %gep.A.next, align 8
 ; CHECK-EMPTY:
@@ -714,12 +710,8 @@ define void @single_stride_2d_fixed_col(ptr %A, i64 %N, i64 %stride) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
-; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [64 x double], ptr %A, i64 %mul, i64 7:
-; CHECK-NEXT:        {(56 + %A),+,(512 * %stride)}<%loop>
-; CHECK-NEXT:        --> {(56 + %A),+,512}<%loop>
 ;
 entry:
   br label %loop
@@ -760,7 +752,7 @@ define void @single_stride_scaled_by_two(ptr %A, i64 %N, i32 %stride) {
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds float, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [4 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(8 * (zext i32 %stride to i64))<nuw><nsw>}<%loop>
 ; CHECK-NEXT:        --> {%A,+,8}<%loop>
 ;
@@ -804,7 +796,7 @@ define void @single_stride_narrow_access(ptr %A, i64 %N, i64 %stride) {
 ; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds i64, ptr %A, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [8 x i8], ptr %A, i64 %mul:
 ; CHECK-NEXT:        {%A,+,(8 * %stride)}<%loop>
 ; CHECK-NEXT:        --> {%A,+,8}<%loop>
 ;
@@ -843,12 +835,8 @@ define void @single_stride_scalable_access(ptr %A, i64 %N, i64 %stride) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
-; CHECK-NEXT:      Equal predicate: %stride == 1
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds <vscale x 4 x i32>, ptr %A, i64 %mul:
-; CHECK-NEXT:        {%A,+,(16 * vscale * %stride)}<%loop>
-; CHECK-NEXT:        --> {%A,+,(16 * vscale)}<%loop>
 ;
 entry:
   br label %loop
@@ -894,7 +882,7 @@ define void @single_stride_scaled_inside_and_outside_cast(ptr %A, i32 %N, i32 %s
 ; CHECK-NEXT:      {0,+,(16 * %stride)}<%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds i32, ptr %A, i64 %mul.ext:
+; CHECK-NEXT:      [PSE] %gep.A = getelementptr inbounds [4 x i8], ptr %A, i64 %mul.ext:
 ; CHECK-NEXT:        ((4 * (sext i32 {0,+,(16 * %stride)}<%loop> to i64))<nsw> + %A)
 ; CHECK-NEXT:        --> {%A,+,(4 * (sext i32 (16 * %stride) to i64))<nsw>}<%loop>
 ;
@@ -927,10 +915,10 @@ define void @stray_predicates(ptr %a, ptr %b, i64 %c, i64 %d, i64 %n) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.b.mul = getelementptr i32, ptr %b, i64 %mul
+; CHECK-NEXT:          %gep.b.mul = getelementptr [4 x i8], ptr %b, i64 %mul
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.a.idx.1 = getelementptr { i32, i32 }, ptr %a, i64 %idx, i32 1
-; CHECK-NEXT:          %gep.a.idx.0 = getelementptr { i32, i32 }, ptr %a, i64 %idx, i32 0
+; CHECK-NEXT:          %gep.a.idx.1 = getelementptr i8, ptr %0, i64 4
+; CHECK-NEXT:          %gep.a.idx.0 = getelementptr [8 x i8], ptr %a, i64 %idx
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %b High: ((4 * %n) + %b))
@@ -948,13 +936,16 @@ define void @stray_predicates(ptr %a, ptr %b, i64 %c, i64 %d, i64 %n) {
 ; CHECK-NEXT:      {(12 + %a),+,8}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.b.mul = getelementptr i32, ptr %b, i64 %mul:
+; CHECK-NEXT:      [PSE] %gep.b.mul = getelementptr [4 x i8], ptr %b, i64 %mul:
 ; CHECK-NEXT:        {%b,+,(4 * %d)}<%loop>
 ; CHECK-NEXT:        --> {%b,+,4}<%loop>
-; CHECK-NEXT:      [PSE] %gep.a.idx.1 = getelementptr { i32, i32 }, ptr %a, i64 %idx, i32 1:
+; CHECK-NEXT:      [PSE] %0 = getelementptr [8 x i8], ptr %a, i64 %idx:
+; CHECK-NEXT:        {((8 * %d) + %a),+,(8 * %c)}<%loop>
+; CHECK-NEXT:        --> {(8 + %a),+,8}<%loop>
+; CHECK-NEXT:      [PSE] %gep.a.idx.1 = getelementptr i8, ptr %0, i64 4:
 ; CHECK-NEXT:        {(4 + (8 * %d) + %a),+,(8 * %c)}<%loop>
 ; CHECK-NEXT:        --> {(12 + %a),+,8}<%loop>
-; CHECK-NEXT:      [PSE] %gep.a.idx.0 = getelementptr { i32, i32 }, ptr %a, i64 %idx, i32 0:
+; CHECK-NEXT:      [PSE] %gep.a.idx.0 = getelementptr [8 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        {((8 * %d) + %a),+,(8 * %c)}<%loop>
 ; CHECK-NEXT:        --> {(8 + %a),+,8}<%loop>
 ;
@@ -990,9 +981,9 @@ define void @stride_sext_poison(ptr %A, ptr %B, i64 %n) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.B = getelementptr i32, ptr %B, i64 %iv
+; CHECK-NEXT:          %gep.B = getelementptr [4 x i8], ptr %B, i64 %iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.A = getelementptr i32, ptr %A, i64 %offset
+; CHECK-NEXT:          %gep.A = getelementptr [4 x i8], ptr %A, i64 %offset
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %B High: ((4 * %n) + %B))

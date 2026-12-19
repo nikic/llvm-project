@@ -40,7 +40,7 @@ return:
 ; CHECK: @9 = private unnamed_addr constant [12 x i8] c"%s%s%ld%s%s\00"
 
 ; CHECK:       polly.start:
-; CHECK:         call i32 (...) @printf(ptr @4, ptr addrspace(4) @0, ptr addrspace(4) @1, ptr addrspace(4) @2, i64 %0, ptr addrspace(4) @3)
+; CHECK:         call i32 (...) @printf(ptr @4, ptr addrspace(4) @0, ptr addrspace(4) @1, ptr addrspace(4) @2, i64 %1, ptr addrspace(4) @3)
 ; CHECK-NEXT:    call i32 @fflush(ptr null)
 
 ; CHECK:      polly.stmt.body:

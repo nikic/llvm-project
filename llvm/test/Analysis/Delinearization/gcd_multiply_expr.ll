@@ -32,7 +32,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %9 = load i8, ptr %arrayidx.i, align 1
+; CHECK-NEXT:  Inst: %10 = load i8, ptr %arrayidx.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(%1 * %2),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -44,7 +44,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %10 = load i8, ptr %arrayidx.1.i, align 1
+; CHECK-NEXT:  Inst: %12 = load i8, ptr %arrayidx.1.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(1 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -56,7 +56,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %11 = load i8, ptr %arrayidx.2.i, align 1
+; CHECK-NEXT:  Inst: %14 = load i8, ptr %arrayidx.2.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(2 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -68,7 +68,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %12 = load i8, ptr %arrayidx.3.i, align 1
+; CHECK-NEXT:  Inst: %16 = load i8, ptr %arrayidx.3.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(3 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -80,7 +80,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %13 = load i8, ptr %arrayidx.4.i, align 1
+; CHECK-NEXT:  Inst: %18 = load i8, ptr %arrayidx.4.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(4 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -92,7 +92,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %14 = load i8, ptr %arrayidx.5.i, align 1
+; CHECK-NEXT:  Inst: %20 = load i8, ptr %arrayidx.5.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(5 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -104,7 +104,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %15 = load i8, ptr %arrayidx.6.i, align 1
+; CHECK-NEXT:  Inst: %22 = load i8, ptr %arrayidx.6.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(6 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -116,7 +116,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %16 = load i8, ptr %arrayidx.7.i, align 1
+; CHECK-NEXT:  Inst: %24 = load i8, ptr %arrayidx.7.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(7 + (%1 * %2)),+,1}<nw><%for.cond2thread-pre-split.i> + %.pr.i),+,8}<nw><%for.body4.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
@@ -128,7 +128,7 @@ define i32 @fn2() {
 ; CHECK-NEXT:  AccessFunction: 0
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:
-; CHECK-NEXT:  Inst: %21 = load i8, ptr %arrayidx.ur.i, align 1
+; CHECK-NEXT:  Inst: %30 = load i8, ptr %arrayidx.ur.i, align 1
 ; CHECK-NEXT:  AccessFunction: (sext i32 {({(%1 * %2),+,1}<nw><%for.cond2thread-pre-split.i> + %.ph),+,1}<nw><%for.body4.ur.i> to i64)
 ; CHECK-NEXT:  failed to delinearize
 ; CHECK-EMPTY:

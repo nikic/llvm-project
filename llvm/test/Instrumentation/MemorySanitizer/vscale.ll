@@ -958,7 +958,7 @@ define <vscale x 2 x ptr> @gep_vector_base_scalar_index(ptr %basep, i64 %i) sani
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i64> poison, i64 [[TMP1]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[DOTSPLATINSERT]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i64 [[I]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[I]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 2 x ptr> [[P]]
 ;
@@ -980,7 +980,7 @@ define <vscale x 2 x ptr> @gep_vector_base_scalar_index(ptr %basep, i64 %i) sani
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
 ; ORIGIN-NEXT:    [[TMP10:%.*]] = icmp ne i64 [[TMP1]], 0
 ; ORIGIN-NEXT:    [[TMP11:%.*]] = select i1 [[TMP10]], i32 [[TMP2]], i32 [[TMP8]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i64 [[I]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[I]]
 ; ORIGIN-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP11]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 2 x ptr> [[P]]
@@ -1000,11 +1000,12 @@ define <vscale x 2 x ptr> @gep_vector_base_i32_index(ptr %basep, i32 %i) sanitiz
 ; CHECK-NEXT:    [[TMP3:%.*]] = xor i64 [[TMP2]], 87960930222080
 ; CHECK-NEXT:    [[TMP4:%.*]] = inttoptr i64 [[TMP3]] to ptr
 ; CHECK-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP4]], align 16
-; CHECK-NEXT:    [[TMP5:%.*]] = zext i32 [[TMP1]] to i64
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[TMP1]] to i64
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[I]] to i64
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i64> poison, i64 [[TMP5]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[DOTSPLATINSERT]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i32 [[I]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[TMP6]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 2 x ptr> [[P]]
 ;
@@ -1021,13 +1022,14 @@ define <vscale x 2 x ptr> @gep_vector_base_i32_index(ptr %basep, i32 %i) sanitiz
 ; ORIGIN-NEXT:    [[TMP7:%.*]] = inttoptr i64 [[TMP6]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP5]], align 16
 ; ORIGIN-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 16
-; ORIGIN-NEXT:    [[TMP9:%.*]] = zext i32 [[TMP1]] to i64
+; ORIGIN-NEXT:    [[TMP9:%.*]] = sext i32 [[TMP1]] to i64
+; ORIGIN-NEXT:    [[TMP10:%.*]] = sext i32 [[I]] to i64
 ; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i64> poison, i64 [[TMP9]], i64 0
 ; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[DOTSPLATINSERT]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
-; ORIGIN-NEXT:    [[TMP11:%.*]] = icmp ne i32 [[TMP1]], 0
+; ORIGIN-NEXT:    [[TMP11:%.*]] = icmp ne i64 [[TMP9]], 0
 ; ORIGIN-NEXT:    [[TMP12:%.*]] = select i1 [[TMP11]], i32 [[TMP2]], i32 [[TMP8]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i32 [[I]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[TMP10]]
 ; ORIGIN-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP12]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 2 x ptr> [[P]]
@@ -1047,13 +1049,12 @@ define <vscale x 2 x ptr> @gep_vector_base_i128_index(ptr %basep, i128 %i) sanit
 ; CHECK-NEXT:    [[TMP3:%.*]] = xor i64 [[TMP2]], 87960930222080
 ; CHECK-NEXT:    [[TMP4:%.*]] = inttoptr i64 [[TMP3]] to ptr
 ; CHECK-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP4]], align 16
-; CHECK-NEXT:    [[TMP5:%.*]] = zext <vscale x 2 x i64> [[_MSLD]] to <vscale x 2 x i128>
-; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i128> poison, i128 [[TMP1]], i64 0
-; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i128> [[DOTSPLATINSERT]], <vscale x 2 x i128> poison, <vscale x 2 x i32> zeroinitializer
-; CHECK-NEXT:    [[_MSPROP1:%.*]] = or <vscale x 2 x i128> [[TMP5]], [[DOTSPLAT]]
-; CHECK-NEXT:    [[TMP6:%.*]] = icmp ne <vscale x 2 x i128> [[_MSPROP1]], zeroinitializer
-; CHECK-NEXT:    [[_MSPROP:%.*]] = sext <vscale x 2 x i1> [[TMP6]] to <vscale x 2 x i64>
-; CHECK-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i128 [[I]]
+; CHECK-NEXT:    [[_MSPROP1:%.*]] = trunc i128 [[TMP1]] to i64
+; CHECK-NEXT:    [[TMP5:%.*]] = trunc i128 [[I]] to i64
+; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i64> poison, i64 [[_MSPROP1]], i64 0
+; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[DOTSPLATINSERT]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
+; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[TMP5]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 2 x ptr> [[P]]
 ;
@@ -1070,15 +1071,14 @@ define <vscale x 2 x ptr> @gep_vector_base_i128_index(ptr %basep, i128 %i) sanit
 ; ORIGIN-NEXT:    [[TMP7:%.*]] = inttoptr i64 [[TMP6]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP5]], align 16
 ; ORIGIN-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 16
-; ORIGIN-NEXT:    [[TMP10:%.*]] = zext <vscale x 2 x i64> [[_MSLD]] to <vscale x 2 x i128>
-; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i128> poison, i128 [[TMP1]], i64 0
-; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i128> [[DOTSPLATINSERT]], <vscale x 2 x i128> poison, <vscale x 2 x i32> zeroinitializer
-; ORIGIN-NEXT:    [[_MSPROP1:%.*]] = or <vscale x 2 x i128> [[TMP10]], [[DOTSPLAT]]
-; ORIGIN-NEXT:    [[TMP9:%.*]] = icmp ne i128 [[TMP1]], 0
+; ORIGIN-NEXT:    [[_MSPROP1:%.*]] = trunc i128 [[TMP1]] to i64
+; ORIGIN-NEXT:    [[TMP10:%.*]] = trunc i128 [[I]] to i64
+; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 2 x i64> poison, i64 [[_MSPROP1]], i64 0
+; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[DOTSPLATINSERT]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
+; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], [[DOTSPLAT]]
+; ORIGIN-NEXT:    [[TMP9:%.*]] = icmp ne i64 [[_MSPROP1]], 0
 ; ORIGIN-NEXT:    [[TMP13:%.*]] = select i1 [[TMP9]], i32 [[TMP2]], i32 [[TMP8]]
-; ORIGIN-NEXT:    [[TMP12:%.*]] = icmp ne <vscale x 2 x i128> [[_MSPROP1]], zeroinitializer
-; ORIGIN-NEXT:    [[_MSPROP:%.*]] = sext <vscale x 2 x i1> [[TMP12]] to <vscale x 2 x i64>
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i128 [[I]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 2 x ptr> [[BASE]], i64 [[TMP10]]
 ; ORIGIN-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP13]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 2 x ptr> [[P]]
@@ -1098,7 +1098,7 @@ define <vscale x 2 x ptr> @gep_vector_base_const_index(ptr %basep) sanitize_memo
 ; CHECK-NEXT:    [[TMP3:%.*]] = inttoptr i64 [[TMP2]] to ptr
 ; CHECK-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP3]], align 16
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], zeroinitializer
-; CHECK-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i64 1
+; CHECK-NEXT:    [[P:%.*]] = getelementptr i8, <vscale x 2 x ptr> [[BASE]], i64 4
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 2 x ptr> [[P]]
 ;
@@ -1114,7 +1114,7 @@ define <vscale x 2 x ptr> @gep_vector_base_const_index(ptr %basep) sanitize_memo
 ; ORIGIN-NEXT:    [[_MSLD:%.*]] = load <vscale x 2 x i64>, ptr [[TMP3]], align 16
 ; ORIGIN-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 16
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 2 x i64> [[_MSLD]], zeroinitializer
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr i32, <vscale x 2 x ptr> [[BASE]], i64 1
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr i8, <vscale x 2 x ptr> [[BASE]], i64 4
 ; ORIGIN-NEXT:    store <vscale x 2 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP6]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 2 x ptr> [[P]]
@@ -1138,7 +1138,7 @@ define <vscale x 4 x ptr> @gep_scalar_base(ptr %base, ptr %idxp) sanitize_memory
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[_MSLD]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr float, ptr [[BASE]], <vscale x 4 x i64> [[IDX]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr [[BASE]], <vscale x 4 x i64> [[IDX]]
 ; CHECK-NEXT:    store <vscale x 4 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 4 x ptr> [[P]]
 ;
@@ -1161,7 +1161,7 @@ define <vscale x 4 x ptr> @gep_scalar_base(ptr %base, ptr %idxp) sanitize_memory
 ; ORIGIN-NEXT:    [[TMP9:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[_MSLD]])
 ; ORIGIN-NEXT:    [[TMP10:%.*]] = icmp ne i64 [[TMP9]], 0
 ; ORIGIN-NEXT:    [[TMP11:%.*]] = select i1 [[TMP10]], i32 [[TMP8]], i32 [[TMP2]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr float, ptr [[BASE]], <vscale x 4 x i64> [[IDX]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr [[BASE]], <vscale x 4 x i64> [[IDX]]
 ; ORIGIN-NEXT:    store <vscale x 4 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP11]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 4 x ptr> [[P]]
@@ -1181,11 +1181,12 @@ define <vscale x 4 x ptr> @gep_scalar_base_i32_idx(ptr %base, ptr %idxp) sanitiz
 ; CHECK-NEXT:    [[TMP3:%.*]] = xor i64 [[TMP2]], 87960930222080
 ; CHECK-NEXT:    [[TMP4:%.*]] = inttoptr i64 [[TMP3]] to ptr
 ; CHECK-NEXT:    [[_MSLD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP4]], align 16
+; CHECK-NEXT:    [[TMP5:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[TMP6:%.*]] = sext <vscale x 4 x i32> [[IDX]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP5:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP5]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr float, ptr [[BASE]], <vscale x 4 x i32> [[IDX]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP6]]
 ; CHECK-NEXT:    store <vscale x 4 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 4 x ptr> [[P]]
 ;
@@ -1202,14 +1203,15 @@ define <vscale x 4 x ptr> @gep_scalar_base_i32_idx(ptr %base, ptr %idxp) sanitiz
 ; ORIGIN-NEXT:    [[TMP7:%.*]] = inttoptr i64 [[TMP6]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP5]], align 16
 ; ORIGIN-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 16
+; ORIGIN-NEXT:    [[TMP9:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP13:%.*]] = sext <vscale x 4 x i32> [[IDX]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; ORIGIN-NEXT:    [[TMP9:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP9]]
-; ORIGIN-NEXT:    [[TMP10:%.*]] = call i32 @llvm.vector.reduce.or.nxv4i32(<vscale x 4 x i32> [[_MSLD]])
-; ORIGIN-NEXT:    [[TMP11:%.*]] = icmp ne i32 [[TMP10]], 0
+; ORIGIN-NEXT:    [[TMP10:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[TMP9]])
+; ORIGIN-NEXT:    [[TMP11:%.*]] = icmp ne i64 [[TMP10]], 0
 ; ORIGIN-NEXT:    [[TMP12:%.*]] = select i1 [[TMP11]], i32 [[TMP8]], i32 [[TMP2]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr float, ptr [[BASE]], <vscale x 4 x i32> [[IDX]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP13]]
 ; ORIGIN-NEXT:    store <vscale x 4 x i64> [[_MSPROP]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP12]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 4 x ptr> [[P]]
@@ -1230,14 +1232,16 @@ define <vscale x 4 x ptr> @gep_scalar_base_vector_then_scalar_index(ptr %base, p
 ; CHECK-NEXT:    [[TMP4:%.*]] = xor i64 [[TMP3]], 87960930222080
 ; CHECK-NEXT:    [[TMP5:%.*]] = inttoptr i64 [[TMP4]] to ptr
 ; CHECK-NEXT:    [[_MSLD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP5]], align 16
+; CHECK-NEXT:    [[TMP6:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[TMP8:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP6:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP6]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr [40 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP8]]
 ; CHECK-NEXT:    [[DOTSPLATINSERT1:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP2]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT2:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT1]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
 ; CHECK-NEXT:    [[_MSPROP3:%.*]] = or <vscale x 4 x i64> [[_MSPROP]], [[DOTSPLAT2]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr [[BASE]], <vscale x 4 x i32> [[I]], i64 [[J]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP7]], i64 [[J]]
 ; CHECK-NEXT:    store <vscale x 4 x i64> [[_MSPROP3]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 4 x ptr> [[P]]
 ;
@@ -1256,19 +1260,21 @@ define <vscale x 4 x ptr> @gep_scalar_base_vector_then_scalar_index(ptr %base, p
 ; ORIGIN-NEXT:    [[TMP9:%.*]] = inttoptr i64 [[TMP8]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD:%.*]] = load <vscale x 4 x i32>, ptr [[TMP7]], align 16
 ; ORIGIN-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 16
+; ORIGIN-NEXT:    [[TMP11:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP17:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; ORIGIN-NEXT:    [[TMP11:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP11]]
-; ORIGIN-NEXT:    [[TMP12:%.*]] = call i32 @llvm.vector.reduce.or.nxv4i32(<vscale x 4 x i32> [[_MSLD]])
-; ORIGIN-NEXT:    [[TMP13:%.*]] = icmp ne i32 [[TMP12]], 0
+; ORIGIN-NEXT:    [[TMP12:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[TMP11]])
+; ORIGIN-NEXT:    [[TMP13:%.*]] = icmp ne i64 [[TMP12]], 0
 ; ORIGIN-NEXT:    [[TMP14:%.*]] = select i1 [[TMP13]], i32 [[TMP10]], i32 [[TMP2]]
+; ORIGIN-NEXT:    [[TMP18:%.*]] = getelementptr [40 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP17]]
 ; ORIGIN-NEXT:    [[DOTSPLATINSERT1:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP3]], i64 0
 ; ORIGIN-NEXT:    [[DOTSPLAT2:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT1]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
 ; ORIGIN-NEXT:    [[_MSPROP3:%.*]] = or <vscale x 4 x i64> [[_MSPROP]], [[DOTSPLAT2]]
 ; ORIGIN-NEXT:    [[TMP15:%.*]] = icmp ne i64 [[TMP3]], 0
 ; ORIGIN-NEXT:    [[TMP16:%.*]] = select i1 [[TMP15]], i32 [[TMP4]], i32 [[TMP14]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr [[BASE]], <vscale x 4 x i32> [[I]], i64 [[J]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP18]], i64 [[J]]
 ; ORIGIN-NEXT:    store <vscale x 4 x i64> [[_MSPROP3]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP16]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 4 x ptr> [[P]]
@@ -1293,12 +1299,14 @@ define <vscale x 4 x ptr> @gep_scalar_base_two_vector_indices(ptr %base, ptr %ip
 ; CHECK-NEXT:    [[TMP6:%.*]] = xor i64 [[TMP5]], 87960930222080
 ; CHECK-NEXT:    [[TMP7:%.*]] = inttoptr i64 [[TMP6]] to ptr
 ; CHECK-NEXT:    [[_MSLD1:%.*]] = load <vscale x 4 x i64>, ptr [[TMP7]], align 32
+; CHECK-NEXT:    [[TMP8:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[TMP10:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP8:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP8]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr [40 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP10]]
 ; CHECK-NEXT:    [[_MSPROP2:%.*]] = or <vscale x 4 x i64> [[_MSPROP]], [[_MSLD1]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr [[BASE]], <vscale x 4 x i32> [[I]], <vscale x 4 x i64> [[J]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP9]], <vscale x 4 x i64> [[J]]
 ; CHECK-NEXT:    store <vscale x 4 x i64> [[_MSPROP2]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 4 x ptr> [[P]]
 ;
@@ -1323,18 +1331,20 @@ define <vscale x 4 x ptr> @gep_scalar_base_two_vector_indices(ptr %base, ptr %ip
 ; ORIGIN-NEXT:    [[TMP13:%.*]] = inttoptr i64 [[TMP12]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD1:%.*]] = load <vscale x 4 x i64>, ptr [[TMP11]], align 32
 ; ORIGIN-NEXT:    [[TMP14:%.*]] = load i32, ptr [[TMP13]], align 32
+; ORIGIN-NEXT:    [[TMP15:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP22:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <vscale x 4 x i64> poison, i64 [[TMP1]], i64 0
 ; ORIGIN-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <vscale x 4 x i64> [[DOTSPLATINSERT]], <vscale x 4 x i64> poison, <vscale x 4 x i32> zeroinitializer
-; ORIGIN-NEXT:    [[TMP15:%.*]] = zext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
 ; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i64> [[DOTSPLAT]], [[TMP15]]
-; ORIGIN-NEXT:    [[TMP16:%.*]] = call i32 @llvm.vector.reduce.or.nxv4i32(<vscale x 4 x i32> [[_MSLD]])
-; ORIGIN-NEXT:    [[TMP17:%.*]] = icmp ne i32 [[TMP16]], 0
+; ORIGIN-NEXT:    [[TMP16:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[TMP15]])
+; ORIGIN-NEXT:    [[TMP17:%.*]] = icmp ne i64 [[TMP16]], 0
 ; ORIGIN-NEXT:    [[TMP18:%.*]] = select i1 [[TMP17]], i32 [[TMP8]], i32 [[TMP2]]
+; ORIGIN-NEXT:    [[TMP23:%.*]] = getelementptr [40 x i8], ptr [[BASE]], <vscale x 4 x i64> [[TMP22]]
 ; ORIGIN-NEXT:    [[_MSPROP2:%.*]] = or <vscale x 4 x i64> [[_MSPROP]], [[_MSLD1]]
 ; ORIGIN-NEXT:    [[TMP19:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[_MSLD1]])
 ; ORIGIN-NEXT:    [[TMP20:%.*]] = icmp ne i64 [[TMP19]], 0
 ; ORIGIN-NEXT:    [[TMP21:%.*]] = select i1 [[TMP20]], i32 [[TMP14]], i32 [[TMP18]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr [[BASE]], <vscale x 4 x i32> [[I]], <vscale x 4 x i64> [[J]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP23]], <vscale x 4 x i64> [[J]]
 ; ORIGIN-NEXT:    store <vscale x 4 x i64> [[_MSPROP2]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP21]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 4 x ptr> [[P]]
@@ -1360,10 +1370,12 @@ define <vscale x 4 x ptr> @gep_null_base_two_vector_indices(ptr %ip, ptr %jp) sa
 ; CHECK-NEXT:    [[TMP5:%.*]] = xor i64 [[TMP4]], 87960930222080
 ; CHECK-NEXT:    [[TMP6:%.*]] = inttoptr i64 [[TMP5]] to ptr
 ; CHECK-NEXT:    [[_MSLD1:%.*]] = load <vscale x 4 x i64>, ptr [[TMP6]], align 32
-; CHECK-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i32> zeroinitializer, [[_MSLD]]
-; CHECK-NEXT:    [[TMP7:%.*]] = zext <vscale x 4 x i32> [[_MSPROP]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[_MSPROP:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[TMP9:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
+; CHECK-NEXT:    [[TMP7:%.*]] = or <vscale x 4 x i64> zeroinitializer, [[_MSPROP]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr [40 x i8], ptr null, <vscale x 4 x i64> [[TMP9]]
 ; CHECK-NEXT:    [[_MSPROP2:%.*]] = or <vscale x 4 x i64> [[TMP7]], [[_MSLD1]]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr null, <vscale x 4 x i32> [[I]], <vscale x 4 x i64> [[J]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP8]], <vscale x 4 x i64> [[J]]
 ; CHECK-NEXT:    store <vscale x 4 x i64> [[_MSPROP2]], ptr @__msan_retval_tls, align 8
 ; CHECK-NEXT:    ret <vscale x 4 x ptr> [[P]]
 ;
@@ -1386,16 +1398,18 @@ define <vscale x 4 x ptr> @gep_null_base_two_vector_indices(ptr %ip, ptr %jp) sa
 ; ORIGIN-NEXT:    [[TMP11:%.*]] = inttoptr i64 [[TMP10]] to ptr
 ; ORIGIN-NEXT:    [[_MSLD1:%.*]] = load <vscale x 4 x i64>, ptr [[TMP9]], align 32
 ; ORIGIN-NEXT:    [[TMP12:%.*]] = load i32, ptr [[TMP11]], align 32
-; ORIGIN-NEXT:    [[_MSPROP:%.*]] = or <vscale x 4 x i32> zeroinitializer, [[_MSLD]]
-; ORIGIN-NEXT:    [[TMP13:%.*]] = call i32 @llvm.vector.reduce.or.nxv4i32(<vscale x 4 x i32> [[_MSLD]])
-; ORIGIN-NEXT:    [[TMP14:%.*]] = icmp ne i32 [[TMP13]], 0
+; ORIGIN-NEXT:    [[_MSPROP:%.*]] = sext <vscale x 4 x i32> [[_MSLD]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP13:%.*]] = sext <vscale x 4 x i32> [[I]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP16:%.*]] = or <vscale x 4 x i64> zeroinitializer, [[_MSPROP]]
+; ORIGIN-NEXT:    [[TMP20:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[_MSPROP]])
+; ORIGIN-NEXT:    [[TMP14:%.*]] = icmp ne i64 [[TMP20]], 0
 ; ORIGIN-NEXT:    [[TMP15:%.*]] = select i1 [[TMP14]], i32 [[TMP6]], i32 0
-; ORIGIN-NEXT:    [[TMP16:%.*]] = zext <vscale x 4 x i32> [[_MSPROP]] to <vscale x 4 x i64>
+; ORIGIN-NEXT:    [[TMP21:%.*]] = getelementptr [40 x i8], ptr null, <vscale x 4 x i64> [[TMP13]]
 ; ORIGIN-NEXT:    [[_MSPROP2:%.*]] = or <vscale x 4 x i64> [[TMP16]], [[_MSLD1]]
 ; ORIGIN-NEXT:    [[TMP17:%.*]] = call i64 @llvm.vector.reduce.or.nxv4i64(<vscale x 4 x i64> [[_MSLD1]])
 ; ORIGIN-NEXT:    [[TMP18:%.*]] = icmp ne i64 [[TMP17]], 0
 ; ORIGIN-NEXT:    [[TMP19:%.*]] = select i1 [[TMP18]], i32 [[TMP12]], i32 [[TMP15]]
-; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [10 x float], ptr null, <vscale x 4 x i32> [[I]], <vscale x 4 x i64> [[J]]
+; ORIGIN-NEXT:    [[P:%.*]] = getelementptr [4 x i8], <vscale x 4 x ptr> [[TMP21]], <vscale x 4 x i64> [[J]]
 ; ORIGIN-NEXT:    store <vscale x 4 x i64> [[_MSPROP2]], ptr @__msan_retval_tls, align 8
 ; ORIGIN-NEXT:    store i32 [[TMP19]], ptr @__msan_retval_origin_tls, align 4
 ; ORIGIN-NEXT:    ret <vscale x 4 x ptr> [[P]]

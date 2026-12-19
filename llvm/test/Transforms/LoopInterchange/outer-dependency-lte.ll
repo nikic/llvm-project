@@ -48,11 +48,15 @@ define dso_local void @f() {
 ; CHECK:       [[FOR_BODY8]]:
 ; CHECK-NEXT:    [[K_037:%.*]] = phi i32 [ 1, %[[FOR_COND5_PREHEADER]] ], [ [[ADD15:%.*]], %[[FOR_BODY8]] ]
 ; CHECK-NEXT:    [[IDXPROM9:%.*]] = zext nneg i32 [[K_037]] to i64
-; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds nuw [16 x [16 x [16 x i32]]], ptr @a, i64 0, i64 [[IDXPROM]], i64 [[IDXPROM9]], i64 [[IDXPROM11]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @a, i64 [[IDXPROM]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [64 x i8], ptr [[TMP2]], i64 [[IDXPROM9]]
+; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[IDXPROM11]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX12]], align 4
 ; CHECK-NEXT:    [[ADD15]] = add nuw nsw i32 [[K_037]], 1
 ; CHECK-NEXT:    [[IDXPROM16:%.*]] = zext nneg i32 [[ADD15]] to i64
-; CHECK-NEXT:    [[ARRAYIDX20:%.*]] = getelementptr inbounds [16 x [16 x [16 x i32]]], ptr @a, i64 0, i64 [[IDXPROM13]], i64 [[IDXPROM16]], i64 [[IDXPROM19]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [1024 x i8], ptr @a, i64 [[IDXPROM13]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [64 x i8], ptr [[TMP3]], i64 [[IDXPROM16]]
+; CHECK-NEXT:    [[ARRAYIDX20:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[IDXPROM19]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX20]], align 4
 ; CHECK-NEXT:    [[SUB21:%.*]] = sub nsw i32 [[TMP1]], [[TMP0]]
 ; CHECK-NEXT:    store i32 [[SUB21]], ptr [[ARRAYIDX20]], align 4

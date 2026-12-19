@@ -13,7 +13,7 @@ target datalayout = "e-p:64:64"
 define void @foo(ptr %p) {
 ; O0-LABEL: define void @foo(
 ; O0-SAME: ptr [[P:%.*]]) {
-; O0-NEXT:    store ptr getelementptr inrange(-24, 0) ({ [3 x ptr], [3 x ptr] }, ptr @vtable, i32 0, i32 0, i32 3), ptr [[P]], align 8
+; O0-NEXT:    store ptr getelementptr inrange(-24, 0) (i8, ptr @vtable, i64 24), ptr [[P]], align 8
 ; O0-NEXT:    ret void
 ;
 ; CHECK-LABEL: define void @foo(

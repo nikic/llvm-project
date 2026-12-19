@@ -193,7 +193,7 @@ define void @test_btc_is_unknown_value(ptr %a, i32 %N) {
 ; CHECK-NEXT:      {0,+,1}<nuw><%loop> Added Flags: <nssw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr i32, ptr %a, i32 %iv:
+; CHECK-NEXT:      [PSE] %gep = getelementptr [4 x i8], ptr %a, i64 %0:
 ; CHECK-NEXT:        ((4 * (sext i32 {0,+,1}<nuw><%loop> to i64))<nsw> + %a)
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;

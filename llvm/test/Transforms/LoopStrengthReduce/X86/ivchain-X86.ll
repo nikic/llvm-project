@@ -187,26 +187,26 @@ define void @extrastride(ptr nocapture %main, i32 %main_stride, ptr nocapture %r
 ; X64-NEXT:    leal (%rsi,%rsi), %r10d
 ; X64-NEXT:    leal (%rsi,%rsi,2), %r11d
 ; X64-NEXT:    addl %esi, %ecx
-; X64-NEXT:    leal (,%rsi,4), %eax
-; X64-NEXT:    leal (%rcx,%rsi,4), %ebx
+; X64-NEXT:    leal (%rcx,%rsi,4), %eax
 ; X64-NEXT:    cltq
-; X64-NEXT:    movslq %r11d, %rcx
+; X64-NEXT:    movslq %r8d, %rcx
+; X64-NEXT:    shlq $2, %rcx
+; X64-NEXT:    movslq %esi, %r8
+; X64-NEXT:    shll $2, %esi
 ; X64-NEXT:    movslq %r10d, %r10
+; X64-NEXT:    movslq %r11d, %r11
 ; X64-NEXT:    movslq %esi, %rsi
-; X64-NEXT:    movslq %r8d, %r8
-; X64-NEXT:    shlq $2, %r8
-; X64-NEXT:    movslq %ebx, %r11
 ; X64-NEXT:    .p2align 4
 ; X64-NEXT:  .LBB2_2: # %for.body
 ; X64-NEXT:    # =>This Inner Loop Header: Depth=1
-; X64-NEXT:    movl (%rdi,%rsi), %ebx
+; X64-NEXT:    movl (%rdi,%r8), %ebx
 ; X64-NEXT:    addl (%rdi), %ebx
 ; X64-NEXT:    addl (%rdi,%r10), %ebx
-; X64-NEXT:    addl (%rdi,%rcx), %ebx
-; X64-NEXT:    addl (%rdi,%rax), %ebx
+; X64-NEXT:    addl (%rdi,%r11), %ebx
+; X64-NEXT:    addl (%rdi,%rsi), %ebx
 ; X64-NEXT:    movl %ebx, (%rdx)
-; X64-NEXT:    addq %r11, %rdi
-; X64-NEXT:    addq %r8, %rdx
+; X64-NEXT:    addq %rax, %rdi
+; X64-NEXT:    addq %rcx, %rdx
 ; X64-NEXT:    decl %r9d
 ; X64-NEXT:    jne .LBB2_2
 ; X64-NEXT:  # %bb.3:

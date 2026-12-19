@@ -22,7 +22,8 @@ define amdgpu_kernel void @phi5_rotate(
 ; GFX950-NEXT:    [[X2:%.*]] = phi i16 [ [[S2]], %[[ENTRY]] ], [ [[X1]], %[[LOOP]] ]
 ; GFX950-NEXT:    [[X3:%.*]] = phi i16 [ [[S3]], %[[ENTRY]] ], [ [[X2]], %[[LOOP]] ]
 ; GFX950-NEXT:    [[X4]] = phi i16 [ [[S4]], %[[ENTRY]] ], [ [[X3]], %[[LOOP]] ]
-; GFX950-NEXT:    [[GEP0:%.*]] = getelementptr i16, ptr addrspace(1) [[OUT]], i32 [[I]]
+; GFX950-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; GFX950-NEXT:    [[GEP0:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; GFX950-NEXT:    [[TMP0:%.*]] = insertelement <2 x i16> poison, i16 [[X0]], i64 0
 ; GFX950-NEXT:    [[TMP1:%.*]] = insertelement <2 x i16> [[TMP0]], i16 [[X1]], i64 1
 ; GFX950-NEXT:    store <2 x i16> [[TMP1]], ptr addrspace(1) [[GEP0]], align 2
@@ -43,7 +44,8 @@ define amdgpu_kernel void @phi5_rotate(
 ; GFX942-NEXT:    [[X2:%.*]] = phi i16 [ [[S2]], %[[ENTRY]] ], [ [[X1]], %[[LOOP]] ]
 ; GFX942-NEXT:    [[X3:%.*]] = phi i16 [ [[S3]], %[[ENTRY]] ], [ [[X2]], %[[LOOP]] ]
 ; GFX942-NEXT:    [[X4]] = phi i16 [ [[S4]], %[[ENTRY]] ], [ [[X3]], %[[LOOP]] ]
-; GFX942-NEXT:    [[GEP0:%.*]] = getelementptr i16, ptr addrspace(1) [[OUT]], i32 [[I]]
+; GFX942-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; GFX942-NEXT:    [[GEP0:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; GFX942-NEXT:    [[TMP0:%.*]] = insertelement <2 x i16> poison, i16 [[X0]], i64 0
 ; GFX942-NEXT:    [[TMP1:%.*]] = insertelement <2 x i16> [[TMP0]], i16 [[X1]], i64 1
 ; GFX942-NEXT:    store <2 x i16> [[TMP1]], ptr addrspace(1) [[GEP0]], align 2
@@ -64,10 +66,12 @@ define amdgpu_kernel void @phi5_rotate(
 ; GFX906-NEXT:    [[X2:%.*]] = phi i16 [ [[S2]], %[[ENTRY]] ], [ [[X1]], %[[LOOP]] ]
 ; GFX906-NEXT:    [[X3:%.*]] = phi i16 [ [[S3]], %[[ENTRY]] ], [ [[X2]], %[[LOOP]] ]
 ; GFX906-NEXT:    [[X4]] = phi i16 [ [[S4]], %[[ENTRY]] ], [ [[X3]], %[[LOOP]] ]
-; GFX906-NEXT:    [[GEP0:%.*]] = getelementptr i16, ptr addrspace(1) [[OUT]], i32 [[I]]
+; GFX906-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; GFX906-NEXT:    [[GEP0:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP0]]
 ; GFX906-NEXT:    store i16 [[X0]], ptr addrspace(1) [[GEP0]], align 2
 ; GFX906-NEXT:    [[I1:%.*]] = or disjoint i32 [[I]], 1
-; GFX906-NEXT:    [[GEP1:%.*]] = getelementptr i16, ptr addrspace(1) [[OUT]], i32 [[I1]]
+; GFX906-NEXT:    [[TMP1:%.*]] = sext i32 [[I1]] to i64
+; GFX906-NEXT:    [[GEP1:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP1]]
 ; GFX906-NEXT:    store i16 [[X1]], ptr addrspace(1) [[GEP1]], align 2
 ; GFX906-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 2
 ; GFX906-NEXT:    [[CMP:%.*]] = icmp ult i32 [[I_NEXT]], [[N]]
@@ -86,7 +90,8 @@ define amdgpu_kernel void @phi5_rotate(
 ; GFX906NOCOUNT-NEXT:    [[X2:%.*]] = phi i16 [ [[S2]], %[[ENTRY]] ], [ [[X1]], %[[LOOP]] ]
 ; GFX906NOCOUNT-NEXT:    [[X3:%.*]] = phi i16 [ [[S3]], %[[ENTRY]] ], [ [[X2]], %[[LOOP]] ]
 ; GFX906NOCOUNT-NEXT:    [[X4]] = phi i16 [ [[S4]], %[[ENTRY]] ], [ [[X3]], %[[LOOP]] ]
-; GFX906NOCOUNT-NEXT:    [[GEP0:%.*]] = getelementptr i16, ptr addrspace(1) [[OUT]], i32 [[I]]
+; GFX906NOCOUNT-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; GFX906NOCOUNT-NEXT:    [[GEP0:%.*]] = getelementptr [2 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP2]]
 ; GFX906NOCOUNT-NEXT:    [[TMP0:%.*]] = insertelement <2 x i16> poison, i16 [[X0]], i64 0
 ; GFX906NOCOUNT-NEXT:    [[TMP1:%.*]] = insertelement <2 x i16> [[TMP0]], i16 [[X1]], i64 1
 ; GFX906NOCOUNT-NEXT:    store <2 x i16> [[TMP1]], ptr addrspace(1) [[GEP0]], align 2

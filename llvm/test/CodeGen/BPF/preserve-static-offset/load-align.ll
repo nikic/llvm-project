@@ -37,8 +37,8 @@ entry:
 
 ; CHECK:      %[[a1:.*]] = call i32 (ptr, i1, i8, i8, i8, i1, ...)
 ; CHECK-SAME:    @llvm.bpf.getelementptr.and.load.i32
-; CHECK-SAME:      (ptr readonly elementtype(%struct.foo) %{{[^,]+}},
-; CHECK-SAME:       i1 false, i8 0, i8 1, i8 7, i1 true, i32 immarg 0, i32 immarg 2)
+; CHECK-SAME:      (ptr readonly elementtype(i8) %{{[^,]+}},
+; CHECK-SAME:       i1 false, i8 0, i8 1, i8 7, i1 true, i64 immarg 128)
 ;                                         ^^^^
 ;                                     alignment 2**7
 ; CHECK-SAME:         #[[v2:.*]], !tbaa

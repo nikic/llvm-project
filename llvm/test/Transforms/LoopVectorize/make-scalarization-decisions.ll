@@ -11,7 +11,8 @@ define void @preserve_trunc_flags(ptr %p) {
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP0:%.*]] = trunc nuw i64 [[INDEX]] to i32
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr [[P]], i32 [[TMP0]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[TMP0]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP4]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i64>, ptr [[TMP1]], align 8
 ; CHECK-NEXT:    [[TMP2:%.*]] = add <4 x i64> [[WIDE_LOAD]], splat (i64 42)
 ; CHECK-NEXT:    store <4 x i64> [[TMP2]], ptr [[TMP1]], align 8

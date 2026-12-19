@@ -142,10 +142,10 @@ define void @sext_scalable_extractelement() {
 ; CHECK-LABEL: @sext_scalable_extractelement(
 ; CHECK-NEXT:    [[X0:%.*]] = extractelement <vscale x 2 x i32> undef, i32 undef
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[X0]] to i64
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i64, ptr undef, i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [8 x i8], ptr undef, i64 [[TMP1]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractelement <vscale x 2 x i32> undef, i32 undef
 ; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[TMP3]] to i64
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i64, ptr undef, i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [8 x i8], ptr undef, i64 [[TMP4]]
 ; CHECK-NEXT:    ret void
 ;
   %x0 = extractelement <vscale x 2 x i32> undef, i32 undef
@@ -161,10 +161,10 @@ define void @zext_scalable_extractelement() {
 ; CHECK-LABEL: @zext_scalable_extractelement(
 ; CHECK-NEXT:    [[X0:%.*]] = extractelement <vscale x 2 x i32> undef, i32 undef
 ; CHECK-NEXT:    [[TMP1:%.*]] = zext i32 [[X0]] to i64
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i64, ptr undef, i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [8 x i8], ptr undef, i64 [[TMP1]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractelement <vscale x 2 x i32> undef, i32 undef
 ; CHECK-NEXT:    [[TMP4:%.*]] = zext i32 [[TMP3]] to i64
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i64, ptr undef, i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [8 x i8], ptr undef, i64 [[TMP4]]
 ; CHECK-NEXT:    ret void
 ;
   %x0 = extractelement <vscale x 2 x i32> undef, i32 undef
@@ -180,10 +180,12 @@ define void @trunc_scalable_extractelement() {
 ; CHECK-LABEL: @trunc_scalable_extractelement(
 ; CHECK-NEXT:    [[X0:%.*]] = extractelement <vscale x 2 x i64> undef, i32 undef
 ; CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[X0]] to i32
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr undef, i32 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TMP1]] to i64
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [4 x i8], ptr undef, i64 [[TMP2]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = extractelement <vscale x 2 x i64> undef, i32 undef
 ; CHECK-NEXT:    [[TMP4:%.*]] = trunc i64 [[TMP3]] to i32
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i32, ptr undef, i32 [[TMP4]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[TMP4]] to i64
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr undef, i64 [[TMP6]]
 ; CHECK-NEXT:    ret void
 ;
   %x0 = extractelement <vscale x 2 x i64> undef, i32 undef

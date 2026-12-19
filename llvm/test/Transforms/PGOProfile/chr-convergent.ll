@@ -20,7 +20,8 @@ define void @test_chr_convergent(ptr %input, ptr %output, i32 %tid) !prof !14 {
 ; CHECK-LABEL: define void @test_chr_convergent(
 ; CHECK-SAME: ptr [[INPUT:%.*]], ptr [[OUTPUT:%.*]], i32 [[TID:%.*]]) !prof [[PROF14:![0-9]+]] {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
-; CHECK-NEXT:    [[GEP_IN:%.*]] = getelementptr inbounds i32, ptr [[INPUT]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[GEP_IN:%.*]] = getelementptr inbounds [4 x i8], ptr [[INPUT]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_IN]], align 4
 ; CHECK-NEXT:    [[COND1:%.*]] = icmp sgt i32 [[VAL]], 0
 ; CHECK-NEXT:    br i1 [[COND1]], label %[[BB1:.*]], label %[[MERGE1:.*]], !prof [[PROF15:![0-9]+]]
@@ -33,7 +34,8 @@ define void @test_chr_convergent(ptr %input, ptr %output, i32 %tid) !prof !14 {
 ; CHECK-NEXT:    [[COND2:%.*]] = icmp slt i32 [[VAL]], 100
 ; CHECK-NEXT:    br i1 [[COND2]], label %[[BB2:.*]], label %[[MERGE2:.*]], !prof [[PROF15]]
 ; CHECK:       [[BB2]]:
-; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds i32, ptr [[OUTPUT]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUTPUT]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[RESULT]], ptr [[GEP_OUT]], align 4
 ; CHECK-NEXT:    br label %[[MERGE2]]
 ; CHECK:       [[MERGE2]]:
@@ -70,7 +72,8 @@ define void @test_chr_noduplicate(ptr %input, ptr %output, i32 %tid) !prof !14 {
 ; CHECK-LABEL: define void @test_chr_noduplicate(
 ; CHECK-SAME: ptr [[INPUT:%.*]], ptr [[OUTPUT:%.*]], i32 [[TID:%.*]]) !prof [[PROF14]] {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[GEP_IN:%.*]] = getelementptr inbounds i32, ptr [[INPUT]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[GEP_IN:%.*]] = getelementptr inbounds [4 x i8], ptr [[INPUT]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[GEP_IN]], align 4
 ; CHECK-NEXT:    [[COND1:%.*]] = icmp sgt i32 [[VAL]], 0
 ; CHECK-NEXT:    br i1 [[COND1]], label %[[BB1:.*]], label %[[MERGE1:.*]], !prof [[PROF15]]
@@ -81,7 +84,8 @@ define void @test_chr_noduplicate(ptr %input, ptr %output, i32 %tid) !prof !14 {
 ; CHECK-NEXT:    [[COND2:%.*]] = icmp slt i32 [[VAL]], 100
 ; CHECK-NEXT:    br i1 [[COND2]], label %[[BB2:.*]], label %[[MERGE2:.*]], !prof [[PROF15]]
 ; CHECK:       [[BB2]]:
-; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds i32, ptr [[OUTPUT]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUTPUT]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i32 [[VAL]], ptr [[GEP_OUT]], align 4
 ; CHECK-NEXT:    br label %[[MERGE2]]
 ; CHECK:       [[MERGE2]]:

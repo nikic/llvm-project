@@ -30,12 +30,18 @@ define void @f() {
 ; PROFIT-CACHE:       [[FOR_J_BODY]]:
 ; PROFIT-CACHE-NEXT:    [[J:%.*]] = phi i64 [ 1, %[[FOR_I_HEADER]] ], [ [[J_NEXT:%.*]], %[[FOR_J_BODY]] ]
 ; PROFIT-CACHE-NEXT:    [[J_DEC:%.*]] = add nsw i64 [[J]], -1
-; PROFIT-CACHE-NEXT:    [[A_0_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[J_DEC]], i64 [[I]]
-; PROFIT-CACHE-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @B, i64 0, i64 [[J]], i64 [[I]]
-; PROFIT-CACHE-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @C, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-CACHE-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @D, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-CACHE-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @E, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-CACHE-NEXT:    [[F_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @F, i64 0, i64 [[I]], i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[J_DEC]]
+; PROFIT-CACHE-NEXT:    [[A_0_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP0]], i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @B, i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @C, i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @D, i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP3]], i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[TMP4:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @E, i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP4]], i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @F, i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[F_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[J]]
 ; PROFIT-CACHE-NEXT:    [[A_0:%.*]] = load float, ptr [[A_0_INDEX]], align 4
 ; PROFIT-CACHE-NEXT:    [[B:%.*]] = load float, ptr [[B_INDEX]], align 4
 ; PROFIT-CACHE-NEXT:    [[C:%.*]] = load float, ptr [[C_INDEX]], align 4
@@ -47,7 +53,8 @@ define void @f() {
 ; PROFIT-CACHE-NEXT:    [[ADD_2:%.*]] = fadd float [[ADD_1]], [[D]]
 ; PROFIT-CACHE-NEXT:    [[ADD_3:%.*]] = fadd float [[ADD_2]], [[E]]
 ; PROFIT-CACHE-NEXT:    [[ADD_4:%.*]] = fadd float [[ADD_3]], [[F]]
-; PROFIT-CACHE-NEXT:    [[A_1_INDEX:%.*]] = getelementptr inbounds nuw [256 x float], ptr @A, i64 [[J]], i64 [[I]]
+; PROFIT-CACHE-NEXT:    [[TMP6:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[J]]
+; PROFIT-CACHE-NEXT:    [[A_1_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP6]], i64 [[I]]
 ; PROFIT-CACHE-NEXT:    store float [[ADD_4]], ptr [[A_1_INDEX]], align 4
 ; PROFIT-CACHE-NEXT:    [[J_NEXT]] = add nuw nsw i64 [[J]], 1
 ; PROFIT-CACHE-NEXT:    [[CMP_J:%.*]] = icmp eq i64 [[J_NEXT]], 256
@@ -74,12 +81,18 @@ define void @f() {
 ; PROFIT-VEC-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; PROFIT-VEC:       [[FOR_J_BODY_SPLIT1]]:
 ; PROFIT-VEC-NEXT:    [[J_DEC:%.*]] = add nsw i64 [[J]], -1
-; PROFIT-VEC-NEXT:    [[A_0_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[J_DEC]], i64 [[I]]
-; PROFIT-VEC-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @B, i64 0, i64 [[J]], i64 [[I]]
-; PROFIT-VEC-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @C, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-VEC-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @D, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-VEC-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @E, i64 0, i64 [[I]], i64 [[J]]
-; PROFIT-VEC-NEXT:    [[F_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @F, i64 0, i64 [[I]], i64 [[J]]
+; PROFIT-VEC-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[J_DEC]]
+; PROFIT-VEC-NEXT:    [[A_0_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP7]], i64 [[I]]
+; PROFIT-VEC-NEXT:    [[TMP8:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @B, i64 [[J]]
+; PROFIT-VEC-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP8]], i64 [[I]]
+; PROFIT-VEC-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @C, i64 [[I]]
+; PROFIT-VEC-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[J]]
+; PROFIT-VEC-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @D, i64 [[I]]
+; PROFIT-VEC-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP3]], i64 [[J]]
+; PROFIT-VEC-NEXT:    [[TMP4:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @E, i64 [[I]]
+; PROFIT-VEC-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP4]], i64 [[J]]
+; PROFIT-VEC-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @F, i64 [[I]]
+; PROFIT-VEC-NEXT:    [[F_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[J]]
 ; PROFIT-VEC-NEXT:    [[A_0:%.*]] = load float, ptr [[A_0_INDEX]], align 4
 ; PROFIT-VEC-NEXT:    [[B:%.*]] = load float, ptr [[B_INDEX]], align 4
 ; PROFIT-VEC-NEXT:    [[C:%.*]] = load float, ptr [[C_INDEX]], align 4
@@ -91,7 +104,8 @@ define void @f() {
 ; PROFIT-VEC-NEXT:    [[ADD_2:%.*]] = fadd float [[ADD_1]], [[D]]
 ; PROFIT-VEC-NEXT:    [[ADD_3:%.*]] = fadd float [[ADD_2]], [[E]]
 ; PROFIT-VEC-NEXT:    [[ADD_4:%.*]] = fadd float [[ADD_3]], [[F]]
-; PROFIT-VEC-NEXT:    [[A_1_INDEX:%.*]] = getelementptr inbounds nuw [256 x float], ptr @A, i64 [[J]], i64 [[I]]
+; PROFIT-VEC-NEXT:    [[TMP6:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[J]]
+; PROFIT-VEC-NEXT:    [[A_1_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP6]], i64 [[I]]
 ; PROFIT-VEC-NEXT:    store float [[ADD_4]], ptr [[A_1_INDEX]], align 4
 ; PROFIT-VEC-NEXT:    [[J_NEXT:%.*]] = add nuw nsw i64 [[J]], 1
 ; PROFIT-VEC-NEXT:    [[CMP_J:%.*]] = icmp eq i64 [[J_NEXT]], 256

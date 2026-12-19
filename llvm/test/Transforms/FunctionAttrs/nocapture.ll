@@ -133,7 +133,8 @@ define i1 @c5(ptr %q, i32 %bitno) {
 ; FNATTRS-NEXT:    [[TMP:%.*]] = ptrtoint ptr [[Q]] to i32
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = lshr i32 [[TMP]], [[BITNO]]
 ; FNATTRS-NEXT:    [[BIT:%.*]] = and i32 [[TMP2]], 1
-; FNATTRS-NEXT:    [[LOOKUP:%.*]] = getelementptr [2 x i1], ptr @lookup_table, i32 0, i32 [[BIT]]
+; FNATTRS-NEXT:    [[TMP1:%.*]] = sext i32 [[BIT]] to i64
+; FNATTRS-NEXT:    [[LOOKUP:%.*]] = getelementptr i8, ptr @lookup_table, i64 [[TMP1]]
 ; FNATTRS-NEXT:    [[VAL:%.*]] = load i1, ptr [[LOOKUP]], align 1
 ; FNATTRS-NEXT:    ret i1 [[VAL]]
 ;
@@ -143,7 +144,8 @@ define i1 @c5(ptr %q, i32 %bitno) {
 ; ATTRIBUTOR-NEXT:    [[TMP:%.*]] = ptrtoint ptr [[Q]] to i32
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = lshr i32 [[TMP]], [[BITNO]]
 ; ATTRIBUTOR-NEXT:    [[BIT:%.*]] = and i32 [[TMP2]], 1
-; ATTRIBUTOR-NEXT:    [[LOOKUP:%.*]] = getelementptr [2 x i1], ptr @lookup_table, i32 0, i32 [[BIT]]
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = sext i32 [[BIT]] to i64
+; ATTRIBUTOR-NEXT:    [[LOOKUP:%.*]] = getelementptr i8, ptr @lookup_table, i64 [[TMP1]]
 ; ATTRIBUTOR-NEXT:    [[VAL:%.*]] = load i1, ptr [[LOOKUP]], align 1
 ; ATTRIBUTOR-NEXT:    ret i1 [[VAL]]
 ;
@@ -202,7 +204,8 @@ define ptr @lookup_bit(ptr %q, i32 %bitno) readnone nounwind {
 ; FNATTRS-NEXT:    [[TMP:%.*]] = ptrtoint ptr [[Q]] to i32
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = lshr i32 [[TMP]], [[BITNO]]
 ; FNATTRS-NEXT:    [[BIT:%.*]] = and i32 [[TMP2]], 1
-; FNATTRS-NEXT:    [[LOOKUP:%.*]] = getelementptr [2 x i1], ptr @lookup_table, i32 0, i32 [[BIT]]
+; FNATTRS-NEXT:    [[TMP1:%.*]] = sext i32 [[BIT]] to i64
+; FNATTRS-NEXT:    [[LOOKUP:%.*]] = getelementptr i8, ptr @lookup_table, i64 [[TMP1]]
 ; FNATTRS-NEXT:    ret ptr [[LOOKUP]]
 ;
 ; ATTRIBUTOR: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
@@ -211,7 +214,8 @@ define ptr @lookup_bit(ptr %q, i32 %bitno) readnone nounwind {
 ; ATTRIBUTOR-NEXT:    [[TMP:%.*]] = ptrtoint ptr [[Q]] to i32
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = lshr i32 [[TMP]], [[BITNO]]
 ; ATTRIBUTOR-NEXT:    [[BIT:%.*]] = and i32 [[TMP2]], 1
-; ATTRIBUTOR-NEXT:    [[LOOKUP:%.*]] = getelementptr [2 x i1], ptr @lookup_table, i32 0, i32 [[BIT]]
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = sext i32 [[BIT]] to i64
+; ATTRIBUTOR-NEXT:    [[LOOKUP:%.*]] = getelementptr i8, ptr @lookup_table, i64 [[TMP1]]
 ; ATTRIBUTOR-NEXT:    ret ptr [[LOOKUP]]
 ;
   %ptrtoint = ptrtoint ptr %q to i32
@@ -701,7 +705,7 @@ define void @test_volatile(ptr %x) {
 ; FNATTRS-LABEL: define void @test_volatile(
 ; FNATTRS-SAME: ptr nofree captures(address) [[X:%.*]]) #[[ATTR14:[0-9]+]] {
 ; FNATTRS-NEXT:  [[ENTRY:.*:]]
-; FNATTRS-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[X]], i64 1
+; FNATTRS-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[X]], i64 4
 ; FNATTRS-NEXT:    store volatile i32 0, ptr [[GEP]], align 4
 ; FNATTRS-NEXT:    ret void
 ;
@@ -709,7 +713,7 @@ define void @test_volatile(ptr %x) {
 ; ATTRIBUTOR-LABEL: define void @test_volatile(
 ; ATTRIBUTOR-SAME: ptr nofree [[X:%.*]]) #[[ATTR12:[0-9]+]] {
 ; ATTRIBUTOR-NEXT:  [[ENTRY:.*:]]
-; ATTRIBUTOR-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[X]], i64 1
+; ATTRIBUTOR-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[X]], i64 4
 ; ATTRIBUTOR-NEXT:    store volatile i32 0, ptr [[GEP]], align 4
 ; ATTRIBUTOR-NEXT:    ret void
 ;
@@ -837,14 +841,14 @@ define i1 @nocaptureInboundsGEPICmp(ptr %x) {
 ; FNATTRS: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; FNATTRS-LABEL: define i1 @nocaptureInboundsGEPICmp(
 ; FNATTRS-SAME: ptr nofree readnone captures(address) [[X:%.*]]) #[[ATTR0]] {
-; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[X]], i32 5
+; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[X]], i64 20
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; FNATTRS-NEXT:    ret i1 [[TMP2]]
 ;
 ; ATTRIBUTOR: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; ATTRIBUTOR-LABEL: define i1 @nocaptureInboundsGEPICmp(
 ; ATTRIBUTOR-SAME: ptr nofree readnone [[X:%.*]]) #[[ATTR0]] {
-; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[X]], i32 5
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[X]], i64 20
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; ATTRIBUTOR-NEXT:    ret i1 [[TMP2]]
 ;
@@ -857,14 +861,14 @@ define i1 @nocaptureInboundsGEPICmpRev(ptr %x) {
 ; FNATTRS: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; FNATTRS-LABEL: define i1 @nocaptureInboundsGEPICmpRev(
 ; FNATTRS-SAME: ptr nofree readnone captures(address) [[X:%.*]]) #[[ATTR0]] {
-; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[X]], i32 5
+; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[X]], i64 20
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = icmp eq ptr null, [[TMP1]]
 ; FNATTRS-NEXT:    ret i1 [[TMP2]]
 ;
 ; ATTRIBUTOR: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; ATTRIBUTOR-LABEL: define i1 @nocaptureInboundsGEPICmpRev(
 ; ATTRIBUTOR-SAME: ptr nofree readnone [[X:%.*]]) #[[ATTR0]] {
-; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[X]], i32 5
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[X]], i64 20
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = icmp eq ptr null, [[TMP1]]
 ; ATTRIBUTOR-NEXT:    ret i1 [[TMP2]]
 ;
@@ -877,14 +881,14 @@ define i1 @notInboundsGEPICmp(ptr %x) {
 ; FNATTRS: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; FNATTRS-LABEL: define i1 @notInboundsGEPICmp(
 ; FNATTRS-SAME: ptr nofree readnone captures(address) [[X:%.*]]) #[[ATTR0]] {
-; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[X]], i32 5
+; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[X]], i64 20
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; FNATTRS-NEXT:    ret i1 [[TMP2]]
 ;
 ; ATTRIBUTOR: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
 ; ATTRIBUTOR-LABEL: define i1 @notInboundsGEPICmp(
 ; ATTRIBUTOR-SAME: ptr nofree readnone [[X:%.*]]) #[[ATTR0]] {
-; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[X]], i32 5
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[X]], i64 20
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; ATTRIBUTOR-NEXT:    ret i1 [[TMP2]]
 ;
@@ -897,14 +901,14 @@ define i1 @inboundsGEPICmpNullPointerDefined(ptr %x) null_pointer_is_valid {
 ; FNATTRS: Function Attrs: mustprogress nofree norecurse nosync nounwind null_pointer_is_valid willreturn memory(none)
 ; FNATTRS-LABEL: define i1 @inboundsGEPICmpNullPointerDefined(
 ; FNATTRS-SAME: ptr nofree readnone captures(address) [[X:%.*]]) #[[ATTR17:[0-9]+]] {
-; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[X]], i32 5
+; FNATTRS-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[X]], i64 20
 ; FNATTRS-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; FNATTRS-NEXT:    ret i1 [[TMP2]]
 ;
 ; ATTRIBUTOR: Function Attrs: mustprogress nofree norecurse nosync nounwind null_pointer_is_valid willreturn memory(none)
 ; ATTRIBUTOR-LABEL: define i1 @inboundsGEPICmpNullPointerDefined(
 ; ATTRIBUTOR-SAME: ptr nofree readnone [[X:%.*]]) #[[ATTR14:[0-9]+]] {
-; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[X]], i32 5
+; ATTRIBUTOR-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[X]], i64 20
 ; ATTRIBUTOR-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[TMP1]], null
 ; ATTRIBUTOR-NEXT:    ret i1 [[TMP2]]
 ;

@@ -21,7 +21,10 @@ define void @reduction_fadd(ptr %A) {
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR_I_HEADER]] ], [ [[J_INC:%.*]], %[[FOR_J]] ]
 ; CHECK-NEXT:    [[SUM_J:%.*]] = phi float [ [[SUM_I]], %[[FOR_I_HEADER]] ], [ [[SUM_J_NEXT:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[SUM_J_NEXT]] = fadd float [[SUM_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC]] = add i32 [[J]], 1
@@ -84,7 +87,10 @@ define void @reduction_reassoc_fadd(ptr %A) {
 ; CHECK-NEXT:    [[SUM_I]] = phi float [ [[SUM_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 0.000000e+00, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[SUM_J_NEXT]] = fadd reassoc float [[SUM_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1
@@ -153,7 +159,10 @@ define void @reduction_reassoc_ninf_fadd(ptr %A) {
 ; CHECK-NEXT:    [[SUM_I]] = phi float [ [[SUM_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 0.000000e+00, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[SUM_J_NEXT]] = fadd reassoc float [[SUM_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1
@@ -219,7 +228,10 @@ define void @reduction_fmul(ptr %A) {
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR_I_HEADER]] ], [ [[J_INC:%.*]], %[[FOR_J]] ]
 ; CHECK-NEXT:    [[PROD_J:%.*]] = phi float [ [[PROD_I]], %[[FOR_I_HEADER]] ], [ [[PROD_J_NEXT:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[PROD_J_NEXT]] = fmul float [[PROD_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC]] = add i32 [[J]], 1
@@ -282,7 +294,10 @@ define void @reduction_reassoc_fmul(ptr %A) {
 ; CHECK-NEXT:    [[PROD_I]] = phi float [ [[PROD_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 1.000000e+00, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[PROD_J_NEXT]] = fmul reassoc float [[PROD_J]], [[A]]
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1
@@ -348,8 +363,14 @@ define void @reduction_fmuladd(ptr %A, ptr %B) {
 ; CHECK:       [[FOR_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR_I_HEADER]] ], [ [[J_INC:%.*]], %[[FOR_J]] ]
 ; CHECK-NEXT:    [[FMULADD_J:%.*]] = phi float [ [[FMULADD_I]], %[[FOR_I_HEADER]] ], [ [[FMULADD_J_NEXT:%.*]], %[[FOR_J]] ]
-; CHECK-NEXT:    [[IDX_A:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_B:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[B]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[B]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX_A]], align 4
 ; CHECK-NEXT:    [[B:%.*]] = load float, ptr [[IDX_B]], align 4
 ; CHECK-NEXT:    [[FMULADD_J_NEXT]] = call float @llvm.fmuladd.f32(float [[A]], float [[B]], float [[FMULADD_J]])
@@ -415,8 +436,14 @@ define void @reduction_reassoc_fmuladd(ptr %A, ptr %B) {
 ; CHECK-NEXT:    [[FMULADD_I]] = phi float [ [[FMULADD_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ 1.000000e+00, %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX_A:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_B:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[B]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_A:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP7]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[B]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_B:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX_A]], align 4
 ; CHECK-NEXT:    [[B:%.*]] = load float, ptr [[IDX_B]], align 4
 ; CHECK-NEXT:    [[FMULADD_J_NEXT]] = call reassoc float @llvm.fmuladd.f32(float [[A]], float [[B]], float [[FMULADD_J]])
@@ -491,7 +518,10 @@ define void @reduction_fmin(ptr %A, float %init) {
 ; CHECK-NEXT:    [[FMIN_I]] = phi float [ [[FMIN_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ [[INIT]], %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp nnan nsz olt float [[A]], [[FMIN_J]]
 ; CHECK-NEXT:    [[FMIN_J_NEXT]] = select nnan nsz i1 [[CMP]], float [[A]], float [[FMIN_J]]
@@ -560,7 +590,10 @@ define void @reduction_fmininumnum(ptr %A, float %init) {
 ; CHECK-NEXT:    [[FMIN_I]] = phi float [ [[FMIN_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ [[INIT]], %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[FMIN_J_NEXT]] = call float @llvm.minimumnum.f32(float [[A]], float [[FMIN_J]])
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1
@@ -632,7 +665,10 @@ define void @reduction_fmax(ptr %A, float %init) {
 ; CHECK-NEXT:    [[FMAX_I]] = phi float [ [[FMAX_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ [[INIT]], %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp nnan nsz ogt float [[A]], [[FMAX_J]]
 ; CHECK-NEXT:    [[FMAX_J_NEXT]] = select nnan nsz i1 [[CMP]], float [[A]], float [[FMAX_J]]
@@ -701,7 +737,10 @@ define void @reduction_fmaxinumnum(ptr %A, float %init) {
 ; CHECK-NEXT:    [[FMAX_I]] = phi float [ [[FMAX_I_LCSSA:%.*]], %[[FOR_J_SPLIT]] ], [ [[INIT]], %[[FOR_J_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [2 x [2 x i32]], ptr [[A]], i32 0, i32 [[J]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[FMAX_J_NEXT]] = call float @llvm.maximumnum.f32(float [[A]], float [[FMAX_J]])
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i32 [[J]], 1

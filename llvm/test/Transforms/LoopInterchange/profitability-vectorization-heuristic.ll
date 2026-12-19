@@ -33,14 +33,18 @@ define void @interchange_necessary_for_vectorization() {
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_BODY_SPLIT1]]:
 ; CHECK-NEXT:    [[J_DEC:%.*]] = add nsw i64 [[J]], -1
-; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J_DEC]]
-; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @B, i64 0, i64 [[I]], i64 [[J]]
-; CHECK-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @C, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP4]], i64 [[J_DEC]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @B, i64 [[I]]
+; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP5]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @C, i64 [[I]]
+; CHECK-NEXT:    [[C_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[J]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[A_LOAD_INDEX]], align 4
 ; CHECK-NEXT:    [[B:%.*]] = load float, ptr [[B_INDEX]], align 4
 ; CHECK-NEXT:    [[C:%.*]] = load float, ptr [[C_INDEX]], align 4
 ; CHECK-NEXT:    [[ADD_0:%.*]] = fadd float [[A]], [[B]]
-; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP3]], i64 [[J]]
 ; CHECK-NEXT:    store float [[ADD_0]], ptr [[A_STORE_INDEX]], align 4
 ; CHECK-NEXT:    [[ADD_1:%.*]] = fadd float [[C]], 1.000000e+00
 ; CHECK-NEXT:    store float [[ADD_1]], ptr [[C_INDEX]], align 4
@@ -110,12 +114,15 @@ define void @interchange_unnecesasry_for_vectorization() {
 ; CHECK:       [[FOR_J_BODY]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 1, %[[FOR_I_HEADER]] ], [ [[J_NEXT:%.*]], %[[FOR_J_BODY]] ]
 ; CHECK-NEXT:    [[J_DEC:%.*]] = add nsw i64 [[J]], -1
-; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J]]
-; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @B, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP0]], i64 [[J]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @B, i64 [[I]]
+; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP1]], i64 [[J]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[A_LOAD_INDEX]], align 4
 ; CHECK-NEXT:    [[B:%.*]] = load float, ptr [[B_INDEX]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd float [[A]], [[B]]
-; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds nuw [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J_DEC]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP2]], i64 [[J_DEC]]
 ; CHECK-NEXT:    store float [[ADD]], ptr [[A_STORE_INDEX]], align 4
 ; CHECK-NEXT:    [[J_NEXT]] = add nuw nsw i64 [[J]], 1
 ; CHECK-NEXT:    [[CMP_J:%.*]] = icmp eq i64 [[J_NEXT]], 256
@@ -188,16 +195,21 @@ define void @interchange_necessary_for_vectorization2() {
 ; CHECK-NEXT:    br label %[[FOR_I_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_J_BODY_SPLIT1]]:
 ; CHECK-NEXT:    [[J_DEC:%.*]] = add nsw i64 [[J]], -1
-; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J_DEC]]
-; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds [256 x [256 x float]], ptr @B, i64 0, i64 [[I]], i64 [[J]]
-; CHECK-NEXT:    [[C_LOAD_INDEX:%.*]] = getelementptr inbounds [256 x [256 x float]], ptr @C, i64 0, i64 [[I_INC]], i64 [[J]]
-; CHECK-NEXT:    [[C_STORE_INDEX:%.*]] = getelementptr inbounds [256 x [256 x float]], ptr @C, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_LOAD_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP5]], i64 [[J_DEC]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [1024 x i8], ptr @B, i64 [[I]]
+; CHECK-NEXT:    [[B_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP6]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [1024 x i8], ptr @C, i64 [[I_INC]]
+; CHECK-NEXT:    [[C_LOAD_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[J]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [1024 x i8], ptr @C, i64 [[I]]
+; CHECK-NEXT:    [[C_STORE_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[J]]
 ; CHECK-NEXT:    [[A:%.*]] = load float, ptr [[A_LOAD_INDEX]], align 4
 ; CHECK-NEXT:    [[B:%.*]] = load float, ptr [[B_INDEX]], align 4
 ; CHECK-NEXT:    [[C0:%.*]] = load float, ptr [[C_LOAD_INDEX]], align 4
 ; CHECK-NEXT:    [[C1:%.*]] = load float, ptr [[C_STORE_INDEX]], align 4
 ; CHECK-NEXT:    [[ADD_0:%.*]] = fadd float [[A]], [[B]]
-; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds [256 x [256 x float]], ptr @A, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [1024 x i8], ptr @A, i64 [[I]]
+; CHECK-NEXT:    [[A_STORE_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[J]]
 ; CHECK-NEXT:    store float [[ADD_0]], ptr [[A_STORE_INDEX]], align 4
 ; CHECK-NEXT:    [[ADD_1:%.*]] = fadd float [[C0]], [[C1]]
 ; CHECK-NEXT:    store float [[ADD_1]], ptr [[C_STORE_INDEX]], align 4
@@ -283,14 +295,20 @@ define void @multiple_BBs_in_loop() {
 ; CHECK-NEXT:    [[K:%.*]] = phi i64 [ 0, %[[FOR_J_HEADER]] ], [ [[K_INC:%.*]], %[[FOR_K_INC:.*]] ]
 ; CHECK-NEXT:    [[K_INC]] = add nuw nsw i64 [[K]], 1
 ; CHECK-NEXT:    [[K_2:%.*]] = mul nuw nsw i64 [[K]], 2
-; CHECK-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds [256 x [256 x [256 x float]]], ptr @D, i64 0, i64 [[I_INC]], i64 [[J_INC]], i64 [[K_2]]
-; CHECK-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds [256 x [256 x [256 x float]]], ptr @E, i64 0, i64 [[I]], i64 [[J]], i64 [[K]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [262144 x i8], ptr @D, i64 [[I_INC]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [1024 x i8], ptr [[TMP0]], i64 [[J_INC]]
+; CHECK-NEXT:    [[D_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[K_2]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [262144 x i8], ptr @E, i64 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [1024 x i8], ptr [[TMP2]], i64 [[J]]
+; CHECK-NEXT:    [[E_INDEX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[K]]
 ; CHECK-NEXT:    [[D_LOAD:%.*]] = load float, ptr [[D_INDEX]], align 4
 ; CHECK-NEXT:    store float [[D_LOAD]], ptr [[E_INDEX]], align 4
 ; CHECK-NEXT:    [[COND:%.*]] = freeze i1 undef
 ; CHECK-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FOR_K_INC]]
 ; CHECK:       [[IF_THEN]]:
-; CHECK-NEXT:    [[D_INDEX2:%.*]] = getelementptr inbounds [256 x [256 x [256 x float]]], ptr @D, i64 0, i64 [[I]], i64 [[J]], i64 [[K_INC]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [262144 x i8], ptr @D, i64 [[I]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [1024 x i8], ptr [[TMP4]], i64 [[J]]
+; CHECK-NEXT:    [[D_INDEX2:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP5]], i64 [[K_INC]]
 ; CHECK-NEXT:    store float 1.000000e+00, ptr [[D_INDEX2]], align 4
 ; CHECK-NEXT:    br label %[[FOR_K_INC]]
 ; CHECK:       [[FOR_K_INC]]:

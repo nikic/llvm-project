@@ -12,8 +12,8 @@ define void @scalar_copy(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = trunc i160 [[TMP1]] to i128
 ; CHECK-NEXT:    [[X_PTR_RSRC:%.*]] = inttoptr i128 [[TMP2]] to ptr addrspace(8)
 ; CHECK-NEXT:    [[X_PTR_OFF:%.*]] = trunc i160 [[X]] to i32
-; CHECK-NEXT:    [[B11:%.*]] = getelementptr i8, ptr [[B]], i64 32
-; CHECK-NEXT:    store i160 [[X]], ptr [[B11]], align 32
+; CHECK-NEXT:    [[B1:%.*]] = getelementptr i8, ptr [[B]], i64 32
+; CHECK-NEXT:    store i160 [[X]], ptr [[B1]], align 32
 ; CHECK-NEXT:    ret void
 ;
   %x = load ptr addrspace(7), ptr %a
@@ -30,8 +30,8 @@ define void @vector_copy(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = trunc <4 x i160> [[TMP1]] to <4 x i128>
 ; CHECK-NEXT:    [[X_PTR_RSRC:%.*]] = inttoptr <4 x i128> [[TMP2]] to <4 x ptr addrspace(8)>
 ; CHECK-NEXT:    [[X_PTR_OFF:%.*]] = trunc <4 x i160> [[X]] to <4 x i32>
-; CHECK-NEXT:    [[B11:%.*]] = getelementptr i8, ptr [[B]], i64 256
-; CHECK-NEXT:    store <4 x i160> [[X]], ptr [[B11]], align 128
+; CHECK-NEXT:    [[B1:%.*]] = getelementptr i8, ptr [[B]], i64 256
+; CHECK-NEXT:    store <4 x i160> [[X]], ptr [[B1]], align 128
 ; CHECK-NEXT:    ret void
 ;
   %x = load <4 x ptr addrspace(7)>, ptr %a
@@ -49,9 +49,9 @@ define void @alloca(ptr %a, ptr %b) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = trunc i160 [[TMP1]] to i128
 ; CHECK-NEXT:    [[X_PTR_RSRC:%.*]] = inttoptr i128 [[TMP2]] to ptr addrspace(8)
 ; CHECK-NEXT:    [[X_PTR_OFF:%.*]] = trunc i160 [[X]] to i32
-; CHECK-NEXT:    [[L1:%.*]] = getelementptr i8, ptr addrspace(5) [[ALLOCA]], i32 32
-; CHECK-NEXT:    store i160 [[X]], ptr addrspace(5) [[L1]], align 32
-; CHECK-NEXT:    [[Y:%.*]] = load i160, ptr addrspace(5) [[L1]], align 32
+; CHECK-NEXT:    [[L:%.*]] = getelementptr i8, ptr addrspace(5) [[ALLOCA]], i32 32
+; CHECK-NEXT:    store i160 [[X]], ptr addrspace(5) [[L]], align 32
+; CHECK-NEXT:    [[Y:%.*]] = load i160, ptr addrspace(5) [[L]], align 32
 ; CHECK-NEXT:    [[TMP3:%.*]] = lshr i160 [[Y]], 32
 ; CHECK-NEXT:    [[TMP4:%.*]] = trunc i160 [[TMP3]] to i128
 ; CHECK-NEXT:    [[Y_PTR_RSRC:%.*]] = inttoptr i128 [[TMP4]] to ptr addrspace(8)
@@ -178,8 +178,8 @@ define ptr addrspace(7) @struct_field_baked_offset(ptr addrspace(5) %agg) {
 define ptr addrspace(7) @struct_field_gep(ptr addrspace(5) %agg) {
 ; CHECK-LABEL: define { ptr addrspace(8), i32 } @struct_field_gep
 ; CHECK-SAME: (ptr addrspace(5) [[AGG:%.*]]) {
-; CHECK-NEXT:    [[F1:%.*]] = getelementptr inbounds i8, ptr addrspace(5) [[AGG]], i32 32
-; CHECK-NEXT:    [[P:%.*]] = load i160, ptr addrspace(5) [[F1]], align 32
+; CHECK-NEXT:    [[F:%.*]] = getelementptr inbounds i8, ptr addrspace(5) [[AGG]], i32 32
+; CHECK-NEXT:    [[P:%.*]] = load i160, ptr addrspace(5) [[F]], align 32
 ; CHECK-NEXT:    [[TMP1:%.*]] = lshr i160 [[P]], 32
 ; CHECK-NEXT:    [[TMP2:%.*]] = trunc i160 [[TMP1]] to i128
 ; CHECK-NEXT:    [[P_PTR_RSRC:%.*]] = inttoptr i128 [[TMP2]] to ptr addrspace(8)
@@ -197,7 +197,7 @@ define void @struct_copy(ptr addrspace(5) %a, ptr addrspace(5) %b) {
 ; CHECK-LABEL: define void @struct_copy
 ; CHECK-SAME: (ptr addrspace(5) [[A:%.*]], ptr addrspace(5) [[B:%.*]]) {
 ; CHECK-NEXT:    [[X_0:%.*]] = load i32, ptr addrspace(5) [[A]], align 32
-; CHECK-NEXT:    [[X_0_AGG:%.*]] = insertvalue [[TMP0:%.*]] poison, i32 [[X_0]], 0
+; CHECK-NEXT:    [[X_0_AGG:%.*]] = insertvalue [[STRUCT_HAS_P7:%.*]] poison, i32 [[X_0]], 0
 ; CHECK-NEXT:    [[A_OFF_32:%.*]] = getelementptr nuw i8, ptr addrspace(5) [[A]], i32 32
 ; CHECK-NEXT:    [[X_1:%.*]] = load i160, ptr addrspace(5) [[A_OFF_32]], align 32
 ; CHECK-NEXT:    [[TMP1:%.*]] = lshr i160 [[X_1]], 32
@@ -206,7 +206,7 @@ define void @struct_copy(ptr addrspace(5) %a, ptr addrspace(5) %b) {
 ; CHECK-NEXT:    [[X_1_PTR_OFF:%.*]] = trunc i160 [[X_1]] to i32
 ; CHECK-NEXT:    [[TMP3:%.*]] = insertvalue { ptr addrspace(8), i32 } poison, ptr addrspace(8) [[X_1_PTR_RSRC]], 0
 ; CHECK-NEXT:    [[X_1_PTR:%.*]] = insertvalue { ptr addrspace(8), i32 } [[TMP3]], i32 [[X_1_PTR_OFF]], 1
-; CHECK-NEXT:    [[X_1_AGG:%.*]] = insertvalue [[TMP0]] [[X_0_AGG]], { ptr addrspace(8), i32 } [[X_1_PTR]], 1
+; CHECK-NEXT:    [[X_1_AGG:%.*]] = insertvalue [[STRUCT_HAS_P7]] [[X_0_AGG]], { ptr addrspace(8), i32 } [[X_1_PTR]], 1
 ; CHECK-NEXT:    store i32 [[X_0]], ptr addrspace(5) [[B]], align 32
 ; CHECK-NEXT:    [[B_OFF_32:%.*]] = getelementptr nuw i8, ptr addrspace(5) [[B]], i32 32
 ; CHECK-NEXT:    store i160 [[X_1]], ptr addrspace(5) [[B_OFF_32]], align 32
@@ -265,9 +265,8 @@ define void @vector_alloca() {
 define ptr addrspace(5) @gep_p7_stride(ptr addrspace(5) %p, i32 %i) {
 ; CHECK-LABEL: define ptr addrspace(5) @gep_p7_stride
 ; CHECK-SAME: (ptr addrspace(5) [[P:%.*]], i32 [[I:%.*]]) {
-; CHECK-NEXT:    [[Q_IDX:%.*]] = mul i32 [[I]], 32
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr i8, ptr addrspace(5) [[P]], i32 [[Q_IDX]]
-; CHECK-NEXT:    ret ptr addrspace(5) [[Q1]]
+; CHECK-NEXT:    [[Q:%.*]] = getelementptr [32 x i8], ptr addrspace(5) [[P]], i32 [[I]]
+; CHECK-NEXT:    ret ptr addrspace(5) [[Q]]
 ;
   %q = getelementptr ptr addrspace(7), ptr addrspace(5) %p, i32 %i
   ret ptr addrspace(5) %q

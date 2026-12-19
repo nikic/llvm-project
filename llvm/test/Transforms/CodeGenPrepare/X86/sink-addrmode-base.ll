@@ -22,10 +22,10 @@ define i32 @test1(i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test1(
 ; CHECK-NO-SAME: i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C:%.*]] = phi ptr [ [[A1]], %[[ENTRY]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -93,10 +93,10 @@ define i32 @test3(i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test3(
 ; CHECK-NO-SAME: i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[B:%.*]] = phi ptr [ [[B2]], %[[ENTRY]] ], [ [[B1]], %[[IF_THEN]] ]
@@ -136,8 +136,8 @@ define i32 @test4(i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test4(
 ; CHECK-NO-SAME: i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
@@ -209,8 +209,8 @@ define i32 @test6(i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test6(
 ; CHECK-NO-SAME: i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
@@ -240,7 +240,7 @@ define i32 @test7(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-YES-LABEL: define i32 @test7(
 ; CHECK-YES-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-YES-NEXT:  [[ENTRY:.*]]:
-; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-YES-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-YES:       [[LOOP]]:
 ; CHECK-YES-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[FALLTHROUGH:.*]] ]
@@ -248,7 +248,7 @@ define i32 @test7(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-YES-NEXT:    [[C3:%.*]] = phi ptr [ [[A1]], %[[ENTRY]] ], [ [[C:%.*]], %[[FALLTHROUGH]] ]
 ; CHECK-YES-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH]]
 ; CHECK-YES:       [[IF_THEN]]:
-; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-YES-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-YES:       [[FALLTHROUGH]]:
 ; CHECK-YES-NEXT:    [[SUNK_PHI]] = phi ptr [ [[B2]], %[[IF_THEN]] ], [ [[SUNK_PHI1]], %[[LOOP]] ]
@@ -264,14 +264,14 @@ define i32 @test7(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test7(
 ; CHECK-NO-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NO:       [[LOOP]]:
 ; CHECK-NO-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[FALLTHROUGH:.*]] ]
 ; CHECK-NO-NEXT:    [[C3:%.*]] = phi ptr [ [[A1]], %[[ENTRY]] ], [ [[C:%.*]], %[[FALLTHROUGH]] ]
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C]] = phi ptr [ [[C3]], %[[LOOP]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -311,7 +311,7 @@ define i32 @test8(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-LABEL: define i32 @test8(
 ; CHECK-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
-; CHECK-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[FALLTHROUGH:.*]] ]
@@ -319,7 +319,7 @@ define i32 @test8(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NEXT:    [[B3:%.*]] = phi ptr [ [[B1]], %[[ENTRY]] ], [ [[B:%.*]], %[[FALLTHROUGH]] ]
 ; CHECK-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH]]
 ; CHECK:       [[IF_THEN]]:
-; CHECK-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK:       [[FALLTHROUGH]]:
 ; CHECK-NEXT:    [[C]] = phi ptr [ [[C3]], %[[LOOP]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -363,7 +363,7 @@ define i32 @test9(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-YES-LABEL: define i32 @test9(
 ; CHECK-YES-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-YES-NEXT:  [[ENTRY:.*]]:
-; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-YES-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-YES:       [[LOOP]]:
 ; CHECK-YES-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[FALLTHROUGH:.*]] ]
@@ -372,7 +372,7 @@ define i32 @test9(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-YES-NEXT:    [[B3:%.*]] = phi ptr [ [[B1]], %[[ENTRY]] ], [ [[B2]], %[[FALLTHROUGH]] ]
 ; CHECK-YES-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH]]
 ; CHECK-YES:       [[IF_THEN]]:
-; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-YES-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-YES:       [[FALLTHROUGH]]:
 ; CHECK-YES-NEXT:    [[SUNK_PHI]] = phi ptr [ [[B2]], %[[IF_THEN]] ], [ [[SUNK_PHI1]], %[[LOOP]] ]
@@ -389,7 +389,7 @@ define i32 @test9(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test9(
 ; CHECK-NO-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NO:       [[LOOP]]:
 ; CHECK-NO-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[FALLTHROUGH:.*]] ]
@@ -397,7 +397,7 @@ define i32 @test9(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-NEXT:    [[B3:%.*]] = phi ptr [ [[B1]], %[[ENTRY]] ], [ [[B2]], %[[FALLTHROUGH]] ]
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C]] = phi ptr [ [[C3]], %[[LOOP]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -459,10 +459,10 @@ define i32 @test10(i32 %N, i1 %cond, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test10(
 ; CHECK-NO-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C:%.*]] = phi ptr [ [[A1]], %[[ENTRY]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -549,7 +549,7 @@ define i32 @test12(i32 %N, i1 %cond, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-YES-LABEL: define i32 @test12(
 ; CHECK-YES-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]], ptr [[B3:%.*]]) {
 ; CHECK-YES-NEXT:  [[ENTRY:.*]]:
-; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-YES-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-YES-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-YES:       [[LOOP]]:
 ; CHECK-YES-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[BACKEDGE:.*]] ]
@@ -558,7 +558,7 @@ define i32 @test12(i32 %N, i1 %cond, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-YES-NEXT:    [[B4:%.*]] = phi ptr [ [[B1]], %[[ENTRY]] ], [ [[B5:%.*]], %[[BACKEDGE]] ]
 ; CHECK-YES-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-YES:       [[IF_THEN]]:
-; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-YES-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-YES-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-YES:       [[FALLTHROUGH]]:
 ; CHECK-YES-NEXT:    [[SUNK_PHI]] = phi ptr [ [[B2]], %[[IF_THEN]] ], [ [[SUNK_PHI1]], %[[LOOP]] ]
@@ -566,7 +566,7 @@ define i32 @test12(i32 %N, i1 %cond, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-YES-NEXT:    [[B6:%.*]] = phi ptr [ [[B4]], %[[LOOP]] ], [ [[B2]], %[[IF_THEN]] ]
 ; CHECK-YES-NEXT:    [[SUNKADDR:%.*]] = getelementptr inbounds i8, ptr [[SUNK_PHI]], i64 40
 ; CHECK-YES-NEXT:    [[V:%.*]] = load volatile i32, ptr [[SUNKADDR]], align 4
-; CHECK-YES-NEXT:    [[A4:%.*]] = getelementptr inbounds i64, ptr [[B4]], i64 5
+; CHECK-YES-NEXT:    [[A4:%.*]] = getelementptr inbounds i8, ptr [[B4]], i64 40
 ; CHECK-YES-NEXT:    [[CMP:%.*]] = icmp slt i32 [[IV]], 20
 ; CHECK-YES-NEXT:    br i1 [[CMP]], label %[[BACKEDGE]], label %[[IF_THEN_2:.*]]
 ; CHECK-YES:       [[IF_THEN_2]]:
@@ -582,7 +582,7 @@ define i32 @test12(i32 %N, i1 %cond, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-NO-LABEL: define i32 @test12(
 ; CHECK-NO-SAME: i32 [[N:%.*]], i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]], ptr [[B3:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NO:       [[LOOP]]:
 ; CHECK-NO-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_INC:%.*]], %[[BACKEDGE:.*]] ]
@@ -590,13 +590,13 @@ define i32 @test12(i32 %N, i1 %cond, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-NO-NEXT:    [[B4:%.*]] = phi ptr [ [[B1]], %[[ENTRY]] ], [ [[B5:%.*]], %[[BACKEDGE]] ]
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C]] = phi ptr [ [[C3]], %[[LOOP]] ], [ [[A2]], %[[IF_THEN]] ]
 ; CHECK-NO-NEXT:    [[B6:%.*]] = phi ptr [ [[B4]], %[[LOOP]] ], [ [[B2]], %[[IF_THEN]] ]
 ; CHECK-NO-NEXT:    [[V:%.*]] = load volatile i32, ptr [[C]], align 4
-; CHECK-NO-NEXT:    [[A4:%.*]] = getelementptr inbounds i64, ptr [[B4]], i64 5
+; CHECK-NO-NEXT:    [[A4:%.*]] = getelementptr inbounds i8, ptr [[B4]], i64 40
 ; CHECK-NO-NEXT:    [[CMP:%.*]] = icmp slt i32 [[IV]], 20
 ; CHECK-NO-NEXT:    br i1 [[CMP]], label %[[BACKEDGE]], label %[[IF_THEN_2:.*]]
 ; CHECK-NO:       [[IF_THEN_2]]:
@@ -665,11 +665,13 @@ define i32 @test13(i1 %cond, ptr %b1, ptr %b2, i64 %Index) {
 ; CHECK-NO-LABEL: define i32 @test13(
 ; CHECK-NO-SAME: i1 [[COND:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]], i64 [[INDEX:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr [[B1]], i64 [[INDEX]], i32 1
+; CHECK-NO-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [8 x i8], ptr [[B1]], i64 [[INDEX]]
+; CHECK-NO-NEXT:    [[A1:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-NO-NEXT:    br i1 [[COND]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
 ; CHECK-NO-NEXT:    [[I2:%.*]] = mul i64 [[INDEX]], 2
-; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[B2]], i64 [[INDEX]], i32 1
+; CHECK-NO-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr [[B2]], i64 [[INDEX]]
+; CHECK-NO-NEXT:    [[A2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 4
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[A:%.*]] = phi ptr [ [[A1]], %[[ENTRY]] ], [ [[A2]], %[[IF_THEN]] ]
@@ -730,9 +732,9 @@ define i64 @test15(i1 %c1, i1 %c2, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-NO-LABEL: define i64 @test15(
 ; CHECK-NO-SAME: i1 [[C1:%.*]], i1 [[C2:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]], ptr [[B3:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
-; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
-; CHECK-NO-NEXT:    [[G3:%.*]] = getelementptr inbounds i64, ptr [[B3]], i64 5
+; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
+; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
+; CHECK-NO-NEXT:    [[G3:%.*]] = getelementptr inbounds i8, ptr [[B3]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[C1]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
@@ -808,9 +810,9 @@ define i64 @test17(i1 %c1, i1 %c2, ptr %b1, ptr %b2, ptr %b3) {
 ; CHECK-NO-LABEL: define i64 @test17(
 ; CHECK-NO-SAME: i1 [[C1:%.*]], i1 [[C2:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]], ptr [[B3:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*]]:
-; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
-; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
-; CHECK-NO-NEXT:    [[G3:%.*]] = getelementptr inbounds i64, ptr [[B3]], i64 5
+; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
+; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
+; CHECK-NO-NEXT:    [[G3:%.*]] = getelementptr inbounds i8, ptr [[B3]], i64 40
 ; CHECK-NO-NEXT:    [[S1:%.*]] = select i1 [[C2]], ptr [[G1]], ptr [[G2]]
 ; CHECK-NO-NEXT:    br i1 [[C1]], label %[[IF_THEN:.*]], label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN]]:
@@ -850,7 +852,7 @@ define i32 @test18(i1 %cond1, i1 %cond2, ptr %b1, ptr %b2) {
 ; CHECK-YES-NEXT:    [[SUNK_PHI:%.*]] = phi ptr [ [[B1]], %[[IF_THEN1]] ], [ [[B2]], %[[IF_THEN2]] ]
 ; CHECK-YES-NEXT:    [[SUNKADDR:%.*]] = getelementptr inbounds i8, ptr [[SUNK_PHI]], i64 40
 ; CHECK-YES-NEXT:    [[V1:%.*]] = load i32, ptr [[SUNKADDR]], align 4
-; CHECK-YES-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-YES-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-YES-NEXT:    [[V2:%.*]] = load i32, ptr [[G1_1]], align 4
 ; CHECK-YES-NEXT:    [[V:%.*]] = add i32 [[V1]], [[V2]]
 ; CHECK-YES-NEXT:    ret i32 [[V]]
@@ -858,17 +860,17 @@ define i32 @test18(i1 %cond1, i1 %cond2, ptr %b1, ptr %b2) {
 ; CHECK-NO-LABEL: define i32 @test18(
 ; CHECK-NO-SAME: i1 [[COND1:%.*]], i1 [[COND2:%.*]], ptr [[B1:%.*]], ptr [[B2:%.*]]) {
 ; CHECK-NO-NEXT:  [[ENTRY:.*:]]
-; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    br i1 [[COND1]], label %[[IF_THEN1:.*]], label %[[IF_THEN2:.*]]
 ; CHECK-NO:       [[IF_THEN1]]:
-; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i64, ptr [[B1]], i64 5
+; CHECK-NO-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH:.*]]
 ; CHECK-NO:       [[IF_THEN2]]:
 ; CHECK-NO-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK-NO:       [[FALLTHROUGH]]:
 ; CHECK-NO-NEXT:    [[C:%.*]] = phi ptr [ [[G2]], %[[IF_THEN1]] ], [ [[G1]], %[[IF_THEN2]] ]
 ; CHECK-NO-NEXT:    [[V1:%.*]] = load i32, ptr [[C]], align 4
-; CHECK-NO-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NO-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NO-NEXT:    [[V2:%.*]] = load i32, ptr [[G1_1]], align 4
 ; CHECK-NO-NEXT:    [[V:%.*]] = add i32 [[V1]], [[V2]]
 ; CHECK-NO-NEXT:    ret i32 [[V]]
@@ -901,7 +903,7 @@ define i32 @test19(i1 %cond1, i1 %cond2, ptr %b2, ptr %b1) {
 ; CHECK-LABEL: define i32 @test19(
 ; CHECK-SAME: i1 [[COND1:%.*]], i1 [[COND2:%.*]], ptr [[B2:%.*]], ptr [[B1:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NEXT:    br i1 [[COND1]], label %[[IF_THEN1:.*]], label %[[IF_THEN2:.*]]
 ; CHECK:       [[IF_THEN1]]:
 ; CHECK-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B1]], i64 40
@@ -911,13 +913,13 @@ define i32 @test19(i1 %cond1, i1 %cond2, ptr %b2, ptr %b1) {
 ; CHECK-NEXT:    [[BC1_1:%.*]] = bitcast ptr [[G1]] to ptr
 ; CHECK-NEXT:    br i1 [[COND2]], label %[[FALLTHROUGH]], label %[[IF_THEN3:.*]]
 ; CHECK:       [[IF_THEN3]]:
-; CHECK-NEXT:    [[G3:%.*]] = getelementptr inbounds i64, ptr null, i64 5
+; CHECK-NEXT:    [[G3:%.*]] = getelementptr inbounds i8, ptr null, i64 40
 ; CHECK-NEXT:    [[BC1_2:%.*]] = bitcast ptr [[G3]] to ptr
 ; CHECK-NEXT:    br label %[[FALLTHROUGH]]
 ; CHECK:       [[FALLTHROUGH]]:
 ; CHECK-NEXT:    [[C:%.*]] = phi ptr [ [[BC2]], %[[IF_THEN1]] ], [ [[BC1_1]], %[[IF_THEN2]] ], [ [[BC1_2]], %[[IF_THEN3]] ]
 ; CHECK-NEXT:    [[V1:%.*]] = load i32, ptr [[C]], align 4
-; CHECK-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i64, ptr [[B2]], i64 5
+; CHECK-NEXT:    [[G1_1:%.*]] = getelementptr inbounds i8, ptr [[B2]], i64 40
 ; CHECK-NEXT:    [[BC1_1_1:%.*]] = bitcast ptr [[G1_1]] to ptr
 ; CHECK-NEXT:    [[V2:%.*]] = load i32, ptr [[BC1_1_1]], align 4
 ; CHECK-NEXT:    [[V:%.*]] = add i32 [[V1]], [[V2]]

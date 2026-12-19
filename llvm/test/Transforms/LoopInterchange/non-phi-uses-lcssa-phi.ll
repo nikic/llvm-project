@@ -14,7 +14,8 @@ define i64 @non_phi_lcssa_phi_user(ptr %A) {
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER:.*]]
 ; CHECK:       [[OUTER_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[INNER]] ], [ [[TMP1:%.*]], %[[OUTER_HEADER_PREHEADER]] ]
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [100 x i32], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [400 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store i32 0, ptr [[PTR]], align 4
 ; CHECK-NEXT:    [[TMP1]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[J]], 99
@@ -73,7 +74,8 @@ define void @non_phi_lcssa_phi_user2(ptr %A) {
 ; CHECK-NEXT:    br label %[[INNER:.*]]
 ; CHECK:       [[INNER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_INC:%.*]], %[[INNER]] ]
-; CHECK-NEXT:    [[P:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    [[V:%.*]] = load i8, ptr [[P]], align 1
 ; CHECK-NEXT:    [[ADD:%.*]] = add i8 [[V]], 1
 ; CHECK-NEXT:    store i8 [[ADD]], ptr [[P]], align 1

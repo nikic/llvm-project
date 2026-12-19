@@ -30,7 +30,8 @@ define void @f(ptr noalias %A, ptr noalias %B) {
 ; CHECK-NEXT:    [[R:%.*]] = phi i64 [ [[TMP4:%.*]], %[[FOR_J_LATCH:.*]] ], [ 0, %[[FOR_R_HEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_J_HEADER_PREHEADER1]]
 ; CHECK:       [[FOR_R_HEADER_SPLIT2]]:
-; CHECK-NEXT:    [[A_ELEMENT:%.*]] = getelementptr [64 x i8], ptr [[A]], i64 [[J]], i64 [[R]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr [64 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[A_ELEMENT:%.*]] = getelementptr i8, ptr [[TMP8]], i64 [[R]]
 ; CHECK-NEXT:    store i8 0, ptr [[A_ELEMENT]], align 1
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i64 [[R]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq i64 [[TMP0]], 64
@@ -54,7 +55,8 @@ define void @f(ptr noalias %A, ptr noalias %B) {
 ; CHECK-NEXT:    [[L:%.*]] = phi i64 [ [[TMP6:%.*]], %[[FOR_I_LATCH:.*]] ], [ 0, %[[FOR_L_HEADER_PREHEADER1]] ]
 ; CHECK-NEXT:    br label %[[FOR_L_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_K_HEADER_PREHEADER]]:
-; CHECK-NEXT:    [[B_ELEMENT:%.*]] = getelementptr [64 x i8], ptr [[B]], i64 [[L]], i64 [[K]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr [64 x i8], ptr [[B]], i64 [[L]]
+; CHECK-NEXT:    [[B_ELEMENT:%.*]] = getelementptr i8, ptr [[TMP9]], i64 [[K]]
 ; CHECK-NEXT:    store i8 0, ptr [[B_ELEMENT]], align 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 [[L]], 1
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp eq i64 [[TMP2]], 64

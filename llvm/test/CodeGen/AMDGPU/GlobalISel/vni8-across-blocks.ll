@@ -432,7 +432,7 @@ define amdgpu_kernel void @repeat_successor(i32 %in, ptr addrspace(1) %src1, ptr
 ; GFX906-NEXT:    s_cbranch_scc1 .LBB7_5
 ; GFX906-NEXT:  .LBB7_2: ; %return
 ; GFX906-NEXT:    s_endpgm
-; GFX906-NEXT:  .LBB7_3: ; %LeafBlock5
+; GFX906-NEXT:  .LBB7_3: ; %LeafBlock4
 ; GFX906-NEXT:    s_cmp_eq_u32 s2, 3
 ; GFX906-NEXT:    s_cbranch_scc0 .LBB7_2
 ; GFX906-NEXT:  ; %bb.4: ; %sw.bb5

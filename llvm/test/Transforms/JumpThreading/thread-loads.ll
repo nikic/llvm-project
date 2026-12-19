@@ -460,10 +460,14 @@ define fastcc i32 @Search(i64 %idxprom.i, i64 %idxprom.i89, i32 %c) {
 ; CHECK-LABEL: define fastcc i32 @Search(
 ; CHECK-SAME: i64 [[IDXPROM_I:%.*]], i64 [[IDXPROM_I89:%.*]], i32 [[C:%.*]]) {
 ; CHECK-NEXT:  [[COND_TRUE282:.*:]]
-; CHECK-NEXT:    [[ARRAYIDX185:%.*]] = getelementptr inbounds [65 x i32], ptr @hash_move, i64 0, i64 [[IDXPROM_I]]
-; CHECK-NEXT:    [[ARRAYIDX307:%.*]] = getelementptr inbounds [65 x i32], ptr @current_move, i64 0, i64 [[IDXPROM_I]]
-; CHECK-NEXT:    [[ARRAYIDX89:%.*]] = getelementptr inbounds [65 x ptr], ptr @last, i64 0, i64 [[IDXPROM_I]]
-; CHECK-NEXT:    [[PHASE:%.*]] = getelementptr inbounds [65 x [[STRUCT_NEXT_MOVE:%.*]]], ptr @next_status, i64 0, i64 [[IDXPROM_I]], i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc nsw i64 [[IDXPROM_I]] to i32
+; CHECK-NEXT:    [[ARRAYIDX185:%.*]] = getelementptr inbounds [4 x i8], ptr @hash_move, i32 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[IDXPROM_I]] to i32
+; CHECK-NEXT:    [[ARRAYIDX307:%.*]] = getelementptr inbounds [4 x i8], ptr @current_move, i32 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = trunc nsw i64 [[IDXPROM_I]] to i32
+; CHECK-NEXT:    [[ARRAYIDX89:%.*]] = getelementptr inbounds [4 x i8], ptr @last, i32 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = trunc nsw i64 [[IDXPROM_I]] to i32
+; CHECK-NEXT:    [[PHASE:%.*]] = getelementptr inbounds [12 x i8], ptr @next_status, i32 [[TMP3]]
 ; CHECK-NEXT:    switch i32 [[C]], label %[[CLEANUP:.*]] [
 ; CHECK-NEXT:      i32 1, label %[[SW_BB_I:.*]]
 ; CHECK-NEXT:      i32 0, label %[[SW_BB21_I:.*]]

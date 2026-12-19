@@ -222,14 +222,14 @@ define amdgpu_kernel void @global_volatile_load_1(
 ; GFX6-NEXT:    s_mov_b32 s1, s8
 ; GFX6-NEXT:    s_mov_b32 s2, s7
 ; GFX6-NEXT:    s_mov_b32 s3, s6
+; GFX6-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
+; GFX6-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
+; GFX6-NEXT:    v_mov_b32_e32 v1, v2
 ; GFX6-NEXT:    s_mov_b32 s8, 0
 ; GFX6-NEXT:    ; kill: def $sgpr8 killed $sgpr8 def $sgpr8_sgpr9
 ; GFX6-NEXT:    s_mov_b32 s9, s6
 ; GFX6-NEXT:    ; kill: def $sgpr4_sgpr5 killed $sgpr4_sgpr5 def $sgpr4_sgpr5_sgpr6_sgpr7
 ; GFX6-NEXT:    s_mov_b64 s[6:7], s[8:9]
-; GFX6-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
-; GFX6-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
-; GFX6-NEXT:    v_mov_b32_e32 v1, v2
 ; GFX6-NEXT:    s_mov_b32 s8, 2
 ; GFX6-NEXT:    v_lshl_b64 v[0:1], v[0:1], s8
 ; GFX6-NEXT:    buffer_load_dword v0, v[0:1], s[4:7], 0 addr64 glc
@@ -347,14 +347,14 @@ define amdgpu_kernel void @global_volatile_load_1(
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s1, s8
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s2, s7
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s3, s6
+; SKIP-CACHE-INV-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
+; SKIP-CACHE-INV-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
+; SKIP-CACHE-INV-NEXT:    v_mov_b32_e32 v1, v2
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s8, 0
 ; SKIP-CACHE-INV-NEXT:    ; kill: def $sgpr8 killed $sgpr8 def $sgpr8_sgpr9
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s9, s6
 ; SKIP-CACHE-INV-NEXT:    ; kill: def $sgpr4_sgpr5 killed $sgpr4_sgpr5 def $sgpr4_sgpr5_sgpr6_sgpr7
 ; SKIP-CACHE-INV-NEXT:    s_mov_b64 s[6:7], s[8:9]
-; SKIP-CACHE-INV-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
-; SKIP-CACHE-INV-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
-; SKIP-CACHE-INV-NEXT:    v_mov_b32_e32 v1, v2
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s8, 2
 ; SKIP-CACHE-INV-NEXT:    v_lshl_b64 v[0:1], v[0:1], s8
 ; SKIP-CACHE-INV-NEXT:    buffer_load_dword v0, v[0:1], s[4:7], 0 addr64 glc
@@ -741,15 +741,15 @@ define amdgpu_kernel void @global_volatile_store_1(
 ; GFX6-NEXT:    s_waitcnt lgkmcnt(0)
 ; GFX6-NEXT:    s_load_dwordx2 s[0:1], s[4:5], 0xb
 ; GFX6-NEXT:    s_load_dword s4, s[2:3], 0x0
+; GFX6-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
+; GFX6-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
+; GFX6-NEXT:    v_mov_b32_e32 v1, v2
 ; GFX6-NEXT:    s_mov_b32 s2, 0xf000
 ; GFX6-NEXT:    s_mov_b32 s6, 0
 ; GFX6-NEXT:    ; kill: def $sgpr6 killed $sgpr6 def $sgpr6_sgpr7
 ; GFX6-NEXT:    s_mov_b32 s7, s2
 ; GFX6-NEXT:    ; kill: def $sgpr0_sgpr1 killed $sgpr0_sgpr1 def $sgpr0_sgpr1_sgpr2_sgpr3
 ; GFX6-NEXT:    s_mov_b64 s[2:3], s[6:7]
-; GFX6-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
-; GFX6-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
-; GFX6-NEXT:    v_mov_b32_e32 v1, v2
 ; GFX6-NEXT:    s_mov_b32 s5, 2
 ; GFX6-NEXT:    v_lshl_b64 v[1:2], v[0:1], s5
 ; GFX6-NEXT:    s_waitcnt lgkmcnt(0)
@@ -860,15 +860,15 @@ define amdgpu_kernel void @global_volatile_store_1(
 ; SKIP-CACHE-INV-NEXT:    s_waitcnt lgkmcnt(0)
 ; SKIP-CACHE-INV-NEXT:    s_load_dwordx2 s[0:1], s[4:5], 0x2
 ; SKIP-CACHE-INV-NEXT:    s_load_dword s4, s[2:3], 0x0
+; SKIP-CACHE-INV-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
+; SKIP-CACHE-INV-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
+; SKIP-CACHE-INV-NEXT:    v_mov_b32_e32 v1, v2
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s2, 0xf000
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s6, 0
 ; SKIP-CACHE-INV-NEXT:    ; kill: def $sgpr6 killed $sgpr6 def $sgpr6_sgpr7
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s7, s2
 ; SKIP-CACHE-INV-NEXT:    ; kill: def $sgpr0_sgpr1 killed $sgpr0_sgpr1 def $sgpr0_sgpr1_sgpr2_sgpr3
 ; SKIP-CACHE-INV-NEXT:    s_mov_b64 s[2:3], s[6:7]
-; SKIP-CACHE-INV-NEXT:    v_ashrrev_i32_e64 v2, 31, v0
-; SKIP-CACHE-INV-NEXT:    ; kill: def $vgpr0 killed $vgpr0 def $vgpr0_vgpr1 killed $exec
-; SKIP-CACHE-INV-NEXT:    v_mov_b32_e32 v1, v2
 ; SKIP-CACHE-INV-NEXT:    s_mov_b32 s5, 2
 ; SKIP-CACHE-INV-NEXT:    v_lshl_b64 v[1:2], v[0:1], s5
 ; SKIP-CACHE-INV-NEXT:    s_waitcnt lgkmcnt(0)

@@ -9,7 +9,8 @@ define amdgpu_kernel void @sum_of_array(i32 %x, i32 %y, ptr addrspace(1) nocaptu
 ; IR-SAME: i32 [[X:%.*]], i32 [[Y:%.*]], ptr addrspace(1) captures(none) [[OUTPUT:%.*]]) {
 ; IR-NEXT:    [[TMP:%.*]] = sext i32 [[Y]] to i64
 ; IR-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
-; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4096 x [32 x float]], ptr addrspace(4) @array, i64 0, i64 [[TMP1]], i64 [[TMP]]
+; IR-NEXT:    [[ROW:%.*]] = getelementptr [128 x i8], ptr addrspace(4) @array, i64 [[TMP1]]
+; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(4) [[ROW]], i64 [[TMP]]
 ; IR-NEXT:    [[TMP82:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP2]], i64 4
 ; IR-NEXT:    [[TMP144:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP2]], i64 128
 ; IR-NEXT:    [[TMP187:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP2]], i64 132
@@ -47,14 +48,14 @@ define amdgpu_kernel void @sum_of_array_over_max_mubuf_offset(i32 %x, i32 %y, pt
 ; IR-SAME: i32 [[X:%.*]], i32 [[Y:%.*]], ptr addrspace(1) captures(none) [[OUTPUT:%.*]]) {
 ; IR-NEXT:    [[TMP:%.*]] = sext i32 [[Y]] to i64
 ; IR-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
-; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4096 x [4 x float]], ptr addrspace(4) @array2, i64 0, i64 [[TMP1]], i64 [[TMP]]
-; IR-NEXT:    [[TMP6:%.*]] = add i32 [[Y]], 255
-; IR-NEXT:    [[TMP7:%.*]] = sext i32 [[TMP6]] to i64
+; IR-NEXT:    [[ROW:%.*]] = getelementptr inbounds [16 x i8], ptr addrspace(4) @array2, i64 [[TMP1]]
+; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(4) [[ROW]], i64 [[TMP]]
 ; IR-NEXT:    [[TMP82:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP2]], i64 1020
 ; IR-NEXT:    [[TMP12:%.*]] = add i32 [[X]], 256
 ; IR-NEXT:    [[TMP13:%.*]] = sext i32 [[TMP12]] to i64
-; IR-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4096 x [4 x float]], ptr addrspace(4) @array2, i64 0, i64 [[TMP13]], i64 [[TMP]]
-; IR-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [4096 x [4 x float]], ptr addrspace(4) @array2, i64 0, i64 [[TMP13]], i64 [[TMP7]]
+; IR-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [16 x i8], ptr addrspace(4) @array2, i64 [[TMP13]]
+; IR-NEXT:    [[TMP14:%.*]] = getelementptr [4 x i8], ptr addrspace(4) [[TMP2]], i64 [[TMP]]
+; IR-NEXT:    [[TMP182:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP14]], i64 1020
 ; IR-NEXT:    store float 0.000000e+00, ptr addrspace(1) [[OUTPUT]], align 4
 ; IR-NEXT:    ret void
 ;
@@ -87,7 +88,8 @@ define amdgpu_kernel void @sum_of_array_over_max_mubuf_offset(i32 %x, i32 %y, pt
 define amdgpu_kernel void @sum_of_lds_array_over_max_mubuf_offset(i32 %x, i32 %y, ptr addrspace(1) nocapture %output) {
 ; IR-LABEL: define amdgpu_kernel void @sum_of_lds_array_over_max_mubuf_offset(
 ; IR-SAME: i32 [[X:%.*]], i32 [[Y:%.*]], ptr addrspace(1) captures(none) [[OUTPUT:%.*]]) {
-; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4096 x [4 x float]], ptr addrspace(3) @lds_array, i32 0, i32 [[X]], i32 [[Y]]
+; IR-NEXT:    [[TMP1:%.*]] = getelementptr [16 x i8], ptr addrspace(3) @lds_array, i32 [[X]]
+; IR-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(3) [[TMP1]], i32 [[Y]]
 ; IR-NEXT:    [[TMP4:%.*]] = load float, ptr addrspace(3) [[TMP2]], align 4
 ; IR-NEXT:    [[TMP5:%.*]] = fadd float [[TMP4]], 0.000000e+00
 ; IR-NEXT:    [[TMP82:%.*]] = getelementptr i8, ptr addrspace(3) [[TMP2]], i32 1020
@@ -128,14 +130,14 @@ define amdgpu_ps <{ i32, i32, i32, i32, i32, float, float, float, float, float, 
 ; IR-NEXT:    [[TMP23:%.*]] = bitcast float [[TMP22]] to i32
 ; IR-NEXT:    [[TMP24:%.*]] = shl i32 [[TMP23]], 1
 ; IR-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[TMP24]] to i64
-; IR-NEXT:    [[TMP25:%.*]] = getelementptr [0 x <8 x i32>], ptr addrspace(4) [[TMP1]], i64 0, i64 [[IDXPROM1]], !amdgpu.uniform [[META0:![0-9]+]]
-; IR-NEXT:    [[TMP26:%.*]] = load <8 x i32>, ptr addrspace(4) [[TMP25]], align 32, !invariant.load [[META0]]
+; IR-NEXT:    [[TMP26:%.*]] = getelementptr [32 x i8], ptr addrspace(4) [[TMP1]], i64 [[IDXPROM1]], !amdgpu.uniform [[META0:![0-9]+]]
+; IR-NEXT:    [[TMP29:%.*]] = load <8 x i32>, ptr addrspace(4) [[TMP26]], align 32, !invariant.load [[META0]]
 ; IR-NEXT:    [[TMP27:%.*]] = shl i32 [[TMP23]], 2
 ; IR-NEXT:    [[TMP28:%.*]] = sext i32 [[TMP27]] to i64
-; IR-NEXT:    [[TMP29:%.*]] = getelementptr [0 x <4 x i32>], ptr addrspace(4) [[TMP1]], i64 0, i64 [[TMP28]], !amdgpu.uniform [[META0]]
-; IR-NEXT:    [[TMP30:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP29]], i64 48, !amdgpu.uniform [[META0]]
-; IR-NEXT:    [[TMP31:%.*]] = load <4 x i32>, ptr addrspace(4) [[TMP30]], align 16, !invariant.load [[META0]]
-; IR-NEXT:    [[TMP32:%.*]] = call nsz <4 x float> @llvm.amdgcn.image.sample.v4f32.v2f32.v8i32(<2 x float> zeroinitializer, <8 x i32> [[TMP26]], <4 x i32> [[TMP31]], i32 15, i1 false, i1 false, i1 false, i1 false, i1 false) #[[ATTR3]]
+; IR-NEXT:    [[TMP30:%.*]] = getelementptr [16 x i8], ptr addrspace(4) [[TMP1]], i64 [[TMP28]], !amdgpu.uniform [[META0]]
+; IR-NEXT:    [[TMP31:%.*]] = getelementptr i8, ptr addrspace(4) [[TMP30]], i64 48, !amdgpu.uniform [[META0]]
+; IR-NEXT:    [[TMP44:%.*]] = load <4 x i32>, ptr addrspace(4) [[TMP31]], align 16, !invariant.load [[META0]]
+; IR-NEXT:    [[TMP32:%.*]] = call nsz <4 x float> @llvm.amdgcn.image.sample.v4f32.v2f32.v8i32(<2 x float> zeroinitializer, <8 x i32> [[TMP29]], <4 x i32> [[TMP44]], i32 15, i1 false, i1 false, i1 false, i1 false, i1 false) #[[ATTR3]]
 ; IR-NEXT:    [[TMP33:%.*]] = extractelement <4 x float> [[TMP32]], i32 0
 ; IR-NEXT:    [[TMP34:%.*]] = extractelement <4 x float> [[TMP32]], i32 1
 ; IR-NEXT:    [[TMP35:%.*]] = extractelement <4 x float> [[TMP32]], i32 2

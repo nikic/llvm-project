@@ -12,7 +12,8 @@ define void @wide_select_loop(ptr addrspace(1) %p, <16 x float> %a, <16 x float>
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[INC:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds <16 x float>, ptr addrspace(1) [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [64 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[V:%.*]] = load <16 x float>, ptr addrspace(1) [[GEP]], align 64
 ; CHECK-NEXT:    [[C1:%.*]] = fcmp ogt <16 x float> [[V]], [[A]]
 ; CHECK-NEXT:    [[S1:%.*]] = select <16 x i1> [[C1]], <16 x float> [[V]], <16 x float> [[B]]

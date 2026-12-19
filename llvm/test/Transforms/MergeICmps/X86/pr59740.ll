@@ -14,23 +14,23 @@ define noundef i1 @full_sequent_ne(ptr nocapture readonly align 1 dereferenceabl
 ; CHECK-NEXT:    [[CMP0:%.*]] = icmp eq i8 [[V0]], [[V1]]
 ; CHECK-NEXT:    br i1 [[CMP0]], label [[BB1:%.*]], label [[BB4:%.*]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr [[S0]], i64 0, i32 1
+; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 1
 ; CHECK-NEXT:    [[V2:%.*]] = load i8, ptr [[S2]], align 1
-; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S1]], i64 0, i32 1
+; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 1
 ; CHECK-NEXT:    [[V3:%.*]] = load i8, ptr [[S3]], align 1
 ; CHECK-NEXT:    [[CMP1:%.*]] = icmp eq i8 [[V2]], [[V3]]
 ; CHECK-NEXT:    br i1 [[CMP1]], label [[BB2:%.*]], label [[BB4]]
 ; CHECK:       bb2:
-; CHECK-NEXT:    [[S4:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S0]], i64 0, i32 2
+; CHECK-NEXT:    [[S4:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 2
 ; CHECK-NEXT:    [[V4:%.*]] = load i8, ptr [[S4]], align 1
-; CHECK-NEXT:    [[S5:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S1]], i64 0, i32 2
+; CHECK-NEXT:    [[S5:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 2
 ; CHECK-NEXT:    [[V5:%.*]] = load i8, ptr [[S5]], align 1
 ; CHECK-NEXT:    [[CMP2:%.*]] = icmp eq i8 [[V4]], [[V5]]
 ; CHECK-NEXT:    br i1 [[CMP2]], label [[BB3:%.*]], label [[BB4]]
 ; CHECK:       bb3:
-; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S0]], i64 0, i32 3
+; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 3
 ; CHECK-NEXT:    [[V6:%.*]] = load i8, ptr [[S6]], align 1
-; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S1]], i64 0, i32 3
+; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 3
 ; CHECK-NEXT:    [[V7:%.*]] = load i8, ptr [[S7]], align 1
 ; CHECK-NEXT:    [[CMP3:%.*]] = icmp ne i8 [[V6]], [[V7]]
 ; CHECK-NEXT:    br label [[BB4]]
@@ -82,9 +82,9 @@ define noundef i1 @cmp_ne_incorrect_const(ptr nocapture readonly align 1 derefer
 ; CHECK-NEXT:    [[CMP0:%.*]] = icmp eq i8 [[V0]], [[V1]]
 ; CHECK-NEXT:    br i1 [[CMP0]], label [[BB1:%.*]], label [[BB2:%.*]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds [[STRUCT_S:%.*]], ptr [[S0]], i64 0, i32 1
+; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 1
 ; CHECK-NEXT:    [[V6:%.*]] = load i8, ptr [[S6]], align 1
-; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds [[STRUCT_S]], ptr [[S1]], i64 0, i32 1
+; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 1
 ; CHECK-NEXT:    [[V7:%.*]] = load i8, ptr [[S7]], align 1
 ; CHECK-NEXT:    [[CMP3:%.*]] = icmp ne i8 [[V6]], [[V7]]
 ; CHECK-NEXT:    br label [[BB2]]
@@ -120,8 +120,8 @@ define noundef i1 @partial_sequent_eq(ptr nocapture readonly dereferenceable(16)
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq i32 [[TMP0]], [[TMP1]]
 ; CHECK-NEXT:    br i1 [[TMP2]], label %"bb1+bb2", label [[BB3:%.*]]
 ; CHECK:       "bb1+bb2":
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [[STRUCT1_S:%.*]], ptr [[S0]], i64 0, i32 2
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[STRUCT1_S]], ptr [[S1]], i64 0, i32 2
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 8
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 8
 ; CHECK-NEXT:    [[MEMCMP:%.*]] = call i32 @memcmp(ptr [[TMP3]], ptr [[TMP4]], i64 5)
 ; CHECK-NEXT:    [[TMP5:%.*]] = icmp eq i32 [[MEMCMP]], 0
 ; CHECK-NEXT:    br label [[BB3]]
@@ -165,16 +165,16 @@ define noundef i1 @partial_sequent_ne(ptr nocapture readonly dereferenceable(16)
 ; CHECK-NEXT:    [[CMP0:%.*]] = icmp eq i32 [[V0]], [[V1]]
 ; CHECK-NEXT:    br i1 [[CMP0]], label [[BB1:%.*]], label [[BB3:%.*]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds [[STRUCT1_S:%.*]], ptr [[S0]], i64 0, i32 2
+; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 8
 ; CHECK-NEXT:    [[V2:%.*]] = load i32, ptr [[S2]], align 8
-; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds [[STRUCT1_S]], ptr [[S1]], i64 0, i32 2
+; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 8
 ; CHECK-NEXT:    [[V3:%.*]] = load i32, ptr [[S3]], align 8
 ; CHECK-NEXT:    [[CMP1:%.*]] = icmp eq i32 [[V2]], [[V3]]
 ; CHECK-NEXT:    br i1 [[CMP1]], label [[BB2:%.*]], label [[BB3]]
 ; CHECK:       bb2:
-; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds [[STRUCT1_S]], ptr [[S0]], i64 0, i32 3
+; CHECK-NEXT:    [[S6:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 12
 ; CHECK-NEXT:    [[V6:%.*]] = load i8, ptr [[S6]], align 1
-; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds [[STRUCT1_S]], ptr [[S1]], i64 0, i32 3
+; CHECK-NEXT:    [[S7:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 12
 ; CHECK-NEXT:    [[V7:%.*]] = load i8, ptr [[S7]], align 1
 ; CHECK-NEXT:    [[CMP3:%.*]] = icmp ne i8 [[V6]], [[V7]]
 ; CHECK-NEXT:    br label [[BB3]]
@@ -218,23 +218,23 @@ define i1 @WebrtcVideoStats(ptr nocapture noundef dereferenceable(16) %S0, ptr n
 ; CHECK-NEXT:    [[CMP0:%.*]] = icmp eq i8 [[V0]], [[V1]]
 ; CHECK-NEXT:    br i1 [[CMP0]], label [[BB1:%.*]], label [[BB4:%.*]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[BASE2:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S0]], i64 0, i32 1
+; CHECK-NEXT:    [[BASE2:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 4
 ; CHECK-NEXT:    [[V2:%.*]] = load i32, ptr [[BASE2]], align 4
-; CHECK-NEXT:    [[BASE3:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S1]], i64 0, i32 1
+; CHECK-NEXT:    [[BASE3:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 4
 ; CHECK-NEXT:    [[V3:%.*]] = load i32, ptr [[BASE3]], align 4
 ; CHECK-NEXT:    [[CMP1:%.*]] = icmp eq i32 [[V2]], [[V3]]
 ; CHECK-NEXT:    br i1 [[CMP1]], label [[BB2:%.*]], label [[BB4]]
 ; CHECK:       bb2:
-; CHECK-NEXT:    [[BASE4:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S0]], i64 0, i32 2
+; CHECK-NEXT:    [[BASE4:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 8
 ; CHECK-NEXT:    [[V4:%.*]] = load i8, ptr [[BASE4]], align 4
-; CHECK-NEXT:    [[BASE5:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S1]], i64 0, i32 2
+; CHECK-NEXT:    [[BASE5:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 8
 ; CHECK-NEXT:    [[V5:%.*]] = load i8, ptr [[BASE5]], align 4
 ; CHECK-NEXT:    [[CMP2:%.*]] = icmp eq i8 [[V4]], [[V5]]
 ; CHECK-NEXT:    br i1 [[CMP2]], label [[BB3:%.*]], label [[BB4]]
 ; CHECK:       bb3:
-; CHECK-NEXT:    [[BASE6:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S0]], i64 0, i32 3
+; CHECK-NEXT:    [[BASE6:%.*]] = getelementptr inbounds i8, ptr [[S0]], i64 12
 ; CHECK-NEXT:    [[V6:%.*]] = load i32, ptr [[BASE6]], align 4
-; CHECK-NEXT:    [[BASE7:%.*]] = getelementptr inbounds %"struct.media::WebrtcVideoStatsDB::VideoDescKey", ptr [[S1]], i64 0, i32 3
+; CHECK-NEXT:    [[BASE7:%.*]] = getelementptr inbounds i8, ptr [[S1]], i64 12
 ; CHECK-NEXT:    [[V7:%.*]] = load i32, ptr [[BASE7]], align 4
 ; CHECK-NEXT:    [[CMP3:%.*]] = icmp ne i32 [[V6]], [[V7]]
 ; CHECK-NEXT:    br label [[BB4]]
@@ -282,23 +282,23 @@ bb4:                                               ; preds = %bb3, %bb2, %bb1, %
 define i1 @full_revert_order_ne(ptr nocapture noundef nonnull readonly dereferenceable(24) %0, ptr nocapture noundef nonnull readonly dereferenceable(24) %1) {
 ; CHECK-LABEL: @full_revert_order_ne(
 ; CHECK-NEXT:  bb0:
-; CHECK-NEXT:    [[S0:%.*]] = getelementptr inbounds [[C:%.*]], ptr [[TMP0:%.*]], i64 0, i32 2
+; CHECK-NEXT:    [[S0:%.*]] = getelementptr inbounds i8, ptr [[TMP0:%.*]], i64 8
 ; CHECK-NEXT:    [[V0:%.*]] = load i32, ptr [[S0]], align 4
-; CHECK-NEXT:    [[S1:%.*]] = getelementptr inbounds [[C]], ptr [[TMP1:%.*]], i64 0, i32 2
+; CHECK-NEXT:    [[S1:%.*]] = getelementptr inbounds i8, ptr [[TMP1:%.*]], i64 8
 ; CHECK-NEXT:    [[V1:%.*]] = load i32, ptr [[S1]], align 4
 ; CHECK-NEXT:    [[CMP0:%.*]] = icmp eq i32 [[V0]], [[V1]]
 ; CHECK-NEXT:    br i1 [[CMP0]], label [[BB1:%.*]], label [[BB3:%.*]]
 ; CHECK:       bb1:
-; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds [[C]], ptr [[TMP0]], i64 0, i32 1
+; CHECK-NEXT:    [[S2:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    [[V2:%.*]] = load i32, ptr [[S2]], align 4
-; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds [[C]], ptr [[TMP1]], i64 0, i32 1
+; CHECK-NEXT:    [[S3:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    [[V3:%.*]] = load i32, ptr [[S3]], align 4
 ; CHECK-NEXT:    [[CMP1:%.*]] = icmp eq i32 [[V2]], [[V3]]
 ; CHECK-NEXT:    br i1 [[CMP1]], label [[BB2:%.*]], label [[BB3]]
 ; CHECK:       bb2:
-; CHECK-NEXT:    [[S4:%.*]] = getelementptr inbounds [[C]], ptr [[TMP0]], i64 0, i32 0
+; CHECK-NEXT:    [[S4:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 0
 ; CHECK-NEXT:    [[V4:%.*]] = load i32, ptr [[S4]], align 4
-; CHECK-NEXT:    [[S5:%.*]] = getelementptr inbounds [[C]], ptr [[TMP1]], i64 0, i32 0
+; CHECK-NEXT:    [[S5:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 0
 ; CHECK-NEXT:    [[V5:%.*]] = load i32, ptr [[S5]], align 4
 ; CHECK-NEXT:    [[CMP2:%.*]] = icmp ne i32 [[V4]], [[V5]]
 ; CHECK-NEXT:    br label [[BB3]]

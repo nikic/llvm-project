@@ -86,31 +86,31 @@ define void @test_i64(i64 %x, ptr %p) {
 ; RV32-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
 ; RV32-NEXT:    [[SHR_1:%.*]] = lshr i64 [[X]], 8
 ; RV32-NEXT:    [[X_1:%.*]] = trunc i64 [[SHR_1]] to i8
-; RV32-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
+; RV32-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i32 1
 ; RV32-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
 ; RV32-NEXT:    [[SHR_2:%.*]] = lshr i64 [[X]], 16
 ; RV32-NEXT:    [[X_2:%.*]] = trunc i64 [[SHR_2]] to i8
-; RV32-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV32-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i32 2
 ; RV32-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
 ; RV32-NEXT:    [[SHR_3:%.*]] = lshr i64 [[X]], 24
 ; RV32-NEXT:    [[X_3:%.*]] = trunc i64 [[SHR_3]] to i8
-; RV32-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[P]], i64 3
+; RV32-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[P]], i32 3
 ; RV32-NEXT:    store i8 [[X_3]], ptr [[GEP_3]], align 1
 ; RV32-NEXT:    [[SHR_4:%.*]] = lshr i64 [[X]], 32
 ; RV32-NEXT:    [[X_4:%.*]] = trunc i64 [[SHR_4]] to i8
-; RV32-NEXT:    [[GEP_4:%.*]] = getelementptr i8, ptr [[P]], i64 4
+; RV32-NEXT:    [[GEP_4:%.*]] = getelementptr i8, ptr [[P]], i32 4
 ; RV32-NEXT:    store i8 [[X_4]], ptr [[GEP_4]], align 1
 ; RV32-NEXT:    [[SHR_5:%.*]] = lshr i64 [[X]], 40
 ; RV32-NEXT:    [[X_5:%.*]] = trunc i64 [[SHR_5]] to i8
-; RV32-NEXT:    [[GEP_5:%.*]] = getelementptr i8, ptr [[P]], i64 5
+; RV32-NEXT:    [[GEP_5:%.*]] = getelementptr i8, ptr [[P]], i32 5
 ; RV32-NEXT:    store i8 [[X_5]], ptr [[GEP_5]], align 1
 ; RV32-NEXT:    [[SHR_6:%.*]] = lshr i64 [[X]], 48
 ; RV32-NEXT:    [[X_6:%.*]] = trunc i64 [[SHR_6]] to i8
-; RV32-NEXT:    [[GEP_6:%.*]] = getelementptr i8, ptr [[P]], i64 6
+; RV32-NEXT:    [[GEP_6:%.*]] = getelementptr i8, ptr [[P]], i32 6
 ; RV32-NEXT:    store i8 [[X_6]], ptr [[GEP_6]], align 1
 ; RV32-NEXT:    [[SHR_7:%.*]] = lshr i64 [[X]], 56
 ; RV32-NEXT:    [[X_7:%.*]] = trunc i64 [[SHR_7]] to i8
-; RV32-NEXT:    [[GEP_7:%.*]] = getelementptr i8, ptr [[P]], i64 7
+; RV32-NEXT:    [[GEP_7:%.*]] = getelementptr i8, ptr [[P]], i32 7
 ; RV32-NEXT:    store i8 [[X_7]], ptr [[GEP_7]], align 1
 ; RV32-NEXT:    ret void
 ;
@@ -148,71 +148,137 @@ define void @test_i64(i64 %x, ptr %p) {
 }
 
 define void @test_i128(i128 %x, ptr %p) {
-; CHECK-LABEL: define void @test_i128(
-; CHECK-SAME: i128 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[X_0:%.*]] = trunc i128 [[X]] to i8
-; CHECK-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
-; CHECK-NEXT:    [[SHR_1:%.*]] = lshr i128 [[X]], 8
-; CHECK-NEXT:    [[X_1:%.*]] = trunc i128 [[SHR_1]] to i8
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
-; CHECK-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
-; CHECK-NEXT:    [[SHR_2:%.*]] = lshr i128 [[X]], 16
-; CHECK-NEXT:    [[X_2:%.*]] = trunc i128 [[SHR_2]] to i8
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i64 2
-; CHECK-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
-; CHECK-NEXT:    [[SHR_3:%.*]] = lshr i128 [[X]], 24
-; CHECK-NEXT:    [[X_3:%.*]] = trunc i128 [[SHR_3]] to i8
-; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[P]], i64 3
-; CHECK-NEXT:    store i8 [[X_3]], ptr [[GEP_3]], align 1
-; CHECK-NEXT:    [[SHR_4:%.*]] = lshr i128 [[X]], 32
-; CHECK-NEXT:    [[X_4:%.*]] = trunc i128 [[SHR_4]] to i8
-; CHECK-NEXT:    [[GEP_4:%.*]] = getelementptr i8, ptr [[P]], i64 4
-; CHECK-NEXT:    store i8 [[X_4]], ptr [[GEP_4]], align 1
-; CHECK-NEXT:    [[SHR_5:%.*]] = lshr i128 [[X]], 40
-; CHECK-NEXT:    [[X_5:%.*]] = trunc i128 [[SHR_5]] to i8
-; CHECK-NEXT:    [[GEP_5:%.*]] = getelementptr i8, ptr [[P]], i64 5
-; CHECK-NEXT:    store i8 [[X_5]], ptr [[GEP_5]], align 1
-; CHECK-NEXT:    [[SHR_6:%.*]] = lshr i128 [[X]], 48
-; CHECK-NEXT:    [[X_6:%.*]] = trunc i128 [[SHR_6]] to i8
-; CHECK-NEXT:    [[GEP_6:%.*]] = getelementptr i8, ptr [[P]], i64 6
-; CHECK-NEXT:    store i8 [[X_6]], ptr [[GEP_6]], align 1
-; CHECK-NEXT:    [[SHR_7:%.*]] = lshr i128 [[X]], 56
-; CHECK-NEXT:    [[X_7:%.*]] = trunc i128 [[SHR_7]] to i8
-; CHECK-NEXT:    [[GEP_7:%.*]] = getelementptr i8, ptr [[P]], i64 7
-; CHECK-NEXT:    store i8 [[X_7]], ptr [[GEP_7]], align 1
-; CHECK-NEXT:    [[SHR_8:%.*]] = lshr i128 [[X]], 64
-; CHECK-NEXT:    [[X_8:%.*]] = trunc i128 [[SHR_8]] to i8
-; CHECK-NEXT:    [[GEP_8:%.*]] = getelementptr i8, ptr [[P]], i64 8
-; CHECK-NEXT:    store i8 [[X_8]], ptr [[GEP_8]], align 1
-; CHECK-NEXT:    [[SHR_9:%.*]] = lshr i128 [[X]], 72
-; CHECK-NEXT:    [[X_9:%.*]] = trunc i128 [[SHR_9]] to i8
-; CHECK-NEXT:    [[GEP_9:%.*]] = getelementptr i8, ptr [[P]], i64 9
-; CHECK-NEXT:    store i8 [[X_9]], ptr [[GEP_9]], align 1
-; CHECK-NEXT:    [[SHR_10:%.*]] = lshr i128 [[X]], 80
-; CHECK-NEXT:    [[X_10:%.*]] = trunc i128 [[SHR_10]] to i8
-; CHECK-NEXT:    [[GEP_10:%.*]] = getelementptr i8, ptr [[P]], i64 10
-; CHECK-NEXT:    store i8 [[X_10]], ptr [[GEP_10]], align 1
-; CHECK-NEXT:    [[SHR_11:%.*]] = lshr i128 [[X]], 88
-; CHECK-NEXT:    [[X_11:%.*]] = trunc i128 [[SHR_11]] to i8
-; CHECK-NEXT:    [[GEP_11:%.*]] = getelementptr i8, ptr [[P]], i64 11
-; CHECK-NEXT:    store i8 [[X_11]], ptr [[GEP_11]], align 1
-; CHECK-NEXT:    [[SHR_12:%.*]] = lshr i128 [[X]], 96
-; CHECK-NEXT:    [[X_12:%.*]] = trunc i128 [[SHR_12]] to i8
-; CHECK-NEXT:    [[GEP_12:%.*]] = getelementptr i8, ptr [[P]], i64 12
-; CHECK-NEXT:    store i8 [[X_12]], ptr [[GEP_12]], align 1
-; CHECK-NEXT:    [[SHR_13:%.*]] = lshr i128 [[X]], 104
-; CHECK-NEXT:    [[X_13:%.*]] = trunc i128 [[SHR_13]] to i8
-; CHECK-NEXT:    [[GEP_13:%.*]] = getelementptr i8, ptr [[P]], i64 13
-; CHECK-NEXT:    store i8 [[X_13]], ptr [[GEP_13]], align 1
-; CHECK-NEXT:    [[SHR_14:%.*]] = lshr i128 [[X]], 112
-; CHECK-NEXT:    [[X_14:%.*]] = trunc i128 [[SHR_14]] to i8
-; CHECK-NEXT:    [[GEP_14:%.*]] = getelementptr i8, ptr [[P]], i64 14
-; CHECK-NEXT:    store i8 [[X_14]], ptr [[GEP_14]], align 1
-; CHECK-NEXT:    [[SHR_15:%.*]] = lshr i128 [[X]], 120
-; CHECK-NEXT:    [[X_15:%.*]] = trunc i128 [[SHR_15]] to i8
-; CHECK-NEXT:    [[GEP_15:%.*]] = getelementptr i8, ptr [[P]], i64 15
-; CHECK-NEXT:    store i8 [[X_15]], ptr [[GEP_15]], align 1
-; CHECK-NEXT:    ret void
+; RV64-LABEL: define void @test_i128(
+; RV64-SAME: i128 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
+; RV64-NEXT:    [[X_0:%.*]] = trunc i128 [[X]] to i8
+; RV64-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
+; RV64-NEXT:    [[SHR_1:%.*]] = lshr i128 [[X]], 8
+; RV64-NEXT:    [[X_1:%.*]] = trunc i128 [[SHR_1]] to i8
+; RV64-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
+; RV64-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
+; RV64-NEXT:    [[SHR_2:%.*]] = lshr i128 [[X]], 16
+; RV64-NEXT:    [[X_2:%.*]] = trunc i128 [[SHR_2]] to i8
+; RV64-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV64-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
+; RV64-NEXT:    [[SHR_3:%.*]] = lshr i128 [[X]], 24
+; RV64-NEXT:    [[X_3:%.*]] = trunc i128 [[SHR_3]] to i8
+; RV64-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[P]], i64 3
+; RV64-NEXT:    store i8 [[X_3]], ptr [[GEP_3]], align 1
+; RV64-NEXT:    [[SHR_4:%.*]] = lshr i128 [[X]], 32
+; RV64-NEXT:    [[X_4:%.*]] = trunc i128 [[SHR_4]] to i8
+; RV64-NEXT:    [[GEP_4:%.*]] = getelementptr i8, ptr [[P]], i64 4
+; RV64-NEXT:    store i8 [[X_4]], ptr [[GEP_4]], align 1
+; RV64-NEXT:    [[SHR_5:%.*]] = lshr i128 [[X]], 40
+; RV64-NEXT:    [[X_5:%.*]] = trunc i128 [[SHR_5]] to i8
+; RV64-NEXT:    [[GEP_5:%.*]] = getelementptr i8, ptr [[P]], i64 5
+; RV64-NEXT:    store i8 [[X_5]], ptr [[GEP_5]], align 1
+; RV64-NEXT:    [[SHR_6:%.*]] = lshr i128 [[X]], 48
+; RV64-NEXT:    [[X_6:%.*]] = trunc i128 [[SHR_6]] to i8
+; RV64-NEXT:    [[GEP_6:%.*]] = getelementptr i8, ptr [[P]], i64 6
+; RV64-NEXT:    store i8 [[X_6]], ptr [[GEP_6]], align 1
+; RV64-NEXT:    [[SHR_7:%.*]] = lshr i128 [[X]], 56
+; RV64-NEXT:    [[X_7:%.*]] = trunc i128 [[SHR_7]] to i8
+; RV64-NEXT:    [[GEP_7:%.*]] = getelementptr i8, ptr [[P]], i64 7
+; RV64-NEXT:    store i8 [[X_7]], ptr [[GEP_7]], align 1
+; RV64-NEXT:    [[SHR_8:%.*]] = lshr i128 [[X]], 64
+; RV64-NEXT:    [[X_8:%.*]] = trunc i128 [[SHR_8]] to i8
+; RV64-NEXT:    [[GEP_8:%.*]] = getelementptr i8, ptr [[P]], i64 8
+; RV64-NEXT:    store i8 [[X_8]], ptr [[GEP_8]], align 1
+; RV64-NEXT:    [[SHR_9:%.*]] = lshr i128 [[X]], 72
+; RV64-NEXT:    [[X_9:%.*]] = trunc i128 [[SHR_9]] to i8
+; RV64-NEXT:    [[GEP_9:%.*]] = getelementptr i8, ptr [[P]], i64 9
+; RV64-NEXT:    store i8 [[X_9]], ptr [[GEP_9]], align 1
+; RV64-NEXT:    [[SHR_10:%.*]] = lshr i128 [[X]], 80
+; RV64-NEXT:    [[X_10:%.*]] = trunc i128 [[SHR_10]] to i8
+; RV64-NEXT:    [[GEP_10:%.*]] = getelementptr i8, ptr [[P]], i64 10
+; RV64-NEXT:    store i8 [[X_10]], ptr [[GEP_10]], align 1
+; RV64-NEXT:    [[SHR_11:%.*]] = lshr i128 [[X]], 88
+; RV64-NEXT:    [[X_11:%.*]] = trunc i128 [[SHR_11]] to i8
+; RV64-NEXT:    [[GEP_11:%.*]] = getelementptr i8, ptr [[P]], i64 11
+; RV64-NEXT:    store i8 [[X_11]], ptr [[GEP_11]], align 1
+; RV64-NEXT:    [[SHR_12:%.*]] = lshr i128 [[X]], 96
+; RV64-NEXT:    [[X_12:%.*]] = trunc i128 [[SHR_12]] to i8
+; RV64-NEXT:    [[GEP_12:%.*]] = getelementptr i8, ptr [[P]], i64 12
+; RV64-NEXT:    store i8 [[X_12]], ptr [[GEP_12]], align 1
+; RV64-NEXT:    [[SHR_13:%.*]] = lshr i128 [[X]], 104
+; RV64-NEXT:    [[X_13:%.*]] = trunc i128 [[SHR_13]] to i8
+; RV64-NEXT:    [[GEP_13:%.*]] = getelementptr i8, ptr [[P]], i64 13
+; RV64-NEXT:    store i8 [[X_13]], ptr [[GEP_13]], align 1
+; RV64-NEXT:    [[SHR_14:%.*]] = lshr i128 [[X]], 112
+; RV64-NEXT:    [[X_14:%.*]] = trunc i128 [[SHR_14]] to i8
+; RV64-NEXT:    [[GEP_14:%.*]] = getelementptr i8, ptr [[P]], i64 14
+; RV64-NEXT:    store i8 [[X_14]], ptr [[GEP_14]], align 1
+; RV64-NEXT:    [[SHR_15:%.*]] = lshr i128 [[X]], 120
+; RV64-NEXT:    [[X_15:%.*]] = trunc i128 [[SHR_15]] to i8
+; RV64-NEXT:    [[GEP_15:%.*]] = getelementptr i8, ptr [[P]], i64 15
+; RV64-NEXT:    store i8 [[X_15]], ptr [[GEP_15]], align 1
+; RV64-NEXT:    ret void
+;
+; RV32-LABEL: define void @test_i128(
+; RV32-SAME: i128 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
+; RV32-NEXT:    [[X_0:%.*]] = trunc i128 [[X]] to i8
+; RV32-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
+; RV32-NEXT:    [[SHR_1:%.*]] = lshr i128 [[X]], 8
+; RV32-NEXT:    [[X_1:%.*]] = trunc i128 [[SHR_1]] to i8
+; RV32-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i32 1
+; RV32-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
+; RV32-NEXT:    [[SHR_2:%.*]] = lshr i128 [[X]], 16
+; RV32-NEXT:    [[X_2:%.*]] = trunc i128 [[SHR_2]] to i8
+; RV32-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i32 2
+; RV32-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
+; RV32-NEXT:    [[SHR_3:%.*]] = lshr i128 [[X]], 24
+; RV32-NEXT:    [[X_3:%.*]] = trunc i128 [[SHR_3]] to i8
+; RV32-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[P]], i32 3
+; RV32-NEXT:    store i8 [[X_3]], ptr [[GEP_3]], align 1
+; RV32-NEXT:    [[SHR_4:%.*]] = lshr i128 [[X]], 32
+; RV32-NEXT:    [[X_4:%.*]] = trunc i128 [[SHR_4]] to i8
+; RV32-NEXT:    [[GEP_4:%.*]] = getelementptr i8, ptr [[P]], i32 4
+; RV32-NEXT:    store i8 [[X_4]], ptr [[GEP_4]], align 1
+; RV32-NEXT:    [[SHR_5:%.*]] = lshr i128 [[X]], 40
+; RV32-NEXT:    [[X_5:%.*]] = trunc i128 [[SHR_5]] to i8
+; RV32-NEXT:    [[GEP_5:%.*]] = getelementptr i8, ptr [[P]], i32 5
+; RV32-NEXT:    store i8 [[X_5]], ptr [[GEP_5]], align 1
+; RV32-NEXT:    [[SHR_6:%.*]] = lshr i128 [[X]], 48
+; RV32-NEXT:    [[X_6:%.*]] = trunc i128 [[SHR_6]] to i8
+; RV32-NEXT:    [[GEP_6:%.*]] = getelementptr i8, ptr [[P]], i32 6
+; RV32-NEXT:    store i8 [[X_6]], ptr [[GEP_6]], align 1
+; RV32-NEXT:    [[SHR_7:%.*]] = lshr i128 [[X]], 56
+; RV32-NEXT:    [[X_7:%.*]] = trunc i128 [[SHR_7]] to i8
+; RV32-NEXT:    [[GEP_7:%.*]] = getelementptr i8, ptr [[P]], i32 7
+; RV32-NEXT:    store i8 [[X_7]], ptr [[GEP_7]], align 1
+; RV32-NEXT:    [[SHR_8:%.*]] = lshr i128 [[X]], 64
+; RV32-NEXT:    [[X_8:%.*]] = trunc i128 [[SHR_8]] to i8
+; RV32-NEXT:    [[GEP_8:%.*]] = getelementptr i8, ptr [[P]], i32 8
+; RV32-NEXT:    store i8 [[X_8]], ptr [[GEP_8]], align 1
+; RV32-NEXT:    [[SHR_9:%.*]] = lshr i128 [[X]], 72
+; RV32-NEXT:    [[X_9:%.*]] = trunc i128 [[SHR_9]] to i8
+; RV32-NEXT:    [[GEP_9:%.*]] = getelementptr i8, ptr [[P]], i32 9
+; RV32-NEXT:    store i8 [[X_9]], ptr [[GEP_9]], align 1
+; RV32-NEXT:    [[SHR_10:%.*]] = lshr i128 [[X]], 80
+; RV32-NEXT:    [[X_10:%.*]] = trunc i128 [[SHR_10]] to i8
+; RV32-NEXT:    [[GEP_10:%.*]] = getelementptr i8, ptr [[P]], i32 10
+; RV32-NEXT:    store i8 [[X_10]], ptr [[GEP_10]], align 1
+; RV32-NEXT:    [[SHR_11:%.*]] = lshr i128 [[X]], 88
+; RV32-NEXT:    [[X_11:%.*]] = trunc i128 [[SHR_11]] to i8
+; RV32-NEXT:    [[GEP_11:%.*]] = getelementptr i8, ptr [[P]], i32 11
+; RV32-NEXT:    store i8 [[X_11]], ptr [[GEP_11]], align 1
+; RV32-NEXT:    [[SHR_12:%.*]] = lshr i128 [[X]], 96
+; RV32-NEXT:    [[X_12:%.*]] = trunc i128 [[SHR_12]] to i8
+; RV32-NEXT:    [[GEP_12:%.*]] = getelementptr i8, ptr [[P]], i32 12
+; RV32-NEXT:    store i8 [[X_12]], ptr [[GEP_12]], align 1
+; RV32-NEXT:    [[SHR_13:%.*]] = lshr i128 [[X]], 104
+; RV32-NEXT:    [[X_13:%.*]] = trunc i128 [[SHR_13]] to i8
+; RV32-NEXT:    [[GEP_13:%.*]] = getelementptr i8, ptr [[P]], i32 13
+; RV32-NEXT:    store i8 [[X_13]], ptr [[GEP_13]], align 1
+; RV32-NEXT:    [[SHR_14:%.*]] = lshr i128 [[X]], 112
+; RV32-NEXT:    [[X_14:%.*]] = trunc i128 [[SHR_14]] to i8
+; RV32-NEXT:    [[GEP_14:%.*]] = getelementptr i8, ptr [[P]], i32 14
+; RV32-NEXT:    store i8 [[X_14]], ptr [[GEP_14]], align 1
+; RV32-NEXT:    [[SHR_15:%.*]] = lshr i128 [[X]], 120
+; RV32-NEXT:    [[X_15:%.*]] = trunc i128 [[SHR_15]] to i8
+; RV32-NEXT:    [[GEP_15:%.*]] = getelementptr i8, ptr [[P]], i32 15
+; RV32-NEXT:    store i8 [[X_15]], ptr [[GEP_15]], align 1
+; RV32-NEXT:    ret void
 ;
   %x.0 = trunc i128 %x to i8
   store i8 %x.0, ptr %p
@@ -280,19 +346,33 @@ define void @test_i128(i128 %x, ptr %p) {
 }
 
 define void @test_i24_i8_parts(i32 %x, ptr %p) {
-; CHECK-LABEL: define void @test_i24_i8_parts(
-; CHECK-SAME: i32 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[X_0:%.*]] = trunc i32 [[X]] to i8
-; CHECK-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
-; CHECK-NEXT:    [[SHR_1:%.*]] = lshr i32 [[X]], 8
-; CHECK-NEXT:    [[X_1:%.*]] = trunc i32 [[SHR_1]] to i8
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
-; CHECK-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
-; CHECK-NEXT:    [[SHR_2:%.*]] = lshr i32 [[X]], 16
-; CHECK-NEXT:    [[X_2:%.*]] = trunc i32 [[SHR_2]] to i8
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i64 2
-; CHECK-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
-; CHECK-NEXT:    ret void
+; RV64-LABEL: define void @test_i24_i8_parts(
+; RV64-SAME: i32 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
+; RV64-NEXT:    [[X_0:%.*]] = trunc i32 [[X]] to i8
+; RV64-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
+; RV64-NEXT:    [[SHR_1:%.*]] = lshr i32 [[X]], 8
+; RV64-NEXT:    [[X_1:%.*]] = trunc i32 [[SHR_1]] to i8
+; RV64-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i64 1
+; RV64-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
+; RV64-NEXT:    [[SHR_2:%.*]] = lshr i32 [[X]], 16
+; RV64-NEXT:    [[X_2:%.*]] = trunc i32 [[SHR_2]] to i8
+; RV64-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i64 2
+; RV64-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
+; RV64-NEXT:    ret void
+;
+; RV32-LABEL: define void @test_i24_i8_parts(
+; RV32-SAME: i32 [[X:%.*]], ptr [[P:%.*]]) #[[ATTR0]] {
+; RV32-NEXT:    [[X_0:%.*]] = trunc i32 [[X]] to i8
+; RV32-NEXT:    store i8 [[X_0]], ptr [[P]], align 1
+; RV32-NEXT:    [[SHR_1:%.*]] = lshr i32 [[X]], 8
+; RV32-NEXT:    [[X_1:%.*]] = trunc i32 [[SHR_1]] to i8
+; RV32-NEXT:    [[GEP_1:%.*]] = getelementptr i8, ptr [[P]], i32 1
+; RV32-NEXT:    store i8 [[X_1]], ptr [[GEP_1]], align 1
+; RV32-NEXT:    [[SHR_2:%.*]] = lshr i32 [[X]], 16
+; RV32-NEXT:    [[X_2:%.*]] = trunc i32 [[SHR_2]] to i8
+; RV32-NEXT:    [[GEP_2:%.*]] = getelementptr i8, ptr [[P]], i32 2
+; RV32-NEXT:    store i8 [[X_2]], ptr [[GEP_2]], align 1
+; RV32-NEXT:    ret void
 ;
   %x.0 = trunc i32 %x to i8
   store i8 %x.0, ptr %p

@@ -20,10 +20,12 @@ define void @nested_loop() {
 ; CHECK-NEXT:    br label [[LOOP_INNER:%.*]]
 ; CHECK:       loop.inner:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, [[LOOP_OUTER]] ], [ [[J_NEXT:%.*]], [[LOOP_INNER_TAIL:%.*]] ]
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [1001 x [20000 x double]], ptr @Nice, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [160000 x i8], ptr @Nice, i64 [[I]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [8 x i8], ptr [[TMP0]], i64 [[J]]
 ; CHECK-NEXT:    store <2 x double> zeroinitializer, ptr [[GEP_1]], align 16
 ; CHECK-NEXT:    [[LOAD_1:%.*]] = load <2 x double>, ptr [[GEP_1]], align 16
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr [1001 x [20001 x double]], ptr @Awkward, i64 0, i64 [[I]], i64 [[J]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [160008 x i8], ptr @Awkward, i64 [[I]]
+; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr [8 x i8], ptr [[TMP1]], i64 [[J]]
 ; CHECK-NEXT:    store <2 x double> zeroinitializer, ptr [[GEP_2]], align 8
 ; CHECK-NEXT:    [[LOAD_2:%.*]] = load <2 x double>, ptr [[GEP_2]], align 8
 ; CHECK-NEXT:    br label [[LOOP_INNER_TAIL]]

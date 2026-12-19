@@ -11,7 +11,7 @@ define void @f(ptr %dest, i64 %i) {
 ; CHECK-LABEL: define void @f
 ; CHECK-SAME: (ptr [[DEST:%.*]], i64 [[I:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[DEST]], i32 0
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[DEST]], i64 0
 ; CHECK-NEXT:    store <4 x i32> splat (i32 1), ptr [[P1]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -45,7 +45,7 @@ define void @g(ptr %dest, i64 %i) {
 ; CHECK-LABEL: define void @g
 ; CHECK-SAME: (ptr [[DEST:%.*]], i64 [[I:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[DEST]], i32 2048
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[DEST]], i64 8192
 ; CHECK-NEXT:    store <4 x i32> splat (i32 1), ptr [[P1]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -76,7 +76,8 @@ define void @h(ptr %dest, i32 %i) {
 ; CHECK-LABEL: define void @h
 ; CHECK-SAME: (ptr [[DEST:%.*]], i32 [[I:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i32], ptr [[DEST]], i32 [[I]], i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [16 x i8], ptr [[DEST]], i64 [[TMP0]]
 ; CHECK-NEXT:    store <4 x i32> splat (i32 1), ptr [[P1]], align 4
 ; CHECK-NEXT:    ret void
 ;

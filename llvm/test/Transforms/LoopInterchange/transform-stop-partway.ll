@@ -27,7 +27,8 @@ define void @f(i1 %cond, ptr %A) {
 ; CHECK:       [[INNER_BODY_1]]:
 ; CHECK-NEXT:    br label %[[INNER_LATCH]]
 ; CHECK:       [[INNER_LATCH]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [42 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [42 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    store i8 1, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[J_INC:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[EC_J:%.*]] = icmp eq i64 [[J_INC]], 42

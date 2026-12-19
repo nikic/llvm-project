@@ -946,16 +946,16 @@ define i32 @test_phi_select_index_non_local(ptr %A, i32 %N, i32 %i) !prof !0 {
 ; MDEP-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[ENTRY_IF_END_CRIT_EDGE:%.*]]
 ; MDEP:       entry.if.end_crit_edge:
 ; MDEP-NEXT:    [[IDXPROM5_PHI_TRANS_INSERT:%.*]] = sext i32 [[I]] to i64
-; MDEP-NEXT:    [[ARRAYIDX6_PHI_TRANS_INSERT:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[IDXPROM5_PHI_TRANS_INSERT]]
+; MDEP-NEXT:    [[ARRAYIDX6_PHI_TRANS_INSERT:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[IDXPROM5_PHI_TRANS_INSERT]]
 ; MDEP-NEXT:    [[DOTPRE:%.*]] = load i32, ptr [[ARRAYIDX6_PHI_TRANS_INSERT]], align 4
 ; MDEP-NEXT:    br label [[IF_END:%.*]]
 ; MDEP:       land.lhs.true:
 ; MDEP-NEXT:    [[IDXPROM:%.*]] = sext i32 [[I]] to i64
-; MDEP-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM]]
+; MDEP-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM]]
 ; MDEP-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; MDEP-NEXT:    [[ADD:%.*]] = add nsw i32 [[I]], 1
 ; MDEP-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[ADD]] to i64
-; MDEP-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM1]]
+; MDEP-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM1]]
 ; MDEP-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; MDEP-NEXT:    [[CMP3:%.*]] = icmp slt i32 [[TMP0]], [[TMP1]]
 ; MDEP-NEXT:    [[SPEC_SELECT:%.*]] = select i1 [[CMP3]], i32 [[ADD]], i32 [[I]], !prof [[PROF1]]
@@ -966,7 +966,7 @@ define i32 @test_phi_select_index_non_local(ptr %A, i32 %N, i32 %i) !prof !0 {
 ; MDEP-NEXT:    [[IDXPROM5_PRE_PHI:%.*]] = phi i64 [ [[IDXPROM5_PHI_TRANS_INSERT]], [[ENTRY_IF_END_CRIT_EDGE]] ], [ [[DOTPRE1]], [[LAND_LHS_TRUE]] ]
 ; MDEP-NEXT:    [[TMP3:%.*]] = phi i32 [ [[DOTPRE]], [[ENTRY_IF_END_CRIT_EDGE]] ], [ [[TMP2]], [[LAND_LHS_TRUE]] ]
 ; MDEP-NEXT:    [[I_ADDR_0:%.*]] = phi i32 [ [[I]], [[ENTRY_IF_END_CRIT_EDGE]] ], [ [[SPEC_SELECT]], [[LAND_LHS_TRUE]] ]
-; MDEP-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM5_PRE_PHI]]
+; MDEP-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM5_PRE_PHI]]
 ; MDEP-NEXT:    ret i32 [[TMP3]]
 ;
 ; MSSA-LABEL: @test_phi_select_index_non_local(
@@ -975,11 +975,11 @@ define i32 @test_phi_select_index_non_local(ptr %A, i32 %N, i32 %i) !prof !0 {
 ; MSSA-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[IF_END:%.*]]
 ; MSSA:       land.lhs.true:
 ; MSSA-NEXT:    [[IDXPROM:%.*]] = sext i32 [[I]] to i64
-; MSSA-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[IDXPROM]]
+; MSSA-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[IDXPROM]]
 ; MSSA-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; MSSA-NEXT:    [[ADD:%.*]] = add nsw i32 [[I]], 1
 ; MSSA-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[ADD]] to i64
-; MSSA-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM1]]
+; MSSA-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM1]]
 ; MSSA-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; MSSA-NEXT:    [[CMP3:%.*]] = icmp slt i32 [[TMP0]], [[TMP1]]
 ; MSSA-NEXT:    [[SPEC_SELECT:%.*]] = select i1 [[CMP3]], i32 [[ADD]], i32 [[I]], !prof [[PROF1]]
@@ -987,7 +987,7 @@ define i32 @test_phi_select_index_non_local(ptr %A, i32 %N, i32 %i) !prof !0 {
 ; MSSA:       if.end:
 ; MSSA-NEXT:    [[I_ADDR_0:%.*]] = phi i32 [ [[I]], [[ENTRY:%.*]] ], [ [[SPEC_SELECT]], [[LAND_LHS_TRUE]] ]
 ; MSSA-NEXT:    [[IDXPROM5:%.*]] = sext i32 [[I_ADDR_0]] to i64
-; MSSA-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM5]]
+; MSSA-NEXT:    [[ARRAYIDX6:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM5]]
 ; MSSA-NEXT:    [[TMP2:%.*]] = load i32, ptr [[ARRAYIDX6]], align 4
 ; MSSA-NEXT:    ret i32 [[TMP2]]
 ;
@@ -1028,10 +1028,10 @@ define i32 @test_phi_select_index_loop(ptr %A, i32 %N)  {
 ; MDEP-NEXT:    [[IDX:%.*]] = phi i32 [ [[IDX_NEXT:%.*]], [[FOR_BODY]] ], [ 1, [[FOR_BODY_PREHEADER]] ]
 ; MDEP-NEXT:    [[RES:%.*]] = phi i32 [ [[SPEC_SELECT:%.*]], [[FOR_BODY]] ], [ 0, [[FOR_BODY_PREHEADER]] ]
 ; MDEP-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX]] to i64
-; MDEP-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM]]
+; MDEP-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM]]
 ; MDEP-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; MDEP-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[RES]] to i64
-; MDEP-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM1]]
+; MDEP-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM1]]
 ; MDEP-NEXT:    [[CMP1:%.*]] = icmp slt i32 [[TMP1]], [[TMP0]]
 ; MDEP-NEXT:    [[SPEC_SELECT]] = select i1 [[CMP1]], i32 [[IDX]], i32 [[RES]]
 ; MDEP-NEXT:    [[IDX_NEXT]] = add nsw i32 [[IDX]], 1
@@ -1054,10 +1054,10 @@ define i32 @test_phi_select_index_loop(ptr %A, i32 %N)  {
 ; MSSA-NEXT:    [[IDX:%.*]] = phi i32 [ [[IDX_NEXT:%.*]], [[FOR_BODY]] ], [ 1, [[FOR_BODY_PREHEADER]] ]
 ; MSSA-NEXT:    [[RES:%.*]] = phi i32 [ [[SPEC_SELECT:%.*]], [[FOR_BODY]] ], [ 0, [[FOR_BODY_PREHEADER]] ]
 ; MSSA-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX]] to i64
-; MSSA-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[IDXPROM]]
+; MSSA-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[IDXPROM]]
 ; MSSA-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; MSSA-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[RES]] to i64
-; MSSA-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM1]]
+; MSSA-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM1]]
 ; MSSA-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; MSSA-NEXT:    [[CMP1:%.*]] = icmp slt i32 [[TMP0]], [[TMP1]]
 ; MSSA-NEXT:    [[SPEC_SELECT]] = select i1 [[CMP1]], i32 [[IDX]], i32 [[RES]]
@@ -1107,11 +1107,11 @@ define i32 @test_phi_select_index_loop_clobber(ptr %A, i32 %N)  {
 ; CHECK-NEXT:    [[IDX:%.*]] = phi i32 [ [[IDX_NEXT:%.*]], [[FOR_BODY]] ], [ 1, [[FOR_BODY_PREHEADER]] ]
 ; CHECK-NEXT:    [[RES:%.*]] = phi i32 [ [[SPEC_SELECT:%.*]], [[FOR_BODY]] ], [ 0, [[FOR_BODY_PREHEADER]] ]
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX]] to i64
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[A:%.*]], i64 [[IDXPROM]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[IDXPROM]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    store i32 7, ptr [[A]], align 4
 ; CHECK-NEXT:    [[IDXPROM1:%.*]] = sext i32 [[RES]] to i64
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[IDXPROM1]]
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[IDXPROM1]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NEXT:    [[CMP1:%.*]] = icmp slt i32 [[TMP0]], [[TMP1]]
 ; CHECK-NEXT:    [[SPEC_SELECT]] = select i1 [[CMP1]], i32 [[IDX]], i32 [[RES]]
@@ -1228,61 +1228,31 @@ exit:
 ; for pred through one path cannot be reused through the other too (bb.1 would
 ; expect %sel.1, whereas bb.2 would expect %sel.2).
 define i32 @test_failed_phi_translation_same_pred_different_selects(ptr %p, i1 %c, i1 %c.entry, i1 %c.succ) {
-; MDEP-LABEL: @test_failed_phi_translation_same_pred_different_selects(
-; MDEP-NEXT:  entry:
-; MDEP-NEXT:    br i1 [[C_ENTRY:%.*]], label [[PRED:%.*]], label [[OTHER:%.*]]
-; MDEP:       pred:
-; MDEP-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 1
-; MDEP-NEXT:    store i32 10, ptr [[P]], align 4
-; MDEP-NEXT:    store i32 20, ptr [[GEP]], align 4
-; MDEP-NEXT:    [[SEL_1:%.*]] = select i1 [[C:%.*]], i64 0, i64 1
-; MDEP-NEXT:    [[SEL_2:%.*]] = select i1 [[C]], i64 1, i64 0
-; MDEP-NEXT:    [[TMP0:%.*]] = select i1 [[C]], i32 20, i32 10
-; MDEP-NEXT:    [[TMP1:%.*]] = select i1 [[C]], i32 10, i32 20
-; MDEP-NEXT:    br i1 [[C_SUCC:%.*]], label [[BB_1:%.*]], label [[BB_2:%.*]]
-; MDEP:       other:
-; MDEP-NEXT:    store i32 30, ptr [[P]], align 4
-; MDEP-NEXT:    br i1 [[C_SUCC]], label [[BB_1]], label [[BB_2]]
-; MDEP:       bb.1:
-; MDEP-NEXT:    [[RV3:%.*]] = phi i32 [ [[TMP1]], [[PRED]] ], [ 30, [[OTHER]] ]
-; MDEP-NEXT:    [[IDX_1:%.*]] = phi i64 [ [[SEL_1]], [[PRED]] ], [ 0, [[OTHER]] ]
-; MDEP-NEXT:    [[ADDR_1:%.*]] = getelementptr i32, ptr [[P]], i64 [[IDX_1]]
-; MDEP-NEXT:    br label [[MERGE:%.*]]
-; MDEP:       bb.2:
-; MDEP-NEXT:    [[RV2:%.*]] = phi i32 [ [[TMP0]], [[PRED]] ], [ 30, [[OTHER]] ]
-; MDEP-NEXT:    [[IDX_2:%.*]] = phi i64 [ [[SEL_2]], [[PRED]] ], [ 0, [[OTHER]] ]
-; MDEP-NEXT:    [[ADDR_2:%.*]] = getelementptr i32, ptr [[P]], i64 [[IDX_2]]
-; MDEP-NEXT:    br label [[MERGE]]
-; MDEP:       merge:
-; MDEP-NEXT:    [[RV:%.*]] = phi i32 [ [[RV3]], [[BB_1]] ], [ [[RV2]], [[BB_2]] ]
-; MDEP-NEXT:    [[ADDR:%.*]] = phi ptr [ [[ADDR_1]], [[BB_1]] ], [ [[ADDR_2]], [[BB_2]] ]
-; MDEP-NEXT:    ret i32 [[RV]]
-;
-; MSSA-LABEL: @test_failed_phi_translation_same_pred_different_selects(
-; MSSA-NEXT:  entry:
-; MSSA-NEXT:    br i1 [[C_ENTRY:%.*]], label [[PRED:%.*]], label [[OTHER:%.*]]
-; MSSA:       pred:
-; MSSA-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P:%.*]], i64 1
-; MSSA-NEXT:    store i32 10, ptr [[P]], align 4
-; MSSA-NEXT:    store i32 20, ptr [[GEP]], align 4
-; MSSA-NEXT:    [[SEL_1:%.*]] = select i1 [[C:%.*]], i64 0, i64 1
-; MSSA-NEXT:    [[SEL_2:%.*]] = select i1 [[C]], i64 1, i64 0
-; MSSA-NEXT:    br i1 [[C_SUCC:%.*]], label [[BB_1:%.*]], label [[BB_2:%.*]]
-; MSSA:       other:
-; MSSA-NEXT:    store i32 30, ptr [[P]], align 4
-; MSSA-NEXT:    br i1 [[C_SUCC]], label [[BB_1]], label [[BB_2]]
-; MSSA:       bb.1:
-; MSSA-NEXT:    [[IDX_1:%.*]] = phi i64 [ [[SEL_1]], [[PRED]] ], [ 0, [[OTHER]] ]
-; MSSA-NEXT:    [[ADDR_1:%.*]] = getelementptr i32, ptr [[P]], i64 [[IDX_1]]
-; MSSA-NEXT:    br label [[MERGE:%.*]]
-; MSSA:       bb.2:
-; MSSA-NEXT:    [[IDX_2:%.*]] = phi i64 [ [[SEL_2]], [[PRED]] ], [ 0, [[OTHER]] ]
-; MSSA-NEXT:    [[ADDR_2:%.*]] = getelementptr i32, ptr [[P]], i64 [[IDX_2]]
-; MSSA-NEXT:    br label [[MERGE]]
-; MSSA:       merge:
-; MSSA-NEXT:    [[ADDR:%.*]] = phi ptr [ [[ADDR_1]], [[BB_1]] ], [ [[ADDR_2]], [[BB_2]] ]
-; MSSA-NEXT:    [[RV:%.*]] = load i32, ptr [[ADDR]], align 4
-; MSSA-NEXT:    ret i32 [[RV]]
+; CHECK-LABEL: @test_failed_phi_translation_same_pred_different_selects(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br i1 [[C_ENTRY:%.*]], label [[PRED:%.*]], label [[OTHER:%.*]]
+; CHECK:       pred:
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 4
+; CHECK-NEXT:    store i32 10, ptr [[P]], align 4
+; CHECK-NEXT:    store i32 20, ptr [[GEP]], align 4
+; CHECK-NEXT:    [[SEL_1:%.*]] = select i1 [[C:%.*]], i64 0, i64 1
+; CHECK-NEXT:    [[SEL_2:%.*]] = select i1 [[C]], i64 1, i64 0
+; CHECK-NEXT:    br i1 [[C_SUCC:%.*]], label [[BB_1:%.*]], label [[BB_2:%.*]]
+; CHECK:       other:
+; CHECK-NEXT:    store i32 30, ptr [[P]], align 4
+; CHECK-NEXT:    br i1 [[C_SUCC]], label [[BB_1]], label [[BB_2]]
+; CHECK:       bb.1:
+; CHECK-NEXT:    [[IDX_1:%.*]] = phi i64 [ [[SEL_1]], [[PRED]] ], [ 0, [[OTHER]] ]
+; CHECK-NEXT:    [[ADDR_1:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[IDX_1]]
+; CHECK-NEXT:    br label [[MERGE:%.*]]
+; CHECK:       bb.2:
+; CHECK-NEXT:    [[IDX_2:%.*]] = phi i64 [ [[SEL_2]], [[PRED]] ], [ 0, [[OTHER]] ]
+; CHECK-NEXT:    [[ADDR_2:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[IDX_2]]
+; CHECK-NEXT:    br label [[MERGE]]
+; CHECK:       merge:
+; CHECK-NEXT:    [[ADDR:%.*]] = phi ptr [ [[ADDR_1]], [[BB_1]] ], [ [[ADDR_2]], [[BB_2]] ]
+; CHECK-NEXT:    [[RV:%.*]] = load i32, ptr [[ADDR]], align 4
+; CHECK-NEXT:    ret i32 [[RV]]
 ;
 entry:
   br i1 %c.entry, label %pred, label %other

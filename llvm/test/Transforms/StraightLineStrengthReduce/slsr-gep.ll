@@ -42,9 +42,9 @@ define void @index_delta_narrow_idx_pos_one(ptr %p, i32 %b) {
 ; CHECK-LABEL: define void @index_delta_narrow_idx_pos_one(
 ; CHECK-SAME: ptr [[P:%.*]], i32 [[B:%.*]]) {
 ; CHECK-NEXT:    [[IDX:%.*]] = add nsw i32 [[B]], 1
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 [[IDX]]
-; CHECK-NEXT:    store i8 0, ptr [[GEP1]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP1]]
+; CHECK-NEXT:    store i8 0, ptr [[GEP1]], align 1
 ; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[GEP1]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i16 0, ptr [[GEP2]], align 2
 ; CHECK-NEXT:    ret void
@@ -61,9 +61,9 @@ define void @index_delta_narrow_idx_neg_one(ptr %p, i32 %b) {
 ; CHECK-LABEL: define void @index_delta_narrow_idx_neg_one(
 ; CHECK-SAME: ptr [[P:%.*]], i32 [[B:%.*]]) {
 ; CHECK-NEXT:    [[IDX:%.*]] = add nsw i32 [[B]], 1
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i32 [[IDX]]
-; CHECK-NEXT:    store i8 0, ptr [[GEP1]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [3 x i8], ptr [[P]], i64 [[TMP1]]
+; CHECK-NEXT:    store i8 0, ptr [[GEP1]], align 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = sub i64 0, [[TMP1]]
 ; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[GEP1]], i64 [[TMP2]]
 ; CHECK-NEXT:    store i16 0, ptr [[GEP2]], align 2
@@ -93,7 +93,7 @@ define void @slsr_gep(ptr %input, i64 %s) {
 ; CHECK-LABEL: define void @slsr_gep(
 ; CHECK-SAME: ptr [[INPUT:%.*]], i64 [[S:%.*]]) {
 ; CHECK-NEXT:    call void @foo(ptr [[INPUT]])
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[INPUT]], i64 [[S]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i8], ptr [[INPUT]], i64 [[S]]
 ; CHECK-NEXT:    call void @foo(ptr [[P1]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = shl i64 [[S]], 2
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P1]], i64 [[TMP1]]
@@ -130,7 +130,7 @@ define void @slsr_gep_sext(ptr %input, i32 %s) {
 ; CHECK-SAME: ptr [[INPUT:%.*]], i32 [[S:%.*]]) {
 ; CHECK-NEXT:    call void @foo(ptr [[INPUT]])
 ; CHECK-NEXT:    [[T:%.*]] = sext i32 [[S]] to i64
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[INPUT]], i64 [[T]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i8], ptr [[INPUT]], i64 [[T]]
 ; CHECK-NEXT:    call void @foo(ptr [[P1]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = shl i64 [[T]], 2
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P1]], i64 [[TMP1]]
@@ -168,12 +168,15 @@ define void @slsr_gep_sext(ptr %input, i32 %s) {
 define void @slsr_gep_2d(ptr %input, i64 %s, i64 %t) {
 ; CHECK-LABEL: define void @slsr_gep_2d(
 ; CHECK-SAME: ptr [[INPUT:%.*]], i64 [[S:%.*]], i64 [[T:%.*]]) {
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr [10 x [5 x i32]], ptr [[INPUT]], i64 0, i64 [[S]], i64 [[T]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [20 x i8], ptr [[INPUT]], i64 [[S]]
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[T]]
 ; CHECK-NEXT:    call void @foo(ptr [[P0]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = mul i64 [[S]], 20
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P0]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[TMP1]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP3]], i64 [[T]]
 ; CHECK-NEXT:    call void @foo(ptr [[P1]])
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[TMP3]], i64 [[TMP1]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[T]]
 ; CHECK-NEXT:    call void @foo(ptr [[P2]])
 ; CHECK-NEXT:    ret void
 ;
@@ -205,12 +208,15 @@ define void @slsr_gep_2d(ptr %input, i64 %s, i64 %t) {
 define void @slsr_gep_uglygep(ptr %input, i64 %s, i64 %t) {
 ; CHECK-LABEL: define void @slsr_gep_uglygep(
 ; CHECK-SAME: ptr [[INPUT:%.*]], i64 [[S:%.*]], i64 [[T:%.*]]) {
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr [10 x [5 x [[STRUCT_S:%.*]]]], ptr [[INPUT]], i64 0, i64 [[S]], i64 [[T]], i32 0
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [60 x i8], ptr [[INPUT]], i64 [[S]]
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [12 x i8], ptr [[TMP2]], i64 [[T]]
 ; CHECK-NEXT:    call void @bar(ptr [[P0]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = mul i64 [[S]], 60
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i8, ptr [[P0]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[TMP1]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [12 x i8], ptr [[TMP3]], i64 [[T]]
 ; CHECK-NEXT:    call void @bar(ptr [[P1]])
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[P1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[TMP3]], i64 [[TMP1]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [12 x i8], ptr [[TMP4]], i64 [[T]]
 ; CHECK-NEXT:    call void @bar(ptr [[P2]])
 ; CHECK-NEXT:    ret void
 ;
@@ -236,7 +242,7 @@ define void @slsr_out_of_bounds_gep(ptr %input, i32 %s) {
 ; CHECK-SAME: ptr [[INPUT:%.*]], i32 [[S:%.*]]) {
 ; CHECK-NEXT:    call void @foo(ptr [[INPUT]])
 ; CHECK-NEXT:    [[T:%.*]] = sext i32 [[S]] to i64
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr [[INPUT]], i64 [[T]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i8], ptr [[INPUT]], i64 [[T]]
 ; CHECK-NEXT:    call void @foo(ptr [[P1]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = shl i64 [[T]], 2
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[P1]], i64 [[TMP1]]
@@ -265,10 +271,12 @@ define void @slsr_gep_128bit_index(ptr %input, i128 %s) {
 ; CHECK-SAME: ptr [[INPUT:%.*]], i128 [[S:%.*]]) {
 ; CHECK-NEXT:    call void @foo(ptr [[INPUT]])
 ; CHECK-NEXT:    [[S125:%.*]] = shl nsw i128 [[S]], 125
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr [[INPUT]], i128 [[S125]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i128 [[S125]] to i64
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [4 x i8], ptr [[INPUT]], i64 [[TMP1]]
 ; CHECK-NEXT:    call void @foo(ptr [[P1]])
 ; CHECK-NEXT:    [[S126:%.*]] = shl nsw i128 [[S]], 126
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr [[INPUT]], i128 [[S126]]
+; CHECK-NEXT:    [[TMP2:%.*]] = trunc nsw i128 [[S126]] to i64
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [4 x i8], ptr [[INPUT]], i64 [[TMP2]]
 ; CHECK-NEXT:    call void @foo(ptr [[P2]])
 ; CHECK-NEXT:    ret void
 ;
@@ -291,10 +299,11 @@ define void @slsr_gep_128bit_index(ptr %input, i128 %s) {
 define void @slsr_gep_32bit_pointer(ptr addrspace(1) %input, i64 %s) {
 ; CHECK-LABEL: define void @slsr_gep_32bit_pointer(
 ; CHECK-SAME: ptr addrspace(1) [[INPUT:%.*]], i64 [[S:%.*]]) {
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[INPUT]], i64 [[S]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[S]] to i32
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[INPUT]], i32 [[TMP1]]
 ; CHECK-NEXT:    call void @baz(ptr addrspace(1) [[P1]])
-; CHECK-NEXT:    [[S2:%.*]] = mul nsw i64 [[S]], 2
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[INPUT]], i64 [[S2]]
+; CHECK-NEXT:    [[TMP2:%.*]] = shl i32 [[TMP1]], 2
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[P1]], i32 [[TMP2]]
 ; CHECK-NEXT:    call void @baz(ptr addrspace(1) [[P2]])
 ; CHECK-NEXT:    ret void
 ;
@@ -315,7 +324,7 @@ define void @slsr_gep_fat_pointer(ptr addrspace(2) %input, i32 %s) {
   ; p1 = &input[s]
 ; CHECK-LABEL: define void @slsr_gep_fat_pointer(
 ; CHECK-SAME: ptr addrspace(2) [[INPUT:%.*]], i32 [[S:%.*]]) {
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr i32, ptr addrspace(2) [[INPUT]], i32 [[S]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [4 x i8], ptr addrspace(2) [[INPUT]], i32 [[S]]
 ; CHECK-NEXT:    call void @baz2(ptr addrspace(2) [[P1]])
 ; CHECK-NEXT:    [[TMP1:%.*]] = shl i32 [[S]], 2
 ; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr addrspace(2) [[P1]], i32 [[TMP1]]
@@ -348,7 +357,7 @@ define void @stride_const(ptr %input, i32 %c, i32 %b, i32 %n, float %r) {
 ; CHECK-NEXT:    [[ADD_1:%.*]] = add i32 [[ADD]], [[N]]
 ; CHECK-NEXT:    [[ADD_2:%.*]] = add i32 [[ADD_1]], [[N]]
 ; CHECK-NEXT:    [[OFFSET:%.*]] = sext i32 [[ADD_2]] to i64
-; CHECK-NEXT:    [[GETELEM_1:%.*]] = getelementptr float, ptr [[INPUT]], i64 [[OFFSET]]
+; CHECK-NEXT:    [[GETELEM_1:%.*]] = getelementptr [4 x i8], ptr [[INPUT]], i64 [[OFFSET]]
 ; CHECK-NEXT:    store float [[R]], ptr [[GETELEM_1]], align 4
 ; CHECK-NEXT:    [[GETELEM_2:%.*]] = getelementptr i8, ptr [[GETELEM_1]], i64 16
 ; CHECK-NEXT:    store float [[R]], ptr [[GETELEM_2]], align 4
@@ -378,7 +387,7 @@ define void @stride_var(ptr %input, i32 %c, i32 %b, i32 %n, float %r) {
 ; CHECK-NEXT:    [[MUL_1:%.*]] = mul nsw i32 [[ADD0]], [[N]]
 ; CHECK-NEXT:    [[ADD1:%.*]] = add i32 [[MUL_1]], [[C]]
 ; CHECK-NEXT:    [[I:%.*]] = sext i32 [[ADD1]] to i64
-; CHECK-NEXT:    [[GETELEM:%.*]] = getelementptr float, ptr [[INPUT]], i64 [[I]]
+; CHECK-NEXT:    [[GETELEM:%.*]] = getelementptr [4 x i8], ptr [[INPUT]], i64 [[I]]
 ; CHECK-NEXT:    store float [[R]], ptr [[GETELEM]], align 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[N]] to i64
 ; CHECK-NEXT:    [[TMP2:%.*]] = shl i64 [[TMP1]], 2
@@ -416,7 +425,7 @@ define void @base_const(i32 %a, ptr %base, i16 %r) {
 ; CHECK-LABEL: define void @base_const(
 ; CHECK-SAME: i32 [[A:%.*]], ptr [[BASE:%.*]], i16 [[R:%.*]]) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[A]] to i64
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[BASE]], i64 [[TMP1]]
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i16 [[R]], ptr [[GEP1]], align 2
 ; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i8, ptr [[GEP1]], i64 2
 ; CHECK-NEXT:    store i16 [[R]], ptr [[GEP2]], align 2
@@ -436,7 +445,7 @@ define void @base_var(i32 %a, ptr %base, i16 %r, i64 %n) {
 ; CHECK-LABEL: define void @base_var(
 ; CHECK-SAME: i32 [[A:%.*]], ptr [[BASE:%.*]], i16 [[R:%.*]], i64 [[N:%.*]]) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[A]] to i64
-; CHECK-NEXT:    [[GETELEM1:%.*]] = getelementptr inbounds [[STRUCT_A:%.*]], ptr [[BASE]], i64 [[TMP1]]
+; CHECK-NEXT:    [[GETELEM1:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP1]]
 ; CHECK-NEXT:    store i16 [[R]], ptr [[GETELEM1]], align 2
 ; CHECK-NEXT:    [[GETELEM2:%.*]] = getelementptr inbounds i8, ptr [[GETELEM1]], i64 [[N]]
 ; CHECK-NEXT:    store i16 [[R]], ptr [[GETELEM2]], align 2

@@ -28,9 +28,12 @@ define i32 @main() {
 ; CHECK:       [[FOR_I]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[I_NEXT:%.*]], %[[FOR_J_INC_SPLIT:.*]] ], [ 0, %[[FOR_I_PREHEADER1]] ]
 ; CHECK-NEXT:    [[I_IS_ZERO:%.*]] = icmp eq i32 [[I]], 0
-; CHECK-NEXT:    [[XBASE:%.*]] = getelementptr [9 x i32], ptr @x, i32 [[I]]
-; CHECK-NEXT:    [[WBASE:%.*]] = getelementptr [9 x i32], ptr @w, i32 [[I]]
-; CHECK-NEXT:    [[YBASE:%.*]] = getelementptr [3 x i32], ptr @y, i32 [[I]]
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[XBASE:%.*]] = getelementptr [36 x i8], ptr @x, i64 [[TMP9]]
+; CHECK-NEXT:    [[TMP10:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[WBASE:%.*]] = getelementptr [36 x i8], ptr @w, i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[YBASE:%.*]] = getelementptr [12 x i8], ptr @y, i64 [[TMP2]]
 ; CHECK-NEXT:    br label %[[FOR_J_PREHEADER:.*]]
 ; CHECK:       [[FOR_I_PREHEADER]]:
 ; CHECK-NEXT:    br label %[[FOR_J:.*]]
@@ -40,18 +43,24 @@ define i32 @main() {
 ; CHECK:       [[FOR_J_PREHEADER]]:
 ; CHECK-NEXT:    br i1 [[I_IS_ZERO]], label %[[FOR_J_INC:.*]], label %[[FOR_K_PH:.*]]
 ; CHECK:       [[FOR_K_PH]]:
-; CHECK-NEXT:    [[XP:%.*]] = getelementptr i32, ptr [[XBASE]], i32 [[J]]
-; CHECK-NEXT:    [[WP:%.*]] = getelementptr i32, ptr [[WBASE]], i32 [[J]]
-; CHECK-NEXT:    [[YP:%.*]] = getelementptr [9 x i32], ptr [[YBASE]], i32 [[J]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[XP:%.*]] = getelementptr [4 x i8], ptr [[XBASE]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[WP:%.*]] = getelementptr [4 x i8], ptr [[WBASE]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[YP:%.*]] = getelementptr [36 x i8], ptr [[YBASE]], i64 [[TMP5]]
 ; CHECK-NEXT:    br label %[[FOR_K:.*]]
 ; CHECK:       [[FOR_K]]:
 ; CHECK-NEXT:    [[K:%.*]] = phi i32 [ 0, %[[FOR_K_PH]] ], [ [[K_NEXT:%.*]], %[[FOR_K]] ]
-; CHECK-NEXT:    [[XK:%.*]] = getelementptr [3 x i32], ptr [[XP]], i32 [[K]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[K]] to i64
+; CHECK-NEXT:    [[XK:%.*]] = getelementptr [12 x i8], ptr [[XP]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[XV:%.*]] = load i32, ptr [[XK]], align 4
-; CHECK-NEXT:    [[WK:%.*]] = getelementptr [3 x i32], ptr [[WP]], i32 [[K]]
+; CHECK-NEXT:    [[TMP7:%.*]] = sext i32 [[K]] to i64
+; CHECK-NEXT:    [[WK:%.*]] = getelementptr [12 x i8], ptr [[WP]], i64 [[TMP7]]
 ; CHECK-NEXT:    [[WV:%.*]] = load i32, ptr [[WK]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add i32 [[XV]], [[WV]]
-; CHECK-NEXT:    [[YK:%.*]] = getelementptr i32, ptr [[YP]], i32 [[K]]
+; CHECK-NEXT:    [[TMP8:%.*]] = sext i32 [[K]] to i64
+; CHECK-NEXT:    [[YK:%.*]] = getelementptr [4 x i8], ptr [[YP]], i64 [[TMP8]]
 ; CHECK-NEXT:    store i32 [[ADD]], ptr [[YK]], align 4
 ; CHECK-NEXT:    [[K_NEXT]] = add i32 [[K]], 1
 ; CHECK-NEXT:    [[K_DONE:%.*]] = icmp eq i32 [[K_NEXT]], [[I]]

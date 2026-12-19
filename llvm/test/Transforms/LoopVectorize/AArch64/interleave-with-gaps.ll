@@ -21,7 +21,8 @@ define i64 @vector_loop_with_remaining_iterations(ptr %src, ptr noalias %dst, i3
 ; CHECK-NOTF:       [[VECTOR_BODY]]:
 ; CHECK-NOTF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NOTF-NEXT:    [[VEC_PHI:%.*]] = phi <16 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP7:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[INDEX]], i32 0, i64 3
+; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[INDEX]]
+; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP10]], i64 3
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC:%.*]] = load <64 x i8>, ptr [[TMP1]], align 1
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC:%.*]] = shufflevector <64 x i8> [[WIDE_VEC]], <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
 ; CHECK-NOTF-NEXT:    [[TMP2:%.*]] = zext <16 x i8> [[STRIDED_VEC]] to <16 x i32>
@@ -42,7 +43,8 @@ define i64 @vector_loop_with_remaining_iterations(ptr %src, ptr noalias %dst, i3
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ 16, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NOTF-NEXT:    [[RED:%.*]] = phi i64 [ [[TMP9]], %[[SCALAR_PH]] ], [ [[RED_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[IV]], i32 0, i64 3
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr i8, ptr [[TMP11]], i64 3
 ; CHECK-NOTF-NEXT:    [[L:%.*]] = load i8, ptr [[GEP_SRC_I_I]], align 1
 ; CHECK-NOTF-NEXT:    [[L_EXT:%.*]] = zext i8 [[L]] to i32
 ; CHECK-NOTF-NEXT:    [[ABS_0:%.*]] = call i32 @llvm.abs.i32(i32 [[X]], i1 false)
@@ -67,7 +69,8 @@ define i64 @vector_loop_with_remaining_iterations(ptr %src, ptr noalias %dst, i3
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-TF-NEXT:    [[RED:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[RED_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-TF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[IV]], i32 0, i64 3
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr i8, ptr [[TMP0]], i64 3
 ; CHECK-TF-NEXT:    [[L:%.*]] = load i8, ptr [[GEP_SRC_I_I]], align 1
 ; CHECK-TF-NEXT:    [[L_EXT:%.*]] = zext i8 [[L]] to i32
 ; CHECK-TF-NEXT:    [[ABS_0:%.*]] = call i32 @llvm.abs.i32(i32 [[X]], i1 false)
@@ -126,7 +129,8 @@ define i64 @main_vector_loop_fixed_with_no_remaining_iterations(ptr %src, ptr no
 ; CHECK-NOTF:       [[VECTOR_BODY]]:
 ; CHECK-NOTF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NOTF-NEXT:    [[VEC_PHI:%.*]] = phi <16 x i64> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP7:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[INDEX]], i32 0, i64 3
+; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[INDEX]]
+; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP10]], i64 3
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC:%.*]] = load <64 x i8>, ptr [[TMP1]], align 1
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC:%.*]] = shufflevector <64 x i8> [[WIDE_VEC]], <64 x i8> poison, <16 x i32> <i32 0, i32 4, i32 8, i32 12, i32 16, i32 20, i32 24, i32 28, i32 32, i32 36, i32 40, i32 44, i32 48, i32 52, i32 56, i32 60>
 ; CHECK-NOTF-NEXT:    [[TMP2:%.*]] = zext <16 x i8> [[STRIDED_VEC]] to <16 x i32>
@@ -147,7 +151,8 @@ define i64 @main_vector_loop_fixed_with_no_remaining_iterations(ptr %src, ptr no
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ 16, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NOTF-NEXT:    [[RED:%.*]] = phi i64 [ [[TMP9]], %[[SCALAR_PH]] ], [ [[RED_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[IV]], i32 0, i64 3
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr i8, ptr [[TMP11]], i64 3
 ; CHECK-NOTF-NEXT:    [[L:%.*]] = load i8, ptr [[GEP_SRC_I_I]], align 1
 ; CHECK-NOTF-NEXT:    [[L_EXT:%.*]] = zext i8 [[L]] to i32
 ; CHECK-NOTF-NEXT:    [[ABS_0:%.*]] = call i32 @llvm.abs.i32(i32 [[X]], i1 false)
@@ -172,7 +177,8 @@ define i64 @main_vector_loop_fixed_with_no_remaining_iterations(ptr %src, ptr no
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-TF-NEXT:    [[RED:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[RED_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-TF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr { [4 x i8] }, ptr [[SRC]], i64 [[IV]], i32 0, i64 3
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr [4 x i8], ptr [[SRC]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[GEP_SRC_I_I:%.*]] = getelementptr i8, ptr [[TMP0]], i64 3
 ; CHECK-TF-NEXT:    [[L:%.*]] = load i8, ptr [[GEP_SRC_I_I]], align 1
 ; CHECK-TF-NEXT:    [[L_EXT:%.*]] = zext i8 [[L]] to i32
 ; CHECK-TF-NEXT:    [[ABS_0:%.*]] = call i32 @llvm.abs.i32(i32 [[X]], i1 false)
@@ -229,14 +235,14 @@ define void @main_vector_loop_fixed_single_vector_iteration_with_runtime_checks(
 ; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = add i64 [[TMP0]], 2
 ; CHECK-NOTF-NEXT:    [[TMP2:%.*]] = add i64 [[TMP0]], 4
 ; CHECK-NOTF-NEXT:    [[TMP3:%.*]] = add i64 [[TMP0]], 6
-; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr i64, ptr [[J]], i64 [[TMP0]]
+; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[J]], i64 [[TMP0]]
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC:%.*]] = load <8 x i64>, ptr [[TMP4]], align 8
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC:%.*]] = shufflevector <8 x i64> [[WIDE_VEC]], <8 x i64> poison, <4 x i32> <i32 0, i32 2, i32 4, i32 6>
 ; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = trunc <4 x i64> [[STRIDED_VEC]] to <4 x i16>
-; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr i16, ptr [[K]], i64 [[TMP0]]
-; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr i16, ptr [[K]], i64 [[TMP1]]
-; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr i16, ptr [[K]], i64 [[TMP2]]
-; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr i16, ptr [[K]], i64 [[TMP3]]
+; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 [[TMP0]]
+; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 [[TMP1]]
+; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 [[TMP2]]
+; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 [[TMP3]]
 ; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = extractelement <4 x i16> [[TMP5]], i64 0
 ; CHECK-NOTF-NEXT:    store i16 [[TMP10]], ptr [[TMP6]], align 2
 ; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = extractelement <4 x i16> [[TMP5]], i64 1
@@ -264,10 +270,10 @@ define void @main_vector_loop_fixed_single_vector_iteration_with_runtime_checks(
 ; CHECK-NOTF-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ 8, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[GEP_J:%.*]] = getelementptr i64, ptr [[J]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[GEP_J:%.*]] = getelementptr [8 x i8], ptr [[J]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    [[L_J:%.*]] = load i64, ptr [[GEP_J]], align 8
 ; CHECK-NOTF-NEXT:    [[L_TRUNC:%.*]] = trunc i64 [[L_J]] to i16
-; CHECK-NOTF-NEXT:    [[GEP_K:%.*]] = getelementptr i16, ptr [[K]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[GEP_K:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    store i16 [[L_TRUNC]], ptr [[GEP_K]], align 2
 ; CHECK-NOTF-NEXT:    store i64 0, ptr [[A]], align 8
 ; CHECK-NOTF-NEXT:    store i64 0, ptr [[B]], align 8
@@ -303,49 +309,49 @@ define void @main_vector_loop_fixed_single_vector_iteration_with_runtime_checks(
 ; CHECK-TF:       [[PRED_STORE_CONTINUE]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF1]]:
-; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr i16, ptr [[K]], i64 2
+; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 2
 ; CHECK-TF-NEXT:    [[TMP3:%.*]] = extractelement <8 x i16> [[TMP0]], i64 1
 ; CHECK-TF-NEXT:    store i16 [[TMP3]], ptr [[TMP2]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE2]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF3:.*]], label %[[PRED_STORE_CONTINUE4:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF3]]:
-; CHECK-TF-NEXT:    [[TMP4:%.*]] = getelementptr i16, ptr [[K]], i64 4
+; CHECK-TF-NEXT:    [[TMP4:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 4
 ; CHECK-TF-NEXT:    [[TMP5:%.*]] = extractelement <8 x i16> [[TMP0]], i64 2
 ; CHECK-TF-NEXT:    store i16 [[TMP5]], ptr [[TMP4]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE4]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE4]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF5:.*]], label %[[PRED_STORE_CONTINUE6:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF5]]:
-; CHECK-TF-NEXT:    [[TMP6:%.*]] = getelementptr i16, ptr [[K]], i64 6
+; CHECK-TF-NEXT:    [[TMP6:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 6
 ; CHECK-TF-NEXT:    [[TMP7:%.*]] = extractelement <8 x i16> [[TMP0]], i64 3
 ; CHECK-TF-NEXT:    store i16 [[TMP7]], ptr [[TMP6]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE6]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE6]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF7:.*]], label %[[PRED_STORE_CONTINUE8:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF7]]:
-; CHECK-TF-NEXT:    [[TMP8:%.*]] = getelementptr i16, ptr [[K]], i64 8
+; CHECK-TF-NEXT:    [[TMP8:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 8
 ; CHECK-TF-NEXT:    [[TMP9:%.*]] = extractelement <8 x i16> [[TMP0]], i64 4
 ; CHECK-TF-NEXT:    store i16 [[TMP9]], ptr [[TMP8]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE8]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE8]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF9:.*]], label %[[PRED_STORE_CONTINUE10:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF9]]:
-; CHECK-TF-NEXT:    [[TMP10:%.*]] = getelementptr i16, ptr [[K]], i64 10
+; CHECK-TF-NEXT:    [[TMP10:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 10
 ; CHECK-TF-NEXT:    [[TMP11:%.*]] = extractelement <8 x i16> [[TMP0]], i64 5
 ; CHECK-TF-NEXT:    store i16 [[TMP11]], ptr [[TMP10]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE10]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE10]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF11:.*]], label %[[PRED_STORE_CONTINUE12:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF11]]:
-; CHECK-TF-NEXT:    [[TMP12:%.*]] = getelementptr i16, ptr [[K]], i64 12
+; CHECK-TF-NEXT:    [[TMP12:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 12
 ; CHECK-TF-NEXT:    [[TMP13:%.*]] = extractelement <8 x i16> [[TMP0]], i64 6
 ; CHECK-TF-NEXT:    store i16 [[TMP13]], ptr [[TMP12]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE12]]
 ; CHECK-TF:       [[PRED_STORE_CONTINUE12]]:
 ; CHECK-TF-NEXT:    br i1 true, label %[[PRED_STORE_IF13:.*]], label %[[PRED_STORE_CONTINUE14:.*]]
 ; CHECK-TF:       [[PRED_STORE_IF13]]:
-; CHECK-TF-NEXT:    [[TMP14:%.*]] = getelementptr i16, ptr [[K]], i64 14
+; CHECK-TF-NEXT:    [[TMP14:%.*]] = getelementptr [2 x i8], ptr [[K]], i64 14
 ; CHECK-TF-NEXT:    [[TMP15:%.*]] = extractelement <8 x i16> [[TMP0]], i64 7
 ; CHECK-TF-NEXT:    store i16 [[TMP15]], ptr [[TMP14]], align 2
 ; CHECK-TF-NEXT:    br label %[[PRED_STORE_CONTINUE14]]
@@ -435,10 +441,10 @@ define i32 @load_factor_4_with_gap(i64 %n, ptr noalias %a) vscale_range(1,16) {
 ; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = mul i64 [[TMP2]], 3
 ; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = mul i64 [[TMP8]], 1
 ; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = add i64 [[INDEX]], [[TMP9]]
-; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[INDEX]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP7]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP10]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX]]
+; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP4]]
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP7]]
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP10]]
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC:%.*]] = load <vscale x 16 x i32>, ptr [[TMP11]], align 4
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32> } @llvm.vector.deinterleave4.nxv16i32(<vscale x 16 x i32> [[WIDE_VEC]])
 ; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = extractvalue { <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32> } [[STRIDED_VEC]], 0
@@ -494,7 +500,7 @@ define i32 @load_factor_4_with_gap(i64 %n, ptr noalias %a) vscale_range(1,16) {
 ; CHECK-NOTF:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NOTF-NEXT:    [[INDEX14:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT20:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
 ; CHECK-NOTF-NEXT:    [[VEC_PHI15:%.*]] = phi <4 x i32> [ [[TMP42]], %[[VEC_EPILOG_PH]] ], [ [[TMP46:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NOTF-NEXT:    [[TMP43:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[INDEX14]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP43:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX14]]
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC16:%.*]] = load <16 x i32>, ptr [[TMP43]], align 4
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC17:%.*]] = shufflevector <16 x i32> [[WIDE_VEC16]], <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC18:%.*]] = shufflevector <16 x i32> [[WIDE_VEC16]], <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
@@ -516,13 +522,15 @@ define i32 @load_factor_4_with_gap(i64 %n, ptr noalias %a) vscale_range(1,16) {
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NOTF-NEXT:    [[RDX:%.*]] = phi i32 [ [[BC_MERGE_RDX22]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[RDX_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    [[LD1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD:%.*]] = add nsw i32 [[RDX]], [[LD1]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP49:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP49]], i64 4
 ; CHECK-NOTF-NEXT:    [[LD2:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD1:%.*]] = add nsw i32 [[ADD]], [[LD2]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 3
+; CHECK-NOTF-NEXT:    [[TMP50:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP50]], i64 12
 ; CHECK-NOTF-NEXT:    [[LD3:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[RDX_NEXT]] = add nsw i32 [[ADD1]], [[LD3]]
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
@@ -546,7 +554,7 @@ define i32 @load_factor_4_with_gap(i64 %n, ptr noalias %a) vscale_range(1,16) {
 ; CHECK-TF-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-TF-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = phi <vscale x 4 x i1> [ [[ACTIVE_LANE_MASK_ENTRY]], %[[VECTOR_PH]] ], [ [[ACTIVE_LANE_MASK_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-TF-NEXT:    [[VEC_PHI:%.*]] = phi <vscale x 4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP9:%.*]], %[[VECTOR_BODY]] ]
-; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[INDEX]], i32 0
+; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX]]
 ; CHECK-TF-NEXT:    [[INTERLEAVED_MASK:%.*]] = call <vscale x 16 x i1> @llvm.vector.interleave4.nxv16i1(<vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]], <vscale x 4 x i1> [[ACTIVE_LANE_MASK]])
 ; CHECK-TF-NEXT:    [[WIDE_MASKED_VEC:%.*]] = call <vscale x 16 x i32> @llvm.masked.load.nxv16i32.p0(ptr align 4 [[TMP2]], <vscale x 16 x i1> [[INTERLEAVED_MASK]], <vscale x 16 x i32> poison)
 ; CHECK-TF-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32> } @llvm.vector.deinterleave4.nxv16i32(<vscale x 16 x i32> [[WIDE_MASKED_VEC]])
@@ -616,26 +624,30 @@ define void @store_factor_4_with_gap(i32 %n, ptr noalias %a) vscale_range(1,16) 
 ; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = add i32 [[INDEX]], 1
 ; CHECK-NOTF-NEXT:    [[TMP2:%.*]] = add i32 [[INDEX]], 2
 ; CHECK-NOTF-NEXT:    [[TMP3:%.*]] = add i32 [[INDEX]], 3
-; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = sext i32 [[TMP1]] to i64
+; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = sext i32 [[TMP2]] to i64
+; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = sext i32 [[TMP3]] to i64
+; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP17]]
+; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP18]]
+; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP19]]
+; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP20]]
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP4]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP5]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP6]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP3]], ptr [[TMP7]], align 4
-; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i8, ptr [[TMP5]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr [[TMP6]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP8]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP9]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP10]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP3]], ptr [[TMP11]], align 4
-; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 3
+; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i8, ptr [[TMP5]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr [[TMP6]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 12
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP12]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP13]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP14]], align 4
@@ -651,11 +663,16 @@ define void @store_factor_4_with_gap(i32 %n, ptr noalias %a) vscale_range(1,16) 
 ; CHECK-NOTF-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP21]]
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[TMP23:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP22]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP23]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX1]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 3
+; CHECK-NOTF-NEXT:    [[TMP24:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP24]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP25]], i64 12
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; CHECK-NOTF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i32 [[IV_NEXT]], [[N]]
@@ -669,11 +686,16 @@ define void @store_factor_4_with_gap(i32 %n, ptr noalias %a) vscale_range(1,16) 
 ; CHECK-TF-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP1]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 4
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX1]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 3
+; CHECK-TF-NEXT:    [[TMP3:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 12
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; CHECK-TF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i32 [[IV_NEXT]], [[N]]
@@ -743,10 +765,10 @@ define i32 @load_factor_4_with_tail_gap(i64 %n, ptr noalias %a) vscale_range(1,1
 ; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = mul i64 [[TMP2]], 3
 ; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = mul i64 [[TMP10]], 1
 ; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = add i64 [[INDEX]], [[TMP11]]
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[INDEX]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP9]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP12]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX]]
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP6]]
+; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP9]]
+; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP12]]
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC:%.*]] = load <vscale x 16 x i32>, ptr [[TMP13]], align 4
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC:%.*]] = call { <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32> } @llvm.vector.deinterleave4.nxv16i32(<vscale x 16 x i32> [[WIDE_VEC]])
 ; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = extractvalue { <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32>, <vscale x 4 x i32> } [[STRIDED_VEC]], 0
@@ -803,7 +825,7 @@ define i32 @load_factor_4_with_tail_gap(i64 %n, ptr noalias %a) vscale_range(1,1
 ; CHECK-NOTF:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NOTF-NEXT:    [[INDEX14:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT20:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
 ; CHECK-NOTF-NEXT:    [[VEC_PHI15:%.*]] = phi <4 x i32> [ [[TMP46]], %[[VEC_EPILOG_PH]] ], [ [[TMP50:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NOTF-NEXT:    [[TMP47:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[INDEX14]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP47:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX14]]
 ; CHECK-NOTF-NEXT:    [[WIDE_VEC16:%.*]] = load <16 x i32>, ptr [[TMP47]], align 4
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC17:%.*]] = shufflevector <16 x i32> [[WIDE_VEC16]], <16 x i32> poison, <4 x i32> <i32 0, i32 4, i32 8, i32 12>
 ; CHECK-NOTF-NEXT:    [[STRIDED_VEC18:%.*]] = shufflevector <16 x i32> [[WIDE_VEC16]], <16 x i32> poison, <4 x i32> <i32 1, i32 5, i32 9, i32 13>
@@ -824,13 +846,15 @@ define i32 @load_factor_4_with_tail_gap(i64 %n, ptr noalias %a) vscale_range(1,1
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NOTF-NEXT:    [[RDX:%.*]] = phi i32 [ [[BC_MERGE_RDX21]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[RDX_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    [[LD1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD:%.*]] = add nsw i32 [[RDX]], [[LD1]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP53:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP53]], i64 4
 ; CHECK-NOTF-NEXT:    [[LD2:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD1:%.*]] = add nsw i32 [[ADD]], [[LD2]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP54:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP54]], i64 8
 ; CHECK-NOTF-NEXT:    [[LD3:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[RDX_NEXT]] = add nsw i32 [[ADD1]], [[LD3]]
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
@@ -847,13 +871,15 @@ define i32 @load_factor_4_with_tail_gap(i64 %n, ptr noalias %a) vscale_range(1,1
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-TF-NEXT:    [[RDX:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[RDX_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-TF-NEXT:    [[LD1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-TF-NEXT:    [[ADD:%.*]] = add nsw i32 [[RDX]], [[LD1]]
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-TF-NEXT:    [[LD2:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-TF-NEXT:    [[ADD1:%.*]] = add nsw i32 [[ADD]], [[LD2]]
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 8
 ; CHECK-TF-NEXT:    [[LD3:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[RDX_NEXT]] = add nsw i32 [[ADD1]], [[LD3]]
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
@@ -912,26 +938,30 @@ define void @store_factor_4_with_tail_gap(i32 %n, ptr noalias %a) vscale_range(1
 ; CHECK-NOTF-NEXT:    [[TMP1:%.*]] = add i32 [[INDEX]], 1
 ; CHECK-NOTF-NEXT:    [[TMP2:%.*]] = add i32 [[INDEX]], 2
 ; CHECK-NOTF-NEXT:    [[TMP3:%.*]] = add i32 [[INDEX]], 3
-; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = sext i32 [[TMP1]] to i64
+; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = sext i32 [[TMP2]] to i64
+; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = sext i32 [[TMP3]] to i64
+; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP17]]
+; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP18]]
+; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP19]]
+; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP20]]
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP4]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP5]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP6]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP3]], ptr [[TMP7]], align 4
-; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i8, ptr [[TMP5]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr [[TMP6]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP8]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP9]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP10]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP3]], ptr [[TMP11]], align 4
-; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[INDEX]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP1]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP2]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[TMP3]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i8, ptr [[TMP5]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds i8, ptr [[TMP6]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 8
 ; CHECK-NOTF-NEXT:    store i32 [[INDEX]], ptr [[TMP12]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP1]], ptr [[TMP13]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP2]], ptr [[TMP14]], align 4
@@ -947,11 +977,16 @@ define void @store_factor_4_with_tail_gap(i32 %n, ptr noalias %a) vscale_range(1
 ; CHECK-NOTF-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP21]]
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[TMP23:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP22]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP23]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX1]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP24:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NOTF-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP24]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP25]], i64 8
 ; CHECK-NOTF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; CHECK-NOTF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i32 [[IV_NEXT]], [[N]]
@@ -965,11 +1000,16 @@ define void @store_factor_4_with_tail_gap(i32 %n, ptr noalias %a) vscale_range(1
 ; CHECK-TF-NEXT:    br label %[[LOOP:.*]]
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP1]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 4
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX1]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i32 [[IV]], i32 2
+; CHECK-TF-NEXT:    [[TMP3:%.*]] = sext i32 [[IV]] to i64
+; CHECK-TF-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 8
 ; CHECK-TF-NEXT:    store i32 [[IV]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; CHECK-TF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i32 [[IV_NEXT]], [[N]]
@@ -1252,26 +1292,26 @@ define void @store_factor_4_with_gap_reverse(i64 %n, ptr noalias %a) vscale_rang
 ; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = trunc i64 [[TMP4]] to i32
 ; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = trunc i64 [[TMP5]] to i32
 ; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = trunc i64 [[TMP6]] to i32
-; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP4]]
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP5]]
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP11]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP12]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP13]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP10]], ptr [[TMP14]], align 4
-; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP15]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP16]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP17]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP10]], ptr [[TMP18]], align 4
-; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 3
-; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 3
+; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 12
+; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 12
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP19]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP20]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP21]], align 4
@@ -1288,11 +1328,13 @@ define void @store_factor_4_with_gap_reverse(i64 %n, ptr noalias %a) vscale_rang
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; CHECK-NOTF-NEXT:    [[IV_TRUNC:%.*]] = trunc i64 [[IV]] to i32
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP24]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX1]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 3
+; CHECK-NOTF-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP25]], i64 12
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
 ; CHECK-NOTF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[IV]], 0
@@ -1312,11 +1354,13 @@ define void @store_factor_4_with_gap_reverse(i64 %n, ptr noalias %a) vscale_rang
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[N]], %[[LOOP_PREHEADER]] ]
 ; CHECK-TF-NEXT:    [[IV_TRUNC:%.*]] = trunc i64 [[IV]] to i32
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX1]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 3
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 12
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
 ; CHECK-TF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[IV]], 0
@@ -1383,10 +1427,10 @@ define i32 @load_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale_r
 ; CHECK-NOTF-NEXT:    [[TMP4:%.*]] = add i64 [[TMP3]], -1
 ; CHECK-NOTF-NEXT:    [[TMP5:%.*]] = add i64 [[TMP3]], -2
 ; CHECK-NOTF-NEXT:    [[TMP6:%.*]] = add i64 [[TMP3]], -3
-; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP4]]
+; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP5]]
+; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = load i32, ptr [[TMP7]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = load i32, ptr [[TMP8]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = load i32, ptr [[TMP9]], align 4
@@ -1395,10 +1439,10 @@ define i32 @load_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale_r
 ; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = add i32 [[VEC_PHI1]], [[TMP12]]
 ; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = add i32 [[VEC_PHI2]], [[TMP13]]
 ; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = add i32 [[VEC_PHI3]], [[TMP14]]
-; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds i8, ptr [[TMP8]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 4
 ; CHECK-NOTF-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP19]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP20]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP21]], align 4
@@ -1407,10 +1451,10 @@ define i32 @load_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale_r
 ; CHECK-NOTF-NEXT:    [[TMP28:%.*]] = add i32 [[TMP16]], [[TMP24]]
 ; CHECK-NOTF-NEXT:    [[TMP29:%.*]] = add i32 [[TMP17]], [[TMP25]]
 ; CHECK-NOTF-NEXT:    [[TMP30:%.*]] = add i32 [[TMP18]], [[TMP26]]
-; CHECK-NOTF-NEXT:    [[TMP31:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP32:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP33:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP34:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i8, ptr [[TMP7]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP32:%.*]] = getelementptr inbounds i8, ptr [[TMP8]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP33:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP34:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; CHECK-NOTF-NEXT:    [[TMP35:%.*]] = load i32, ptr [[TMP31]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP36:%.*]] = load i32, ptr [[TMP32]], align 4
 ; CHECK-NOTF-NEXT:    [[TMP37:%.*]] = load i32, ptr [[TMP33]], align 4
@@ -1435,13 +1479,15 @@ define i32 @load_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale_r
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; CHECK-NOTF-NEXT:    [[RDX:%.*]] = phi i32 [ [[RDX_NEXT:%.*]], %[[LOOP]] ], [ [[BC_MERGE_RDX]], %[[SCALAR_PH]] ]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    [[LD1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD:%.*]] = add nsw i32 [[RDX]], [[LD1]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP44:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP44]], i64 4
 ; CHECK-NOTF-NEXT:    [[LD2:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-NOTF-NEXT:    [[ADD1:%.*]] = add nsw i32 [[ADD]], [[LD2]]
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP45:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP45]], i64 8
 ; CHECK-NOTF-NEXT:    [[LD3:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[RDX_NEXT]] = add nsw i32 [[ADD1]], [[LD3]]
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
@@ -1464,13 +1510,15 @@ define i32 @load_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale_r
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[N]], %[[LOOP_PREHEADER]] ]
 ; CHECK-TF-NEXT:    [[RDX:%.*]] = phi i32 [ [[RDX_NEXT:%.*]], %[[LOOP]] ], [ 0, %[[LOOP_PREHEADER]] ]
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-TF-NEXT:    [[LD1:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-TF-NEXT:    [[ADD:%.*]] = add nsw i32 [[RDX]], [[LD1]]
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-TF-NEXT:    [[LD2:%.*]] = load i32, ptr [[ARRAYIDX1]], align 4
 ; CHECK-TF-NEXT:    [[ADD1:%.*]] = add nsw i32 [[ADD]], [[LD2]]
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 8
 ; CHECK-TF-NEXT:    [[LD3:%.*]] = load i32, ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[RDX_NEXT]] = add nsw i32 [[ADD1]], [[LD3]]
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
@@ -1544,26 +1592,26 @@ define void @store_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale
 ; CHECK-NOTF-NEXT:    [[TMP8:%.*]] = trunc i64 [[TMP4]] to i32
 ; CHECK-NOTF-NEXT:    [[TMP9:%.*]] = trunc i64 [[TMP5]] to i32
 ; CHECK-NOTF-NEXT:    [[TMP10:%.*]] = trunc i64 [[TMP6]] to i32
-; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 0
-; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 0
+; CHECK-NOTF-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP3]]
+; CHECK-NOTF-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP4]]
+; CHECK-NOTF-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP5]]
+; CHECK-NOTF-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP11]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP12]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP13]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP10]], ptr [[TMP14]], align 4
-; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 1
-; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP17:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 4
+; CHECK-NOTF-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP15]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP16]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP17]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP10]], ptr [[TMP18]], align 4
-; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP3]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP4]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP5]], i32 2
-; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[TMP6]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP20:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP21:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 8
+; CHECK-NOTF-NEXT:    [[TMP22:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 8
 ; CHECK-NOTF-NEXT:    store i32 [[TMP7]], ptr [[TMP19]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP8]], ptr [[TMP20]], align 4
 ; CHECK-NOTF-NEXT:    store i32 [[TMP9]], ptr [[TMP21]], align 4
@@ -1580,11 +1628,13 @@ define void @store_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale
 ; CHECK-NOTF:       [[LOOP]]:
 ; CHECK-NOTF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ]
 ; CHECK-NOTF-NEXT:    [[IV_TRUNC:%.*]] = trunc i64 [[IV]] to i32
-; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-NOTF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NOTF-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP24]], i64 4
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX1]], align 4
-; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-NOTF-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NOTF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP25]], i64 8
 ; CHECK-NOTF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-NOTF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
 ; CHECK-NOTF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[IV]], 0
@@ -1604,11 +1654,13 @@ define void @store_factor_4_with_tail_gap_reverse(i64 %n, ptr noalias %a) vscale
 ; CHECK-TF:       [[LOOP]]:
 ; CHECK-TF-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[N]], %[[LOOP_PREHEADER]] ]
 ; CHECK-TF-NEXT:    [[IV_TRUNC:%.*]] = trunc i64 [[IV]] to i32
-; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 0
+; CHECK-TF-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 1
+; CHECK-TF-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 4
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX1]], align 4
-; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds [4 x i32], ptr [[A]], i64 [[IV]], i32 2
+; CHECK-TF-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-TF-NEXT:    [[ARRAYIDX2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 8
 ; CHECK-TF-NEXT:    store i32 [[IV_TRUNC]], ptr [[ARRAYIDX2]], align 4
 ; CHECK-TF-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], -1
 ; CHECK-TF-NEXT:    [[EXITCOND_NOT:%.*]] = icmp eq i64 [[IV]], 0

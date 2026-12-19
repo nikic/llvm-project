@@ -42,12 +42,9 @@ define void @test2() {
 ; CHECK-NEXT:    [[INDEX:%.*]] = load i16, ptr @index, align 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i16 [[INDEX]] to i64
 ; CHECK-NEXT:    [[DOTI01:%.*]] = getelementptr [2 x i8], ptr [[DOTI0]], i64 [[TMP1]]
-; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[INDEX]] to i64
-; CHECK-NEXT:    [[DOTI12:%.*]] = getelementptr [2 x i8], ptr [[DOTI1]], i64 [[TMP2]]
-; CHECK-NEXT:    [[TMP3:%.*]] = sext i16 [[INDEX]] to i64
-; CHECK-NEXT:    [[DOTI23:%.*]] = getelementptr [2 x i8], ptr [[DOTI2]], i64 [[TMP3]]
-; CHECK-NEXT:    [[TMP4:%.*]] = sext i16 [[INDEX]] to i64
-; CHECK-NEXT:    [[DOTI34:%.*]] = getelementptr [2 x i8], ptr [[DOTI3]], i64 [[TMP4]]
+; CHECK-NEXT:    [[DOTI12:%.*]] = getelementptr [2 x i8], ptr [[DOTI1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[DOTI23:%.*]] = getelementptr [2 x i8], ptr [[DOTI2]], i64 [[TMP1]]
+; CHECK-NEXT:    [[DOTI34:%.*]] = getelementptr [2 x i8], ptr [[DOTI3]], i64 [[TMP1]]
 ; CHECK-NEXT:    ret void
 ;
 bb:
@@ -64,7 +61,7 @@ bb:
 define <4 x ptr> @test3_constexpr() {
 ; CHECK-LABEL: @test3_constexpr(
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    ret <4 x ptr> getelementptr (i16, ptr @ptr, <4 x i64> <i64 0, i64 1, i64 2, i64 3>)
+; CHECK-NEXT:    ret <4 x ptr> getelementptr (i8, ptr @ptr, <4 x i64> <i64 0, i64 2, i64 4, i64 6>)
 ;
 bb:
   ret <4 x ptr> getelementptr (i16, ptr @ptr, <4 x i64> <i64 0, i64 1, i64 2, i64 3>)
@@ -74,7 +71,8 @@ bb:
 define <4 x ptr> @test3_constbase(i16 %idx) {
 ; CHECK-LABEL: @test3_constbase(
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    [[OFFSET:%.*]] = getelementptr [4 x i16], ptr @ptr, i16 0, i16 [[IDX:%.*]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i16 [[IDX:%.*]] to i64
+; CHECK-NEXT:    [[OFFSET:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP0]]
 ; CHECK-NEXT:    [[GEP_I0:%.*]] = getelementptr i8, ptr [[OFFSET]], i64 0
 ; CHECK-NEXT:    [[GEP_I1:%.*]] = getelementptr i8, ptr [[OFFSET]], i64 2
 ; CHECK-NEXT:    [[GEP_I2:%.*]] = getelementptr i8, ptr [[OFFSET]], i64 4
@@ -97,15 +95,15 @@ define <4 x ptr> @test3_varoffset(<4 x i16> %offset) {
 ; CHECK-NEXT:  bb:
 ; CHECK-NEXT:    [[OFFSET_I0:%.*]] = extractelement <4 x i16> [[OFFSET:%.*]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = sext i16 [[OFFSET_I0]] to i64
-; CHECK-NEXT:    [[GEP_I0:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP0]]
 ; CHECK-NEXT:    [[OFFSET_I1:%.*]] = extractelement <4 x i16> [[OFFSET]], i64 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext i16 [[OFFSET_I1]] to i64
-; CHECK-NEXT:    [[GEP_I1:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP1]]
 ; CHECK-NEXT:    [[OFFSET_I2:%.*]] = extractelement <4 x i16> [[OFFSET]], i64 2
 ; CHECK-NEXT:    [[TMP2:%.*]] = sext i16 [[OFFSET_I2]] to i64
-; CHECK-NEXT:    [[GEP_I2:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP2]]
 ; CHECK-NEXT:    [[OFFSET_I3:%.*]] = extractelement <4 x i16> [[OFFSET]], i64 3
 ; CHECK-NEXT:    [[TMP3:%.*]] = sext i16 [[OFFSET_I3]] to i64
+; CHECK-NEXT:    [[GEP_I0:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP0]]
+; CHECK-NEXT:    [[GEP_I1:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP1]]
+; CHECK-NEXT:    [[GEP_I2:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP2]]
 ; CHECK-NEXT:    [[GEP_I3:%.*]] = getelementptr [2 x i8], ptr @ptr, i64 [[TMP3]]
 ; CHECK-NEXT:    [[GEP_UPTO0:%.*]] = insertelement <4 x ptr> poison, ptr [[GEP_I0]], i64 0
 ; CHECK-NEXT:    [[GEP_UPTO1:%.*]] = insertelement <4 x ptr> [[GEP_UPTO0]], ptr [[GEP_I1]], i64 1

@@ -15,8 +15,9 @@ define i32 @possible_out_of_bounds_gep_i8(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i8 2, i8 10
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i8 [[OFFSET]]
-; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 3, i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
+; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
 entry:
@@ -55,8 +56,9 @@ define i32 @possible_out_of_bounds_gep_i32(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i32 2, i32 10
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 [[OFFSET]]
-; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 3, i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
+; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
 entry:
@@ -102,8 +104,9 @@ define i32 @possible_out_of_bounds_gep_i32_trunc(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i32 2, i32 -65526
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 [[OFFSET]]
-; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 3, i32 0
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
+; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
 entry:
@@ -121,7 +124,7 @@ define i32 @out_of_bounds_gep_i8(i1 %c0, i1 %c1) {
 ; CHECK-SAME: i1 [[C0:%.*]], i1 [[C1:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i8 -128
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 -128
 ; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
@@ -139,7 +142,7 @@ define i32 @out_of_bounds_gep_i32(i1 %c0, i1 %c1) {
 ; CHECK-SAME: i1 [[C0:%.*]], i1 [[C1:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 10
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 10
 ; CHECK-NEXT:    ret i32 0
 ;
 entry:
@@ -156,7 +159,7 @@ define i32 @out_of_bounds_gep_i32_trunc(i1 %c0, i1 %c1) {
 ; CHECK-SAME: i1 [[C0:%.*]], i1 [[C1:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 -65526
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 10
 ; CHECK-NEXT:    ret i32 0
 ;
 entry:
@@ -180,7 +183,8 @@ define i32 @out_of_bounds_gep_i16_pos_neg(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i32 10, i32 -2
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 [[OFFSET]]
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
 ; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
@@ -205,7 +209,8 @@ define i32 @out_of_bounds_gep_i32_trunc_select(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i32 32767, i32 32768
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i32 [[OFFSET]]
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
 ; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
@@ -226,8 +231,9 @@ define i32 @possible_out_of_bounds_gep_i8_neg(i1 %c0, i1 %c1) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[OBJ:%.*]] = alloca [5 x i8], align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[C0]], i8 2, i8 -10
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i8 [[OFFSET]]
-; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 3
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i8 [[OFFSET]] to i16
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr i8, ptr [[OBJ]], i16 [[TMP0]]
+; CHECK-NEXT:    [[RES:%.*]] = select i1 [[C1]], i32 -1, i32 0
 ; CHECK-NEXT:    ret i32 [[RES]]
 ;
 entry:

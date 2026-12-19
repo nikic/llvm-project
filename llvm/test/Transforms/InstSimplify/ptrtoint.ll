@@ -41,7 +41,7 @@ define i64 @ptrtoint_gep_sub_wrong_gep_type(ptr %ptr, i64 %end.addr) {
 ; CHECK-SAME: ptr [[PTR:%.*]], i64 [[END_ADDR:%.*]]) {
 ; CHECK-NEXT:    [[PTR_ADDR:%.*]] = ptrtoint ptr [[PTR]] to i64
 ; CHECK-NEXT:    [[SIZE:%.*]] = sub i64 [[END_ADDR]], [[PTR_ADDR]]
-; CHECK-NEXT:    [[END:%.*]] = getelementptr i32, ptr [[PTR]], i64 [[SIZE]]
+; CHECK-NEXT:    [[END:%.*]] = getelementptr [4 x i8], ptr [[PTR]], i64 [[SIZE]]
 ; CHECK-NEXT:    [[END_ADDR2:%.*]] = ptrtoint ptr [[END]] to i64
 ; CHECK-NEXT:    ret i64 [[END_ADDR2]]
 ;
@@ -121,7 +121,8 @@ define i32 @ptrtoint_gep_sub_narrow_type(ptr %ptr, i32 %end.addr) {
 ; CHECK-SAME: ptr [[PTR:%.*]], i32 [[END_ADDR:%.*]]) {
 ; CHECK-NEXT:    [[PTR_ADDR:%.*]] = ptrtoint ptr [[PTR]] to i32
 ; CHECK-NEXT:    [[SIZE:%.*]] = sub i32 [[END_ADDR]], [[PTR_ADDR]]
-; CHECK-NEXT:    [[END:%.*]] = getelementptr i8, ptr [[PTR]], i32 [[SIZE]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[SIZE]] to i64
+; CHECK-NEXT:    [[END:%.*]] = getelementptr i8, ptr [[PTR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[END_ADDR2:%.*]] = ptrtoint ptr [[END]] to i32
 ; CHECK-NEXT:    ret i32 [[END_ADDR2]]
 ;
@@ -137,7 +138,8 @@ define i128 @ptrtoint_gep_sub_wide_type(ptr %ptr, i128 %end.addr) {
 ; CHECK-SAME: ptr [[PTR:%.*]], i128 [[END_ADDR:%.*]]) {
 ; CHECK-NEXT:    [[PTR_ADDR:%.*]] = ptrtoint ptr [[PTR]] to i128
 ; CHECK-NEXT:    [[SIZE:%.*]] = sub i128 [[END_ADDR]], [[PTR_ADDR]]
-; CHECK-NEXT:    [[END:%.*]] = getelementptr i8, ptr [[PTR]], i128 [[SIZE]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc i128 [[SIZE]] to i64
+; CHECK-NEXT:    [[END:%.*]] = getelementptr i8, ptr [[PTR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[END_ADDR2:%.*]] = ptrtoint ptr [[END]] to i128
 ; CHECK-NEXT:    ret i128 [[END_ADDR2]]
 ;

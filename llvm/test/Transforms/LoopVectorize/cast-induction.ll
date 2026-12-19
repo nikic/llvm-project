@@ -17,7 +17,7 @@ define void @example12() {
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[INDEX]]
+; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDEX]]
 ; VF4-NEXT:    store <4 x i32> [[VEC_IND]], ptr [[TMP0]], align 4
 ; VF4-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; VF4-NEXT:    [[VEC_IND_NEXT]] = add <4 x i32> [[VEC_IND]], splat (i32 4)
@@ -38,8 +38,8 @@ define void @example12() {
 ; IC2-NEXT:    [[TMP0:%.*]] = add i64 [[INDEX]], 1
 ; IC2-NEXT:    [[TMP1:%.*]] = trunc i64 [[INDEX]] to i32
 ; IC2-NEXT:    [[TMP2:%.*]] = add i32 [[TMP1]], 1
-; IC2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[INDEX]]
-; IC2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[TMP0]]
+; IC2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDEX]]
+; IC2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[TMP0]]
 ; IC2-NEXT:    store i32 [[TMP1]], ptr [[TMP3]], align 4
 ; IC2-NEXT:    store i32 [[TMP2]], ptr [[TMP4]], align 4
 ; IC2-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2
@@ -78,7 +78,8 @@ define void @redundant_iv_cast(ptr %dst) {
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[VEC_IND:%.*]] = phi <4 x i16> [ <i16 0, i16 1, i16 2, i16 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[OFFSET_IDX:%.*]] = trunc i32 [[INDEX]] to i16
-; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i16, ptr [[DST]], i16 [[OFFSET_IDX]]
+; VF4-NEXT:    [[TMP3:%.*]] = sext i16 [[OFFSET_IDX]] to i64
+; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP3]]
 ; VF4-NEXT:    store <4 x i16> [[VEC_IND]], ptr [[TMP0]], align 2
 ; VF4-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
 ; VF4-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -92,7 +93,8 @@ define void @redundant_iv_cast(ptr %dst) {
 ; VF4-NEXT:    [[J_0:%.*]] = phi i16 [ 10000, %[[SCALAR_PH]] ], [ [[INC:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[EXT:%.*]] = zext i16 [[J_0]] to i32
 ; VF4-NEXT:    [[TRUNC:%.*]] = trunc i32 [[EXT]] to i16
-; VF4-NEXT:    [[GEP:%.*]] = getelementptr inbounds i16, ptr [[DST]], i16 [[J_0]]
+; VF4-NEXT:    [[TMP4:%.*]] = sext i16 [[J_0]] to i64
+; VF4-NEXT:    [[GEP:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP4]]
 ; VF4-NEXT:    store i16 [[TRUNC]], ptr [[GEP]], align 2
 ; VF4-NEXT:    [[TMP2:%.*]] = icmp eq i16 10000, [[J_0]]
 ; VF4-NEXT:    [[INC]] = add i16 [[J_0]], 1
@@ -110,8 +112,10 @@ define void @redundant_iv_cast(ptr %dst) {
 ; IC2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; IC2-NEXT:    [[OFFSET_IDX:%.*]] = trunc i32 [[INDEX]] to i16
 ; IC2-NEXT:    [[TMP0:%.*]] = add i16 [[OFFSET_IDX]], 1
-; IC2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i16, ptr [[DST]], i16 [[OFFSET_IDX]]
-; IC2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i16, ptr [[DST]], i16 [[TMP0]]
+; IC2-NEXT:    [[TMP5:%.*]] = sext i16 [[OFFSET_IDX]] to i64
+; IC2-NEXT:    [[TMP6:%.*]] = sext i16 [[TMP0]] to i64
+; IC2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP5]]
+; IC2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP6]]
 ; IC2-NEXT:    store i16 [[OFFSET_IDX]], ptr [[TMP1]], align 2
 ; IC2-NEXT:    store i16 [[TMP0]], ptr [[TMP2]], align 2
 ; IC2-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
@@ -125,7 +129,8 @@ define void @redundant_iv_cast(ptr %dst) {
 ; IC2-NEXT:    [[J_0:%.*]] = phi i16 [ 10000, %[[SCALAR_PH]] ], [ [[INC:%.*]], %[[LOOP]] ]
 ; IC2-NEXT:    [[EXT:%.*]] = zext i16 [[J_0]] to i32
 ; IC2-NEXT:    [[TRUNC:%.*]] = trunc i32 [[EXT]] to i16
-; IC2-NEXT:    [[GEP:%.*]] = getelementptr inbounds i16, ptr [[DST]], i16 [[J_0]]
+; IC2-NEXT:    [[TMP7:%.*]] = sext i16 [[J_0]] to i64
+; IC2-NEXT:    [[GEP:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP7]]
 ; IC2-NEXT:    store i16 [[TRUNC]], ptr [[GEP]], align 2
 ; IC2-NEXT:    [[TMP4:%.*]] = icmp eq i16 10000, [[J_0]]
 ; IC2-NEXT:    [[INC]] = add i16 [[J_0]], 1
@@ -170,7 +175,7 @@ define void @cast_variable_step(i64 %step) {
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ [[INDUCTION]], %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[INDEX]]
+; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDEX]]
 ; VF4-NEXT:    store <4 x i32> [[VEC_IND]], ptr [[TMP3]], align 4
 ; VF4-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; VF4-NEXT:    [[VEC_IND_NEXT]] = add <4 x i32> [[VEC_IND]], [[BROADCAST_SPLAT2]]
@@ -196,8 +201,8 @@ define void @cast_variable_step(i64 %step) {
 ; IC2-NEXT:    [[TMP3:%.*]] = trunc i64 [[OFFSET_IDX]] to i32
 ; IC2-NEXT:    [[TMP4:%.*]] = mul i32 1, [[TMP0]]
 ; IC2-NEXT:    [[TMP5:%.*]] = add i32 [[TMP3]], [[TMP4]]
-; IC2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[INDEX]]
-; IC2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [2048 x i32], ptr @a, i64 0, i64 [[TMP1]]
+; IC2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[INDEX]]
+; IC2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i64 [[TMP1]]
 ; IC2-NEXT:    store i32 [[TMP3]], ptr [[TMP6]], align 4
 ; IC2-NEXT:    store i32 [[TMP5]], ptr [[TMP7]], align 4
 ; IC2-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2
@@ -237,25 +242,25 @@ define void @cast_induction_tail_folding(ptr %A) {
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    br i1 true, label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; VF4:       [[PRED_STORE_IF]]:
-; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 0
+; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 0
 ; VF4-NEXT:    store i32 0, ptr [[TMP0]], align 4
 ; VF4-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; VF4:       [[PRED_STORE_CONTINUE]]:
 ; VF4-NEXT:    br i1 true, label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2:.*]]
 ; VF4:       [[PRED_STORE_IF1]]:
-; VF4-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 1
+; VF4-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 1
 ; VF4-NEXT:    store i32 1, ptr [[TMP1]], align 4
 ; VF4-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; VF4:       [[PRED_STORE_CONTINUE2]]:
 ; VF4-NEXT:    br i1 true, label %[[PRED_STORE_IF3:.*]], label %[[PRED_STORE_CONTINUE4:.*]]
 ; VF4:       [[PRED_STORE_IF3]]:
-; VF4-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 2
+; VF4-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 2
 ; VF4-NEXT:    store i32 2, ptr [[TMP2]], align 4
 ; VF4-NEXT:    br label %[[PRED_STORE_CONTINUE4]]
 ; VF4:       [[PRED_STORE_CONTINUE4]]:
 ; VF4-NEXT:    br i1 false, label %[[PRED_STORE_IF5:.*]], label %[[PRED_STORE_CONTINUE6:.*]]
 ; VF4:       [[PRED_STORE_IF5]]:
-; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 3
+; VF4-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 3
 ; VF4-NEXT:    store i32 3, ptr [[TMP3]], align 4
 ; VF4-NEXT:    br label %[[PRED_STORE_CONTINUE6]]
 ; VF4:       [[PRED_STORE_CONTINUE6]]:
@@ -279,14 +284,14 @@ define void @cast_induction_tail_folding(ptr %A) {
 ; IC2-NEXT:    br i1 [[TMP2]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; IC2:       [[PRED_STORE_IF]]:
 ; IC2-NEXT:    [[TMP4:%.*]] = sext i32 [[INDEX]] to i64
-; IC2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP4]]
+; IC2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP4]]
 ; IC2-NEXT:    store i32 [[INDEX]], ptr [[TMP5]], align 4
 ; IC2-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; IC2:       [[PRED_STORE_CONTINUE]]:
 ; IC2-NEXT:    br i1 [[TMP3]], label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2]]
 ; IC2:       [[PRED_STORE_IF1]]:
 ; IC2-NEXT:    [[TMP6:%.*]] = sext i32 [[INDEX1]] to i64
-; IC2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[TMP6]]
+; IC2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[TMP6]]
 ; IC2-NEXT:    store i32 [[INDEX1]], ptr [[TMP7]], align 4
 ; IC2-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; IC2:       [[PRED_STORE_CONTINUE2]]:
@@ -329,7 +334,7 @@ define void @test_start_zext(i32 %start, ptr %dst) {
 ; VF4-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4-NEXT:    [[TMP1:%.*]] = getelementptr float, ptr [[DST]], i64 [[INDEX]]
+; VF4-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[INDEX]]
 ; VF4-NEXT:    store <4 x float> zeroinitializer, ptr [[TMP1]], align 4
 ; VF4-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; VF4-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[INDEX_NEXT]], 96
@@ -343,7 +348,7 @@ define void @test_start_zext(i32 %start, ptr %dst) {
 ; VF4:       [[LOOP]]:
 ; VF4-NEXT:    [[IV_0:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_0_NEXT:%.*]], %[[LOOP]] ]
 ; VF4-NEXT:    [[IV_1:%.*]] = phi i64 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
-; VF4-NEXT:    [[GEP_DST:%.*]] = getelementptr float, ptr [[DST]], i64 [[IV_1]]
+; VF4-NEXT:    [[GEP_DST:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[IV_1]]
 ; VF4-NEXT:    store float 0.000000e+00, ptr [[GEP_DST]], align 4
 ; VF4-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], [[START_EXT]]
 ; VF4-NEXT:    [[IV_0_NEXT]] = add i64 [[IV_0]], 1
@@ -370,8 +375,8 @@ define void @test_start_zext(i32 %start, ptr %dst) {
 ; IC2-NEXT:    [[OFFSET_IDX:%.*]] = mul i64 [[INDEX]], [[START_EXT]]
 ; IC2-NEXT:    [[TMP3:%.*]] = mul i64 1, [[START_EXT]]
 ; IC2-NEXT:    [[TMP4:%.*]] = add i64 [[OFFSET_IDX]], [[TMP3]]
-; IC2-NEXT:    [[TMP5:%.*]] = getelementptr float, ptr [[DST]], i64 [[OFFSET_IDX]]
-; IC2-NEXT:    [[TMP6:%.*]] = getelementptr float, ptr [[DST]], i64 [[TMP4]]
+; IC2-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[OFFSET_IDX]]
+; IC2-NEXT:    [[TMP6:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP4]]
 ; IC2-NEXT:    store float 0.000000e+00, ptr [[TMP5]], align 4
 ; IC2-NEXT:    store float 0.000000e+00, ptr [[TMP6]], align 4
 ; IC2-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2
@@ -387,7 +392,7 @@ define void @test_start_zext(i32 %start, ptr %dst) {
 ; IC2:       [[LOOP]]:
 ; IC2-NEXT:    [[IV_0:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_0_NEXT:%.*]], %[[LOOP]] ]
 ; IC2-NEXT:    [[IV_1:%.*]] = phi i64 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
-; IC2-NEXT:    [[GEP_DST:%.*]] = getelementptr float, ptr [[DST]], i64 [[IV_1]]
+; IC2-NEXT:    [[GEP_DST:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[IV_1]]
 ; IC2-NEXT:    store float 0.000000e+00, ptr [[GEP_DST]], align 4
 ; IC2-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], [[START_EXT]]
 ; IC2-NEXT:    [[IV_0_NEXT]] = add i64 [[IV_0]], 1
@@ -578,7 +583,7 @@ define void @cast_induction_through_identity_op(ptr %dst) {
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; VF4-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[INDEX]]
+; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[INDEX]]
 ; VF4-NEXT:    store <4 x i32> [[VEC_IND]], ptr [[TMP0]], align 4
 ; VF4-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; VF4-NEXT:    [[VEC_IND_NEXT]] = add <4 x i32> [[VEC_IND]], splat (i32 4)
@@ -600,8 +605,8 @@ define void @cast_induction_through_identity_op(ptr %dst) {
 ; IC2-NEXT:    [[TMP0:%.*]] = add i64 [[INDEX]], 1
 ; IC2-NEXT:    [[TMP1:%.*]] = trunc i64 [[INDEX]] to i32
 ; IC2-NEXT:    [[TMP2:%.*]] = add i32 [[TMP1]], 1
-; IC2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[INDEX]]
-; IC2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[TMP0]]
+; IC2-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[INDEX]]
+; IC2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP0]]
 ; IC2-NEXT:    store i32 [[TMP1]], ptr [[TMP3]], align 4
 ; IC2-NEXT:    store i32 [[TMP2]], ptr [[TMP4]], align 4
 ; IC2-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 2

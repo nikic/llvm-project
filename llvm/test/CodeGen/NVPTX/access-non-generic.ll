@@ -1,7 +1,7 @@
 ; RUN: llc < %s -mtriple=nvptx -mcpu=sm_20 | FileCheck %s --check-prefix PTX
 ; RUN: llc < %s -mtriple=nvptx64 -mcpu=sm_20 | FileCheck %s --check-prefix PTX
-; RUN: opt -mtriple=nvptx-- < %s -S -passes=infer-address-spaces | FileCheck %s --check-prefix IR
-; RUN: opt -mtriple=nvptx64-- < %s -S -passes=infer-address-spaces | FileCheck %s --check-prefix IR
+; RUN: opt -mtriple=nvptx-- < %s -S -passes=infer-address-spaces | FileCheck %s --check-prefixes=IR,IR32
+; RUN: opt -mtriple=nvptx64-- < %s -S -passes=infer-address-spaces | FileCheck %s --check-prefixes=IR,IR64
 ; RUN: %if ptxas-ptr32 %{ llc < %s -mtriple=nvptx -mcpu=sm_20 | %ptxas-verify %}
 ; RUN: %if ptxas %{ llc < %s -mtriple=nvptx64 -mcpu=sm_20 | %ptxas-verify %}
 
@@ -94,9 +94,13 @@ define i32 @ld_int_from_global_float(ptr addrspace(1) %input, i32 %i, i32 %j) {
 ; PTX-LABEL: ld_int_from_global_float(
   %1 = addrspacecast ptr addrspace(1) %input to ptr
   %2 = getelementptr float, ptr %1, i32 %i
-; IR-NEXT: getelementptr float, ptr addrspace(1) %input, i32 %i
+; IR32-NEXT: [[GEP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) %input, i32 %i
+; IR64-NEXT: [[I_EXT:%.*]] = sext i32 %i to i64
+; IR64-NEXT: [[GEP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) %input, i64 [[I_EXT]]
   %3 = getelementptr float, ptr %2, i32 %j
-; IR-NEXT: getelementptr float, ptr addrspace(1) {{%[^,]+}}, i32 %j
+; IR32-NEXT: getelementptr [4 x i8], ptr addrspace(1) [[GEP1]], i32 %j
+; IR64-NEXT: [[J_EXT:%.*]] = sext i32 %j to i64
+; IR64-NEXT: getelementptr [4 x i8], ptr addrspace(1) [[GEP1]], i64 [[J_EXT]]
   %4 = load i32, ptr %3
 ; IR-NEXT: load i32, ptr addrspace(1) {{%.+}}
 ; PTX-LABEL: ld.global
@@ -118,7 +122,7 @@ define void @rauw(ptr addrspace(1) %input) {
   store float %v, ptr %addr
   ret void
 ; IR-LABEL: @rauw(
-; IR-NEXT: %addr = getelementptr float, ptr addrspace(1) %input, i64 10
+; IR-NEXT: %addr = getelementptr i8, ptr addrspace(1) %input, {{i32|i64}} 40
 ; IR-NEXT: %v = load float, ptr addrspace(1) %addr
 ; IR-NEXT: store float %v, ptr addrspace(1) %addr
 ; IR-NEXT: ret void
@@ -138,7 +142,7 @@ loop:
 ; IR: %v = load float, ptr addrspace(3) %i
   call void @use(float %v)
   %i2 = getelementptr float, ptr %i, i64 1
-; IR: %i2 = getelementptr float, ptr addrspace(3) %i, i64 1
+; IR: %i2 = getelementptr i8, ptr addrspace(3) %i, {{i32|i64}} 4
   %exit_cond = icmp eq ptr %i2, %end
   br i1 %exit_cond, label %exit, label %loop
 
@@ -162,7 +166,7 @@ loop:
 ; IR: %v = load float, ptr addrspace(3) %i
   call void @use(float %v)
   %i2 = getelementptr float, ptr %i, i64 1
-; IR: %i2 = getelementptr float, ptr addrspace(3) %i, i64 1
+; IR: %i2 = getelementptr i8, ptr addrspace(3) %i, {{i32|i64}} 4
   %exit_cond = icmp eq ptr %i2, %end
 ; IR: addrspacecast ptr addrspace(3) %i2 to ptr
 ; IR: icmp eq ptr %{{[0-9]+}}, %end

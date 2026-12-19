@@ -3,10 +3,71 @@
 
 define void @struct_return_f32_widen(ptr noalias %in, ptr noalias writeonly %out_a, ptr noalias writeonly %out_b) {
 ; CHECK-LABEL: 'struct_return_f32_widen'
+; CHECK-NEXT:  LV: Loop hints: force=? width=2 interleave=1
+; CHECK-NEXT:  LV: Found a loop: for.body
+; CHECK-NEXT:  LV: Found an induction variable.
+; CHECK-NEXT:  LV: Loop passed LoopVectorizationLegality checks!
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: Found trip count: 1024
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: The max safe fixed VF is: 67108864.
+; CHECK-NEXT:  LV: The max safe scalable VF is: vscale x 0.
+; CHECK:  LV: VPlan created successfully. Loop can be vectorized.
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  LV: Found uniform instruction: %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ]
+; CHECK-NEXT:  LV: Found scalar instruction: %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  Precomputed costs for VF 2: 0
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3:%[0-9]+]]>, ir<1>, vp<[[VP0:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP5:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN-CALL ir<%call> = call @foo(ir<%in_val>) (using library function: fixed_vec_foo)
+; CHECK-NEXT:  Cost of 0 for VF 2: WIDEN ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:  Cost of 0 for VF 2: WIDEN ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP6:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP7:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT branch-on-count vp<%index.next>, vp<[[VP2:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 2: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP2]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT vp<%cmp.n> = icmp eq ir<1024>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Cost for VF 2: 7 (Estimated cost per lane: 3.5)
+; CHECK-NEXT:  LV: Using user VF 2.
 ; CHECK:  VPlan 'Initial VPlan for VF={2},UF>=1' {
-; CHECK-NEXT:  Live-in vp<[[VP0:%[0-9]+]]> = VF
-; CHECK-NEXT:  Live-in vp<[[VP1:%[0-9]+]]> = VF * UF
-; CHECK-NEXT:  Live-in vp<[[VP2:%[0-9]+]]> = vector-trip-count
+; CHECK-NEXT:  Live-in vp<[[VP0]]> = VF
+; CHECK-NEXT:  Live-in vp<[[VP1]]> = VF * UF
+; CHECK-NEXT:  Live-in vp<[[VP2]]> = vector-trip-count
 ; CHECK-NEXT:  Live-in ir<1024> = original trip-count
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<entry>:
@@ -16,22 +77,22 @@ define void @struct_return_f32_widen(ptr noalias %in, ptr noalias writeonly %out
 ; CHECK-NEXT:  Successor(s): vector loop
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  <x1> vector loop: {
-; CHECK-NEXT:  vp<[[VP3:%[0-9]+]]> = CANONICAL-IV
+; CHECK-NEXT:  vp<[[VP3]]> = CANONICAL-IV
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
-; CHECK-NEXT:      vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
+; CHECK-NEXT:      vp<[[VP4]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP5:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx>
-; CHECK-NEXT:      WIDEN ir<%in_val> = load vp<[[VP5]]>
+; CHECK-NEXT:      vp<[[VP5]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:      WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
 ; CHECK-NEXT:      WIDEN-CALL ir<%call> = call @foo(ir<%in_val>) (using library function: fixed_vec_foo)
 ; CHECK-NEXT:      WIDEN ir<%extract_a> = extractvalue ir<%call>, ir<0>
 ; CHECK-NEXT:      WIDEN ir<%extract_b> = extractvalue ir<%call>, ir<1>
 ; CHECK-NEXT:      CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP6:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx2>
-; CHECK-NEXT:      WIDEN store vp<[[VP6]]>, ir<%extract_a>
+; CHECK-NEXT:      vp<[[VP6]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:      WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
 ; CHECK-NEXT:      CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP7:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx4>
-; CHECK-NEXT:      WIDEN store vp<[[VP7]]>, ir<%extract_b>
+; CHECK-NEXT:      vp<[[VP7]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:      WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
 ; CHECK-NEXT:      EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1]]>
 ; CHECK-NEXT:      EMIT branch-on-count vp<%index.next>, vp<[[VP2]]>
 ; CHECK-NEXT:    No successors
@@ -51,20 +112,138 @@ define void @struct_return_f32_widen(ptr noalias %in, ptr noalias writeonly %out
 ; CHECK-NEXT:  Successor(s): ir-bb<for.body>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
-; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds float, ptr %in, i64 %iv
-; CHECK-NEXT:    IR   %in_val = load float, ptr %arrayidx, align 4
-; CHECK-NEXT:    IR   %call = tail call { float, float } @foo(float %in_val) #0
-; CHECK-NEXT:    IR   %extract_a = extractvalue { float, float } %call, 0
-; CHECK-NEXT:    IR   %extract_b = extractvalue { float, float } %call, 1
-; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds float, ptr %out_a, i64 %iv
-; CHECK-NEXT:    IR   store float %extract_a, ptr %arrayidx2, align 4
-; CHECK-NEXT:    IR   %arrayidx4 = getelementptr inbounds float, ptr %out_b, i64 %iv
-; CHECK-NEXT:    IR   store float %extract_b, ptr %arrayidx4, align 4
-; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
-; CHECK-NEXT:    IR   %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:    IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:    IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:    IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:    IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:    IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:    IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:    IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:    IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:    IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:    IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:    IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:    IR %exitcond.not = icmp eq i64 %iv.next, 1024
 ; CHECK-NEXT:  No successors
 ; CHECK-NEXT:  }
+; CHECK-NEXT:  Precomputed costs for VF 2: 0
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP4]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP5]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN-CALL ir<%call> = call @foo(ir<%in_val>) (using library function: fixed_vec_foo)
+; CHECK-NEXT:  Cost of 0 for VF 2: WIDEN ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:  Cost of 0 for VF 2: WIDEN ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP6]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP7]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT branch-on-count vp<%index.next>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 2: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP2]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT vp<%cmp.n> = icmp eq ir<1024>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Spill costs for VF 2: 0
+; CHECK-NEXT:  Cost for VF 2: 7 (Estimated cost per lane: 3.5)
+; CHECK-NEXT:  LV: The target has 8 registers of Generic::ScalarRC register class
+; CHECK-NEXT:  LV: The target has 8 registers of Generic::VectorRC register class
+; CHECK-NEXT:  LV: MaxInterleaveFactor for the target is 1
+; CHECK-NEXT:  LV: Loop cost is 7
+; CHECK-NEXT:  LV: IC is 1
+; CHECK-NEXT:  LV: VF is 2
+; CHECK-NEXT:  LV: Interleaving to reduce branch cost.
+; CHECK-NEXT:  LV: Interleaving is not beneficial.
+; CHECK-NEXT:  LV: Found a vectorizable loop (2) in <stdin>
+; CHECK-NEXT:  LV: Vectorizing: innermost loop.
+; CHECK-NEXT:  LEV: Epilogue vectorization is not profitable for this loop
+; CHECK-NEXT:  Executing best plan with VF=2, UF=1
+; CHECK:  VPlan 'Final VPlan for VF={2},UF={1}' {
+; CHECK-NEXT:  Live-in ir<1024> = vector-trip-count
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<entry>:
+; CHECK-NEXT:  Successor(s): vector.ph
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.ph:
+; CHECK-NEXT:  Successor(s): vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.body:
+; CHECK-NEXT:    EMIT-SCALAR vp<%index> = phi [ ir<0>, vector.ph ], [ vp<%index.next>, vector.body ]
+; CHECK-NEXT:    CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<%index>
+; CHECK-NEXT:    WIDEN ir<%in_val> = load ir<%arrayidx>, align 4
+; CHECK-NEXT:    WIDEN-CALL ir<%call> = call @foo(ir<%in_val>) (using library function: fixed_vec_foo)
+; CHECK-NEXT:    WIDEN ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:    WIDEN ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:    CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<%index>
+; CHECK-NEXT:    WIDEN store ir<%arrayidx2>, ir<%extract_a>, align 4
+; CHECK-NEXT:    CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<%index>
+; CHECK-NEXT:    WIDEN store ir<%arrayidx4>, ir<%extract_b>, align 4
+; CHECK-NEXT:    EMIT vp<%index.next> = add nuw vp<%index>, ir<2>
+; CHECK-NEXT:    EMIT vp<[[VP0]]> = icmp eq vp<%index.next>, ir<1024>
+; CHECK-NEXT:    EMIT branch-on-cond vp<[[VP0]]>
+; CHECK-NEXT:  Successor(s): middle.block, vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  middle.block:
+; CHECK-NEXT:  Successor(s): ir-bb<exit>
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<exit>:
+; CHECK-NEXT:  No successors
+; CHECK-NEXT:  }
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<entry> in BB: entry
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br
+; CHECK-NEXT:  LV: created vector.ph
+; CHECK-NEXT:  LV: draw edge from entry
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.ph in BB: vector.ph
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.ph: ; preds = %entry
+; CHECK-NEXT:    unreachable
+; CHECK-NEXT:  LV: created vector.body
+; CHECK-NEXT:  LV: draw edge from vector.ph
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.body in BB: vector.body
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.body: ; preds = %vector.body, %vector.ph
+; CHECK-NEXT:    %index = phi i64 [ 0, %vector.ph ]
+; CHECK-NEXT:    %0 = getelementptr inbounds [4 x i8], ptr %in, i64 %index
+; CHECK-NEXT:    %wide.load = load <2 x float>, ptr %0, align 4
+; CHECK-NEXT:    %1 = call { <2 x float>, <2 x float> } @fixed_vec_foo(<2 x float> %wide.load)
+; CHECK-NEXT:    %2 = extractvalue { <2 x float>, <2 x float> } %1, 0
+; CHECK-NEXT:    %3 = extractvalue { <2 x float>, <2 x float> } %1, 1
+; CHECK-NEXT:    %4 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %index
+; CHECK-NEXT:    store <2 x float> %2, ptr %4, align 4
+; CHECK-NEXT:    %5 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %index
+; CHECK-NEXT:    store <2 x float> %3, ptr %5, align 4
+; CHECK-NEXT:    %index.next = add nuw i64 %index, 2
+; CHECK-NEXT:    %6 = icmp eq i64 %index.next, 1024
+; CHECK-NEXT:    br i1 %6, <null operand!>, label %vector.body
+; CHECK-NEXT:  LV: created middle.block
+; CHECK-NEXT:  LV: draw edge from vector.body
+; CHECK-NEXT:  LV: vectorizing VPBB: middle.block in BB: middle.block
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  middle.block: ; preds = %vector.body
+; CHECK-NEXT:    unreachable
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<exit> in BB: exit
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  exit: ; preds = %for.body
+; CHECK-NEXT:    ret void
+; CHECK-NEXT:  LV: draw edge from middle.block
+; CHECK-EMPTY:
 ;
 entry:
   br label %for.body
@@ -90,10 +269,72 @@ exit:
 
 define void @struct_return_f32_replicate(ptr noalias %in, ptr noalias writeonly %out_a, ptr noalias writeonly %out_b) {
 ; CHECK-LABEL: 'struct_return_f32_replicate'
+; CHECK-NEXT:  LV: Loop hints: force=? width=2 interleave=1
+; CHECK-NEXT:  LV: Found a loop: for.body
+; CHECK-NEXT:  LV: Found an induction variable.
+; CHECK-NEXT:  LV: Loop passed LoopVectorizationLegality checks!
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: Found trip count: 1024
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: The max safe fixed VF is: 67108864.
+; CHECK-NEXT:  LV: The max safe scalable VF is: vscale x 0.
+; CHECK:  LV: VPlan created successfully. Loop can be vectorized.
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  LV: Memory widening: calculating best strategy for store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  LV: Memory widening: can be widened normally with cost 1
+; CHECK-NEXT:  LV: Setting widening decision to Widen for VF 2 and instruction: store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  LV: Found uniform instruction: %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  LV: Found scalar instruction: %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ]
+; CHECK-NEXT:  LV: Found scalar instruction: %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  LV: Loop does not require scalar epilogue
+; CHECK-NEXT:  LV: Scalarizing: %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:  Precomputed costs for VF 2: 0
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3:%[0-9]+]]>, ir<1>, vp<[[VP0:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP5:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
+; CHECK-NEXT:  Cost of 2 for VF 2: REPLICATE ir<%call> = call @foo(ir<%in_val>)
+; CHECK-NEXT:  Cost of 0 for VF 2: REPLICATE ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:  Cost of 0 for VF 2: REPLICATE ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP6:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP7:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT branch-on-count vp<%index.next>, vp<[[VP2:%[0-9]+]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 2: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP2]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT vp<%cmp.n> = icmp eq ir<1024>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Cost for VF 2: 8 (Estimated cost per lane: 4)
+; CHECK-NEXT:  LV: Using user VF 2.
 ; CHECK:  VPlan 'Initial VPlan for VF={2},UF>=1' {
-; CHECK-NEXT:  Live-in vp<[[VP0:%[0-9]+]]> = VF
-; CHECK-NEXT:  Live-in vp<[[VP1:%[0-9]+]]> = VF * UF
-; CHECK-NEXT:  Live-in vp<[[VP2:%[0-9]+]]> = vector-trip-count
+; CHECK-NEXT:  Live-in vp<[[VP0]]> = VF
+; CHECK-NEXT:  Live-in vp<[[VP1]]> = VF * UF
+; CHECK-NEXT:  Live-in vp<[[VP2]]> = vector-trip-count
 ; CHECK-NEXT:  Live-in ir<1024> = original trip-count
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<entry>:
@@ -103,22 +344,22 @@ define void @struct_return_f32_replicate(ptr noalias %in, ptr noalias writeonly 
 ; CHECK-NEXT:  Successor(s): vector loop
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  <x1> vector loop: {
-; CHECK-NEXT:  vp<[[VP3:%[0-9]+]]> = CANONICAL-IV
+; CHECK-NEXT:  vp<[[VP3]]> = CANONICAL-IV
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
-; CHECK-NEXT:      vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
+; CHECK-NEXT:      vp<[[VP4]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP5:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx>
-; CHECK-NEXT:      WIDEN ir<%in_val> = load vp<[[VP5]]>
+; CHECK-NEXT:      vp<[[VP5]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:      WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
 ; CHECK-NEXT:      REPLICATE ir<%call> = call @foo(ir<%in_val>)
 ; CHECK-NEXT:      REPLICATE ir<%extract_a> = extractvalue ir<%call>, ir<0>
 ; CHECK-NEXT:      REPLICATE ir<%extract_b> = extractvalue ir<%call>, ir<1>
 ; CHECK-NEXT:      CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP6:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx2>
-; CHECK-NEXT:      WIDEN store vp<[[VP6]]>, ir<%extract_a>
+; CHECK-NEXT:      vp<[[VP6]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:      WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
 ; CHECK-NEXT:      CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
-; CHECK-NEXT:      vp<[[VP7:%[0-9]+]]> = vector-pointer inbounds float, ir<%arrayidx4>
-; CHECK-NEXT:      WIDEN store vp<[[VP7]]>, ir<%extract_b>
+; CHECK-NEXT:      vp<[[VP7]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:      WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
 ; CHECK-NEXT:      EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1]]>
 ; CHECK-NEXT:      EMIT branch-on-count vp<%index.next>, vp<[[VP2]]>
 ; CHECK-NEXT:    No successors
@@ -138,20 +379,153 @@ define void @struct_return_f32_replicate(ptr noalias %in, ptr noalias writeonly 
 ; CHECK-NEXT:  Successor(s): ir-bb<for.body>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
-; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds float, ptr %in, i64 %iv
-; CHECK-NEXT:    IR   %in_val = load float, ptr %arrayidx, align 4
-; CHECK-NEXT:    IR   %call = tail call { float, float } @foo(float %in_val) #0
-; CHECK-NEXT:    IR   %extract_a = extractvalue { float, float } %call, 0
-; CHECK-NEXT:    IR   %extract_b = extractvalue { float, float } %call, 1
-; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds float, ptr %out_a, i64 %iv
-; CHECK-NEXT:    IR   store float %extract_a, ptr %arrayidx2, align 4
-; CHECK-NEXT:    IR   %arrayidx4 = getelementptr inbounds float, ptr %out_b, i64 %iv
-; CHECK-NEXT:    IR   store float %extract_b, ptr %arrayidx4, align 4
-; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
-; CHECK-NEXT:    IR   %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:    IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:    IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:    IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:    IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:    IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:    IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:    IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:    IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:    IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:    IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:    IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:    IR %exitcond.not = icmp eq i64 %iv.next, 1024
 ; CHECK-NEXT:  No successors
 ; CHECK-NEXT:  }
+; CHECK-NEXT:  Precomputed costs for VF 2: 0
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP4]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP5]]> = vector-pointer inbounds float, ir<%arrayidx>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN ir<%in_val> = load vp<[[VP5]]>, align 4
+; CHECK-NEXT:  Cost of 2 for VF 2: REPLICATE ir<%call> = call @foo(ir<%in_val>)
+; CHECK-NEXT:  Cost of 0 for VF 2: REPLICATE ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:  Cost of 0 for VF 2: REPLICATE ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP6]]> = vector-pointer inbounds float, ir<%arrayidx2>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP6]]>, ir<%extract_a>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<[[VP4]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: vp<[[VP7]]> = vector-pointer inbounds float, ir<%arrayidx4>, ir<1>
+; CHECK-NEXT:  Cost of 1 for VF 2: WIDEN store vp<[[VP7]]>, ir<%extract_b>, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT branch-on-count vp<%index.next>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 1 for VF 2: vector loop backedge
+; CHECK-NEXT:  Cost of 1 for VF 2: canonical IV increment
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT-SCALAR vp<%bc.resume.val> = phi [ vp<[[VP2]]>, middle.block ], [ ir<0>, ir-bb<entry> ]
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx = getelementptr inbounds [4 x i8], ptr %in, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %in_val = load float, ptr %arrayidx, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %call = tail call { float, float } @foo(float %in_val) #0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_a = extractvalue { float, float } %call, 0
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %extract_b = extractvalue { float, float } %call, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx2 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_a, ptr %arrayidx2, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %arrayidx4 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %iv
+; CHECK-NEXT:  Cost of 0 for VF 2: IR store float %extract_b, ptr %arrayidx4, align 4
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %iv.next = add nuw nsw i64 %iv, 1
+; CHECK-NEXT:  Cost of 0 for VF 2: IR %exitcond.not = icmp eq i64 %iv.next, 1024
+; CHECK-NEXT:  Cost of 1 for VF 2: EMIT vp<%cmp.n> = icmp eq ir<1024>, vp<[[VP2]]>
+; CHECK-NEXT:  Cost of 0 for VF 2: EMIT branch-on-cond vp<%cmp.n>
+; CHECK-NEXT:  Spill costs for VF 2: 0
+; CHECK-NEXT:  Cost for VF 2: 8 (Estimated cost per lane: 4)
+; CHECK-NEXT:  LV: The target has 8 registers of Generic::ScalarRC register class
+; CHECK-NEXT:  LV: The target has 8 registers of Generic::VectorRC register class
+; CHECK-NEXT:  LV: MaxInterleaveFactor for the target is 1
+; CHECK-NEXT:  LV: Loop cost is 8
+; CHECK-NEXT:  LV: IC is 1
+; CHECK-NEXT:  LV: VF is 2
+; CHECK-NEXT:  LV: Interleaving to reduce branch cost.
+; CHECK-NEXT:  LV: Interleaving is not beneficial.
+; CHECK-NEXT:  LV: Found a vectorizable loop (2) in <stdin>
+; CHECK-NEXT:  LV: Vectorizing: innermost loop.
+; CHECK-NEXT:  LEV: Epilogue vectorization is not profitable for this loop
+; CHECK-NEXT:  Executing best plan with VF=2, UF=1
+; CHECK:  VPlan 'Final VPlan for VF={2},UF={1}' {
+; CHECK-NEXT:  Live-in ir<1024> = vector-trip-count
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<entry>:
+; CHECK-NEXT:  Successor(s): vector.ph
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.ph:
+; CHECK-NEXT:  Successor(s): vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  vector.body:
+; CHECK-NEXT:    EMIT-SCALAR vp<%index> = phi [ ir<0>, vector.ph ], [ vp<%index.next>, vector.body ]
+; CHECK-NEXT:    CLONE ir<%arrayidx> = getelementptr inbounds ir<%in>, vp<%index>
+; CHECK-NEXT:    WIDEN ir<%in_val> = load ir<%arrayidx>, align 4
+; CHECK-NEXT:    EMIT vp<[[VP0]]> = extractelement ir<%in_val>, ir<0>
+; CHECK-NEXT:    CLONE ir<%call> = call @foo(vp<[[VP0]]>)
+; CHECK-NEXT:    EMIT vp<[[VP1]]> = extractelement ir<%in_val>, ir<1>
+; CHECK-NEXT:    CLONE ir<%call>.1 = call @foo(vp<[[VP1]]>)
+; CHECK-NEXT:    CLONE ir<%extract_a> = extractvalue ir<%call>, ir<0>
+; CHECK-NEXT:    CLONE ir<%extract_a>.1 = extractvalue ir<%call>.1, ir<0>
+; CHECK-NEXT:    EMIT vp<[[VP2]]> = buildvector ir<%extract_a>, ir<%extract_a>.1
+; CHECK-NEXT:    CLONE ir<%extract_b> = extractvalue ir<%call>, ir<1>
+; CHECK-NEXT:    CLONE ir<%extract_b>.1 = extractvalue ir<%call>.1, ir<1>
+; CHECK-NEXT:    EMIT vp<[[VP3]]> = buildvector ir<%extract_b>, ir<%extract_b>.1
+; CHECK-NEXT:    CLONE ir<%arrayidx2> = getelementptr inbounds ir<%out_a>, vp<%index>
+; CHECK-NEXT:    WIDEN store ir<%arrayidx2>, vp<[[VP2]]>, align 4
+; CHECK-NEXT:    CLONE ir<%arrayidx4> = getelementptr inbounds ir<%out_b>, vp<%index>
+; CHECK-NEXT:    WIDEN store ir<%arrayidx4>, vp<[[VP3]]>, align 4
+; CHECK-NEXT:    EMIT vp<%index.next> = add nuw vp<%index>, ir<2>
+; CHECK-NEXT:    EMIT vp<[[VP4]]> = icmp eq vp<%index.next>, ir<1024>
+; CHECK-NEXT:    EMIT branch-on-cond vp<[[VP4]]>
+; CHECK-NEXT:  Successor(s): middle.block, vector.body
+; CHECK-EMPTY:
+; CHECK-NEXT:  middle.block:
+; CHECK-NEXT:  Successor(s): ir-bb<exit>
+; CHECK-EMPTY:
+; CHECK-NEXT:  ir-bb<exit>:
+; CHECK-NEXT:  No successors
+; CHECK-NEXT:  }
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<entry> in BB: entry
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br
+; CHECK-NEXT:  LV: created vector.ph
+; CHECK-NEXT:  LV: draw edge from entry
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.ph in BB: vector.ph
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.ph: ; preds = %entry
+; CHECK-NEXT:    unreachable
+; CHECK-NEXT:  LV: created vector.body
+; CHECK-NEXT:  LV: draw edge from vector.ph
+; CHECK-NEXT:  LV: vectorizing VPBB: vector.body in BB: vector.body
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  vector.body: ; preds = %vector.body, %vector.ph
+; CHECK-NEXT:    %index = phi i64 [ 0, %vector.ph ]
+; CHECK-NEXT:    %0 = getelementptr inbounds [4 x i8], ptr %in, i64 %index
+; CHECK-NEXT:    %wide.load = load <2 x float>, ptr %0, align 4
+; CHECK-NEXT:    %1 = extractelement <2 x float> %wide.load, i64 0
+; CHECK-NEXT:    %2 = tail call { float, float } @foo(float %1) #0
+; CHECK-NEXT:    %3 = extractelement <2 x float> %wide.load, i64 1
+; CHECK-NEXT:    %4 = tail call { float, float } @foo(float %3) #0
+; CHECK-NEXT:    %5 = extractvalue { float, float } %2, 0
+; CHECK-NEXT:    %6 = extractvalue { float, float } %4, 0
+; CHECK-NEXT:    %7 = insertelement <2 x float> poison, float %5, i64 0
+; CHECK-NEXT:    %8 = insertelement <2 x float> %7, float %6, i64 1
+; CHECK-NEXT:    %9 = extractvalue { float, float } %2, 1
+; CHECK-NEXT:    %10 = extractvalue { float, float } %4, 1
+; CHECK-NEXT:    %11 = insertelement <2 x float> poison, float %9, i64 0
+; CHECK-NEXT:    %12 = insertelement <2 x float> %11, float %10, i64 1
+; CHECK-NEXT:    %13 = getelementptr inbounds [4 x i8], ptr %out_a, i64 %index
+; CHECK-NEXT:    store <2 x float> %8, ptr %13, align 4
+; CHECK-NEXT:    %14 = getelementptr inbounds [4 x i8], ptr %out_b, i64 %index
+; CHECK-NEXT:    store <2 x float> %12, ptr %14, align 4
+; CHECK-NEXT:    %index.next = add nuw i64 %index, 2
+; CHECK-NEXT:    %15 = icmp eq i64 %index.next, 1024
+; CHECK-NEXT:    br i1 %15, <null operand!>, label %vector.body
+; CHECK-NEXT:  LV: created middle.block
+; CHECK-NEXT:  LV: draw edge from vector.body
+; CHECK-NEXT:  LV: vectorizing VPBB: middle.block in BB: middle.block
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  middle.block: ; preds = %vector.body
+; CHECK-NEXT:    unreachable
+; CHECK-NEXT:  LV: vectorizing VPBB: ir-bb<exit> in BB: exit
+; CHECK-NEXT:  LV: filled BB:
+; CHECK-NEXT:  exit: ; preds = %for.body
+; CHECK-NEXT:    ret void
+; CHECK-NEXT:  LV: draw edge from middle.block
 ;
 entry:
   br label %for.body

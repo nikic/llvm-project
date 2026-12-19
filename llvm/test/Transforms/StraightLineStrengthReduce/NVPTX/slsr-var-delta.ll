@@ -35,7 +35,8 @@ define void @foo(ptr %a, ptr %b, i32 %j) {
   ; CHECK: [[L:%.*]] = load i32, ptr %a, align 8
   ; CHECK: [[I:%.*]] = add nsw i32 [[L]], %j
   %gep.24 = getelementptr float, ptr %b, i32 %i
-  ; CHECK: [[GEP0:%.*]] = getelementptr float, ptr %b, i32 [[I]]
+  ; CHECK: [[EXT0:%.*]] = sext i32 [[I]] to i64
+  ; CHECK: [[GEP0:%.*]] = getelementptr [4 x i8], ptr %b, i64 [[EXT0]]
   ; CHECK: store i32 0, ptr [[GEP0]]
   store i32 0, ptr %gep.24
   %gep.24.sum1 = add nsw i32 %i, %i

@@ -41,16 +41,16 @@ define void @foo(ptr %h) !dbg !4 {
 ; CHECK-NEXT:      #dbg_value(i64 [[I]], [[META11]], !DIExpression(), [[META20]])
 ; CHECK-NEXT:    br label %[[FOR_COND5_PREHEADER:.*]], !dbg [[DBG29]]
 ; CHECK:       [[FOR_COND5_PREHEADER]]:
-; CHECK-NEXT:    [[L_022:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER]] ], [ [[L_NEXT:%.*]], %[[FOR_COND5_PREHEADER]] ], !dbg [[DBG23]]
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i32, ptr [[H]], i64 [[L_022]]
-; CHECK-NEXT:    store i32 0, ptr [[TMP9]], align 4, !dbg [[DBG24]]
-; CHECK-NEXT:    [[GEP_H_1:%.*]] = getelementptr i32, ptr [[TMP9]], i64 1, !dbg [[DBG26]]
+; CHECK-NEXT:    [[L:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER]] ], [ [[L_NEXT:%.*]], %[[FOR_COND5_PREHEADER]] ], !dbg [[DBG23]]
+; CHECK-NEXT:    [[GEP_H:%.*]] = getelementptr [4 x i8], ptr [[H]], i64 [[L]]
+; CHECK-NEXT:    store i32 0, ptr [[GEP_H]], align 4, !dbg [[DBG24]]
+; CHECK-NEXT:    [[GEP_H_1:%.*]] = getelementptr i8, ptr [[GEP_H]], i64 4, !dbg [[DBG26]]
 ; CHECK-NEXT:    store i32 1, ptr [[GEP_H_1]], align 4, !dbg [[DBG24]]
-; CHECK-NEXT:    [[GEP_H_2:%.*]] = getelementptr i32, ptr [[TMP9]], i64 2, !dbg [[DBG26]]
+; CHECK-NEXT:    [[GEP_H_2:%.*]] = getelementptr i8, ptr [[GEP_H]], i64 8, !dbg [[DBG26]]
 ; CHECK-NEXT:    store i32 2, ptr [[GEP_H_2]], align 4, !dbg [[DBG24]]
-; CHECK-NEXT:    [[GEP_H_3:%.*]] = getelementptr i32, ptr [[TMP9]], i64 3, !dbg [[DBG26]]
+; CHECK-NEXT:    [[GEP_H_3:%.*]] = getelementptr i8, ptr [[GEP_H]], i64 12, !dbg [[DBG26]]
 ; CHECK-NEXT:    store i32 3, ptr [[GEP_H_3]], align 4, !dbg [[DBG24]]
-; CHECK-NEXT:    [[L_NEXT]] = add nuw nsw i64 [[L_022]], 1, !dbg [[DBG27]]
+; CHECK-NEXT:    [[L_NEXT]] = add nuw nsw i64 [[L]], 1, !dbg [[DBG27]]
 ; CHECK-NEXT:    [[INNER_EC:%.*]] = icmp eq i64 [[L_NEXT]], 5, !dbg [[DBG28]]
 ; CHECK-NEXT:    br i1 [[INNER_EC]], label %[[FOR_COND_CLEANUP3]], label %[[FOR_COND5_PREHEADER]], !dbg [[DBG29]]
 ; CHECK:       [[FOR_COND_CLEANUP3]]:

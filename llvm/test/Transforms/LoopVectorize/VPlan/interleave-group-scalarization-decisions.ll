@@ -26,8 +26,11 @@ define void @trunc_iv_only_used_by_group_address(ptr noalias %src, ptr noalias %
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      ir<%iv> = WIDEN-INDUCTION nuw nsw ir<0>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      EMIT-SCALAR ir<%t> = trunc ir<%iv> to i32
-; CHECK-NEXT:      CLONE ir<%gep.0> = getelementptr inbounds ir<%src>, ir<%t>, ir<0>
-; CHECK-NEXT:      CLONE ir<%gep.1> = getelementptr inbounds ir<%src>, ir<%t>, ir<1>
+; CHECK-NEXT:      EMIT-SCALAR ir<%0> = sext ir<%t> to i64
+; CHECK-NEXT:      CLONE ir<%gep.0> = getelementptr inbounds ir<%src>, ir<%0>
+; CHECK-NEXT:      EMIT-SCALAR ir<%1> = sext ir<%t> to i64
+; CHECK-NEXT:      CLONE ir<%2> = getelementptr inbounds ir<%src>, ir<%1>
+; CHECK-NEXT:      CLONE ir<%gep.1> = getelementptr inbounds ir<%2>, ir<4>
 ; CHECK-NEXT:      INTERLEAVE-GROUP with factor 2, ir<%gep.0>
 ; CHECK-NEXT:        ir<%l.0> = load from index 0
 ; CHECK-NEXT:        ir<%l.1> = load from index 1
@@ -59,12 +62,15 @@ define void @trunc_iv_only_used_by_group_address(ptr noalias %src, ptr noalias %
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
 ; CHECK-NEXT:    IR   %t = trunc i64 %iv to i32
-; CHECK-NEXT:    IR   %gep.0 = getelementptr inbounds { i32, i32 }, ptr %src, i32 %t, i32 0
-; CHECK-NEXT:    IR   %gep.1 = getelementptr inbounds { i32, i32 }, ptr %src, i32 %t, i32 1
+; CHECK-NEXT:    IR   %0 = sext i32 %t to i64
+; CHECK-NEXT:    IR   %gep.0 = getelementptr inbounds [8 x i8], ptr %src, i64 %0
+; CHECK-NEXT:    IR   %1 = sext i32 %t to i64
+; CHECK-NEXT:    IR   %2 = getelementptr inbounds [8 x i8], ptr %src, i64 %1
+; CHECK-NEXT:    IR   %gep.1 = getelementptr inbounds i8, ptr %2, i64 4
 ; CHECK-NEXT:    IR   %l.0 = load i32, ptr %gep.0, align 4
 ; CHECK-NEXT:    IR   %l.1 = load i32, ptr %gep.1, align 4
 ; CHECK-NEXT:    IR   %add = add i32 %l.0, %l.1
-; CHECK-NEXT:    IR   %gep.dst = getelementptr inbounds i32, ptr %dst, i64 %iv
+; CHECK-NEXT:    IR   %gep.dst = getelementptr inbounds [4 x i8], ptr %dst, i64 %iv
 ; CHECK-NEXT:    IR   store i32 %add, ptr %gep.dst, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
 ; CHECK-NEXT:    IR   %ec = icmp eq i64 %iv.next, 1000

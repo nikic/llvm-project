@@ -10,7 +10,7 @@
 @addr = external global i8
 
 define void @frob() {
-  store i32 1, ptr getelementptr inbounds ([3 x %struct.X], ptr @Y, i64 0, i64 0, i32 0, i64 ptrtoint (ptr @addr to i64)), align 4
+  store i32 1, ptr getelementptr inbounds (i8, ptr @Y, i64 ptrtoint (ptr @addr to i64)), align 4
   ret void
 }
 

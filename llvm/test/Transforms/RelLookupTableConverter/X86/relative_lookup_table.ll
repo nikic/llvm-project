@@ -253,7 +253,8 @@ define ptr @external_linkage(i32 %cond) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND]], 3
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[SWITCH_LOOKUP:.*]], label %[[RETURN:.*]]
 ; CHECK:       [[SWITCH_LOOKUP]]:
-; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x ptr], ptr @switch.table.external_linkage, i32 0, i32 [[COND]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @switch.table.external_linkage, i64 [[TMP1]]
 ; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load ptr, ptr [[SWITCH_GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
 ; CHECK:       [[RETURN]]:
@@ -280,8 +281,9 @@ define ptr @internal_linkage(i32 %cond) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND]], 3
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[SWITCH_LOOKUP:.*]], label %[[RETURN:.*]]
 ; CHECK:       [[SWITCH_LOOKUP]]:
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.internal_linkage.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.internal_linkage.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ; CHECK:       [[RETURN]]:
 ; CHECK-NEXT:    ret ptr @d2
@@ -302,8 +304,9 @@ return:                                           ; preds = %entry
 define ptr @hidden_def(i32 %cond) {
 ; CHECK-LABEL: define ptr @hidden_def(
 ; CHECK-SAME: i32 [[COND:%.*]]) {
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.hidden.def.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.hidden.def.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
 ;
   %switch.gep = getelementptr inbounds [3 x ptr], ptr @switch.table.hidden.def, i32 0, i32 %cond
@@ -314,8 +317,9 @@ define ptr @hidden_def(i32 %cond) {
 define ptr @hidden_decl(i32 %cond) {
 ; CHECK-LABEL: define ptr @hidden_decl(
 ; CHECK-SAME: i32 [[COND:%.*]]) {
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.hidden.decl.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.hidden.decl.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
 ;
   %switch.gep = getelementptr inbounds [3 x ptr], ptr @switch.table.hidden.decl, i32 0, i32 %cond
@@ -326,7 +330,8 @@ define ptr @hidden_decl(i32 %cond) {
 define ptr @hidden_weak(i32 %cond) {
 ; CHECK-LABEL: define ptr @hidden_weak(
 ; CHECK-SAME: i32 [[COND:%.*]]) {
-; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x ptr], ptr @switch.table.hidden.weak, i32 0, i32 [[COND]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @switch.table.hidden.weak, i64 [[TMP1]]
 ; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load ptr, ptr [[SWITCH_GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
 ;
@@ -343,8 +348,9 @@ define ptr @string_table(i32 %cond) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND]], 3
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[SWITCH_LOOKUP:.*]], label %[[RETURN:.*]]
 ; CHECK:       [[SWITCH_LOOKUP]]:
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.string_table.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.string_table.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ; CHECK:       [[RETURN]]:
 ; CHECK-NEXT:    ret ptr @.str.3
@@ -370,8 +376,9 @@ define ptr @string_table_holes(i32 %cond) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND]], 4
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[SWITCH_LOOKUP:.*]], label %[[RETURN:.*]]
 ; CHECK:       [[SWITCH_LOOKUP]]:
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.string_table_holes.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.string_table_holes.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ; CHECK:       [[RETURN]]:
 ; CHECK-NEXT:    ret ptr @.str.3
@@ -400,8 +407,9 @@ define void @single_value(i32 %cond)  {
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND]], 3
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[SWITCH_LOOKUP:.*]], label %[[SW_EPILOG:.*]]
 ; CHECK:       [[SWITCH_LOOKUP]]:
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.single_value.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.single_value.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    br label %[[SW_EPILOG]]
 ; CHECK:       [[SW_EPILOG]]:
 ; CHECK-NEXT:    [[STR1_0:%.*]] = phi ptr [ @.str.5, %[[ENTRY]] ], [ @.str.7, %[[SWITCH_LOOKUP]] ]
@@ -463,10 +471,11 @@ define ptr @loop_hoist(i32 %x) {
 ; CHECK-SAME: i32 [[X:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp sgt i32 [[X]], 1
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[X]], 2
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
 ; CHECK-NEXT:    br i1 [[TMP0]], label %[[IF_DONE:.*]], label %[[IF_FALSE:.*]]
 ; CHECK:       [[IF_FALSE]]:
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @table.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @table.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    br label %[[IF_DONE]]
 ; CHECK:       [[IF_DONE]]:
 ; CHECK-NEXT:    [[TMP2:%.*]] = phi ptr [ @.str.10, %[[ENTRY]] ], [ [[RELTABLE_INTRINSIC]], %[[IF_FALSE]] ]
@@ -495,9 +504,10 @@ define ptr @gep_is_not_imm_followed_by_load(i32 %x) {
 ; CHECK-LABEL: define ptr @gep_is_not_imm_followed_by_load(
 ; CHECK-SAME: i32 [[X:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[X]], 2
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[X]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP0]], 2
 ; CHECK-NEXT:    call void @may_not_return()
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @table2.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @table2.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ;
 entry:
@@ -534,7 +544,8 @@ define ptr @gep_wrong_stride(i64 %index) {
 define ptr @gep_wrong_constant_offset(i64 %index) {
 ; CHECK-LABEL: define ptr @gep_wrong_constant_offset(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr { ptr, i32 }, ptr @table5, i64 [[INDEX]], i32 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [16 x i8], ptr @table5, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP1]], i64 8
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -561,7 +572,7 @@ define ptr @table_with_skipped_elements(i64 %index) {
 define ptr @table_with_skipped_elements_wrong(i64 %index) {
 ; CHECK-LABEL: define ptr @table_with_skipped_elements_wrong(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [2 x ptr], ptr @wrong.skip.table, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr @wrong.skip.table, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -589,7 +600,7 @@ define ptr @load_multiple_uses(i64 %index) {
 define ptr @gep_volatile_load(i64 %index) {
 ; CHECK-LABEL: define ptr @gep_volatile_load(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [2 x ptr], ptr @table.volatile, i64 0, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @table.volatile, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load volatile ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -613,7 +624,7 @@ define ptr @table_with_poison(i64 %index) {
 define ptr @table_all_poison(i64 %index) {
 ; CHECK-LABEL: define ptr @table_all_poison(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr @table.all.poison, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr @table.all.poison, i64 [[INDEX]]
 ; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ;
@@ -649,7 +660,7 @@ define ptr @table_multi_use_2(i64 %index) {
 define ptr @table_multi_use_stride_mismatch_1(i64 %index) {
 ; CHECK-LABEL: define ptr @table_multi_use_stride_mismatch_1(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr @table.multi.use.stride.mismatch, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr @table.multi.use.stride.mismatch, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -661,7 +672,7 @@ define ptr @table_multi_use_stride_mismatch_1(i64 %index) {
 define ptr @table_multi_use_stride_mismatch_2(i64 %index) {
 ; CHECK-LABEL: define ptr @table_multi_use_stride_mismatch_2(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [2 x ptr], ptr @table.multi.use.stride.mismatch, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr @table.multi.use.stride.mismatch, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -673,7 +684,7 @@ define ptr @table_multi_use_stride_mismatch_2(i64 %index) {
 define ptr @table_multi_use_type_mismatch_1(i64 %index) {
 ; CHECK-LABEL: define ptr @table_multi_use_type_mismatch_1(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr @table.multi.use.type.mismatch, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr @table.multi.use.type.mismatch, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -685,7 +696,7 @@ define ptr @table_multi_use_type_mismatch_1(i64 %index) {
 define ptr addrspace(1) @table_multi_use_type_mismatch_2(i64 %index) {
 ; CHECK-LABEL: define ptr addrspace(1) @table_multi_use_type_mismatch_2(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr @table.multi.use.type.mismatch, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr @table.multi.use.type.mismatch, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr addrspace(1), ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr addrspace(1) [[LOAD]]
 ;
@@ -697,7 +708,7 @@ define ptr addrspace(1) @table_multi_use_type_mismatch_2(i64 %index) {
 define ptr @table_multi_use_invalid_use_1(i64 %index) {
 ; CHECK-LABEL: define ptr @table_multi_use_invalid_use_1(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr @table.multi.use.invalid.use, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr @table.multi.use.invalid.use, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -782,7 +793,7 @@ define ptr @table_phi_select_not_all_valid(i1 %c, i64 %index) {
 ; CHECK-NEXT:    br label %[[JOIN]]
 ; CHECK:       [[JOIN]]:
 ; CHECK-NEXT:    [[PHI:%.*]] = phi ptr [ @table.phi.select.4, %[[ENTRY]] ], [ @switch.table.hidden.weak, %[[IF]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr [[PHI]], i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr [[PHI]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -810,7 +821,7 @@ define ptr @table_phi_select_other_use_mismatch_1(i1 %c, i64 %index) {
 ; CHECK-NEXT:    br label %[[JOIN]]
 ; CHECK:       [[JOIN]]:
 ; CHECK-NEXT:    [[PHI:%.*]] = phi ptr [ @table.phi.select.5, %[[ENTRY]] ], [ @table.phi.select.6, %[[IF]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr ptr, ptr [[PHI]], i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr [[PHI]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;
@@ -830,7 +841,7 @@ join:
 define ptr @table_phi_select_other_use_mismatch_2(i64 %index) {
 ; CHECK-LABEL: define ptr @table_phi_select_other_use_mismatch_2(
 ; CHECK-SAME: i64 [[INDEX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [2 x ptr], ptr @table.phi.select.6, i64 [[INDEX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr @table.phi.select.6, i64 [[INDEX]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[LOAD]]
 ;

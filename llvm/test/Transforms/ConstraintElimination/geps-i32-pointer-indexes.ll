@@ -9,9 +9,9 @@ define i1 @gep_idx_implicit_truncate(ptr %dst, i64 %off) {
 ; CHECK-LABEL: @gep_idx_implicit_truncate(
 ; CHECK-NEXT:    [[POS:%.*]] = icmp sge i64 [[OFF:%.*]], 0
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[POS]])
-; CHECK-NEXT:    [[GEP_OFF:%.*]] = getelementptr inbounds i8, ptr [[DST:%.*]], i64 [[OFF]]
-; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[DST]], [[GEP_OFF]]
-; CHECK-NEXT:    ret i1 [[CMP]]
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nuw nsw i64 [[OFF]] to i32
+; CHECK-NEXT:    [[GEP_OFF:%.*]] = getelementptr inbounds i8, ptr [[DST:%.*]], i32 [[TMP1]]
+; CHECK-NEXT:    ret i1 true
 ;
   %pos = icmp sge i64 %off, 0
   call void @llvm.assume(i1 %pos)

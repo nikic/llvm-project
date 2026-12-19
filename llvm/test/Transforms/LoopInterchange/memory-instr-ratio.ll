@@ -22,7 +22,8 @@ define void @f(ptr noalias %A) {
 ; CHECK-RATIO-1-NEXT:    br label %[[LOOP_J:.*]]
 ; CHECK-RATIO-1:       [[LOOP_J]]:
 ; CHECK-RATIO-1-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[LOOP_I_HEADER]] ], [ [[J_INC:%.*]], %[[LOOP_J]] ]
-; CHECK-RATIO-1-NEXT:    [[GEP:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-RATIO-1-NEXT:    [[TMP0:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]]
+; CHECK-RATIO-1-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[I]]
 ; CHECK-RATIO-1-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-1-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-1-NEXT:    store i8 0, ptr [[GEP]], align 1
@@ -58,7 +59,8 @@ define void @f(ptr noalias %A) {
 ; CHECK-RATIO-100-NEXT:    [[J:%.*]] = phi i64 [ [[TMP0:%.*]], %[[LOOP_J_SPLIT:.*]] ], [ 0, %[[LOOP_J_PREHEADER]] ]
 ; CHECK-RATIO-100-NEXT:    br label %[[LOOP_I_HEADER_PREHEADER]]
 ; CHECK-RATIO-100:       [[LOOP_J_SPLIT1]]:
-; CHECK-RATIO-100-NEXT:    [[GEP:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-RATIO-100-NEXT:    [[TMP2:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]]
+; CHECK-RATIO-100-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-RATIO-100-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-100-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-100-NEXT:    store i8 0, ptr [[GEP]], align 1
@@ -98,7 +100,8 @@ define void @f(ptr noalias %A) {
 ; CHECK-RATIO-2147483648-NEXT:    [[J:%.*]] = phi i64 [ [[TMP0:%.*]], %[[LOOP_J_SPLIT:.*]] ], [ 0, %[[LOOP_J_PREHEADER]] ]
 ; CHECK-RATIO-2147483648-NEXT:    br label %[[LOOP_I_HEADER_PREHEADER]]
 ; CHECK-RATIO-2147483648:       [[LOOP_J_SPLIT1]]:
-; CHECK-RATIO-2147483648-NEXT:    [[GEP:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-RATIO-2147483648-NEXT:    [[TMP2:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]]
+; CHECK-RATIO-2147483648-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-RATIO-2147483648-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-2147483648-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-RATIO-2147483648-NEXT:    store i8 0, ptr [[GEP]], align 1

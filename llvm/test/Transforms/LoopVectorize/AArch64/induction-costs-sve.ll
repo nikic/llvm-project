@@ -218,10 +218,10 @@ define void @iv_trunc(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[TMP23:%.*]] = zext i32 [[TMP19]] to i64
 ; DEFAULT-NEXT:    [[TMP24:%.*]] = zext i32 [[TMP20]] to i64
 ; DEFAULT-NEXT:    [[TMP25:%.*]] = zext i32 [[TMP21]] to i64
-; DEFAULT-NEXT:    [[TMP26:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP22]]
-; DEFAULT-NEXT:    [[TMP27:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP23]]
-; DEFAULT-NEXT:    [[TMP28:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP24]]
-; DEFAULT-NEXT:    [[TMP29:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP25]]
+; DEFAULT-NEXT:    [[TMP26:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP22]]
+; DEFAULT-NEXT:    [[TMP27:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP23]]
+; DEFAULT-NEXT:    [[TMP28:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP24]]
+; DEFAULT-NEXT:    [[TMP29:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP25]]
 ; DEFAULT-NEXT:    store i32 1, ptr [[TMP26]], align 4
 ; DEFAULT-NEXT:    store i32 1, ptr [[TMP27]], align 4
 ; DEFAULT-NEXT:    store i32 1, ptr [[TMP28]], align 4
@@ -240,7 +240,7 @@ define void @iv_trunc(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[TRUNC_IV:%.*]] = trunc i64 [[IV]] to i32
 ; DEFAULT-NEXT:    [[ADD_I:%.*]] = mul i32 [[MUL_X]], [[TRUNC_IV]]
 ; DEFAULT-NEXT:    [[IV_MUL:%.*]] = zext i32 [[ADD_I]] to i64
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[IV_MUL]]
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[IV_MUL]]
 ; DEFAULT-NEXT:    store i32 1, ptr [[GEP]], align 4
 ; DEFAULT-NEXT:    [[IV_NEXT]] = add i64 [[IV]], 1
 ; DEFAULT-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV]], [[N]]
@@ -258,7 +258,7 @@ define void @iv_trunc(i32 %x, ptr %dst, i64 %N) #0 {
 ; PRED-NEXT:    [[TRUNC_IV:%.*]] = trunc i64 [[IV]] to i32
 ; PRED-NEXT:    [[ADD_I:%.*]] = mul i32 [[MUL_X]], [[TRUNC_IV]]
 ; PRED-NEXT:    [[IV_MUL:%.*]] = zext i32 [[ADD_I]] to i64
-; PRED-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[IV_MUL]]
+; PRED-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[IV_MUL]]
 ; PRED-NEXT:    store i32 1, ptr [[GEP]], align 4
 ; PRED-NEXT:    [[IV_NEXT]] = add i64 [[IV]], 1
 ; PRED-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV]], [[N]]
@@ -316,10 +316,10 @@ define void @trunc_ivs_and_store(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[TMP28:%.*]] = zext i32 [[TMP24]] to i64
 ; DEFAULT-NEXT:    [[TMP29:%.*]] = zext i32 [[TMP25]] to i64
 ; DEFAULT-NEXT:    [[TMP30:%.*]] = zext i32 [[TMP26]] to i64
-; DEFAULT-NEXT:    [[TMP31:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP27]]
-; DEFAULT-NEXT:    [[TMP32:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP28]]
-; DEFAULT-NEXT:    [[TMP33:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP29]]
-; DEFAULT-NEXT:    [[TMP34:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP30]]
+; DEFAULT-NEXT:    [[TMP31:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP27]]
+; DEFAULT-NEXT:    [[TMP32:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP28]]
+; DEFAULT-NEXT:    [[TMP33:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP29]]
+; DEFAULT-NEXT:    [[TMP34:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP30]]
 ; DEFAULT-NEXT:    store i32 [[TMP16]], ptr [[TMP31]], align 4
 ; DEFAULT-NEXT:    store i32 [[TMP17]], ptr [[TMP32]], align 4
 ; DEFAULT-NEXT:    store i32 [[TMP18]], ptr [[TMP33]], align 4
@@ -341,7 +341,7 @@ define void @trunc_ivs_and_store(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[IV_1_MUL:%.*]] = mul i32 [[MUL]], [[IV_1_TRUNC]]
 ; DEFAULT-NEXT:    [[IV_2_NEXT]] = add i32 [[IV_2]], 1
 ; DEFAULT-NEXT:    [[MUL_EXT:%.*]] = zext i32 [[IV_1_MUL]] to i64
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[MUL_EXT]]
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[MUL_EXT]]
 ; DEFAULT-NEXT:    store i32 [[IV_2]], ptr [[GEP]], align 4
 ; DEFAULT-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], 1
 ; DEFAULT-NEXT:    [[EXITCOND_3_NOT:%.*]] = icmp eq i64 [[IV_1]], [[N]]
@@ -361,7 +361,7 @@ define void @trunc_ivs_and_store(i32 %x, ptr %dst, i64 %N) #0 {
 ; PRED-NEXT:    [[IV_1_MUL:%.*]] = mul i32 [[MUL]], [[IV_1_TRUNC]]
 ; PRED-NEXT:    [[IV_2_NEXT]] = add i32 [[IV_2]], 1
 ; PRED-NEXT:    [[MUL_EXT:%.*]] = zext i32 [[IV_1_MUL]] to i64
-; PRED-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[MUL_EXT]]
+; PRED-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[MUL_EXT]]
 ; PRED-NEXT:    store i32 [[IV_2]], ptr [[GEP]], align 4
 ; PRED-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], 1
 ; PRED-NEXT:    [[EXITCOND_3_NOT:%.*]] = icmp eq i64 [[IV_1]], [[N]]
@@ -420,10 +420,10 @@ define void @ivs_trunc_and_ext(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[TMP27:%.*]] = zext i32 [[TMP23]] to i64
 ; DEFAULT-NEXT:    [[TMP28:%.*]] = zext i32 [[TMP24]] to i64
 ; DEFAULT-NEXT:    [[TMP29:%.*]] = zext i32 [[TMP25]] to i64
-; DEFAULT-NEXT:    [[TMP30:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP26]]
-; DEFAULT-NEXT:    [[TMP31:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP27]]
-; DEFAULT-NEXT:    [[TMP32:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP28]]
-; DEFAULT-NEXT:    [[TMP33:%.*]] = getelementptr i32, ptr [[DST]], i64 [[TMP29]]
+; DEFAULT-NEXT:    [[TMP30:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP26]]
+; DEFAULT-NEXT:    [[TMP31:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP27]]
+; DEFAULT-NEXT:    [[TMP32:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP28]]
+; DEFAULT-NEXT:    [[TMP33:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[TMP29]]
 ; DEFAULT-NEXT:    store i32 [[TMP15]], ptr [[TMP30]], align 4
 ; DEFAULT-NEXT:    store i32 [[TMP16]], ptr [[TMP31]], align 4
 ; DEFAULT-NEXT:    store i32 [[TMP17]], ptr [[TMP32]], align 4
@@ -445,7 +445,7 @@ define void @ivs_trunc_and_ext(i32 %x, ptr %dst, i64 %N) #0 {
 ; DEFAULT-NEXT:    [[IV_MUL:%.*]] = mul i32 [[ADD]], [[IV_TRUNC]]
 ; DEFAULT-NEXT:    [[IV_2_NEXT]] = add i32 [[IV_2]], 1
 ; DEFAULT-NEXT:    [[EXT:%.*]] = zext i32 [[IV_MUL]] to i64
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[EXT]]
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[EXT]]
 ; DEFAULT-NEXT:    store i32 [[IV_2]], ptr [[GEP]], align 4
 ; DEFAULT-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], 1
 ; DEFAULT-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_1]], [[N]]
@@ -465,7 +465,7 @@ define void @ivs_trunc_and_ext(i32 %x, ptr %dst, i64 %N) #0 {
 ; PRED-NEXT:    [[IV_MUL:%.*]] = mul i32 [[ADD]], [[IV_TRUNC]]
 ; PRED-NEXT:    [[IV_2_NEXT]] = add i32 [[IV_2]], 1
 ; PRED-NEXT:    [[EXT:%.*]] = zext i32 [[IV_MUL]] to i64
-; PRED-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[DST]], i64 [[EXT]]
+; PRED-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[DST]], i64 [[EXT]]
 ; PRED-NEXT:    store i32 [[IV_2]], ptr [[GEP]], align 4
 ; PRED-NEXT:    [[IV_1_NEXT]] = add i64 [[IV_1]], 1
 ; PRED-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_1]], [[N]]
@@ -522,10 +522,14 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; DEFAULT-NEXT:    [[TMP9:%.*]] = add i64 [[INDEX]], 1
 ; DEFAULT-NEXT:    [[TMP10:%.*]] = add i64 [[INDEX]], 2
 ; DEFAULT-NEXT:    [[TMP11:%.*]] = add i64 [[INDEX]], 3
-; DEFAULT-NEXT:    [[TMP12:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[INDEX]], i32 2
-; DEFAULT-NEXT:    [[TMP13:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[TMP9]], i32 2
-; DEFAULT-NEXT:    [[TMP14:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[TMP10]], i32 2
-; DEFAULT-NEXT:    [[TMP15:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[TMP11]], i32 2
+; DEFAULT-NEXT:    [[TMP17:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[INDEX]]
+; DEFAULT-NEXT:    [[TMP18:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[TMP9]]
+; DEFAULT-NEXT:    [[TMP19:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[TMP10]]
+; DEFAULT-NEXT:    [[TMP20:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[TMP11]]
+; DEFAULT-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP17]], i64 404
+; DEFAULT-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP18]], i64 404
+; DEFAULT-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP19]], i64 404
+; DEFAULT-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP20]], i64 404
 ; DEFAULT-NEXT:    store i32 0, ptr [[TMP12]], align 8
 ; DEFAULT-NEXT:    store i32 0, ptr [[TMP13]], align 8
 ; DEFAULT-NEXT:    store i32 0, ptr [[TMP14]], align 8
@@ -543,7 +547,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; DEFAULT:       [[LOOP]]:
 ; DEFAULT-NEXT:    [[IV_1:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
 ; DEFAULT-NEXT:    [[IV_CONV:%.*]] = phi i64 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[IV_EXT:%.*]], %[[LOOP]] ]
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[IV_CONV]], i32 2
+; DEFAULT-NEXT:    [[TMP21:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[IV_CONV]]
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP21]], i64 404
 ; DEFAULT-NEXT:    store i32 0, ptr [[GEP]], align 8
 ; DEFAULT-NEXT:    [[IV_1_NEXT]] = add i32 [[IV_1]], 1
 ; DEFAULT-NEXT:    [[IV_EXT]] = zext i32 [[IV_1_NEXT]] to i64
@@ -580,7 +585,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; PRED-NEXT:    [[TMP9:%.*]] = extractelement <4 x i1> [[TMP8]], i64 0
 ; PRED-NEXT:    br i1 [[TMP9]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; PRED:       [[PRED_STORE_IF]]:
-; PRED-NEXT:    [[TMP10:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[INDEX]], i32 2
+; PRED-NEXT:    [[TMP15:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[INDEX]]
+; PRED-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[TMP15]], i64 404
 ; PRED-NEXT:    store i32 0, ptr [[TMP10]], align 8
 ; PRED-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; PRED:       [[PRED_STORE_CONTINUE]]:
@@ -588,7 +594,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; PRED-NEXT:    br i1 [[TMP11]], label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2:.*]]
 ; PRED:       [[PRED_STORE_IF1]]:
 ; PRED-NEXT:    [[TMP12:%.*]] = add i64 [[INDEX]], 1
-; PRED-NEXT:    [[TMP13:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[TMP12]], i32 2
+; PRED-NEXT:    [[TMP21:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[TMP12]]
+; PRED-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP21]], i64 404
 ; PRED-NEXT:    store i32 0, ptr [[TMP13]], align 8
 ; PRED-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; PRED:       [[PRED_STORE_CONTINUE2]]:
@@ -596,7 +603,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; PRED-NEXT:    br i1 [[TMP14]], label %[[PRED_STORE_IF3:.*]], label %[[MIDDLE_BLOCK:.*]]
 ; PRED:       [[PRED_STORE_IF3]]:
 ; PRED-NEXT:    [[INDEX_NEXT:%.*]] = add i64 [[INDEX]], 2
-; PRED-NEXT:    [[TMP16:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[INDEX_NEXT]], i32 2
+; PRED-NEXT:    [[TMP23:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[INDEX_NEXT]]
+; PRED-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[TMP23]], i64 404
 ; PRED-NEXT:    store i32 0, ptr [[TMP16]], align 8
 ; PRED-NEXT:    br label %[[MIDDLE_BLOCK]]
 ; PRED:       [[MIDDLE_BLOCK]]:
@@ -604,7 +612,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; PRED-NEXT:    br i1 [[TMP17]], label %[[PRED_STORE_IF5:.*]], label %[[PRED_STORE_CONTINUE6]]
 ; PRED:       [[PRED_STORE_IF5]]:
 ; PRED-NEXT:    [[TMP18:%.*]] = add i64 [[INDEX]], 3
-; PRED-NEXT:    [[TMP19:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[TMP18]], i32 2
+; PRED-NEXT:    [[TMP22:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[TMP18]]
+; PRED-NEXT:    [[TMP19:%.*]] = getelementptr i8, ptr [[TMP22]], i64 404
 ; PRED-NEXT:    store i32 0, ptr [[TMP19]], align 8
 ; PRED-NEXT:    br label %[[PRED_STORE_CONTINUE6]]
 ; PRED:       [[PRED_STORE_CONTINUE6]]:
@@ -619,7 +628,8 @@ define void @exit_cond_zext_iv_store32(ptr %dst, i64 %N) {
 ; PRED:       [[LOOP]]:
 ; PRED-NEXT:    [[IV_1:%.*]] = phi i32 [ 0, %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
 ; PRED-NEXT:    [[IV_CONV:%.*]] = phi i64 [ 0, %[[SCALAR_PH]] ], [ [[IV_EXT:%.*]], %[[LOOP]] ]
-; PRED-NEXT:    [[GEP:%.*]] = getelementptr { [100 x i32], i32, i32 }, ptr [[DST]], i64 [[IV_CONV]], i32 2
+; PRED-NEXT:    [[TMP25:%.*]] = getelementptr [408 x i8], ptr [[DST]], i64 [[IV_CONV]]
+; PRED-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP25]], i64 404
 ; PRED-NEXT:    store i32 0, ptr [[GEP]], align 8
 ; PRED-NEXT:    [[IV_1_NEXT]] = add i32 [[IV_1]], 1
 ; PRED-NEXT:    [[IV_EXT]] = zext i32 [[IV_1_NEXT]] to i64
@@ -667,7 +677,7 @@ define void @exit_cond_zext_iv_store64(ptr %dst, i64 %N) {
 ; DEFAULT-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; DEFAULT:       [[VECTOR_BODY]]:
 ; DEFAULT-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; DEFAULT-NEXT:    [[TMP9:%.*]] = getelementptr i64, ptr [[DST]], i64 [[INDEX]]
+; DEFAULT-NEXT:    [[TMP9:%.*]] = getelementptr [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; DEFAULT-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[TMP9]], i64 16
 ; DEFAULT-NEXT:    store <2 x i64> zeroinitializer, ptr [[TMP9]], align 8
 ; DEFAULT-NEXT:    store <2 x i64> zeroinitializer, ptr [[TMP10]], align 8
@@ -684,7 +694,7 @@ define void @exit_cond_zext_iv_store64(ptr %dst, i64 %N) {
 ; DEFAULT:       [[LOOP]]:
 ; DEFAULT-NEXT:    [[IV_1:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
 ; DEFAULT-NEXT:    [[IV_CONV:%.*]] = phi i64 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[IV_EXT:%.*]], %[[LOOP]] ]
-; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr i64, ptr [[DST]], i64 [[IV_CONV]]
+; DEFAULT-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr [[DST]], i64 [[IV_CONV]]
 ; DEFAULT-NEXT:    store i64 0, ptr [[GEP]], align 8
 ; DEFAULT-NEXT:    [[IV_1_NEXT]] = add i32 [[IV_1]], 1
 ; DEFAULT-NEXT:    [[IV_EXT]] = zext i32 [[IV_1_NEXT]] to i64
@@ -700,7 +710,7 @@ define void @exit_cond_zext_iv_store64(ptr %dst, i64 %N) {
 ; PRED:       [[LOOP]]:
 ; PRED-NEXT:    [[IV_1:%.*]] = phi i32 [ 0, %[[SCALAR_PH]] ], [ [[IV_1_NEXT:%.*]], %[[LOOP]] ]
 ; PRED-NEXT:    [[IV_CONV:%.*]] = phi i64 [ 0, %[[SCALAR_PH]] ], [ [[IV_EXT:%.*]], %[[LOOP]] ]
-; PRED-NEXT:    [[GEP:%.*]] = getelementptr i64, ptr [[DST]], i64 [[IV_CONV]]
+; PRED-NEXT:    [[GEP:%.*]] = getelementptr [8 x i8], ptr [[DST]], i64 [[IV_CONV]]
 ; PRED-NEXT:    store i64 0, ptr [[GEP]], align 8
 ; PRED-NEXT:    [[IV_1_NEXT]] = add i32 [[IV_1]], 1
 ; PRED-NEXT:    [[IV_EXT]] = zext i32 [[IV_1_NEXT]] to i64

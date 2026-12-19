@@ -19,7 +19,7 @@ define void @_Z4testSt7complexIfE(ptr noalias nocapture sret(%"struct.std::compl
 ; CHECK-NEXT:    [[TMP3:%.*]] = lshr i64 [[TMP2]], 32
 ; CHECK-NEXT:    [[TMP4:%.*]] = trunc i64 [[TMP3]] to i32
 ; CHECK-NEXT:    [[TMP5:%.*]] = bitcast i32 [[TMP4]] to float
-; CHECK-NEXT:    [[_M_VALUE_IMAGP_I_I:%.*]] = getelementptr inbounds %"struct.std::complex", ptr [[AGG_RESULT:%.*]], i64 0, i32 0, i32 1
+; CHECK-NEXT:    [[_M_VALUE_IMAGP_I_I:%.*]] = getelementptr inbounds i8, ptr [[AGG_RESULT:%.*]], i64 4
 ; CHECK-NEXT:    [[TMP6:%.*]] = trunc i64 [[TMP2]] to i32
 ; CHECK-NEXT:    [[TMP7:%.*]] = bitcast i32 [[TMP6]] to float
 ; CHECK-NEXT:    [[MUL_AD_I_I:%.*]] = fmul fast float [[TMP5]], [[TMP1]]
@@ -181,13 +181,13 @@ define void @test4()  {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[BANG:%.*]] = alloca [[STRUCT_FOOSTRUCT:%.*]], align 8
 ; CHECK-NEXT:    store ptr @fa, ptr [[BANG]], align 8
-; CHECK-NEXT:    [[V3:%.*]] = getelementptr inbounds [[STRUCT_FOOSTRUCT]], ptr [[BANG]], i64 0, i32 1
+; CHECK-NEXT:    [[V3:%.*]] = getelementptr inbounds i8, ptr [[BANG]], i64 8
 ; CHECK-NEXT:    store ptr @fa, ptr [[V3]], align 8
-; CHECK-NEXT:    [[V4:%.*]] = getelementptr inbounds [[STRUCT_FOOSTRUCT]], ptr [[BANG]], i64 0, i32 2
+; CHECK-NEXT:    [[V4:%.*]] = getelementptr inbounds i8, ptr [[BANG]], i64 16
 ; CHECK-NEXT:    store ptr @fa, ptr [[V4]], align 8
-; CHECK-NEXT:    [[V5:%.*]] = getelementptr inbounds [[STRUCT_FOOSTRUCT]], ptr [[BANG]], i64 0, i32 3
+; CHECK-NEXT:    [[V5:%.*]] = getelementptr inbounds i8, ptr [[BANG]], i64 24
 ; CHECK-NEXT:    store ptr @fa, ptr [[V5]], align 8
-; CHECK-NEXT:    [[V6:%.*]] = getelementptr inbounds [[STRUCT_FOOSTRUCT]], ptr [[BANG]], i64 0, i32 4
+; CHECK-NEXT:    [[V6:%.*]] = getelementptr inbounds i8, ptr [[BANG]], i64 32
 ; CHECK-NEXT:    store ptr null, ptr [[V6]], align 8
 ; CHECK-NEXT:    call void @goFunc(ptr [[BANG]])
 ; CHECK-NEXT:    ret void
@@ -240,7 +240,7 @@ entry:
 define signext i8 @test6(ptr %ptr) {
 ; CHECK-LABEL: @test6(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[BPTR2:%.*]] = getelementptr inbounds i16, ptr [[PTR:%.*]], i64 1
+; CHECK-NEXT:    [[BPTR2:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 2
 ; CHECK-NEXT:    store i16 1456, ptr [[BPTR2]], align 1
 ; CHECK-NEXT:    store i16 -1, ptr [[PTR]], align 1
 ; CHECK-NEXT:    ret i8 0
@@ -261,9 +261,9 @@ entry:
 define signext i8 @test7(ptr %ptr) {
 ; CHECK-LABEL: @test7(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[BPTR2:%.*]] = getelementptr inbounds i16, ptr [[PTR:%.*]], i64 1
-; CHECK-NEXT:    [[BPTR3:%.*]] = getelementptr inbounds i16, ptr [[PTR]], i64 2
-; CHECK-NEXT:    [[BPTR4:%.*]] = getelementptr inbounds i16, ptr [[PTR]], i64 3
+; CHECK-NEXT:    [[BPTR2:%.*]] = getelementptr inbounds i8, ptr [[PTR:%.*]], i64 2
+; CHECK-NEXT:    [[BPTR3:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 4
+; CHECK-NEXT:    [[BPTR4:%.*]] = getelementptr inbounds i8, ptr [[PTR]], i64 6
 ; CHECK-NEXT:    store i16 1346, ptr [[PTR]], align 1
 ; CHECK-NEXT:    store i16 1756, ptr [[BPTR3]], align 1
 ; CHECK-NEXT:    store i16 1456, ptr [[BPTR2]], align 1

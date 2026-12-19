@@ -22,7 +22,8 @@ define void @test_pr55096(i64 %c, ptr %p) {
 ; CHECK:       [[PRED_STORE_IF]]:
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i16 [[OFFSET_IDX]], 2008
 ; CHECK-NEXT:    [[TMP4:%.*]] = udiv i16 4943, [[TMP3]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i16, ptr [[P]], i16 [[TMP4]]
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i16 [[TMP4]] to i64
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[TMP12]]
 ; CHECK-NEXT:    store i16 0, ptr [[TMP5]], align 2
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; CHECK:       [[PRED_STORE_CONTINUE]]:
@@ -32,7 +33,8 @@ define void @test_pr55096(i64 %c, ptr %p) {
 ; CHECK-NEXT:    [[TMP7:%.*]] = add i16 [[OFFSET_IDX]], 2008
 ; CHECK-NEXT:    [[TMP8:%.*]] = add i16 [[TMP7]], 2008
 ; CHECK-NEXT:    [[TMP9:%.*]] = udiv i16 4943, [[TMP8]]
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i16, ptr [[P]], i16 [[TMP9]]
+; CHECK-NEXT:    [[TMP13:%.*]] = sext i16 [[TMP9]] to i64
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [2 x i8], ptr [[P]], i64 [[TMP13]]
 ; CHECK-NEXT:    store i16 0, ptr [[TMP10]], align 2
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; CHECK:       [[PRED_STORE_CONTINUE2]]:

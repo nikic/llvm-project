@@ -14,8 +14,9 @@ target triple = "x86_64-unknown-linux-gnu"
 
 define ptr @test(i32 %cond) {
 ; CHECK-LABEL: @test(
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[COND:%.*]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @table1.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND:%.*]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP1]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @table1.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ;
   %switch.gep = getelementptr inbounds [3 x ptr], ptr @table1, i32 0, i32 %cond
@@ -25,7 +26,8 @@ define ptr @test(i32 %cond) {
 
 define i32 @test_different_load_type(i32 %cond) {
 ; CHECK-LABEL: @test_different_load_type(
-; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x ptr], ptr @table2, i32 0, i32 [[COND:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND:%.*]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @table2, i64 [[TMP1]]
 ; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load i32, ptr [[SWITCH_GEP]], align 8
 ; CHECK-NEXT:    ret i32 [[SWITCH_LOAD]]
 ;
@@ -36,7 +38,8 @@ define i32 @test_different_load_type(i32 %cond) {
 
 define i8 @test_different_gep_type(i32 %cond) {
 ; CHECK-LABEL: @test_different_gep_type(
-; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x i8], ptr @table3, i32 0, i32 [[COND:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND:%.*]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds i8, ptr @table3, i64 [[TMP1]]
 ; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load i8, ptr [[SWITCH_GEP]], align 8
 ; CHECK-NEXT:    ret i8 [[SWITCH_LOAD]]
 ;

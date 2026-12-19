@@ -7,6 +7,7 @@
 ;.
 ; CHECK: @g1 = external unnamed_addr global i8
 ; CHECK: @g2 = external unnamed_addr global i8
+; CHECK: @f4 = unnamed_addr alias ptr (), ptr @f11
 ;.
 define ptr @f3() unnamed_addr {
 ; CHECK-LABEL: define ptr @f3() unnamed_addr {
@@ -16,9 +17,6 @@ define ptr @f3() unnamed_addr {
 }
 
 define ptr @f4() unnamed_addr {
-; CHECK-LABEL: define ptr @f4() unnamed_addr {
-; CHECK-NEXT:    ret ptr getelementptr (i16, ptr @g1, i64 2)
-;
   ret ptr getelementptr (i16, ptr @g1, i64 2)
 }
 
@@ -52,21 +50,21 @@ define i64 @f8() unnamed_addr {
 
 define ptr @f10() unnamed_addr {
 ; CHECK-LABEL: define ptr @f10() unnamed_addr {
-; CHECK-NEXT:    ret ptr getelementptr inrange(0, 4) ([4 x i32], ptr @g1, i64 0, i64 1)
+; CHECK-NEXT:    ret ptr getelementptr inrange(0, 4) (i8, ptr @g1, i64 4)
 ;
   ret ptr getelementptr inrange(0, 4) ([4 x i32], ptr @g1, i64 0, i64 1)
 }
 
 define ptr @f11() unnamed_addr {
 ; CHECK-LABEL: define ptr @f11() unnamed_addr {
-; CHECK-NEXT:    ret ptr getelementptr ([4 x i32], ptr @g1, i64 0, i64 1)
+; CHECK-NEXT:    ret ptr getelementptr (i8, ptr @g1, i64 4)
 ;
   ret ptr getelementptr ([4 x i32], ptr @g1, i64 0, i64 1)
 }
 
 define ptr @f12() unnamed_addr {
 ; CHECK-LABEL: define ptr @f12() unnamed_addr {
-; CHECK-NEXT:    ret ptr getelementptr inrange(-4, 12) ([4 x i32], ptr @g1, i64 0, i64 1)
+; CHECK-NEXT:    ret ptr getelementptr inrange(-4, 12) (i8, ptr @g1, i64 4)
 ;
   ret ptr getelementptr inrange(-4, 12) ([4 x i32], ptr @g1, i64 0, i64 1)
 }

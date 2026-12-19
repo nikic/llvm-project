@@ -126,11 +126,14 @@ exit:
 define i16 @test_pr58515_invalidate_loop_disposition(ptr %a) {
 ; CHECK-LABEL: @test_pr58515_invalidate_loop_disposition(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[SEL:%.*]] = select i1 true, i16 2, i16 0
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i16 [ 1, [[ENTRY:%.*]] ], [ [[IV_NEXT:%.*]], [[LOOP]] ]
 ; CHECK-NEXT:    [[SUM:%.*]] = phi i16 [ 0, [[ENTRY]] ], [ [[SUM_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i16 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [2 x i8], ptr [[A:%.*]], i64 [[TMP0]]
+; CHECK-NEXT:    [[C_1:%.*]] = icmp ne ptr [[A]], [[GEP]]
+; CHECK-NEXT:    [[SEL:%.*]] = select i1 [[C_1]], i16 2, i16 0
 ; CHECK-NEXT:    [[SUM_NEXT]] = add i16 [[SEL]], [[SUM]]
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i16 [[IV]], 1
 ; CHECK-NEXT:    [[C_2:%.*]] = icmp samesign ult i16 [[IV]], 9

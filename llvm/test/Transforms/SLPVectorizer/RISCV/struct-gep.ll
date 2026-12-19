@@ -11,9 +11,10 @@
 define void @splat_store_v2i32(ptr %dest, i64 %i) {
 ; CHECK-LABEL: @splat_store_v2i32(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr [[STRUCT_2I32:%.*]], ptr [[DEST:%.*]], i64 [[I:%.*]], i32 0
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr [8 x i8], ptr [[DEST:%.*]], i64 [[I:%.*]]
 ; CHECK-NEXT:    store i32 1, ptr [[P1]], align 4
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr [[STRUCT_2I32]], ptr [[DEST]], i64 [[I]], i32 1
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [8 x i8], ptr [[DEST]], i64 [[I]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 4
 ; CHECK-NEXT:    store i32 1, ptr [[P2]], align 4
 ; CHECK-NEXT:    ret void
 ;

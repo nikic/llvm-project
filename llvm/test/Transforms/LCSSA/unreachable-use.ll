@@ -12,7 +12,7 @@ define void @test_pr6546(ptr %src, i1 %c) {
 ; CHECK:       bb44:
 ; CHECK-NEXT:    br i1 [[C:%.*]], label [[BB7:%.*]], label [[BB45:%.*]]
 ; CHECK:       bb7:
-; CHECK-NEXT:    [[TMP:%.*]] = getelementptr ptr, ptr [[SRC:%.*]], i64 3
+; CHECK-NEXT:    [[TMP:%.*]] = getelementptr i8, ptr [[SRC:%.*]], i64 24
 ; CHECK-NEXT:    br label [[BB15:%.*]]
 ; CHECK:       bb15:
 ; CHECK-NEXT:    br label [[BB44]]
@@ -44,6 +44,20 @@ bb45:
 }
 
 define void @multiple_unreachable_uses(ptr %A, ptr %B) {
+; CHECK-LABEL: @multiple_unreachable_uses(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label [[LOOP:%.*]]
+; CHECK:       loop:
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i64 40
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i8, ptr [[B:%.*]], i64 160
+; CHECK-NEXT:    br i1 false, label [[EXIT:%.*]], label [[LOOP]]
+; CHECK:       dead:
+; CHECK-NEXT:    [[L1:%.*]] = load float, ptr poison, align 4
+; CHECK-NEXT:    [[L2:%.*]] = load ptr, ptr poison, align 8
+; CHECK-NEXT:    br label [[EXIT]]
+; CHECK:       exit:
+; CHECK-NEXT:    ret void
+;
 entry:
   br label %loop
 

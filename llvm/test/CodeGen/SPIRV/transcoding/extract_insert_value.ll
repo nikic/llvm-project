@@ -11,20 +11,19 @@
 ; CHECK-SPIRV-DAG: %[[#float_ty:]] = OpTypeFloat 32
 ; CHECK-SPIRV-DAG: %[[#arr_size:]] = OpConstant %[[#int_ty]] 7
 ; CHECK-SPIRV-DAG: %[[#array_ty:]] = OpTypeArray %[[#float_ty]] %[[#arr_size]]
-; CHECK-SPIRV-DAG: %[[#struct_ty:]] = OpTypeStruct %[[#array_ty]]
-; CHECK-SPIRV-DAG: %[[#struct_ptr_ty:]] = OpTypePointer CrossWorkgroup %[[#struct_ty]]
+; CHECK-SPIRV-DAG: %[[#char_ty:]] = OpTypeInt 8 0
+; CHECK-SPIRV-DAG: %[[#char_ptr_ty:]] = OpTypePointer CrossWorkgroup %[[#char_ty]]
 ; CHECK-SPIRV-DAG: %[[#array_ptr_ty:]] = OpTypePointer CrossWorkgroup %[[#array_ty]]
 ; CHECK-SPIRV-DAG: %[[#struct1_in_ty:]] = OpTypeStruct %[[#float_ty]]
-; CHECK-SPIRV-DAG: %[[#struct1_ty:]] = OpTypeStruct %[[#struct1_in_ty]]
-; CHECK-SPIRV-DAG: %[[#struct1_ptr_ty:]] = OpTypePointer CrossWorkgroup %[[#struct1_ty]]
 ; CHECK-SPIRV-DAG: %[[#struct1_in_ptr_ty:]] = OpTypePointer CrossWorkgroup %[[#struct1_in_ty]]
 ; CHECK-SPIRV-NOT: OpConstant %[[#]] 2
 ; CHECK-SPIRV-NOT: OpConstant %[[#]] 4
 ; CHECK-SPIRV-NOT: OpConstant %[[#]] 5
 
 ; CHECK-SPIRV-LABEL:  OpFunction
-; CHECK-SPIRV-NEXT:   %[[#object:]] = OpFunctionParameter %[[#struct_ptr_ty]]
-; CHECK-SPIRV:        %[[#store_ptr:]] = OpInBoundsPtrAccessChain %[[#array_ptr_ty]] %[[#object]] %[[#]] %[[#]]
+; CHECK-SPIRV-NEXT:   %[[#object:]] = OpFunctionParameter %[[#char_ptr_ty]]
+; CHECK-SPIRV:        %[[#gep:]] = OpInBoundsPtrAccessChain %[[#char_ptr_ty]] %[[#object]] %[[#]]{{$}}
+; CHECK-SPIRV-NEXT:   %[[#store_ptr:]] = OpBitcast %[[#array_ptr_ty]] %[[#gep]]
 ; CHECK-SPIRV:        %[[#extracted_array:]] = OpLoad %[[#array_ty]] %[[#store_ptr]] Aligned 4
 ; CHECK-SPIRV:        %[[#elem_4:]] = OpCompositeExtract %[[#float_ty]] %[[#extracted_array]] 4
 ; CHECK-SPIRV:        %[[#elem_2:]] = OpCompositeExtract %[[#float_ty]] %[[#extracted_array]] 2
@@ -46,8 +45,9 @@ entry:
 }
 
 ; CHECK-SPIRV-LABEL:  OpFunction
-; CHECK-SPIRV-NEXT:   %[[#object:]] = OpFunctionParameter %[[#struct1_ptr_ty]]
-; CHECK-SPIRV:        %[[#store1_ptr:]] = OpInBoundsPtrAccessChain %[[#struct1_in_ptr_ty]] %[[#object]] %[[#]] %[[#]]
+; CHECK-SPIRV-NEXT:   %[[#object:]] = OpFunctionParameter %[[#char_ptr_ty]]
+; CHECK-SPIRV:        %[[#gep1:]] = OpInBoundsPtrAccessChain %[[#char_ptr_ty]] %[[#object]] %[[#]]{{$}}
+; CHECK-SPIRV-NEXT:   %[[#store1_ptr:]] = OpBitcast %[[#struct1_in_ptr_ty]] %[[#gep1]]
 ; CHECK-SPIRV:        %[[#extracted_struct:]] = OpLoad %[[#struct1_in_ty]] %[[#store1_ptr]] Aligned 4
 ; CHECK-SPIRV:        %[[#elem:]] = OpCompositeExtract %[[#float_ty]] %[[#extracted_struct]] 0
 ; CHECK-SPIRV:        %[[#add:]] = OpFAdd %[[#float_ty]] %[[#elem]] %[[#]]

@@ -73,8 +73,8 @@ define void @uniform_load_can_fold_users(ptr noalias %src, ptr %dst, i64 %start,
 ; CHECK-NEXT:    [[TMP7:%.*]] = fmul double [[TMP5]], 9.000000e+00
 ; CHECK-NEXT:    [[TMP8:%.*]] = fdiv double [[TMP7]], [[D]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = sub i64 [[TMP4]], 1
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr double, ptr [[DST]], i64 [[TMP4]]
-; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr double, ptr [[TMP12]], i64 [[TMP10]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [8 x i8], ptr [[DST]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr [8 x i8], ptr [[GEP_1]], i64 [[TMP10]]
 ; CHECK-NEXT:    store double [[TMP8]], ptr [[TMP14]], align 8
 ; CHECK-NEXT:    [[IV_1_NEXT]] = add i64 [[TMP4]], 1
 ; CHECK-NEXT:    [[IV_2_NEXT]] = add i64 [[IV_2]], -1

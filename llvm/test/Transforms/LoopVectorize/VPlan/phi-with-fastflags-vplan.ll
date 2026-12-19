@@ -20,7 +20,8 @@ define void @f(ptr noalias %p, i1 %c) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
-; CHECK-NEXT:      CLONE ir<%gep> = getelementptr ir<%p>, vp<[[VP4]]>
+; CHECK-NEXT:      EMIT-SCALAR ir<%0> = sext vp<[[VP4]]> to i64
+; CHECK-NEXT:      CLONE ir<%gep> = getelementptr ir<%p>, ir<%0>
 ; CHECK-NEXT:      vp<[[VP5:%[0-9]+]]> = vector-pointer float, ir<%gep>, ir<1>
 ; CHECK-NEXT:      WIDEN ir<%x> = load vp<[[VP5]]>
 ; CHECK-NEXT:      BLEND ir<%phi> = fast ir<%x> ir<0.000000e+00>/ir<%c>
@@ -45,7 +46,8 @@ define void @f(ptr noalias %p, i1 %c) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %latch ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr float, ptr %p, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    IR   %x = load float, ptr %gep, align 4
 ; CHECK-NEXT:  No successors
 ; CHECK-NEXT:  }

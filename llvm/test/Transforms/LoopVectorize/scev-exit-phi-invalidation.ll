@@ -43,7 +43,8 @@ define void @test_pr63368(i1 %c, ptr %A) {
 ; CHECK-NEXT:    [[INDEX3:%.*]] = phi i32 [ 0, %[[VECTOR_PH1]] ], [ [[INDEX_NEXT4:%.*]], %[[VECTOR_BODY2]] ]
 ; CHECK-NEXT:    [[TMP11:%.*]] = trunc i32 [[INDEX3]] to i8
 ; CHECK-NEXT:    [[TMP12:%.*]] = add i8 [[TMP11]], 1
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[A]], i8 [[TMP12]]
+; CHECK-NEXT:    [[TMP15:%.*]] = sext i8 [[TMP12]] to i64
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[A]], i64 [[TMP15]]
 ; CHECK-NEXT:    store <4 x i8> zeroinitializer, ptr [[TMP13]], align 1
 ; CHECK-NEXT:    [[INDEX_NEXT4]] = add nuw i32 [[INDEX3]], 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = icmp eq i32 [[INDEX_NEXT4]], [[N_VEC]]
@@ -57,7 +58,8 @@ define void @test_pr63368(i1 %c, ptr %A) {
 ; CHECK:       [[LOOP_2]]:
 ; CHECK-NEXT:    [[IV_2:%.*]] = phi i8 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_2_NEXT:%.*]], %[[LOOP_2]] ]
 ; CHECK-NEXT:    [[IV_2_NEXT]] = add i8 [[IV_2]], 1
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[A]], i8 [[IV_2_NEXT]]
+; CHECK-NEXT:    [[TMP17:%.*]] = sext i8 [[IV_2_NEXT]] to i64
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[A]], i64 [[TMP17]]
 ; CHECK-NEXT:    store i8 0, ptr [[GEP_A]], align 1
 ; CHECK-NEXT:    [[IV_2_SEXT:%.*]] = sext i8 [[IV_2]] to i32
 ; CHECK-NEXT:    [[EC_2:%.*]] = icmp sge i32 [[TMP0]], [[IV_2_SEXT]]

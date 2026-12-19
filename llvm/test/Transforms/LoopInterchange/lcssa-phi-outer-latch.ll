@@ -25,7 +25,8 @@ define i16 @main(ptr %a) {
 ; CHECK-NEXT:    [[J:%.*]] = phi i16 [ [[TMP1:%.*]], %[[INNER_LATCH_SPLIT:.*]] ], [ 0, %[[INNER_HEADER_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT]]:
-; CHECK-NEXT:    [[ARRAYIDX_US_US:%.*]] = getelementptr i16, ptr [[A]], i16 [[J]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i16 [[J]] to i64
+; CHECK-NEXT:    [[ARRAYIDX_US_US:%.*]] = getelementptr [2 x i8], ptr [[A]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[ARRAYIDX_US_US]], align 1
 ; CHECK-NEXT:    [[COND:%.*]] = select i1 false, i16 0, i16 0
 ; CHECK-NEXT:    br label %[[INNER_LATCH:.*]]

@@ -214,7 +214,7 @@ define ptr @gep_nuw_transitive(ptr %p, i64 %i, i64 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i64 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[I]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -242,7 +242,7 @@ define ptr @gep_no_nuw_unknown_index(ptr %p, i64 %i, i64 %n) {
 ; CHECK-NEXT:    [[C:%.*]] = icmp sge i64 [[I]], [[N]]
 ; CHECK-NEXT:    br i1 [[C]], label %[[EXIT:.*]], label %[[THEN:.*]]
 ; CHECK:       [[THEN]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[I]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -270,8 +270,8 @@ define ptr @gep_no_nuw_negative_constant_index(ptr %p, i64 %i, i64 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i64 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 [[I]]
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr nusw i32, ptr [[GEP]], i64 -1
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr nusw i8, ptr [[GEP]], i64 -4
 ; CHECK-NEXT:    ret ptr [[GEP_2]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -304,7 +304,7 @@ define ptr @gep_no_nusw(ptr %p, i64 %i, i64 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i64 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[I]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -332,7 +332,7 @@ define ptr @gep_no_nuw_constant_index(ptr %p) {
 ; CHECK-NEXT:    [[C:%.*]] = icmp ne ptr [[P]], null
 ; CHECK-NEXT:    br i1 [[C]], label %[[THEN:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[THEN]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 3
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i8, ptr [[P]], i64 12
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -356,7 +356,8 @@ define i64 @no_facts(i32 %n, i32 %m, ptr %p) {
 ; CHECK-NEXT:    [[SUB:%.*]] = sub nsw i32 [[N]], [[M]]
 ; CHECK-NEXT:    [[EXT:%.*]] = sext i32 [[SUB]] to i64
 ; CHECK-NEXT:    [[SUB_2:%.*]] = sub i32 [[N]], [[M]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i32 [[SUB_2]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[SUB_2]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; CHECK-NEXT:    ret i64 [[EXT]]
 ;
@@ -378,7 +379,7 @@ define void @induction_start_bound(ptr %p, i32 %start, i32 %n) {
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ [[START]], %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[SUB:%.*]] = sub nsw i32 [[IV]], [[START]]
 ; CHECK-NEXT:    [[IDX:%.*]] = sext i32 [[SUB]] to i64
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 [[IDX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[IDX]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nsw i32 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp slt i32 [[IV_NEXT]], [[N]]
@@ -415,7 +416,7 @@ define void @induction_start_bound_ne_latch(ptr %p, i32 %start, i32 %n) {
 ; CHECK:       [[LOOP_BODY]]:
 ; CHECK-NEXT:    [[SUB:%.*]] = sub nsw i32 [[IV]], [[START]]
 ; CHECK-NEXT:    [[IDX:%.*]] = sext i32 [[SUB]] to i64
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i32, ptr [[P]], i64 [[IDX]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i64 [[IDX]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; CHECK-NEXT:    br label %[[LOOP_LATCH]]
 ; CHECK:       [[LOOP_LATCH]]:
@@ -492,7 +493,9 @@ define ptr @gep_no_nuw_scalable_stride(ptr %p, i64 %i, i64 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i64 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw <vscale x 2 x i8>, ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP1:%.*]] = mul nsw i64 [[TMP0]], [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [2 x i8], ptr [[P]], i64 [[TMP1]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null

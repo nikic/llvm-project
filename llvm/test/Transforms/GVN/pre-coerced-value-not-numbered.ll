@@ -18,11 +18,13 @@ define void @test_coerced_value_not_numbered(i64 noundef %x) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i8 [ 0, %[[ENTRY]] ], [ [[TMP0:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[BASE]], i8 [[IV]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i8 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[BASE]], i64 [[TMP1]]
 ; CHECK-NEXT:    call void @use(i8 undef)
 ; CHECK-NEXT:    store i64 [[X]], ptr @g, align 4
 ; CHECK-NEXT:    [[TMP0]] = trunc i64 [[X]] to i8
-; CHECK-NEXT:    [[GEP_PHI_TRANS_INSERT:%.*]] = getelementptr inbounds i8, ptr [[BASE]], i8 [[TMP0]]
+; CHECK-NEXT:    [[DOTPHI_TRANS_INSERT:%.*]] = sext i8 [[TMP0]] to i64
+; CHECK-NEXT:    [[GEP_PHI_TRANS_INSERT:%.*]] = getelementptr inbounds i8, ptr [[BASE]], i64 [[DOTPHI_TRANS_INSERT]]
 ; CHECK-NEXT:    br label %[[LOOP]]
 ;
 entry:

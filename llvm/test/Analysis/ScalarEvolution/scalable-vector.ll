@@ -4,9 +4,17 @@
 define void @vscale_gep(ptr %p) {
 ; CHECK-LABEL: 'vscale_gep'
 ; CHECK-NEXT:  Classifying expressions for: @vscale_gep
-; CHECK-NEXT:    %1 = getelementptr <vscale x 4 x i32>, ptr null, i32 3
+; CHECK-NEXT:    %1 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    --> vscale U: [1,0) S: [1,0)
+; CHECK-NEXT:    %2 = mul i64 %1, 3
+; CHECK-NEXT:    --> (3 * vscale) U: full-set S: full-set
+; CHECK-NEXT:    %3 = getelementptr [16 x i8], ptr null, i64 %2
 ; CHECK-NEXT:    --> ((48 * vscale) + null) U: [0,-15) S: [-9223372036854775808,9223372036854775793)
-; CHECK-NEXT:    %2 = getelementptr <vscale x 1 x i64>, ptr %p, i32 1
+; CHECK-NEXT:    %4 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    --> vscale U: [1,0) S: [1,0)
+; CHECK-NEXT:    %5 = mul i64 %4, 1
+; CHECK-NEXT:    --> vscale U: [1,0) S: [1,0)
+; CHECK-NEXT:    %6 = getelementptr [8 x i8], ptr %p, i64 %5
 ; CHECK-NEXT:    --> ((8 * vscale) + %p) U: full-set S: full-set
 ; CHECK-NEXT:  Determining loop execution counts for: @vscale_gep
 ;
@@ -18,9 +26,17 @@ define void @vscale_gep(ptr %p) {
 define void @vscale_gep_range(ptr %p) vscale_range(2, 16) {
 ; CHECK-LABEL: 'vscale_gep_range'
 ; CHECK-NEXT:  Classifying expressions for: @vscale_gep_range
-; CHECK-NEXT:    %1 = getelementptr <vscale x 4 x i32>, ptr null, i32 3
+; CHECK-NEXT:    %1 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    --> vscale U: [2,17) S: [2,17)
+; CHECK-NEXT:    %2 = mul i64 %1, 3
+; CHECK-NEXT:    --> (3 * vscale)<nuw><nsw> U: [6,49) S: [6,49)
+; CHECK-NEXT:    %3 = getelementptr [16 x i8], ptr null, i64 %2
 ; CHECK-NEXT:    --> ((48 * vscale)<nuw><nsw> + null) U: [96,769) S: [96,769)
-; CHECK-NEXT:    %2 = getelementptr <vscale x 1 x i64>, ptr %p, i32 1
+; CHECK-NEXT:    %4 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    --> vscale U: [2,17) S: [2,17)
+; CHECK-NEXT:    %5 = mul i64 %4, 1
+; CHECK-NEXT:    --> vscale U: [2,17) S: [2,17)
+; CHECK-NEXT:    %6 = getelementptr [8 x i8], ptr %p, i64 %5
 ; CHECK-NEXT:    --> ((8 * vscale)<nuw><nsw> + %p) U: full-set S: full-set
 ; CHECK-NEXT:  Determining loop execution counts for: @vscale_gep_range
 ;

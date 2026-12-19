@@ -2,7 +2,7 @@
 
 ; CHECK-LABEL: @f0
 ; CHECK: addrspacecast ptr {{%.*}} to ptr addrspace(4)
-; CHECK: getelementptr inbounds float, ptr addrspace(4)
+; CHECK: getelementptr inbounds [4 x i8], ptr addrspace(4)
 ; CHECK: load float, ptr addrspace(4)
 define float @f0(ptr %p) {
 entry:
@@ -17,7 +17,7 @@ entry:
 
 ; CHECK-LABEL: @f1
 ; CHECK: addrspacecast ptr {{%.*}} to ptr addrspace(1)
-; CHECK: getelementptr inbounds float, ptr addrspace(1)
+; CHECK: getelementptr inbounds [4 x i8], ptr addrspace(1)
 ; CHECK: load float, ptr addrspace(1)
 define float @f1(ptr %p) {
 entry:
@@ -32,7 +32,7 @@ entry:
 
 ; CHECK-LABEL: @f2
 ; CHECK: addrspacecast ptr {{%.*}} to ptr addrspace(5)
-; CHECK: getelementptr inbounds float, ptr addrspace(5)
+; CHECK: getelementptr inbounds [4 x i8], ptr addrspace(5)
 ; CHECK: load float, ptr addrspace(5)
 define float @f2(ptr %p) {
 entry:
@@ -47,7 +47,7 @@ entry:
 
 ; CHECK-LABEL: @f3
 ; CHECK: addrspacecast ptr {{%.*}} to ptr addrspace(3)
-; CHECK: getelementptr inbounds float, ptr addrspace(3)
+; CHECK: getelementptr inbounds [4 x i8], ptr addrspace(3)
 ; CHECK: load float, ptr addrspace(3)
 define float @f3(ptr %p) {
 entry:
@@ -63,10 +63,10 @@ entry:
 ; CHECK-LABEL: @g0
 ; CHECK: if.then:
 ; CHECK: addrspacecast ptr {{%.*}} to ptr addrspace(3)
-; CHECK: getelementptr inbounds float, ptr addrspace(3)
+; CHECK: getelementptr inbounds [4 x i8], ptr addrspace(3)
 ; CHECK: load float, ptr addrspace(3)
 ; CHECK: if.end:
-; CHECK: getelementptr inbounds float, ptr
+; CHECK: getelementptr inbounds [4 x i8], ptr
 ; CHECK: load float, ptr
 define float @g0(i32 %c, ptr %p) {
 entry:

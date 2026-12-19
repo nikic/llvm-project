@@ -390,8 +390,8 @@ define i32 @exit_value_of_scaled_add_with_use_flags(ptr %p, i64 %n) {
 ; CHECK-NEXT:    [[INNER_COUNT:%.*]] = phi i64 [ [[N_PLUS_1]], %[[OUTER_HEADER]] ], [ [[INNER_COUNT_DEC:%.*]], %[[INNER_HEADER]] ]
 ; CHECK-NEXT:    [[INNER_IV:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[INNER_IV_NEXT:%.*]], %[[INNER_HEADER]] ]
 ; CHECK-NEXT:    [[MUL:%.*]] = mul nuw i64 [[OUTER_IV]], [[N_PLUS_1]]
-; CHECK-NEXT:    [[GEP_ROW:%.*]] = getelementptr nuw i32, ptr [[P]], i64 [[MUL]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[GEP_ROW]], i64 [[INNER_IV]]
+; CHECK-NEXT:    [[GEP_ROW:%.*]] = getelementptr nuw [4 x i8], ptr [[P]], i64 [[MUL]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[GEP_ROW]], i64 [[INNER_IV]]
 ; CHECK-NEXT:    [[L:%.*]] = load i32, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[INNER_IV_NEXT]] = add nuw i64 [[INNER_IV]], 1
 ; CHECK-NEXT:    [[INNER_COUNT_DEC]] = add i64 [[INNER_COUNT]], -1
@@ -446,7 +446,9 @@ define i64 @gep_offset_nsw_of_more_than_2_indices(ptr %p, i64 %a, i64 %b, i64 %c
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [1 x [1 x i8]], ptr [[P]], i64 [[B]], i64 [[A]], i64 [[C]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr nusw i8, ptr [[P]], i64 [[B]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr nusw i8, ptr [[TMP2]], i64 [[A]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i8, ptr [[TMP3]], i64 [[C]]
 ; CHECK-NEXT:    call void @use(ptr noundef [[GEP]])
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], 4

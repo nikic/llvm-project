@@ -300,7 +300,8 @@ define i16 @signext_bitcast_phi_select(i16 signext %start, ptr %in) {
 ; CHECK-NEXT:    [[CMP_I:%.*]] = icmp sgt i16 [[TMP1]], [[CONST]]
 ; CHECK-NEXT:    br i1 [[CMP_I]], label [[EXIT:%.*]], label [[IF_THEN:%.*]]
 ; CHECK:       if.then:
-; CHECK-NEXT:    [[IDX_NEXT:%.*]] = getelementptr i16, ptr [[IN:%.*]], i16 [[TMP1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i16 [[TMP1]] to i32
+; CHECK-NEXT:    [[IDX_NEXT:%.*]] = getelementptr [2 x i8], ptr [[IN:%.*]], i32 [[TMP0]]
 ; CHECK-NEXT:    [[LD:%.*]] = load i16, ptr [[IDX_NEXT]], align 2
 ; CHECK-NEXT:    [[CMP1_I:%.*]] = icmp eq i16 [[LD]], [[TMP1]]
 ; CHECK-NEXT:    br i1 [[CMP1_I]], label [[EXIT]], label [[IF_ELSE]]

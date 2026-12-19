@@ -64,7 +64,8 @@ define void @fn2(ptr noalias %start, ptr %width, i32 %h, i32 %arg) {
 ; CHECK-NEXT:    store ptr [[CALL]], ptr [[START]], align 8
 ; CHECK-NEXT:    br label %[[PREHEADER:.*]]
 ; CHECK:       [[ELSE]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[CALL]], i32 [[ARG]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[ARG]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[CALL]], i64 [[TMP0]]
 ; CHECK-NEXT:    store ptr [[GEP]], ptr [[START]], align 8
 ; CHECK-NEXT:    br label %[[PREHEADER]]
 ; CHECK:       [[PREHEADER]]:

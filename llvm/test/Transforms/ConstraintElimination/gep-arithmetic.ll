@@ -163,7 +163,7 @@ define i4 @ptr_N_signed_positive_explicit_check_constant_step(ptr %src, ptr %low
 ; CHECK-NEXT:    [[STEP_ULT_N:%.*]] = icmp ult i16 1, [[N]]
 ; CHECK-NEXT:    br i1 [[STEP_ULT_N]], label [[PTR_CHECK:%.*]], label [[EXIT:%.*]]
 ; CHECK:       ptr.check:
-; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i16 1
+; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i64 1
 ; CHECK-NEXT:    [[OR_CHECK:%.*]] = or i1 false, false
 ; CHECK-NEXT:    br i1 [[OR_CHECK]], label [[TRAP_BB]], label [[EXIT]]
 ; CHECK:       exit:
@@ -218,7 +218,7 @@ define i4 @ptr_N_signed_positive_explicit_check_constant_step_no_inbonds(ptr %sr
 ; CHECK-NEXT:    [[STEP_ULT_N:%.*]] = icmp ult i16 1, [[N]]
 ; CHECK-NEXT:    br i1 [[STEP_ULT_N]], label [[PTR_CHECK:%.*]], label [[EXIT:%.*]]
 ; CHECK:       ptr.check:
-; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr i8, ptr [[SRC]], i16 1
+; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr i8, ptr [[SRC]], i64 1
 ; CHECK-NEXT:    [[CMP_STEP_START:%.*]] = icmp ult ptr [[SRC_STEP]], [[LOWER]]
 ; CHECK-NEXT:    [[CMP_STEP_END:%.*]] = icmp uge ptr [[SRC_STEP]], [[UPPER]]
 ; CHECK-NEXT:    [[OR_CHECK:%.*]] = or i1 [[CMP_STEP_START]], [[CMP_STEP_END]]
@@ -277,7 +277,7 @@ define i4 @ptr_N_and_step_signed_positive_explicit_check_constant_step(ptr %src,
 ; CHECK-NEXT:    [[AND_2:%.*]] = and i1 true, [[STEP_ULT_N]]
 ; CHECK-NEXT:    br i1 [[AND_2]], label [[PTR_CHECK:%.*]], label [[EXIT:%.*]]
 ; CHECK:       ptr.check:
-; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i16 1
+; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i64 1
 ; CHECK-NEXT:    [[OR_CHECK:%.*]] = or i1 false, false
 ; CHECK-NEXT:    br i1 [[OR_CHECK]], label [[TRAP_BB]], label [[EXIT]]
 ; CHECK:       exit:
@@ -336,7 +336,7 @@ define i4 @ptr_N_and_step_signed_positive_unsigned_checks_only(ptr %src, ptr %lo
 ; CHECK-NEXT:    [[AND_2:%.*]] = and i1 true, [[STEP_ULT_N]]
 ; CHECK-NEXT:    br i1 [[AND_2]], label [[PTR_CHECK:%.*]], label [[EXIT:%.*]]
 ; CHECK:       ptr.check:
-; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i16 1
+; CHECK-NEXT:    [[SRC_STEP:%.*]] = getelementptr inbounds i8, ptr [[SRC]], i64 1
 ; CHECK-NEXT:    [[CMP_STEP_END:%.*]] = icmp uge ptr [[SRC_STEP]], [[UPPER]]
 ; CHECK-NEXT:    [[OR_CHECK:%.*]] = or i1 false, [[CMP_STEP_END]]
 ; CHECK-NEXT:    br i1 [[OR_CHECK]], label [[TRAP_BB]], label [[EXIT]]
@@ -807,7 +807,8 @@ define i1 @test_nuw_scale_exceeds_signed_range(ptr %p, i64 %x) {
 
 define i1 @test_nuw_scale_exceeds_signed_range_repeated_index(ptr %p, i64 %x) {
 ; CHECK-LABEL: @test_nuw_scale_exceeds_signed_range_repeated_index(
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nuw [4611686018427387905 x [2 x i8]], ptr [[P:%.*]], i64 [[X:%.*]], i64 [[X]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr nuw [9223372036854775810 x i8], ptr [[P:%.*]], i64 [[X:%.*]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nuw [2 x i8], ptr [[TMP1]], i64 [[X]]
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[GEP]], [[P]]
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -829,7 +830,8 @@ define i1 @test_nusw_nuw_scale_exceeds_signed_range(ptr %p, i64 %x) {
 define i1 @test_nuw_narrow_index(ptr %p, i32 %x) {
 ; CHECK-LABEL: @test_nuw_narrow_index(
 ; CHECK-NEXT:    [[X_EXT:%.*]] = zext i32 [[X:%.*]] to i64
-; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw i8, ptr [[P:%.*]], i32 [[X]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
+; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw i8, ptr [[P:%.*]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[GEP_X_EXT:%.*]] = getelementptr nuw i8, ptr [[P]], i64 [[X_EXT]]
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[GEP_X]], [[GEP_X_EXT]]
 ; CHECK-NEXT:    ret i1 [[CMP]]
@@ -844,8 +846,9 @@ define i1 @test_nuw_narrow_index(ptr %p, i32 %x) {
 define i1 @test_nuw_narrow_index_scale_4(ptr %p, i32 %x) {
 ; CHECK-LABEL: @test_nuw_narrow_index_scale_4(
 ; CHECK-NEXT:    [[X_EXT:%.*]] = zext i32 [[X:%.*]] to i64
-; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw i32, ptr [[P:%.*]], i32 [[X]]
-; CHECK-NEXT:    [[GEP_X_EXT:%.*]] = getelementptr nuw i32, ptr [[P]], i64 [[X_EXT]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
+; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw [4 x i8], ptr [[P:%.*]], i64 [[TMP1]]
+; CHECK-NEXT:    [[GEP_X_EXT:%.*]] = getelementptr nuw [4 x i8], ptr [[P]], i64 [[X_EXT]]
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[GEP_X]], [[GEP_X_EXT]]
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
@@ -861,10 +864,10 @@ define i1 @test_nuw_narrow_index_known_non_negative(ptr %p, i32 %x) {
 ; CHECK-NEXT:    [[X_POS:%.*]] = icmp sge i32 [[X:%.*]], 0
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[X_POS]])
 ; CHECK-NEXT:    [[X_EXT:%.*]] = zext i32 [[X]] to i64
-; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw i8, ptr [[P:%.*]], i32 [[X]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[X]] to i64
+; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nuw i8, ptr [[P:%.*]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[GEP_X_EXT:%.*]] = getelementptr nuw i8, ptr [[P]], i64 [[X_EXT]]
-; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[GEP_X]], [[GEP_X_EXT]]
-; CHECK-NEXT:    ret i1 [[CMP]]
+; CHECK-NEXT:    ret i1 true
 ;
   %x.pos = icmp sge i32 %x, 0
   call void @llvm.assume(i1 %x.pos)
@@ -878,10 +881,10 @@ define i1 @test_nuw_narrow_index_known_non_negative(ptr %p, i32 %x) {
 define i1 @test_nusw_nuw_narrow_index(ptr %p, i32 %x) {
 ; CHECK-LABEL: @test_nusw_nuw_narrow_index(
 ; CHECK-NEXT:    [[X_EXT:%.*]] = zext i32 [[X:%.*]] to i64
-; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nusw nuw i8, ptr [[P:%.*]], i32 [[X]]
+; CHECK-NEXT:    [[TMP1:%.*]] = zext nneg i32 [[X]] to i64
+; CHECK-NEXT:    [[GEP_X:%.*]] = getelementptr nusw nuw i8, ptr [[P:%.*]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[GEP_X_EXT:%.*]] = getelementptr nusw nuw i8, ptr [[P]], i64 [[X_EXT]]
-; CHECK-NEXT:    [[CMP:%.*]] = icmp ule ptr [[GEP_X]], [[GEP_X_EXT]]
-; CHECK-NEXT:    ret i1 [[CMP]]
+; CHECK-NEXT:    ret i1 true
 ;
   %x.ext = zext i32 %x to i64
   %gep.x = getelementptr nusw nuw i8, ptr %p, i32 %x

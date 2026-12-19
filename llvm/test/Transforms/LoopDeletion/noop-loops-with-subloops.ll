@@ -54,8 +54,9 @@ define void @test2_sideeffect_in_outer(i64 %N, i64 %M, ptr %ptr) willreturn {
 ; CHECK-NEXT:    br label [[INNER:%.*]]
 ; CHECK:       inner:
 ; CHECK-NEXT:    [[INNER_IV:%.*]] = phi i64 [ 0, [[OUTER_HEADER]] ], [ [[INNER_IV_NEXT:%.*]], [[INNER]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [[PAIR_T:%.*]], ptr [[PTR:%.*]], i64 [[INNER_IV]]
-; CHECK-NEXT:    [[P:%.*]] = load [[PAIR_T]], ptr [[GEP]], align 4
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i64 [[INNER_IV]] to i32
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[PTR:%.*]], i32 [[TMP0]]
+; CHECK-NEXT:    [[P:%.*]] = load [[PAIR_T:%.*]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[V_0:%.*]] = extractvalue [[PAIR_T]] [[P]], 0
 ; CHECK-NEXT:    [[V_1:%.*]] = extractvalue [[PAIR_T]] [[P]], 1
 ; CHECK-NEXT:    [[INNER_EC:%.*]] = icmp ult i64 [[V_0]], [[V_1]]
@@ -109,8 +110,9 @@ define void @test3_sideeffect_in_inner(i64 %N, i64 %M, ptr %ptr) willreturn {
 ; CHECK-NEXT:    br label [[INNER:%.*]]
 ; CHECK:       inner:
 ; CHECK-NEXT:    [[INNER_IV:%.*]] = phi i64 [ 0, [[OUTER_HEADER]] ], [ [[INNER_IV_NEXT:%.*]], [[INNER]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [[PAIR_T:%.*]], ptr [[PTR:%.*]], i64 [[INNER_IV]]
-; CHECK-NEXT:    [[P:%.*]] = load [[PAIR_T]], ptr [[GEP]], align 4
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc i64 [[INNER_IV]] to i32
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[PTR:%.*]], i32 [[TMP0]]
+; CHECK-NEXT:    [[P:%.*]] = load [[PAIR_T:%.*]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[V_0:%.*]] = extractvalue [[PAIR_T]] [[P]], 0
 ; CHECK-NEXT:    [[V_1:%.*]] = extractvalue [[PAIR_T]] [[P]], 1
 ; CHECK-NEXT:    [[INNER_EC:%.*]] = icmp ult i64 [[V_0]], [[V_1]]

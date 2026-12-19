@@ -131,7 +131,7 @@ define ptr @constant_expr2() {
 
 define ptr @constant_expr3() {
 ; CHECK-LABEL: @constant_expr3(
-; CHECK-NEXT:    ret ptr getelementptr (i32, ptr @glb, i64 3)
+; CHECK-NEXT:    ret ptr getelementptr (i8, ptr @glb, i64 12)
 ;
   %r = freeze ptr getelementptr (i32, ptr @glb, i64 3)
   ret ptr %r
@@ -173,7 +173,7 @@ define void @alloca() {
 define ptr @gep() {
 ; CHECK-LABEL: @gep(
 ; CHECK-NEXT:    [[P:%.*]] = alloca [4 x i8], align 1
-; CHECK-NEXT:    [[Q:%.*]] = getelementptr [4 x i8], ptr [[P]], i32 0, i32 6
+; CHECK-NEXT:    [[Q:%.*]] = getelementptr i8, ptr [[P]], i64 6
 ; CHECK-NEXT:    ret ptr [[Q]]
 ;
   %p = alloca [4 x i8]
@@ -184,7 +184,8 @@ define ptr @gep() {
 
 define ptr @gep_noopt(i32 %arg) {
 ; CHECK-LABEL: @gep_noopt(
-; CHECK-NEXT:    [[Q:%.*]] = getelementptr [4 x i8], ptr null, i32 0, i32 [[ARG:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ARG:%.*]] to i64
+; CHECK-NEXT:    [[Q:%.*]] = getelementptr i8, ptr null, i64 [[TMP1]]
 ; CHECK-NEXT:    [[Q2:%.*]] = freeze ptr [[Q]]
 ; CHECK-NEXT:    ret ptr [[Q2]]
 ;
@@ -206,7 +207,8 @@ define ptr @gep_inbounds() {
 define ptr @gep_inbounds_noopt(i32 %arg) {
 ; CHECK-LABEL: @gep_inbounds_noopt(
 ; CHECK-NEXT:    [[P:%.*]] = alloca [4 x i8], align 1
-; CHECK-NEXT:    [[Q:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i32 0, i32 [[ARG:%.*]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ARG:%.*]] to i64
+; CHECK-NEXT:    [[Q:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[Q2:%.*]] = freeze ptr [[Q]]
 ; CHECK-NEXT:    ret ptr [[Q2]]
 ;

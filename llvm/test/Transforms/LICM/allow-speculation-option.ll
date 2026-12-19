@@ -8,15 +8,16 @@
 define void @test(ptr %ptr, i32 %N) {
 ; COMMON-LABEL: @test(
 ; COMMON-NEXT:  entry:
-; SPEC_ON-NEXT:   [[GEP:%.*]] = getelementptr [10 x i32], ptr [[PTR:%.*]], i32 0, i32 1
+; SPEC_ON-NEXT:   [[GEP:%.*]] = getelementptr i8, ptr [[PTR:%.*]], i64 4
 ; COMMON-NEXT:    br label [[LOOP_HEADER:%.*]]
 ; COMMON:       loop.header:
 ; COMMON-NEXT:    [[IV:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[IV_NEXT:%.*]], [[LOOP_LATCH:%.*]] ]
 ; COMMON-NEXT:    [[CMP:%.*]] = icmp ult i32 [[IV]], [[N:%.*]]
 ; COMMON-NEXT:    br i1 [[CMP]], label [[LOOP_LATCH]], label [[EXIT:%.*]]
 ; COMMON:       loop.latch:
-; SPEC_OFF-NEXT:  [[GEP:%.*]] = getelementptr [10 x i32], ptr [[PTR:%.*]], i32 0, i32 1
-; COMMON-NEXT:    [[GEP_IV:%.*]] = getelementptr i32, ptr [[GEP]], i32 [[IV]]
+; SPEC_OFF-NEXT:  [[GEP:%.*]] = getelementptr i8, ptr [[PTR:%.*]], i64 4
+; COMMON-NEXT:    [[IV_EXT:%.*]] = sext i32 [[IV]] to i64
+; COMMON-NEXT:    [[GEP_IV:%.*]] = getelementptr [4 x i8], ptr [[GEP]], i64 [[IV_EXT]]
 ; COMMON-NEXT:    store i32 9999, ptr [[GEP_IV]], align 4
 ; COMMON-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; COMMON-NEXT:    br label [[LOOP_HEADER]]

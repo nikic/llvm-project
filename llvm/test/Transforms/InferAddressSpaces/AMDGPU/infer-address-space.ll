@@ -17,16 +17,17 @@ define amdgpu_kernel void @load_store_lds_f32(i32 %i, float %v) #0 {
 ; CHECK-NEXT:    call void @use(float [[TMP2]])
 ; CHECK-NEXT:    store float [[V]], ptr addrspace(3) @scalar, align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier()
-; CHECK-NEXT:    [[TMP3:%.*]] = load float, ptr addrspace(3) getelementptr inbounds ([10 x float], ptr addrspace(3) @array, i32 0, i32 5), align 4
+; CHECK-NEXT:    [[TMP3:%.*]] = load float, ptr addrspace(3) getelementptr inbounds (i8, ptr addrspace(3) @array, i64 20), align 4
 ; CHECK-NEXT:    call void @use(float [[TMP3]])
-; CHECK-NEXT:    store float [[V]], ptr addrspace(3) getelementptr inbounds ([10 x float], ptr addrspace(3) @array, i32 0, i32 5), align 4
+; CHECK-NEXT:    store float [[V]], ptr addrspace(3) getelementptr inbounds (i8, ptr addrspace(3) @array, i64 20), align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier()
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [10 x float], ptr addrspace(3) @array, i32 0, i32 5
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr addrspace(3) @array, i64 20
 ; CHECK-NEXT:    [[TMP5:%.*]] = load float, ptr addrspace(3) [[TMP4]], align 4
 ; CHECK-NEXT:    call void @use(float [[TMP5]])
 ; CHECK-NEXT:    store float [[V]], ptr addrspace(3) [[TMP4]], align 4
 ; CHECK-NEXT:    call void @llvm.amdgcn.s.barrier()
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [10 x float], ptr addrspace(3) @array, i32 0, i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(3) @array, i64 [[TMP0]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = load float, ptr addrspace(3) [[TMP7]], align 4
 ; CHECK-NEXT:    call void @use(float [[TMP8]])
 ; CHECK-NEXT:    store float [[V]], ptr addrspace(3) [[TMP7]], align 4
@@ -77,8 +78,10 @@ define i32 @load_int_from_global_float(ptr addrspace(1) %input, i32 %i, i32 %j) 
 ; CHECK-LABEL: define i32 @load_int_from_global_float(
 ; CHECK-SAME: ptr addrspace(1) [[INPUT:%.*]], i32 [[I:%.*]], i32 [[J:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[BB:.*:]]
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr float, ptr addrspace(1) [[INPUT]], i32 [[I]]
-; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr float, ptr addrspace(1) [[TMP1]], i32 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[INPUT]], i64 [[TMP0]]
+; CHECK-NEXT:    [[J_EXT:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[TMP1]], i64 [[J_EXT]]
 ; CHECK-NEXT:    [[TMP4:%.*]] = load i32, ptr addrspace(1) [[TMP2]], align 4
 ; CHECK-NEXT:    ret i32 [[TMP4]]
 ;
@@ -93,7 +96,7 @@ bb:
 define amdgpu_kernel void @nested_const_expr() #0 {
 ; CHECK-LABEL: define amdgpu_kernel void @nested_const_expr(
 ; CHECK-SAME: ) #[[ATTR0]] {
-; CHECK-NEXT:    store i32 1, ptr addrspace(3) getelementptr ([10 x float], ptr addrspace(3) @array, i64 0, i64 1), align 4
+; CHECK-NEXT:    store i32 1, ptr addrspace(3) getelementptr (i8, ptr addrspace(3) @array, i64 4), align 4
 ; CHECK-NEXT:    ret void
 ;
   store i32 1, ptr bitcast (ptr getelementptr ([10 x float], ptr addrspacecast (ptr addrspace(3) @array to ptr), i64 0, i64 1) to ptr), align 4
@@ -105,7 +108,7 @@ define amdgpu_kernel void @rauw(ptr addrspace(1) %input) #0 {
 ; CHECK-LABEL: define amdgpu_kernel void @rauw(
 ; CHECK-SAME: ptr addrspace(1) [[INPUT:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:  [[BB:.*:]]
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr float, ptr addrspace(1) [[INPUT]], i64 10
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i8, ptr addrspace(1) [[INPUT]], i64 40
 ; CHECK-NEXT:    [[V:%.*]] = load float, ptr addrspace(1) [[ADDR]], align 4
 ; CHECK-NEXT:    store float [[V]], ptr addrspace(1) [[ADDR]], align 4
 ; CHECK-NEXT:    ret void
@@ -122,13 +125,13 @@ define amdgpu_kernel void @loop() #0 {
 ; CHECK-LABEL: define amdgpu_kernel void @loop(
 ; CHECK-SAME: ) #[[ATTR0]] {
 ; CHECK-NEXT:  [[ENTRY:.*]]:
-; CHECK-NEXT:    [[END:%.*]] = getelementptr float, ptr addrspace(3) @array, i64 10
+; CHECK-NEXT:    [[END:%.*]] = getelementptr i8, ptr addrspace(3) @array, i64 40
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi ptr addrspace(3) [ @array, %[[ENTRY]] ], [ [[I2:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[V:%.*]] = load float, ptr addrspace(3) [[I]], align 4
 ; CHECK-NEXT:    call void @use(float [[V]])
-; CHECK-NEXT:    [[I2]] = getelementptr float, ptr addrspace(3) [[I]], i64 1
+; CHECK-NEXT:    [[I2]] = getelementptr i8, ptr addrspace(3) [[I]], i64 4
 ; CHECK-NEXT:    [[EXIT_COND:%.*]] = icmp eq ptr addrspace(3) [[I2]], [[END]]
 ; CHECK-NEXT:    br i1 [[EXIT_COND]], label %[[EXIT:.*]], label %[[LOOP]]
 ; CHECK:       [[EXIT]]:
@@ -163,7 +166,7 @@ define amdgpu_kernel void @loop_with_generic_bound() #0 {
 ; CHECK-NEXT:    [[I:%.*]] = phi ptr addrspace(3) [ @array, %[[ENTRY]] ], [ [[I2:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[V:%.*]] = load float, ptr addrspace(3) [[I]], align 4
 ; CHECK-NEXT:    call void @use(float [[V]])
-; CHECK-NEXT:    [[I2]] = getelementptr float, ptr addrspace(3) [[I]], i64 1
+; CHECK-NEXT:    [[I2]] = getelementptr i8, ptr addrspace(3) [[I]], i64 4
 ; CHECK-NEXT:    [[TMP0:%.*]] = addrspacecast ptr addrspace(3) [[I2]] to ptr
 ; CHECK-NEXT:    [[EXIT_COND:%.*]] = icmp eq ptr [[TMP0]], [[END]]
 ; CHECK-NEXT:    br i1 [[EXIT_COND]], label %[[EXIT:.*]], label %[[LOOP]]
@@ -192,7 +195,7 @@ define void @select_bug() #0 {
 ; CHECK-SAME: ) #[[ATTR0]] {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ne ptr inttoptr (i64 4873 to ptr), null
 ; CHECK-NEXT:    [[SEL:%.*]] = select i1 [[CMP]], i64 73, i64 93
-; CHECK-NEXT:    [[ADD_PTR157:%.*]] = getelementptr inbounds i64, ptr poison, i64 [[SEL]]
+; CHECK-NEXT:    [[ADD_PTR157:%.*]] = getelementptr inbounds [8 x i8], ptr poison, i64 [[SEL]]
 ; CHECK-NEXT:    [[CMP169:%.*]] = icmp uge ptr poison, [[ADD_PTR157]]
 ; CHECK-NEXT:    unreachable
 ;

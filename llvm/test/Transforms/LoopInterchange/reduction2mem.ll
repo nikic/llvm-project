@@ -18,9 +18,9 @@ define void @func(ptr noalias readonly %a, ptr noalias readonly %b, ptr noalias 
 ; CHECK-NEXT:    br label %[[OUTERLOOP_HEADER:.*]]
 ; CHECK:       [[OUTERLOOP_HEADER]]:
 ; CHECK-NEXT:    [[INDEX_I:%.*]] = phi i64 [ [[I_NEXT:%.*]], %[[OUTERLOOP_LATCH:.*]] ], [ 0, %[[OUTERLOOPHEADER_PREHEADER]] ]
-; CHECK-NEXT:    [[ADDR_S:%.*]] = getelementptr inbounds nuw double, ptr [[S]], i64 [[INDEX_I]]
-; CHECK-NEXT:    [[ADDR_A:%.*]] = getelementptr inbounds nuw double, ptr [[A]], i64 [[INDEX_I]]
-; CHECK-NEXT:    [[ADDR_B:%.*]] = getelementptr inbounds nuw double, ptr [[B]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[ADDR_S:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[S]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[INVARIANT_GEP_US:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[A]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[INVARIANT_GEP32_US:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[B]], i64 [[INDEX_I]]
 ; CHECK-NEXT:    br label %[[INNERLOOP_SPLIT1:.*]]
 ; CHECK:       [[INNERLOOP_PREHEADER]]:
 ; CHECK-NEXT:    br label %[[INNERLOOP:.*]]
@@ -32,9 +32,9 @@ define void @func(ptr noalias readonly %a, ptr noalias readonly %b, ptr noalias 
 ; CHECK:       [[INNERLOOP_SPLIT1]]:
 ; CHECK-NEXT:    [[TMP0:%.*]] = load double, ptr [[ADDR_S]], align 8
 ; CHECK-NEXT:    [[NEW_VAR:%.*]] = select i1 [[FIRSTITER]], double 0.000000e+00, double [[TMP0]]
-; CHECK-NEXT:    [[ADDR_A_J_I:%.*]] = getelementptr inbounds nuw [100 x double], ptr [[ADDR_A]], i64 [[INDEX_J]]
+; CHECK-NEXT:    [[ADDR_A_J_I:%.*]] = getelementptr inbounds nuw [800 x i8], ptr [[INVARIANT_GEP_US]], i64 [[INDEX_J]]
 ; CHECK-NEXT:    [[A_J_I:%.*]] = load double, ptr [[ADDR_A_J_I]], align 8
-; CHECK-NEXT:    [[ADDR_B_J_I:%.*]] = getelementptr inbounds nuw [100 x double], ptr [[ADDR_B]], i64 [[INDEX_J]]
+; CHECK-NEXT:    [[ADDR_B_J_I:%.*]] = getelementptr inbounds nuw [800 x i8], ptr [[INVARIANT_GEP32_US]], i64 [[INDEX_J]]
 ; CHECK-NEXT:    [[B_J_I:%.*]] = load double, ptr [[ADDR_B_J_I]], align 8
 ; CHECK-NEXT:    [[MUL:%.*]] = fmul fast double [[B_J_I]], [[A_J_I]]
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd reassoc nnan nsz arcp contract afn double [[MUL]], [[NEW_VAR]]
@@ -109,9 +109,9 @@ define void @addr_in_latch(ptr noalias readonly %a, ptr noalias readonly %b, ptr
 ; CHECK-NEXT:    br label %[[OUTERLOOP_HEADER1:.*]]
 ; CHECK:       [[OUTERLOOP_HEADER1]]:
 ; CHECK-NEXT:    [[INDEX_I:%.*]] = phi i64 [ [[INDEX_I_NEXT:%.*]], %[[OUTERLOOP_LATCH:.*]] ], [ 0, %[[OUTERLOOP_HEADER_PREHEADER1]] ]
-; CHECK-NEXT:    [[INVARIANT_GEP_US:%.*]] = getelementptr inbounds nuw double, ptr [[A]], i64 [[INDEX_I]]
-; CHECK-NEXT:    [[INVARIANT_GEP32_US:%.*]] = getelementptr inbounds nuw double, ptr [[B]], i64 [[INDEX_I]]
-; CHECK-NEXT:    [[ADDR_S:%.*]] = getelementptr inbounds nuw double, ptr [[S]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[INVARIANT_GEP_US:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[A]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[INVARIANT_GEP32_US:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[B]], i64 [[INDEX_I]]
+; CHECK-NEXT:    [[ADDR_S:%.*]] = getelementptr inbounds nuw [8 x i8], ptr [[S]], i64 [[INDEX_I]]
 ; CHECK-NEXT:    br label %[[INNERLOOP_SPLIT1:.*]]
 ; CHECK:       [[OUTERLOOP_HEADER]]:
 ; CHECK-NEXT:    br label %[[INNERLOOP:.*]]
@@ -123,9 +123,9 @@ define void @addr_in_latch(ptr noalias readonly %a, ptr noalias readonly %b, ptr
 ; CHECK:       [[INNERLOOP_SPLIT1]]:
 ; CHECK-NEXT:    [[TMP0:%.*]] = load double, ptr [[ADDR_S]], align 8
 ; CHECK-NEXT:    [[NEW_VAR:%.*]] = select i1 [[FIRST_ITER]], double 0.000000e+00, double [[TMP0]]
-; CHECK-NEXT:    [[ADDR_A_J_I:%.*]] = getelementptr inbounds nuw [100 x double], ptr [[INVARIANT_GEP_US]], i64 [[INDEX_J]]
+; CHECK-NEXT:    [[ADDR_A_J_I:%.*]] = getelementptr inbounds nuw [800 x i8], ptr [[INVARIANT_GEP_US]], i64 [[INDEX_J]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load double, ptr [[ADDR_A_J_I]], align 8
-; CHECK-NEXT:    [[ADDR_B_J_I:%.*]] = getelementptr inbounds nuw [100 x double], ptr [[INVARIANT_GEP32_US]], i64 [[INDEX_J]]
+; CHECK-NEXT:    [[ADDR_B_J_I:%.*]] = getelementptr inbounds nuw [800 x i8], ptr [[INVARIANT_GEP32_US]], i64 [[INDEX_J]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = load double, ptr [[ADDR_B_J_I]], align 8
 ; CHECK-NEXT:    [[MUL:%.*]] = fmul fast double [[TMP2]], [[TMP1]]
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd reassoc nnan nsz arcp contract afn double [[MUL]], [[NEW_VAR]]

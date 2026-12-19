@@ -13,13 +13,16 @@ define arm_aapcs_vfpcc void @test(ptr noalias nocapture readonly %off, ptr noali
 ; CHECK-NEXT:    br label [[FOR_BODY4_US:%.*]]
 ; CHECK:       for.body4.us:
 ; CHECK-NEXT:    [[J_053_US:%.*]] = phi i32 [ 0, [[FOR_COND1_PREHEADER_US]] ], [ [[INC_US:%.*]], [[FOR_BODY4_US]] ]
-; CHECK-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds i16, ptr [[OFF:%.*]], i32 [[J_053_US]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J_053_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[OFF:%.*]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[L2:%.*]] = load i16, ptr [[ARRAYIDX_US]], align 2
-; CHECK-NEXT:    [[ARRAYIDX5_US:%.*]] = getelementptr inbounds i16, ptr [[DATA:%.*]], i32 [[J_053_US]]
+; CHECK-NEXT:    [[TMP7:%.*]] = sext i32 [[J_053_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX5_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[DATA:%.*]], i64 [[TMP7]]
 ; CHECK-NEXT:    [[L3:%.*]] = load i16, ptr [[ARRAYIDX5_US]], align 2
 ; CHECK-NEXT:    [[ADD_US:%.*]] = add i16 [[L3]], [[L2]]
 ; CHECK-NEXT:    [[ADD8_US:%.*]] = add i32 [[J_053_US]], [[MUL_US]]
-; CHECK-NEXT:    [[ARRAYIDX9_US:%.*]] = getelementptr inbounds i16, ptr [[DATA]], i32 [[ADD8_US]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[ADD8_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX9_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[DATA]], i64 [[TMP2]]
 ; CHECK-NEXT:    store i16 [[ADD_US]], ptr [[ARRAYIDX9_US]], align 2
 ; CHECK-NEXT:    [[INC_US]] = add nuw nsw i32 [[J_053_US]], 1
 ; CHECK-NEXT:    [[TMP0:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
@@ -30,13 +33,16 @@ define arm_aapcs_vfpcc void @test(ptr noalias nocapture readonly %off, ptr noali
 ; CHECK-NEXT:    br label [[FOR_BODY15_US:%.*]]
 ; CHECK:       for.body15.us:
 ; CHECK-NEXT:    [[J10_055_US:%.*]] = phi i32 [ [[INC26_US:%.*]], [[FOR_BODY15_US]] ], [ [[J10_055_US_PH]], [[FOR_BODY15_US_PREHEADER]] ]
-; CHECK-NEXT:    [[ARRAYIDX16_US:%.*]] = getelementptr inbounds i16, ptr [[OFF]], i32 [[J10_055_US]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[J10_055_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX16_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[OFF]], i64 [[TMP4]]
 ; CHECK-NEXT:    [[L0:%.*]] = load i16, ptr [[ARRAYIDX16_US]], align 2
-; CHECK-NEXT:    [[ARRAYIDX18_US:%.*]] = getelementptr inbounds i16, ptr [[DATA]], i32 [[J10_055_US]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[J10_055_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX18_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[DATA]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[L1:%.*]] = load i16, ptr [[ARRAYIDX18_US]], align 2
 ; CHECK-NEXT:    [[ADD20_US:%.*]] = add i16 [[L1]], [[L0]]
 ; CHECK-NEXT:    [[ADD23_US:%.*]] = add i32 [[J10_055_US]], [[MUL_US]]
-; CHECK-NEXT:    [[ARRAYIDX24_US:%.*]] = getelementptr inbounds i16, ptr [[DST:%.*]], i32 [[ADD23_US]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[ADD23_US]] to i64
+; CHECK-NEXT:    [[ARRAYIDX24_US:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST:%.*]], i64 [[TMP6]]
 ; CHECK-NEXT:    store i16 [[ADD20_US]], ptr [[ARRAYIDX24_US]], align 2
 ; CHECK-NEXT:    [[INC26_US]] = add nuw nsw i32 [[J10_055_US]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)

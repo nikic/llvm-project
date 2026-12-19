@@ -15,7 +15,8 @@ define i32 @gep_phi(i1 %cond, i32 %a, i32 %b, i32 %x, i32 %y) {
 entry:
 ; CHECK: entry:
 ; CHECK-NEXT: %[[X_OFFSET:.*]] = mul i32 %[[X]], 8
-; CHECK-NEXT: %[[X_FIELD:.*]] = add i32 4, %[[X_OFFSET]]
+; CHECK-NEXT: %[[X_BASE:.*]] = add i32 0, %[[X_OFFSET]]
+; CHECK-NEXT: %[[X_FIELD:.*]] = add i32 %[[X_BASE]], 4
 ; CHECK-NEXT: br i1 %[[COND]], label %then, label %merge
   %handle0 = call target("dx.RawBuffer", %struct.S, 1, 0) @llvm.dx.resource.handlefromimplicitbinding(i32 2, i32 0, i32 -1, i32 0, ptr @OutArr.str)
   %ptr0 = call ptr @llvm.dx.resource.getpointer(target("dx.RawBuffer", %struct.S, 1, 0) %handle0, i32 %a)
@@ -25,7 +26,8 @@ entry:
 then:
 ; CHECK: then:
 ; CHECK-NEXT: %[[Y_OFFSET:.*]] = mul i32 %[[Y]], 8
-; CHECK-NEXT: %[[Y_FIELD:.*]] = add i32 4, %[[Y_OFFSET]]
+; CHECK-NEXT: %[[Y_BASE:.*]] = add i32 0, %[[Y_OFFSET]]
+; CHECK-NEXT: %[[Y_FIELD:.*]] = add i32 %[[Y_BASE]], 4
 ; CHECK-NEXT: br label %merge
   %handle1 = call target("dx.RawBuffer", %struct.S, 1, 0) @llvm.dx.resource.handlefromimplicitbinding(i32 2, i32 0, i32 -1, i32 1, ptr @OutArr.str)
   %ptr1 = call ptr @llvm.dx.resource.getpointer(target("dx.RawBuffer", %struct.S, 1, 0) %handle1, i32 %b)

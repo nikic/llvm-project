@@ -86,7 +86,7 @@ define void @remangle_intrinsic() {
 
 define ptr @constexpr_gep() {
 ; CHECK-LABEL: define {{[^@]+}}@constexpr_gep() {
-; CHECK-NEXT:    ret ptr getelementptr (i32, ptr getelementptr (i8, ptr null, i64 4), i64 1)
+; CHECK-NEXT:    ret ptr getelementptr (i8, ptr getelementptr (i8, ptr null, i64 4), i64 4)
 ;
   ret ptr getelementptr(i32, ptr getelementptr (i8, ptr null, i64 4), i64 1)
 }

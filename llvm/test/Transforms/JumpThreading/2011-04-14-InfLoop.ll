@@ -15,7 +15,7 @@ define void @func_1() nounwind ssp {
 ; CHECK-NEXT:    [[CMP1179:%.*]] = icmp slt i32 [[INC1187]], 5
 ; CHECK-NEXT:    br i1 [[CMP1179]], label [[FOR_COND1177:%.*]], label [[LAND_RHS1320:%.*]]
 ; CHECK:       land.rhs1320:
-; CHECK-NEXT:    [[TMP1324:%.*]] = load volatile i64, ptr getelementptr inbounds ([[TMP0:%.*]], ptr @g_338, i64 0, i32 2), align 1
+; CHECK-NEXT:    [[TMP1324:%.*]] = load volatile i64, ptr getelementptr inbounds (i8, ptr @g_338, i64 10), align 1
 ; CHECK-NEXT:    br label [[IF_END_I:%.*]]
 ; CHECK:       if.end.i:
 ; CHECK-NEXT:    [[TOBOOL_PR_I:%.*]] = phi i1 [ false, [[IF_END_I]] ], [ false, [[LAND_RHS1320]] ]

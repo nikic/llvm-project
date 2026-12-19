@@ -11,32 +11,28 @@ target datalayout = "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f3
 @.str.3 = private unnamed_addr constant [8 x i8] c"default\00", align 1
 
 @switch.table.string_table = private unnamed_addr constant [3 x ptr]
-                             [
-                              ptr @.str,
-                              ptr @.str.1,
-                              ptr @.str.2
-                             ], align 8
+  [
+  ptr @.str,
+  ptr @.str.1,
+  ptr @.str.2
+  ], align 8
 
 ; Switch lookup table
-; CHECK: @switch.table.string_table = private unnamed_addr constant [3 x ptr]
-; CHECK-SAME: [
-; CHECK-SAME: ptr @.str,
-; CHECK-SAME: ptr @.str.1,
-; CHECK-SAME: ptr @.str.2
-; CHECK-SAME: ], align 8
 
 ; ; Relative switch lookup table for strings
 define ptr @string_table(i32 %cond) {
-  ; CHECK-LABEL: @string_table(
-  ; CHECK-NEXT:  entry:
-  ; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND:%.*]], 3
-  ; CHECK-NEXT:    br i1 [[TMP0]], label [[SWITCH_LOOKUP:%.*]], label [[RETURN:%.*]]
-  ; CHECK:       switch.lookup:
-  ; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x ptr], ptr @switch.table.string_table, i32 0, i32 [[COND]]
-  ; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load ptr, ptr [[SWITCH_GEP]], align 8
-  ; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
-  ; CHECK:       return:
-  ; CHECK-NEXT:    ret ptr @.str.3
+; CHECK-LABEL: @string_table(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    [[TMP0:%.*]] = icmp ult i32 [[COND:%.*]], 3
+; CHECK-NEXT:    br i1 [[TMP0]], label [[SWITCH_LOOKUP:%.*]], label [[RETURN:%.*]]
+; CHECK:       switch.lookup:
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @switch.table.string_table, i64 [[TMP1]]
+; CHECK-NEXT:    [[SWITCH_LOAD:%.*]] = load ptr, ptr [[SWITCH_GEP]], align 8
+; CHECK-NEXT:    ret ptr [[SWITCH_LOAD]]
+; CHECK:       return:
+; CHECK-NEXT:    ret ptr @.str.3
+;
 
 entry:
   %0 = icmp ult i32 %cond, 3

@@ -468,7 +468,7 @@ entry:
 define void @workgroupDynamic(i64 %index) {
 ; CHECK-LABEL: define void @workgroupDynamic(
 ; CHECK: %[[OFFSET:.*]] = shl i64 %index, 2
-; CHECK: %[[TRUNC:.*]] = trunc i64 %[[OFFSET]] to i32
+; CHECK: %[[TRUNC:.*]] = trunc nsw i64 %[[OFFSET]] to i32
 ; CHECK: %[[INDEX:.*]] = udiv i32 %[[TRUNC]], 4
 ; CHECK: %[[PTR:.*]] = call ptr addrspace(3) {{.*}}@llvm.spv.gep.p3.p3(i1 true, ptr addrspace(3) @WorkgroupValues, i32 0, i32 %[[INDEX]])
 ; CHECK: store i32 42, ptr addrspace(3) %[[PTR]], align 4

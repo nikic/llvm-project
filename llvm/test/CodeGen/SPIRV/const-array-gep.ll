@@ -6,11 +6,10 @@ define spir_kernel void @_Z6kernelPi() addrspace(4) {
 ; CHECK-LABEL: _Z6kernelPi
 ; CHECK:       %12 = OpFunction %3 None %4 ; -- Begin function _Z6kernelPi
 ; CHECK-NEXT:    %2 = OpLabel
-; CHECK-NEXT:    %13 = OpBitcast %6 %11
-; CHECK-NEXT:    %14 = OpInBoundsPtrAccessChain %6 %13 %10
-; CHECK-NEXT:    %15 = OpConvertPtrToU %5 %14
-; CHECK-NEXT:    %16 = OpBitcast %6 %11
-; CHECK-NEXT:    OpStore %16 %15 Aligned 4
+; CHECK-NEXT:    %13 = OpInBoundsPtrAccessChain %8 %11 %10
+; CHECK-NEXT:    %14 = OpConvertPtrToU %5 %13
+; CHECK-NEXT:    %15 = OpBitcast %6 %11
+; CHECK-NEXT:    OpStore %15 %14 Aligned 4
 ; CHECK-NEXT:    OpReturn
 ; CHECK-NEXT:    OpFunctionEnd
 entry:

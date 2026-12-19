@@ -21,7 +21,7 @@ define <16 x i1> @iss195497(ptr %1, <16 x ptr> %2, ptr %store, ptr %scevgep90, <
 ; CHECK-NEXT:    [[TMP17:%.*]] = shufflevector <16 x ptr> [[TMP16]], <16 x ptr> [[TMP9]], <16 x i32> <i32 0, i32 1, i32 poison, i32 poison, i32 16, i32 17, i32 18, i32 19, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <16 x ptr> [[TMP17]], <16 x ptr> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 16, i32 17, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    [[TMP19:%.*]] = icmp ult <16 x ptr> [[TMP1]], [[TMP18]]
-; CHECK-NEXT:    [[STORE_GEP:%.*]] = getelementptr <16 x i1>, ptr [[STORE]], i64 [[CNT]]
+; CHECK-NEXT:    [[STORE_GEP:%.*]] = getelementptr [2 x i8], ptr [[STORE]], i64 [[CNT]]
 ; CHECK-NEXT:    store volatile <16 x i1> [[TMP19]], ptr [[STORE_GEP]], align 2
 ; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i64 [[CNT]], 100
 ; CHECK-NEXT:    [[CNT_NEW]] = add i64 [[CNT]], 1
@@ -67,7 +67,8 @@ define <4 x i32> @hoist_simple_swap(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    store <4 x i32> [[OUTER_LE]], ptr [[IDX_LE]], align 16
@@ -103,7 +104,8 @@ define <4 x i32> @hoist_simple_swap_wide_index_ty(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[OUTER:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[VARIANT]], i128 0
 ; CHECK-NEXT:    store <4 x i32> [[OUTER]], ptr [[IDX]], align 16
@@ -139,7 +141,8 @@ define <4 x i32> @hoist_simple_swap_basevec(ptr %base, i32 %inv, i32 %n, <4 x i3
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    store <4 x i32> [[OUTER_LE]], ptr [[IDX_LE]], align 16
@@ -175,7 +178,8 @@ define <4 x i32> @hoist_multiple_variants(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[INNER:%.*]] = insertelement <4 x i32> [[INNER_LE]], i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[VARIANT_LE]], i32 1
@@ -214,7 +218,8 @@ define <4 x i32> @hoist_multiple_invariants(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[OUTER2_LE:%.*]] = insertelement <4 x i32> [[OUTER]], i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    store <4 x i32> [[OUTER2_LE]], ptr [[IDX_LE]], align 16
@@ -249,7 +254,8 @@ define <4 x i32> @no_hoist_variant_basevec(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[BASEVEC_LE:%.*]] = load <4 x i32>, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[INNER_LE:%.*]] = insertelement <4 x i32> [[BASEVEC_LE]], i32 [[VARIANT_LE]], i32 0
@@ -287,7 +293,8 @@ define <4 x i32> @no_hoist_nonconstant_outer_idx(ptr %base, i32 %inv, i32 %vidx,
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[INNER_LE:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER_LE]], i32 [[INV]], i32 [[VIDX]]
@@ -323,7 +330,8 @@ define <4 x i32> @no_hoist_nonconstant_inner_idx(ptr %base, i32 %inv, i32 %vidx,
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[INNER_LE:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT_LE]], i32 [[VIDX]]
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER_LE]], i32 [[INV]], i32 1
@@ -359,8 +367,10 @@ define <4 x i32> @no_hoist_variant_outer_elt(ptr %base, ptr %base2, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA1:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA1]]
-; CHECK-NEXT:    [[IDX2_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE2]], i32 [[IV_LCSSA1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA1]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IV_LCSSA1]] to i64
+; CHECK-NEXT:    [[IDX2_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE2]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[VARIANT2_LE:%.*]] = load i32, ptr [[IDX2_LE]], align 4
 ; CHECK-NEXT:    [[INNER_LE:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT_LE]], i32 0
@@ -399,7 +409,8 @@ define <4 x i32> @no_hoist_inner_multiuse(ptr %base, i32 %inv, ptr %store, i32 %
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[INNER:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT]], i32 0
 ; CHECK-NEXT:    [[OUTER:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[INV]], i32 1
@@ -437,7 +448,8 @@ define <4 x i32> @no_hoist_same_index(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV_LCSSA:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV_LCSSA]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV_LCSSA]] to i64
+; CHECK-NEXT:    [[IDX_LE:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT_LE:%.*]] = load i32, ptr [[IDX_LE]], align 4
 ; CHECK-NEXT:    [[INNER_LE:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT_LE]], i32 0
 ; CHECK-NEXT:    [[OUTER_LE:%.*]] = insertelement <4 x i32> [[INNER_LE]], i32 [[INV]], i32 0
@@ -473,7 +485,8 @@ define <4 x i32> @no_hoist_out_of_range_outer_idx(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[INNER:%.*]] = insertelement <4 x i32> poison, i32 [[VARIANT]], i32 0
 ; CHECK-NEXT:    [[OUTER:%.*]] = insertelement <4 x i32> [[INNER]], i32 [[INV]], i32 7
@@ -511,7 +524,8 @@ define <4 x i32> @no_hoist_inner_invariant_elt(ptr %base, i32 %inv1, i32 %inv2, 
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    store <4 x i32> [[OUTER]], ptr [[IDX]], align 16
 ; CHECK-NEXT:    [[IV_NEXT]] = add i32 [[IV]], 1
 ; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i32 [[IV]], [[N]]
@@ -544,7 +558,8 @@ define <vscale x 4 x i32> @hoist_scalable_swap(ptr %base, i32 %inv, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds i32, ptr [[BASE]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[BASE]], i64 [[TMP0]]
 ; CHECK-NEXT:    [[VARIANT:%.*]] = load i32, ptr [[IDX]], align 4
 ; CHECK-NEXT:    [[INNER:%.*]] = insertelement <vscale x 4 x i32> [[OUTER]], i32 [[VARIANT]], i32 0
 ; CHECK-NEXT:    store <vscale x 4 x i32> [[INNER]], ptr [[IDX]], align 16

@@ -52,10 +52,10 @@ define void @print_call_and_memory(i64 %n, ptr noalias %y, ptr noalias %x) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ %iv.next, %for.body ], [ 0, %for.body.preheader ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds float, ptr %y, i64 %iv
+; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds [4 x i8], ptr %y, i64 %iv
 ; CHECK-NEXT:    IR   %lv = load float, ptr %arrayidx, align 4
 ; CHECK-NEXT:    IR   %call = tail call float @llvm.sqrt.f32(float %lv) #2
-; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds float, ptr %x, i64 %iv
+; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds [4 x i8], ptr %x, i64 %iv
 ; CHECK-NEXT:    IR   store float %call, ptr %arrayidx2, align 4
 ; CHECK-NEXT:    IR   %iv.next = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %exitcond = icmp eq i64 %iv.next, %n
@@ -130,12 +130,12 @@ define void @print_widen_gep_and_select(i64 %n, ptr noalias %y, ptr noalias %x, 
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ %iv.next, %for.body ], [ 0, %for.body.preheader ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds float, ptr %y, i64 %iv
+; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds [4 x i8], ptr %y, i64 %iv
 ; CHECK-NEXT:    IR   %lv = load float, ptr %arrayidx, align 4
 ; CHECK-NEXT:    IR   %cmp = icmp eq ptr %arrayidx, %z
 ; CHECK-NEXT:    IR   %sel = select i1 %cmp, float 1.000000e+01, float 2.000000e+01
 ; CHECK-NEXT:    IR   %add = fadd float %lv, %sel
-; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds float, ptr %x, i64 %iv
+; CHECK-NEXT:    IR   %arrayidx2 = getelementptr inbounds [4 x i8], ptr %x, i64 %iv
 ; CHECK-NEXT:    IR   store float %add, ptr %arrayidx2, align 4
 ; CHECK-NEXT:    IR   %iv.next = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %exitcond = icmp eq i64 %iv.next, %n
@@ -445,7 +445,7 @@ define i64 @predicated_live_out_tail_folded(i64 %n, ptr noalias %dst) {
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: ir<0> from scalar.ph)
 ; CHECK-NEXT:    IR   %iv.p1 = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %d = udiv i64 %n, %iv.p1
-; CHECK-NEXT:    IR   %gep.dst = getelementptr i64, ptr %dst, i64 %iv
+; CHECK-NEXT:    IR   %gep.dst = getelementptr [8 x i8], ptr %dst, i64 %iv
 ; CHECK-NEXT:    IR   store i64 %iv, ptr %gep.dst, align 8
 ; CHECK-NEXT:    IR   %iv.next = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %ec = icmp eq i64 %iv.next, 1001
@@ -490,13 +490,13 @@ define void @print_interleave_groups(i32 %C, i32 %D) {
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      vp<[[VP5:%[0-9]+]]> = DERIVED-IV nuw ir<0> + vp<[[VP4]]> * ir<4>
 ; CHECK-NEXT:      vp<[[VP6:%[0-9]+]]> = SCALAR-STEPS vp<[[VP5]]>, ir<4>, vp<[[VP0]]>
-; CHECK-NEXT:      CLONE ir<%gep.AB.0> = getelementptr inbounds ir<@AB>, ir<0>, vp<[[VP6]]>
+; CHECK-NEXT:      CLONE ir<%gep.AB.0> = getelementptr inbounds ir<@AB>, vp<[[VP6]]>
 ; CHECK-NEXT:      INTERLEAVE-GROUP with factor 4, ir<%gep.AB.0>
 ; CHECK-NEXT:        ir<%AB.0> = load from index 0
 ; CHECK-NEXT:        ir<%AB.1> = load from index 1
 ; CHECK-NEXT:        ir<%AB.3> = load from index 3
 ; CHECK-NEXT:      WIDEN ir<%add> = add nsw ir<%AB.0>, ir<%AB.1>
-; CHECK-NEXT:      CLONE ir<%gep.CD.0> = getelementptr inbounds ir<@CD>, ir<0>, vp<[[VP6]]>
+; CHECK-NEXT:      CLONE ir<%gep.CD.0> = getelementptr inbounds ir<@CD>, vp<[[VP6]]>
 ; CHECK-NEXT:      INTERLEAVE-GROUP with factor 4, ir<%gep.CD.0>
 ; CHECK-NEXT:        store ir<%add> to index 0
 ; CHECK-NEXT:        store ir<1> to index 1
@@ -522,23 +522,23 @@ define void @print_interleave_groups(i32 %C, i32 %D) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.body ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep.AB.0 = getelementptr inbounds [1024 x i32], ptr @AB, i64 0, i64 %iv
+; CHECK-NEXT:    IR   %gep.AB.0 = getelementptr inbounds [4 x i8], ptr @AB, i64 %iv
 ; CHECK-NEXT:    IR   %AB.0 = load i32, ptr %gep.AB.0, align 4
 ; CHECK-NEXT:    IR   %iv.plus.1 = add i64 %iv, 1
-; CHECK-NEXT:    IR   %gep.AB.1 = getelementptr inbounds [1024 x i32], ptr @AB, i64 0, i64 %iv.plus.1
+; CHECK-NEXT:    IR   %gep.AB.1 = getelementptr inbounds [4 x i8], ptr @AB, i64 %iv.plus.1
 ; CHECK-NEXT:    IR   %AB.1 = load i32, ptr %gep.AB.1, align 4
 ; CHECK-NEXT:    IR   %iv.plus.2 = add i64 %iv, 2
 ; CHECK-NEXT:    IR   %iv.plus.3 = add i64 %iv, 3
-; CHECK-NEXT:    IR   %gep.AB.3 = getelementptr inbounds [1024 x i32], ptr @AB, i64 0, i64 %iv.plus.3
+; CHECK-NEXT:    IR   %gep.AB.3 = getelementptr inbounds [4 x i8], ptr @AB, i64 %iv.plus.3
 ; CHECK-NEXT:    IR   %AB.3 = load i32, ptr %gep.AB.3, align 4
 ; CHECK-NEXT:    IR   %add = add nsw i32 %AB.0, %AB.1
-; CHECK-NEXT:    IR   %gep.CD.0 = getelementptr inbounds [1024 x i32], ptr @CD, i64 0, i64 %iv
+; CHECK-NEXT:    IR   %gep.CD.0 = getelementptr inbounds [4 x i8], ptr @CD, i64 %iv
 ; CHECK-NEXT:    IR   store i32 %add, ptr %gep.CD.0, align 4
-; CHECK-NEXT:    IR   %gep.CD.1 = getelementptr inbounds [1024 x i32], ptr @CD, i64 0, i64 %iv.plus.1
+; CHECK-NEXT:    IR   %gep.CD.1 = getelementptr inbounds [4 x i8], ptr @CD, i64 %iv.plus.1
 ; CHECK-NEXT:    IR   store i32 1, ptr %gep.CD.1, align 4
-; CHECK-NEXT:    IR   %gep.CD.2 = getelementptr inbounds [1024 x i32], ptr @CD, i64 0, i64 %iv.plus.2
+; CHECK-NEXT:    IR   %gep.CD.2 = getelementptr inbounds [4 x i8], ptr @CD, i64 %iv.plus.2
 ; CHECK-NEXT:    IR   store i32 2, ptr %gep.CD.2, align 4
-; CHECK-NEXT:    IR   %gep.CD.3 = getelementptr inbounds [1024 x i32], ptr @CD, i64 0, i64 %iv.plus.3
+; CHECK-NEXT:    IR   %gep.CD.3 = getelementptr inbounds [4 x i8], ptr @CD, i64 %iv.plus.3
 ; CHECK-NEXT:    IR   store i32 %AB.3, ptr %gep.CD.3, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 4
 ; CHECK-NEXT:    IR   %cmp = icmp slt i64 %iv.next, 1024
@@ -644,7 +644,7 @@ define void @recipe_debug_loc_location(ptr nocapture %src) !dbg !5 {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %if.end ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %isd = getelementptr inbounds i32, ptr %src, i64 %iv, !dbg !25
+; CHECK-NEXT:    IR   %isd = getelementptr inbounds [4 x i8], ptr %src, i64 %iv, !dbg !25
 ; CHECK-NEXT:    IR   %lsd = load i32, ptr %isd, align 4, !dbg !26
 ; CHECK-NEXT:    IR   %psd = add nuw nsw i32 %lsd, 23, !dbg !27
 ; CHECK-NEXT:    IR   %cmp1 = icmp slt i32 %lsd, 100, !dbg !28
@@ -779,7 +779,8 @@ define i32 @print_exit_value(ptr %ptr, i32 %off) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      vp<[[VP4:%[0-9]+]]> = SCALAR-STEPS vp<[[VP3]]>, ir<1>, vp<[[VP0]]>
-; CHECK-NEXT:      CLONE ir<%gep> = getelementptr inbounds ir<%ptr>, vp<[[VP4]]>
+; CHECK-NEXT:      EMIT-SCALAR ir<%0> = sext vp<[[VP4]]> to i64
+; CHECK-NEXT:      CLONE ir<%gep> = getelementptr inbounds ir<%ptr>, ir<%0>
 ; CHECK-NEXT:      vp<[[VP5:%[0-9]+]]> = vector-pointer inbounds i8, ir<%gep>, ir<1>
 ; CHECK-NEXT:      WIDEN store vp<[[VP5]]>, ir<0>, align 1
 ; CHECK-NEXT:      EMIT vp<%index.next> = add nuw vp<[[VP3]]>, vp<[[VP1]]>
@@ -805,7 +806,8 @@ define i32 @print_exit_value(ptr %ptr, i32 %off) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr inbounds i8, ptr %ptr, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr inbounds i8, ptr %ptr, i64 %0
 ; CHECK-NEXT:    IR   %add = add i32 %iv, %off
 ; CHECK-NEXT:    IR   store i8 0, ptr %gep, align 1
 ; CHECK-NEXT:    IR   %iv.next = add nsw i32 %iv, 1
@@ -878,12 +880,12 @@ define void @print_fast_math_flags(i64 %n, ptr noalias %y, ptr noalias %x, ptr %
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep.y = getelementptr inbounds float, ptr %y, i64 %iv
+; CHECK-NEXT:    IR   %gep.y = getelementptr inbounds [4 x i8], ptr %y, i64 %iv
 ; CHECK-NEXT:    IR   %lv = load float, ptr %gep.y, align 4
 ; CHECK-NEXT:    IR   %add = fadd nnan float %lv, 1.000000e+00
 ; CHECK-NEXT:    IR   %mul = fmul fast float %add, 2.000000e+00
 ; CHECK-NEXT:    IR   %div = fdiv reassoc nsz contract float %mul, 2.000000e+00
-; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds float, ptr %x, i64 %iv
+; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds [4 x i8], ptr %x, i64 %iv
 ; CHECK-NEXT:    IR   store float %div, ptr %gep.x, align 4
 ; CHECK-NEXT:    IR   %iv.next = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %exitcond = icmp eq i64 %iv.next, %n
@@ -956,7 +958,7 @@ define void @print_exact_flags(i64 %n, ptr noalias %x) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds i32, ptr %x, i64 %iv
+; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds [4 x i8], ptr %x, i64 %iv
 ; CHECK-NEXT:    IR   %lv = load i32, ptr %gep.x, align 4
 ; CHECK-NEXT:    IR   %div.1 = udiv exact i32 %lv, 20
 ; CHECK-NEXT:    IR   %div.2 = udiv i32 %lv, 60
@@ -1054,7 +1056,7 @@ define void @print_call_flags(ptr readonly %src, ptr noalias %dest, i64 %n) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %for.loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %ld.addr = getelementptr inbounds float, ptr %src, i64 %iv
+; CHECK-NEXT:    IR   %ld.addr = getelementptr inbounds [4 x i8], ptr %src, i64 %iv
 ; CHECK-NEXT:    IR   %ld.value = load float, ptr %ld.addr, align 8
 ; CHECK-NEXT:    IR   %ifcond = fcmp oeq float %ld.value, 5.000000e+00
 ; CHECK-NEXT:  No successors
@@ -1135,7 +1137,7 @@ define void @print_disjoint_flags(i64 %n, ptr noalias %x) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds i32, ptr %x, i64 %iv
+; CHECK-NEXT:    IR   %gep.x = getelementptr inbounds [4 x i8], ptr %x, i64 %iv
 ; CHECK-NEXT:    IR   %lv = load i32, ptr %gep.x, align 4
 ; CHECK-NEXT:    IR   %or.1 = or disjoint i32 %lv, 1
 ; CHECK-NEXT:    IR   %or.2 = or i32 %lv, 3
@@ -1211,7 +1213,7 @@ define void @zext_nneg(ptr noalias %p, ptr noalias %p1) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ %next, %body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %idx = getelementptr i32, ptr %p, i64 %iv
+; CHECK-NEXT:    IR   %idx = getelementptr [4 x i8], ptr %p, i64 %iv
 ; CHECK-NEXT:    IR   %l = load i32, ptr %idx, align 8
 ; CHECK-NEXT:    IR   %zext = zext nneg i32 %l to i64
 ; CHECK-NEXT:    IR   store i64 %zext, ptr %p1, align 8
@@ -1290,7 +1292,7 @@ define i16 @print_first_order_recurrence_and_result(ptr %ptr) {
 ; CHECK-NEXT:    IR   %for.1 = phi i16 [ 22, %entry ], [ %for.1.next, %loop ] (extra operand: vp<%scalar.recur.init> from scalar.ph)
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
 ; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
-; CHECK-NEXT:    IR   %gep.ptr = getelementptr inbounds i16, ptr %ptr, i64 %iv
+; CHECK-NEXT:    IR   %gep.ptr = getelementptr inbounds [2 x i8], ptr %ptr, i64 %iv
 ; CHECK-NEXT:    IR   %for.1.next = load i16, ptr %gep.ptr, align 2
 ; CHECK-NEXT:    IR   %add = add i16 %for.1, 1
 ; CHECK-NEXT:    IR   store i16 %add, ptr %gep.ptr, align 2
@@ -1367,14 +1369,14 @@ define void @print_select_with_fastmath_flags(ptr noalias %a, ptr noalias %b, pt
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<for.body>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ %iv.next, %for.body ], [ 0, %entry ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr inbounds nuw float, ptr %b, i64 %iv
+; CHECK-NEXT:    IR   %gep = getelementptr inbounds nuw [4 x i8], ptr %b, i64 %iv
 ; CHECK-NEXT:    IR   %0 = load float, ptr %gep, align 4
-; CHECK-NEXT:    IR   %gep3 = getelementptr inbounds nuw float, ptr %c, i64 %iv
+; CHECK-NEXT:    IR   %gep3 = getelementptr inbounds nuw [4 x i8], ptr %c, i64 %iv
 ; CHECK-NEXT:    IR   %1 = load float, ptr %gep3, align 4
 ; CHECK-NEXT:    IR   %cmp4 = fcmp fast ogt float %0, %1
 ; CHECK-NEXT:    IR   %add = fadd fast float %0, 1.000000e+01
 ; CHECK-NEXT:    IR   %cond = select fast i1 %cmp4, float %add, float %1
-; CHECK-NEXT:    IR   %gep11 = getelementptr inbounds nuw float, ptr %a, i64 %iv
+; CHECK-NEXT:    IR   %gep11 = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %iv
 ; CHECK-NEXT:    IR   store float %cond, ptr %gep11, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
 ; CHECK-NEXT:    IR   %exitcond.not = icmp eq i64 %iv.next, %N

@@ -21,7 +21,8 @@ define void @dont_peel_cmp_ind_ind(ptr %a) {
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[FOR_BODY]] ]
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 100, %[[ENTRY]] ], [ [[J_NEXT:%.*]], %[[FOR_BODY]] ]
 ; CHECK-NEXT:    [[VAL:%.*]] = phi i32 [ 42, %[[ENTRY]] ], [ [[VAL_NEXT:%.*]], %[[FOR_BODY]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 10, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[VAL_NEXT_CMP:%.*]] = icmp slt i32 [[I]], [[J]]
 ; CHECK-NEXT:    [[VAL_NEXT]] = zext i1 [[VAL_NEXT_CMP]] to i32
@@ -90,11 +91,16 @@ define void @dont_peel_bitwise_op_iv_iv(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e) 
 ; CHECK-NEXT:    [[VAL2:%.*]] = phi i32 [ 42, %[[ENTRY]] ], [ [[VAL2_NEXT:%.*]], %[[FOR_BODY]] ]
 ; CHECK-NEXT:    [[VAL3:%.*]] = phi i32 [ 42, %[[ENTRY]] ], [ [[VAL3_NEXT:%.*]], %[[FOR_BODY]] ]
 ; CHECK-NEXT:    [[VAL4:%.*]] = phi i32 [ 42, %[[ENTRY]] ], [ [[VAL4_NEXT:%.*]], %[[FOR_BODY]] ]
-; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds nuw i32, ptr [[A]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds nuw i32, ptr [[B]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_2:%.*]] = getelementptr inbounds nuw i32, ptr [[C]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_3:%.*]] = getelementptr inbounds nuw i32, ptr [[D]], i32 [[I]]
-; CHECK-NEXT:    [[IDX_4:%.*]] = getelementptr inbounds nuw i32, ptr [[E]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[A]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[B]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP2:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_2:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[C]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_3:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[D]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = zext nneg i32 [[I]] to i64
+; CHECK-NEXT:    [[IDX_4:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[E]], i64 [[TMP4]]
 ; CHECK-NEXT:    store i32 [[VAL0]], ptr [[IDX_0]], align 4
 ; CHECK-NEXT:    store i32 [[VAL1]], ptr [[IDX_1]], align 4
 ; CHECK-NEXT:    store i32 [[VAL2]], ptr [[IDX_2]], align 4

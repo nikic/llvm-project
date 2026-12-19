@@ -26,13 +26,15 @@ define void @test(i32 %T, ptr noalias nocapture %C, ptr noalias nocapture readon
 ; CHECK-NEXT:    br label %[[FOR2_HEADER:.*]]
 ; CHECK:       [[FOR2_HEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[FOR1_HEADER]] ], [ [[INC17:%.*]], %[[FOR2_INC16:.*]] ]
-; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr inbounds [90 x i32], ptr [[C]], i32 [[I]], i32 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [360 x i8], ptr [[C]], i32 [[I]]
+; CHECK-NEXT:    [[GEP_C:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i32 [[J]]
 ; CHECK-NEXT:    [[RED_INIT:%.*]] = load i32, ptr [[GEP_C]], align 4
 ; CHECK-NEXT:    br label %[[FOR3:.*]]
 ; CHECK:       [[FOR3]]:
 ; CHECK-NEXT:    [[RED:%.*]] = phi i32 [ [[RED_INIT]], %[[FOR2_HEADER]] ], [ [[ADD15:%.*]], %[[FOR3]] ]
 ; CHECK-NEXT:    [[K:%.*]] = phi i32 [ 1, %[[FOR2_HEADER]] ], [ [[INC:%.*]], %[[FOR3]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [90 x i16], ptr [[A]], i32 [[I]], i32 [[K]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [180 x i8], ptr [[A]], i32 [[I]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [2 x i8], ptr [[TMP1]], i32 [[K]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i16, ptr [[ARRAYIDX]], align 2
 ; CHECK-NEXT:    [[CONV:%.*]] = sext i16 [[TMP0]] to i32
 ; CHECK-NEXT:    [[ADD15]] = add nsw i32 [[CONV]], [[RED]]

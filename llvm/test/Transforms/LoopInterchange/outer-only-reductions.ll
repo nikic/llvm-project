@@ -30,7 +30,8 @@ define i32 @reduction_01(i32 %N) {
 ; CHECK-NEXT:    br i1 [[EXITCOND]], label %[[OUTER_INC]], label %[[FOR_BODY3]]
 ; CHECK:       [[OUTER_INC]]:
 ; CHECK-NEXT:    [[INDVARS_IV_LCSSA:%.*]] = phi i64 [ [[INDVARS_IV]], %[[FOR_BODY3]] ]
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [500 x [500 x i32]], ptr @A, i64 0, i64 [[INDVARS_IV_LCSSA]], i64 [[INDVARS_IV18]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [2000 x i8], ptr @A, i64 [[INDVARS_IV_LCSSA]]
+; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[INDVARS_IV18]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX5]], align 4
 ; CHECK-NEXT:    [[ADD]] = add nsw i32 [[ADD15]], [[TMP0]]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT19]] = add nuw nsw i64 [[INDVARS_IV18]], 1

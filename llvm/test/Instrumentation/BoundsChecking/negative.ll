@@ -17,8 +17,8 @@ define i16 @main() {
 ; CHECK:       for.inc:
 ; CHECK-NEXT:    [[I_0_C:%.*]] = sext i8 [[I_0]] to i64
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i64 -65, [[I_0_C]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr getelementptr (i8, ptr @str, i8 -65), i8 [[I_0]]
-; CHECK-NEXT:    [[TMP1:%.*]] = sub i64 100, [[TMP0]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr getelementptr (i8, ptr @str, i64 -65), i64 [[I_0_C]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sub i64 100, [[TMP0]], !nosanitize [[META0:![0-9]+]]
 ; CHECK-NEXT:    store i8 [[I_0]], ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[INC]] = add nuw nsw i8 [[I_0]], 1
 ; CHECK-NEXT:    br label [[FOR_COND]]

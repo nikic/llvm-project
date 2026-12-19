@@ -89,6 +89,7 @@ define void @sneaky(ptr addrspace(4) %p, [8 x i8] %a) {
 ; CHECK: %[[#PTR_AGG:]] = OpFunctionParameter
 ; CHECK: %[[#A:]] = OpFunctionParameter %[[#ARR]]
 ; CHECK: %[[#AGG_RET:]] = OpFunctionCall %[[#TY3]]
-; CHECK: %[[#GEP:]] = OpInBoundsPtrAccessChain %[[#PTR_ARR]] %[[#PTR_AGG]]
+; CHECK: %[[#GEP:]] = OpInBoundsPtrAccessChain %[[#PTR_I8:]] %[[#PTR_AGG]] %[[#]]{{$}}
 ; CHECK: %[[#EXTRACTV:]] = OpCompositeExtract %[[#ARR]] %[[#AGG_RET]] 2
-; CHECK: OpStore %[[#GEP]] %[[#EXTRACTV]]
+; CHECK: %[[#CAST:]] = OpBitcast %[[#PTR_ARR]] %[[#GEP]]
+; CHECK: OpStore %[[#CAST]] %[[#EXTRACTV]]

@@ -24,13 +24,14 @@ define void @test_lcssa_indvars1()  {
 ; CHECK-NEXT:    [[IV_INNER:%.*]] = phi i64 [ [[TMP1:%.*]], %[[INNER_BODY_SPLIT:.*]] ], [ 5, %[[INNER_BODY_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_BODY_SPLIT1]]:
-; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @c, i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [40 x i8], ptr @c, i64 [[IV_INNER]]
+; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    store i32 0, ptr [[V7]], align 4
 ; CHECK-NEXT:    [[IV_INNER_NEXT:%.*]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[V9:%.*]] = icmp eq i64 [[IV_INNER]], 0
 ; CHECK-NEXT:    br label %[[OUTER_LATCH]]
 ; CHECK:       [[INNER_BODY_SPLIT]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = phi i64 [ [[IV_OUTER_NEXT]], %[[OUTER_LATCH]] ]
+; CHECK-NEXT:    [[TMP3:%.*]] = phi i64 [ [[IV_OUTER_NEXT]], %[[OUTER_LATCH]] ]
 ; CHECK-NEXT:    [[TMP1]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[IV_INNER]], 0
 ; CHECK-NEXT:    br i1 [[TMP2]], label %[[EXIT:.*]], label %[[INNER_BODY]]
@@ -39,7 +40,7 @@ define void @test_lcssa_indvars1()  {
 ; CHECK-NEXT:    [[V5:%.*]] = icmp ult i64 [[IV_OUTER]], 2
 ; CHECK-NEXT:    br i1 [[V5]], label %[[OUTER_HEADER]], label %[[INNER_BODY_SPLIT]]
 ; CHECK:       [[EXIT]]:
-; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP0]], %[[INNER_BODY_SPLIT]] ]
+; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP3]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    [[V8_LCSSA_LCSSA:%.*]] = phi i64 [ [[TMP1]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    store i64 [[V8_LCSSA_LCSSA]], ptr @b, align 4
 ; CHECK-NEXT:    store i64 [[V4_LCSSA]], ptr @a, align 4
@@ -90,13 +91,14 @@ define void @test_lcssa_indvars2()  {
 ; CHECK-NEXT:    [[IV_INNER:%.*]] = phi i64 [ [[TMP1:%.*]], %[[INNER_BODY_SPLIT:.*]] ], [ 5, %[[INNER_BODY_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_BODY_SPLIT1]]:
-; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @c, i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [40 x i8], ptr @c, i64 [[IV_INNER]]
+; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    store i32 0, ptr [[V7]], align 4
 ; CHECK-NEXT:    [[IV_INNER_NEXT:%.*]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[V9:%.*]] = icmp eq i64 [[IV_INNER_NEXT]], 0
 ; CHECK-NEXT:    br label %[[OUTER_LATCH]]
 ; CHECK:       [[INNER_BODY_SPLIT]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = phi i64 [ [[IV_OUTER]], %[[OUTER_LATCH]] ]
+; CHECK-NEXT:    [[TMP3:%.*]] = phi i64 [ [[IV_OUTER]], %[[OUTER_LATCH]] ]
 ; CHECK-NEXT:    [[TMP1]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[TMP1]], 0
 ; CHECK-NEXT:    br i1 [[TMP2]], label %[[EXIT:.*]], label %[[INNER_BODY]]
@@ -105,7 +107,7 @@ define void @test_lcssa_indvars2()  {
 ; CHECK-NEXT:    [[V5:%.*]] = icmp ult i64 [[IV_OUTER_NEXT]], 2
 ; CHECK-NEXT:    br i1 [[V5]], label %[[OUTER_HEADER]], label %[[INNER_BODY_SPLIT]]
 ; CHECK:       [[EXIT]]:
-; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP0]], %[[INNER_BODY_SPLIT]] ]
+; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP3]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    [[V8_LCSSA_LCSSA:%.*]] = phi i64 [ [[IV_INNER]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    store i64 [[V8_LCSSA_LCSSA]], ptr @b, align 4
 ; CHECK-NEXT:    store i64 [[V4_LCSSA]], ptr @a, align 4
@@ -155,13 +157,14 @@ define void @test_lcssa_indvars3()  {
 ; CHECK-NEXT:    [[IV_INNER:%.*]] = phi i64 [ [[TMP1:%.*]], %[[INNER_BODY_SPLIT:.*]] ], [ 5, %[[INNER_BODY_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_BODY_SPLIT1]]:
-; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr @c, i64 0, i64 [[IV_INNER]], i64 [[IV_OUTER]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [40 x i8], ptr @c, i64 [[IV_INNER]]
+; CHECK-NEXT:    [[V7:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[IV_OUTER]]
 ; CHECK-NEXT:    store i32 0, ptr [[V7]], align 4
 ; CHECK-NEXT:    [[IV_INNER_NEXT:%.*]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[V9:%.*]] = icmp eq i64 [[IV_INNER]], 0
 ; CHECK-NEXT:    br label %[[OUTER_LATCH]]
 ; CHECK:       [[INNER_BODY_SPLIT]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = phi i64 [ [[IV_OUTER_NEXT]], %[[OUTER_LATCH]] ]
+; CHECK-NEXT:    [[TMP3:%.*]] = phi i64 [ [[IV_OUTER_NEXT]], %[[OUTER_LATCH]] ]
 ; CHECK-NEXT:    [[TMP1]] = add nsw i64 [[IV_INNER]], -1
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq i64 [[IV_INNER]], 0
 ; CHECK-NEXT:    br i1 [[TMP2]], label %[[EXIT:.*]], label %[[INNER_BODY]]
@@ -170,7 +173,7 @@ define void @test_lcssa_indvars3()  {
 ; CHECK-NEXT:    [[V5:%.*]] = icmp ult i64 [[IV_OUTER]], 2
 ; CHECK-NEXT:    br i1 [[V5]], label %[[OUTER_HEADER]], label %[[INNER_BODY_SPLIT]]
 ; CHECK:       [[EXIT]]:
-; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP0]], %[[INNER_BODY_SPLIT]] ]
+; CHECK-NEXT:    [[V4_LCSSA:%.*]] = phi i64 [ [[TMP3]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    [[V8_LCSSA_LCSSA:%.*]] = phi i64 [ [[TMP1]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    [[V8_LCSSA_LCSSA_2:%.*]] = phi i64 [ [[TMP1]], %[[INNER_BODY_SPLIT]] ]
 ; CHECK-NEXT:    [[R1:%.*]] = add i64 [[V8_LCSSA_LCSSA]], [[V8_LCSSA_LCSSA_2]]

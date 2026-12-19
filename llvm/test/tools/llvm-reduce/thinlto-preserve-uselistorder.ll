@@ -17,8 +17,8 @@
 @gv0 = external global [0 x i8]
 
 ; RESULT-LABEL: @func(
-; RESULT-PARALLEL-NEXT: %gep0 = getelementptr i8, ptr @gv0, i32 %arg0
-; RESULT-PARALLEL-NEXT: %gep1 = getelementptr i8, ptr @gv0, i32 %arg1
+; RESULT-PARALLEL-NEXT: %gep0 = getelementptr i8, ptr @gv0, i64 %arg0
+; RESULT-PARALLEL-NEXT: %gep1 = getelementptr i8, ptr @gv0, i64 %arg1
 ; RESULT-PARALLEL-NEXT: ret void
 
 ; RESULT-SINGLE: ptr @gv0
@@ -26,11 +26,11 @@
 ; RESULT-SINGLE: ptr @gv0
 ; RESULT-SINGLE: ptr @gv0
 ; RESULT-SINGLE: ptr @gv0
-define void @func(i32 %arg0, i32 %arg1, i32 %arg2, i32 %arg3) {
-  %gep0 = getelementptr i8, ptr @gv0, i32 %arg0
-  %gep1 = getelementptr i8, ptr @gv0, i32 %arg1
-  %gep2 = getelementptr i8, ptr @gv0, i32 %arg2
-  %gep3 = getelementptr i8, ptr @gv0, i32 %arg3
+define void @func(i64 %arg0, i64 %arg1, i64 %arg2, i64 %arg3) {
+  %gep0 = getelementptr i8, ptr @gv0, i64 %arg0
+  %gep1 = getelementptr i8, ptr @gv0, i64 %arg1
+  %gep2 = getelementptr i8, ptr @gv0, i64 %arg2
+  %gep3 = getelementptr i8, ptr @gv0, i64 %arg3
   store i32 0, ptr %gep0
   store i32 0, ptr %gep1
   store i32 0, ptr %gep2

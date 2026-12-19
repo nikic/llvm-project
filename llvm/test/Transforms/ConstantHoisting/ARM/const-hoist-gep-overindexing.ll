@@ -11,7 +11,7 @@ target triple = "thumbv6m-none--musleabi"
 define void @test_inbounds() {
 ; CHECK-LABEL: @test_inbounds(
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    [[CONST:%.*]] = bitcast ptr getelementptr inbounds ([[TMP0:%.*]], ptr @global, i32 0, i32 1, i32 0) to ptr
+; CHECK-NEXT:    [[CONST:%.*]] = bitcast ptr getelementptr inbounds (i8, ptr @global, i32 40) to ptr
 ; CHECK-NEXT:    store i16 undef, ptr [[CONST]], align 2
 ; CHECK-NEXT:    [[MAT_GEP:%.*]] = getelementptr i8, ptr [[CONST]], i32 2
 ; CHECK-NEXT:    [[MAT_BITCAST:%.*]] = bitcast ptr [[MAT_GEP]] to ptr
@@ -31,8 +31,8 @@ bb:
 define dso_local void @test_non_inbounds() {
 ; CHECK-LABEL: @test_non_inbounds(
 ; CHECK-NEXT:  bb:
-; CHECK-NEXT:    store i16 undef, ptr getelementptr inbounds ([[TMP0:%.*]], ptr @global, i32 0, i32 1, i32 11), align 2
-; CHECK-NEXT:    store i16 undef, ptr getelementptr ([[TMP0]], ptr @global, i32 0, i32 1, i32 12), align 2
+; CHECK-NEXT:    store i16 undef, ptr getelementptr inbounds (i8, ptr @global, i32 62), align 2
+; CHECK-NEXT:    store i16 undef, ptr getelementptr (i8, ptr @global, i32 64), align 2
 ; CHECK-NEXT:    ret void
 ;
 bb:

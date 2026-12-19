@@ -85,14 +85,20 @@ define i32 @gep_node_narrow_non_constant_indices(ptr %b, i32 %S) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[MUL2:%.*]] = shl i32 [[S]], 1
 ; CHECK-NEXT:    [[MUL3:%.*]] = mul i32 [[S]], 3
-; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[S]]
-; CHECK-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[MUL2]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[S]] to i64
+; CHECK-NEXT:    [[G1:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[MUL2]] to i64
+; CHECK-NEXT:    [[G2:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[G3:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 7
-; CHECK-NEXT:    [[G4:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[MUL3]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[MUL3]] to i64
+; CHECK-NEXT:    [[G4:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[G5:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 5
-; CHECK-NEXT:    [[G6:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[MUL3]]
-; CHECK-NEXT:    [[G7:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[MUL2]]
-; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i8, ptr [[B]], i32 [[MUL2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[MUL3]] to i64
+; CHECK-NEXT:    [[G6:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[MUL2]] to i64
+; CHECK-NEXT:    [[G7:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[MUL2]] to i64
+; CHECK-NEXT:    [[G0:%.*]] = getelementptr inbounds i8, ptr [[B]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[L0:%.*]] = load i8, ptr [[G0]], align 1
 ; CHECK-NEXT:    [[L1:%.*]] = load i8, ptr [[G1]], align 1
 ; CHECK-NEXT:    [[L2:%.*]] = load i8, ptr [[G2]], align 1

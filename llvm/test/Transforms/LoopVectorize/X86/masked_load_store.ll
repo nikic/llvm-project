@@ -38,13 +38,13 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX1:       [[VECTOR_BODY]]:
 ; AVX1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_LOAD:%.*]] = load <8 x i32>, ptr [[TMP4]], align 4
 ; AVX1-NEXT:    [[TMP5:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD]], splat (i32 100)
-; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr i32, ptr [[B]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_MASKED_LOAD:%.*]] = call <8 x i32> @llvm.masked.load.v8i32.p0(ptr align 4 [[TMP6]], <8 x i1> [[TMP5]], <8 x i32> poison)
 ; AVX1-NEXT:    [[TMP7:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD]], [[WIDE_LOAD]]
-; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr i32, ptr [[A]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX1-NEXT:    call void @llvm.masked.store.v8i32.p0(<8 x i32> [[TMP7]], ptr align 4 [[TMP8]], <8 x i1> [[TMP5]])
 ; AVX1-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 8
 ; AVX1-NEXT:    [[TMP9:%.*]] = icmp eq i64 [[INDEX_NEXT]], 10000
@@ -75,7 +75,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX2:       [[VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 32
 ; AVX2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 64
 ; AVX2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 96
@@ -87,7 +87,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP10:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP11:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr i32, ptr [[B]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX2-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -99,7 +99,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP17:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD8]], [[WIDE_LOAD5]]
 ; AVX2-NEXT:    [[TMP18:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD9]], [[WIDE_LOAD6]]
 ; AVX2-NEXT:    [[TMP19:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD10]], [[WIDE_LOAD7]]
-; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr i32, ptr [[A]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP20]], i64 32
 ; AVX2-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP20]], i64 64
 ; AVX2-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP20]], i64 96
@@ -119,13 +119,13 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX2:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_LOAD12:%.*]] = load <8 x i32>, ptr [[TMP25]], align 4
 ; AVX2-NEXT:    [[TMP26:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i32, ptr [[B]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <8 x i32> @llvm.masked.load.v8i32.p0(ptr align 4 [[TMP27]], <8 x i1> [[TMP26]], <8 x i32> poison)
 ; AVX2-NEXT:    [[TMP28:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD13]], [[WIDE_LOAD12]]
-; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr i32, ptr [[A]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX11]]
 ; AVX2-NEXT:    call void @llvm.masked.store.v8i32.p0(<8 x i32> [[TMP28]], ptr align 4 [[TMP29]], <8 x i1> [[TMP26]])
 ; AVX2-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 8
 ; AVX2-NEXT:    [[TMP30:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -156,7 +156,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX512:       [[VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 64
 ; AVX512-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 128
 ; AVX512-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 192
@@ -168,7 +168,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP10:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP11:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr i32, ptr [[B]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 128
 ; AVX512-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 192
@@ -180,7 +180,7 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP17:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD8]], [[WIDE_LOAD5]]
 ; AVX512-NEXT:    [[TMP18:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD9]], [[WIDE_LOAD6]]
 ; AVX512-NEXT:    [[TMP19:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD10]], [[WIDE_LOAD7]]
-; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr i32, ptr [[A]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP20]], i64 64
 ; AVX512-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP20]], i64 128
 ; AVX512-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP20]], i64 192
@@ -200,13 +200,13 @@ define void @foo1(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX512:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_LOAD12:%.*]] = load <16 x i32>, ptr [[TMP25]], align 4
 ; AVX512-NEXT:    [[TMP26:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i32, ptr [[B]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <16 x i32> @llvm.masked.load.v16i32.p0(ptr align 4 [[TMP27]], <16 x i1> [[TMP26]], <16 x i32> poison)
 ; AVX512-NEXT:    [[TMP28:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD13]], [[WIDE_LOAD12]]
-; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr i32, ptr [[A]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX11]]
 ; AVX512-NEXT:    call void @llvm.masked.store.v16i32.p0(<16 x i32> [[TMP28]], ptr align 4 [[TMP29]], <16 x i1> [[TMP26]])
 ; AVX512-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 16
 ; AVX512-NEXT:    [[TMP30:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -265,13 +265,13 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX1:       [[VECTOR_BODY]]:
 ; AVX1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_LOAD:%.*]] = load <8 x i32>, ptr addrspace(1) [[TMP4]], align 4
 ; AVX1-NEXT:    [[TMP5:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD]], splat (i32 100)
-; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr i32, ptr addrspace(1) [[B]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[B]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_MASKED_LOAD:%.*]] = call <8 x i32> @llvm.masked.load.v8i32.p1(ptr addrspace(1) align 4 [[TMP6]], <8 x i1> [[TMP5]], <8 x i32> poison)
 ; AVX1-NEXT:    [[TMP7:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD]], [[WIDE_LOAD]]
-; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr i32, ptr addrspace(1) [[A]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[A]], i64 [[INDEX]]
 ; AVX1-NEXT:    call void @llvm.masked.store.v8i32.p1(<8 x i32> [[TMP7]], ptr addrspace(1) align 4 [[TMP8]], <8 x i1> [[TMP5]])
 ; AVX1-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 8
 ; AVX1-NEXT:    [[TMP9:%.*]] = icmp eq i64 [[INDEX_NEXT]], 10000
@@ -302,7 +302,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX2-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX2:       [[VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 32
 ; AVX2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 64
 ; AVX2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 96
@@ -314,7 +314,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP10:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP11:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr i32, ptr addrspace(1) [[B]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[B]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 32
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 64
 ; AVX2-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 96
@@ -326,7 +326,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX2-NEXT:    [[TMP17:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD8]], [[WIDE_LOAD5]]
 ; AVX2-NEXT:    [[TMP18:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD9]], [[WIDE_LOAD6]]
 ; AVX2-NEXT:    [[TMP19:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD10]], [[WIDE_LOAD7]]
-; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr i32, ptr addrspace(1) [[A]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[A]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 32
 ; AVX2-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 64
 ; AVX2-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 96
@@ -346,13 +346,13 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX2-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX2:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[TRIGGER]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[TRIGGER]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_LOAD12:%.*]] = load <8 x i32>, ptr addrspace(1) [[TMP25]], align 4
 ; AVX2-NEXT:    [[TMP26:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i32, ptr addrspace(1) [[B]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[B]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <8 x i32> @llvm.masked.load.v8i32.p1(ptr addrspace(1) align 4 [[TMP27]], <8 x i1> [[TMP26]], <8 x i32> poison)
 ; AVX2-NEXT:    [[TMP28:%.*]] = add nsw <8 x i32> [[WIDE_MASKED_LOAD13]], [[WIDE_LOAD12]]
-; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr i32, ptr addrspace(1) [[A]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[A]], i64 [[INDEX11]]
 ; AVX2-NEXT:    call void @llvm.masked.store.v8i32.p1(<8 x i32> [[TMP28]], ptr addrspace(1) align 4 [[TMP29]], <8 x i1> [[TMP26]])
 ; AVX2-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 8
 ; AVX2-NEXT:    [[TMP30:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -383,7 +383,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX512-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX512:       [[VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[TRIGGER]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 64
 ; AVX512-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 128
 ; AVX512-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[TMP4]], i64 192
@@ -395,7 +395,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP10:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP11:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr i32, ptr addrspace(1) [[B]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[B]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 64
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 128
 ; AVX512-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP12]], i64 192
@@ -407,7 +407,7 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX512-NEXT:    [[TMP17:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD8]], [[WIDE_LOAD5]]
 ; AVX512-NEXT:    [[TMP18:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD9]], [[WIDE_LOAD6]]
 ; AVX512-NEXT:    [[TMP19:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD10]], [[WIDE_LOAD7]]
-; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr i32, ptr addrspace(1) [[A]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[A]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 64
 ; AVX512-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 128
 ; AVX512-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr addrspace(1) [[TMP20]], i64 192
@@ -427,13 +427,13 @@ define void @foo1_addrspace1(ptr addrspace(1) nocapture %A, ptr addrspace(1) noc
 ; AVX512-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX512:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[TRIGGER]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[TRIGGER]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_LOAD12:%.*]] = load <16 x i32>, ptr addrspace(1) [[TMP25]], align 4
 ; AVX512-NEXT:    [[TMP26:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i32, ptr addrspace(1) [[B]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[B]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <16 x i32> @llvm.masked.load.v16i32.p1(ptr addrspace(1) align 4 [[TMP27]], <16 x i1> [[TMP26]], <16 x i32> poison)
 ; AVX512-NEXT:    [[TMP28:%.*]] = add nsw <16 x i32> [[WIDE_MASKED_LOAD13]], [[WIDE_LOAD12]]
-; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr i32, ptr addrspace(1) [[A]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr [4 x i8], ptr addrspace(1) [[A]], i64 [[INDEX11]]
 ; AVX512-NEXT:    call void @llvm.masked.store.v16i32.p1(<16 x i32> [[TMP28]], ptr addrspace(1) align 4 [[TMP29]], <16 x i1> [[TMP26]])
 ; AVX512-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 16
 ; AVX512-NEXT:    [[TMP30:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -501,14 +501,14 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX1:       [[VECTOR_BODY]]:
 ; AVX1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_LOAD:%.*]] = load <8 x i32>, ptr [[TMP4]], align 4
 ; AVX1-NEXT:    [[TMP5:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD]], splat (i32 100)
-; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr float, ptr [[B]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP6:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[WIDE_MASKED_LOAD:%.*]] = call <8 x float> @llvm.masked.load.v8f32.p0(ptr align 4 [[TMP6]], <8 x i1> [[TMP5]], <8 x float> poison)
 ; AVX1-NEXT:    [[TMP7:%.*]] = sitofp <8 x i32> [[WIDE_LOAD]] to <8 x float>
 ; AVX1-NEXT:    [[TMP8:%.*]] = fadd <8 x float> [[WIDE_MASKED_LOAD]], [[TMP7]]
-; AVX1-NEXT:    [[TMP9:%.*]] = getelementptr float, ptr [[A]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP9:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX1-NEXT:    call void @llvm.masked.store.v8f32.p0(<8 x float> [[TMP8]], ptr align 4 [[TMP9]], <8 x i1> [[TMP5]])
 ; AVX1-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 8
 ; AVX1-NEXT:    [[TMP10:%.*]] = icmp eq i64 [[INDEX_NEXT]], 10000
@@ -539,7 +539,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX2:       [[VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 32
 ; AVX2-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 64
 ; AVX2-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 96
@@ -551,7 +551,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP10:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP11:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr float, ptr [[B]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX2-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -567,7 +567,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP21:%.*]] = fadd <8 x float> [[WIDE_MASKED_LOAD8]], [[TMP17]]
 ; AVX2-NEXT:    [[TMP22:%.*]] = fadd <8 x float> [[WIDE_MASKED_LOAD9]], [[TMP18]]
 ; AVX2-NEXT:    [[TMP23:%.*]] = fadd <8 x float> [[WIDE_MASKED_LOAD10]], [[TMP19]]
-; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr float, ptr [[A]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 32
 ; AVX2-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 96
@@ -587,14 +587,14 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX2:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP29:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_LOAD12:%.*]] = load <8 x i32>, ptr [[TMP29]], align 4
 ; AVX2-NEXT:    [[TMP30:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX2-NEXT:    [[TMP31:%.*]] = getelementptr float, ptr [[B]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP31:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX11]]
 ; AVX2-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <8 x float> @llvm.masked.load.v8f32.p0(ptr align 4 [[TMP31]], <8 x i1> [[TMP30]], <8 x float> poison)
 ; AVX2-NEXT:    [[TMP32:%.*]] = sitofp <8 x i32> [[WIDE_LOAD12]] to <8 x float>
 ; AVX2-NEXT:    [[TMP33:%.*]] = fadd <8 x float> [[WIDE_MASKED_LOAD13]], [[TMP32]]
-; AVX2-NEXT:    [[TMP34:%.*]] = getelementptr float, ptr [[A]], i64 [[INDEX11]]
+; AVX2-NEXT:    [[TMP34:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX11]]
 ; AVX2-NEXT:    call void @llvm.masked.store.v8f32.p0(<8 x float> [[TMP33]], ptr align 4 [[TMP34]], <8 x i1> [[TMP30]])
 ; AVX2-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 8
 ; AVX2-NEXT:    [[TMP35:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -625,7 +625,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX512:       [[VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 64
 ; AVX512-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 128
 ; AVX512-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 192
@@ -637,7 +637,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD5]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP10:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP11:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD7]], splat (i32 100)
-; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr float, ptr [[B]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 128
 ; AVX512-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 192
@@ -653,7 +653,7 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP21:%.*]] = fadd <16 x float> [[WIDE_MASKED_LOAD8]], [[TMP17]]
 ; AVX512-NEXT:    [[TMP22:%.*]] = fadd <16 x float> [[WIDE_MASKED_LOAD9]], [[TMP18]]
 ; AVX512-NEXT:    [[TMP23:%.*]] = fadd <16 x float> [[WIDE_MASKED_LOAD10]], [[TMP19]]
-; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr float, ptr [[A]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX512-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 128
 ; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 192
@@ -673,14 +673,14 @@ define void @foo2(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX512:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX11:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT14:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP29:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_LOAD12:%.*]] = load <16 x i32>, ptr [[TMP29]], align 4
 ; AVX512-NEXT:    [[TMP30:%.*]] = icmp slt <16 x i32> [[WIDE_LOAD12]], splat (i32 100)
-; AVX512-NEXT:    [[TMP31:%.*]] = getelementptr float, ptr [[B]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP31:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[INDEX11]]
 ; AVX512-NEXT:    [[WIDE_MASKED_LOAD13:%.*]] = call <16 x float> @llvm.masked.load.v16f32.p0(ptr align 4 [[TMP31]], <16 x i1> [[TMP30]], <16 x float> poison)
 ; AVX512-NEXT:    [[TMP32:%.*]] = sitofp <16 x i32> [[WIDE_LOAD12]] to <16 x float>
 ; AVX512-NEXT:    [[TMP33:%.*]] = fadd <16 x float> [[WIDE_MASKED_LOAD13]], [[TMP32]]
-; AVX512-NEXT:    [[TMP34:%.*]] = getelementptr float, ptr [[A]], i64 [[INDEX11]]
+; AVX512-NEXT:    [[TMP34:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[INDEX11]]
 ; AVX512-NEXT:    call void @llvm.masked.store.v16f32.p0(<16 x float> [[TMP33]], ptr align 4 [[TMP34]], <16 x i1> [[TMP30]])
 ; AVX512-NEXT:    [[INDEX_NEXT14]] = add nuw i64 [[INDEX11]], 16
 ; AVX512-NEXT:    [[TMP35:%.*]] = icmp eq i64 [[INDEX_NEXT14]], 10000
@@ -749,7 +749,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX1:       [[VECTOR_BODY]]:
 ; AVX1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX1-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 16
 ; AVX1-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 32
 ; AVX1-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 48
@@ -761,7 +761,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX1-NEXT:    [[TMP5:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX1-NEXT:    [[TMP6:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD7]], splat (i32 100)
 ; AVX1-NEXT:    [[TMP7:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD8]], splat (i32 100)
-; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr double, ptr [[B]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP8:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP8]], i64 32
 ; AVX1-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP8]], i64 64
 ; AVX1-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP8]], i64 96
@@ -777,7 +777,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX1-NEXT:    [[TMP17:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD9]], [[TMP13]]
 ; AVX1-NEXT:    [[TMP18:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD10]], [[TMP14]]
 ; AVX1-NEXT:    [[TMP19:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD11]], [[TMP15]]
-; AVX1-NEXT:    [[TMP20:%.*]] = getelementptr double, ptr [[A]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP20:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP20]], i64 32
 ; AVX1-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP20]], i64 64
 ; AVX1-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP20]], i64 96
@@ -812,7 +812,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX2:       [[VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX2-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 16
 ; AVX2-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 32
 ; AVX2-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 48
@@ -824,7 +824,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP5:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP6:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD7]], splat (i32 100)
 ; AVX2-NEXT:    [[TMP7:%.*]] = icmp slt <4 x i32> [[WIDE_LOAD8]], splat (i32 100)
-; AVX2-NEXT:    [[TMP8:%.*]] = getelementptr double, ptr [[B]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP8:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP8]], i64 32
 ; AVX2-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP8]], i64 64
 ; AVX2-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP8]], i64 96
@@ -840,7 +840,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX2-NEXT:    [[TMP17:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD9]], [[TMP13]]
 ; AVX2-NEXT:    [[TMP18:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD10]], [[TMP14]]
 ; AVX2-NEXT:    [[TMP19:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD11]], [[TMP15]]
-; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr double, ptr [[A]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP20]], i64 32
 ; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP20]], i64 64
 ; AVX2-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP20]], i64 96
@@ -877,7 +877,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; AVX512:       [[VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 32
 ; AVX512-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 64
 ; AVX512-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP0]], i64 96
@@ -889,7 +889,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP5:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD6]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP6:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD7]], splat (i32 100)
 ; AVX512-NEXT:    [[TMP7:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD8]], splat (i32 100)
-; AVX512-NEXT:    [[TMP8:%.*]] = getelementptr double, ptr [[B]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP8:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP8]], i64 64
 ; AVX512-NEXT:    [[TMP22:%.*]] = getelementptr i8, ptr [[TMP8]], i64 128
 ; AVX512-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP8]], i64 192
@@ -905,7 +905,7 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    [[TMP17:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD9]], [[TMP13]]
 ; AVX512-NEXT:    [[TMP18:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD10]], [[TMP14]]
 ; AVX512-NEXT:    [[TMP19:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD11]], [[TMP15]]
-; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr double, ptr [[A]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP32:%.*]] = getelementptr i8, ptr [[TMP20]], i64 64
 ; AVX512-NEXT:    [[TMP33:%.*]] = getelementptr i8, ptr [[TMP20]], i64 128
 ; AVX512-NEXT:    [[TMP34:%.*]] = getelementptr i8, ptr [[TMP20]], i64 192
@@ -925,15 +925,15 @@ define void @foo3(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX512-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; AVX512:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX12:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT15:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDEX12]]
-; AVX512-NEXT:    [[WIDE_LOAD13:%.*]] = load <8 x i32>, ptr [[TMP25]], align 4, !alias.scope [[META12]]
+; AVX512-NEXT:    [[TMP35:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDEX12]]
+; AVX512-NEXT:    [[WIDE_LOAD13:%.*]] = load <8 x i32>, ptr [[TMP35]], align 4, !alias.scope [[META12]]
 ; AVX512-NEXT:    [[TMP26:%.*]] = icmp slt <8 x i32> [[WIDE_LOAD13]], splat (i32 100)
-; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr double, ptr [[B]], i64 [[INDEX12]]
-; AVX512-NEXT:    [[WIDE_MASKED_LOAD14:%.*]] = call <8 x double> @llvm.masked.load.v8f64.p0(ptr align 8 [[TMP27]], <8 x i1> [[TMP26]], <8 x double> poison), !alias.scope [[META15]]
+; AVX512-NEXT:    [[TMP30:%.*]] = getelementptr [8 x i8], ptr [[B]], i64 [[INDEX12]]
+; AVX512-NEXT:    [[WIDE_MASKED_LOAD14:%.*]] = call <8 x double> @llvm.masked.load.v8f64.p0(ptr align 8 [[TMP30]], <8 x i1> [[TMP26]], <8 x double> poison), !alias.scope [[META15]]
 ; AVX512-NEXT:    [[TMP28:%.*]] = sitofp <8 x i32> [[WIDE_LOAD13]] to <8 x double>
 ; AVX512-NEXT:    [[TMP29:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD14]], [[TMP28]]
-; AVX512-NEXT:    [[TMP30:%.*]] = getelementptr double, ptr [[A]], i64 [[INDEX12]]
-; AVX512-NEXT:    call void @llvm.masked.store.v8f64.p0(<8 x double> [[TMP29]], ptr align 8 [[TMP30]], <8 x i1> [[TMP26]]), !alias.scope [[META17]], !noalias [[META19]]
+; AVX512-NEXT:    [[TMP36:%.*]] = getelementptr [8 x i8], ptr [[A]], i64 [[INDEX12]]
+; AVX512-NEXT:    call void @llvm.masked.store.v8f64.p0(<8 x double> [[TMP29]], ptr align 8 [[TMP36]], <8 x i1> [[TMP26]]), !alias.scope [[META17]], !noalias [[META19]]
 ; AVX512-NEXT:    [[INDEX_NEXT15]] = add nuw i64 [[INDEX12]], 8
 ; AVX512-NEXT:    [[TMP31:%.*]] = icmp eq i64 [[INDEX_NEXT15]], 10000
 ; AVX512-NEXT:    br i1 [[TMP31]], label %[[VEC_EPILOG_MIDDLE_BLOCK:.*]], label %[[VEC_EPILOG_VECTOR_BODY]], !llvm.loop [[LOOP22:![0-9]+]]
@@ -987,17 +987,17 @@ define void @foo4(ptr nocapture %A, ptr nocapture readonly %B, ptr nocapture rea
 ; AVX-NEXT:    br label %[[FOR_BODY:.*]]
 ; AVX:       [[FOR_BODY]]:
 ; AVX-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[FOR_INC:.*]] ]
-; AVX-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[INDVARS_IV]]
+; AVX-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[INDVARS_IV]]
 ; AVX-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; AVX-NEXT:    [[CMP1:%.*]] = icmp slt i32 [[TMP0]], 100
 ; AVX-NEXT:    br i1 [[CMP1]], label %[[IF_THEN:.*]], label %[[FOR_INC]]
 ; AVX:       [[IF_THEN]]:
 ; AVX-NEXT:    [[TMP1:%.*]] = shl nuw nsw i64 [[INDVARS_IV]], 1
-; AVX-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds double, ptr [[B]], i64 [[TMP1]]
+; AVX-NEXT:    [[ARRAYIDX3:%.*]] = getelementptr inbounds [8 x i8], ptr [[B]], i64 [[TMP1]]
 ; AVX-NEXT:    [[TMP2:%.*]] = load double, ptr [[ARRAYIDX3]], align 8
 ; AVX-NEXT:    [[CONV:%.*]] = sitofp i32 [[TMP0]] to double
 ; AVX-NEXT:    [[ADD:%.*]] = fadd double [[TMP2]], [[CONV]]
-; AVX-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds double, ptr [[A]], i64 [[INDVARS_IV]]
+; AVX-NEXT:    [[ARRAYIDX7:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[INDVARS_IV]]
 ; AVX-NEXT:    store double [[ADD]], ptr [[ARRAYIDX7]], align 8
 ; AVX-NEXT:    br label %[[FOR_INC]]
 ; AVX:       [[FOR_INC]]:
@@ -1110,7 +1110,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX1:       [[VECTOR_BODY]]:
 ; AVX1-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; AVX1-NEXT:    [[TMP0:%.*]] = sub i64 4095, [[INDEX]]
-; AVX1-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[TMP0]]
+; AVX1-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[TMP0]]
 ; AVX1-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -12
 ; AVX1-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -28
 ; AVX1-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -44
@@ -1127,7 +1127,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX1-NEXT:    [[TMP7:%.*]] = icmp sgt <4 x i32> [[REVERSE9]], zeroinitializer
 ; AVX1-NEXT:    [[TMP8:%.*]] = icmp sgt <4 x i32> [[REVERSE10]], zeroinitializer
 ; AVX1-NEXT:    [[TMP9:%.*]] = icmp sgt <4 x i32> [[REVERSE11]], zeroinitializer
-; AVX1-NEXT:    [[TMP10:%.*]] = getelementptr double, ptr [[IN]], i64 [[TMP0]]
+; AVX1-NEXT:    [[TMP10:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[TMP0]]
 ; AVX1-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -24
 ; AVX1-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -56
 ; AVX1-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -88
@@ -1144,7 +1144,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX1-NEXT:    [[TMP16:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD16]], splat (double 5.000000e-01)
 ; AVX1-NEXT:    [[TMP17:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD17]], splat (double 5.000000e-01)
 ; AVX1-NEXT:    [[TMP18:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD18]], splat (double 5.000000e-01)
-; AVX1-NEXT:    [[TMP19:%.*]] = getelementptr double, ptr [[OUT]], i64 [[TMP0]]
+; AVX1-NEXT:    [[TMP19:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[TMP0]]
 ; AVX1-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -24
 ; AVX1-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -56
 ; AVX1-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -88
@@ -1181,7 +1181,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX2:       [[VECTOR_BODY]]:
 ; AVX2-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; AVX2-NEXT:    [[TMP0:%.*]] = sub i64 4095, [[INDEX]]
-; AVX2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[TMP0]]
+; AVX2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[TMP0]]
 ; AVX2-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -12
 ; AVX2-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -28
 ; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -44
@@ -1198,7 +1198,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX2-NEXT:    [[TMP7:%.*]] = icmp sgt <4 x i32> [[REVERSE9]], zeroinitializer
 ; AVX2-NEXT:    [[TMP8:%.*]] = icmp sgt <4 x i32> [[REVERSE10]], zeroinitializer
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp sgt <4 x i32> [[REVERSE11]], zeroinitializer
-; AVX2-NEXT:    [[TMP10:%.*]] = getelementptr double, ptr [[IN]], i64 [[TMP0]]
+; AVX2-NEXT:    [[TMP10:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[TMP0]]
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -24
 ; AVX2-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -56
 ; AVX2-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -88
@@ -1215,7 +1215,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX2-NEXT:    [[TMP16:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD16]], splat (double 5.000000e-01)
 ; AVX2-NEXT:    [[TMP17:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD17]], splat (double 5.000000e-01)
 ; AVX2-NEXT:    [[TMP18:%.*]] = fadd <4 x double> [[WIDE_MASKED_LOAD18]], splat (double 5.000000e-01)
-; AVX2-NEXT:    [[TMP19:%.*]] = getelementptr double, ptr [[OUT]], i64 [[TMP0]]
+; AVX2-NEXT:    [[TMP19:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[TMP0]]
 ; AVX2-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -24
 ; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -56
 ; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -88
@@ -1252,7 +1252,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX512:       [[VECTOR_BODY]]:
 ; AVX512-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; AVX512-NEXT:    [[TMP0:%.*]] = sub i64 4095, [[INDEX]]
-; AVX512-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[TRIGGER]], i64 [[TMP0]]
+; AVX512-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4 x i8], ptr [[TRIGGER]], i64 [[TMP0]]
 ; AVX512-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -28
 ; AVX512-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -60
 ; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 -92
@@ -1269,7 +1269,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX512-NEXT:    [[TMP7:%.*]] = icmp sgt <8 x i32> [[REVERSE9]], zeroinitializer
 ; AVX512-NEXT:    [[TMP8:%.*]] = icmp sgt <8 x i32> [[REVERSE10]], zeroinitializer
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp sgt <8 x i32> [[REVERSE11]], zeroinitializer
-; AVX512-NEXT:    [[TMP10:%.*]] = getelementptr double, ptr [[IN]], i64 [[TMP0]]
+; AVX512-NEXT:    [[TMP10:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[TMP0]]
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -56
 ; AVX512-NEXT:    [[TMP20:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -120
 ; AVX512-NEXT:    [[TMP21:%.*]] = getelementptr i8, ptr [[TMP10]], i64 -184
@@ -1286,7 +1286,7 @@ define void @foo6(ptr nocapture readonly %in, ptr nocapture %out, i32 %size, ptr
 ; AVX512-NEXT:    [[TMP16:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD16]], splat (double 5.000000e-01)
 ; AVX512-NEXT:    [[TMP17:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD17]], splat (double 5.000000e-01)
 ; AVX512-NEXT:    [[TMP18:%.*]] = fadd <8 x double> [[WIDE_MASKED_LOAD18]], splat (double 5.000000e-01)
-; AVX512-NEXT:    [[TMP19:%.*]] = getelementptr double, ptr [[OUT]], i64 [[TMP0]]
+; AVX512-NEXT:    [[TMP19:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[TMP0]]
 ; AVX512-NEXT:    [[TMP23:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -56
 ; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -120
 ; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP19]], i64 -184
@@ -1372,7 +1372,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[TMP9:%.*]] = icmp ne <4 x i8> [[TMP5]], zeroinitializer
 ; AVX1-NEXT:    [[TMP10:%.*]] = icmp ne <4 x i8> [[TMP6]], zeroinitializer
 ; AVX1-NEXT:    [[TMP11:%.*]] = icmp ne <4 x i8> [[TMP7]], zeroinitializer
-; AVX1-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX1-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX1-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -1388,7 +1388,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[TMP21:%.*]] = select <4 x i1> [[TMP9]], <4 x i1> [[TMP17]], <4 x i1> zeroinitializer
 ; AVX1-NEXT:    [[TMP22:%.*]] = select <4 x i1> [[TMP10]], <4 x i1> [[TMP18]], <4 x i1> zeroinitializer
 ; AVX1-NEXT:    [[TMP23:%.*]] = select <4 x i1> [[TMP11]], <4 x i1> [[TMP19]], <4 x i1> zeroinitializer
-; AVX1-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 32
 ; AVX1-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX1-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 96
@@ -1416,11 +1416,11 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[WIDE_LOAD11:%.*]] = load <4 x i8>, ptr [[TMP29]], align 1
 ; AVX1-NEXT:    [[TMP30:%.*]] = and <4 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX1-NEXT:    [[TMP31:%.*]] = icmp ne <4 x i8> [[TMP30]], zeroinitializer
-; AVX1-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX1-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX1-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <4 x ptr> @llvm.masked.load.v4p0.p0(ptr align 8 [[TMP32]], <4 x i1> [[TMP31]], <4 x ptr> poison)
 ; AVX1-NEXT:    [[TMP33:%.*]] = icmp ne <4 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX1-NEXT:    [[TMP34:%.*]] = select <4 x i1> [[TMP31]], <4 x i1> [[TMP33]], <4 x i1> zeroinitializer
-; AVX1-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX1-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX1-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <4 x i1> [[TMP34]])
 ; AVX1-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 4
 ; AVX1-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]
@@ -1464,7 +1464,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp ne <4 x i8> [[TMP5]], zeroinitializer
 ; AVX2-NEXT:    [[TMP10:%.*]] = icmp ne <4 x i8> [[TMP6]], zeroinitializer
 ; AVX2-NEXT:    [[TMP11:%.*]] = icmp ne <4 x i8> [[TMP7]], zeroinitializer
-; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX2-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -1480,7 +1480,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[TMP21:%.*]] = select <4 x i1> [[TMP9]], <4 x i1> [[TMP17]], <4 x i1> zeroinitializer
 ; AVX2-NEXT:    [[TMP22:%.*]] = select <4 x i1> [[TMP10]], <4 x i1> [[TMP18]], <4 x i1> zeroinitializer
 ; AVX2-NEXT:    [[TMP23:%.*]] = select <4 x i1> [[TMP11]], <4 x i1> [[TMP19]], <4 x i1> zeroinitializer
-; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 32
 ; AVX2-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 96
@@ -1508,11 +1508,11 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[WIDE_LOAD11:%.*]] = load <4 x i8>, ptr [[TMP29]], align 1
 ; AVX2-NEXT:    [[TMP30:%.*]] = and <4 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX2-NEXT:    [[TMP31:%.*]] = icmp ne <4 x i8> [[TMP30]], zeroinitializer
-; AVX2-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX2-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX2-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <4 x ptr> @llvm.masked.load.v4p0.p0(ptr align 8 [[TMP32]], <4 x i1> [[TMP31]], <4 x ptr> poison)
 ; AVX2-NEXT:    [[TMP33:%.*]] = icmp ne <4 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX2-NEXT:    [[TMP34:%.*]] = select <4 x i1> [[TMP31]], <4 x i1> [[TMP33]], <4 x i1> zeroinitializer
-; AVX2-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX2-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX2-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <4 x i1> [[TMP34]])
 ; AVX2-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 4
 ; AVX2-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]
@@ -1556,7 +1556,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp ne <8 x i8> [[TMP5]], zeroinitializer
 ; AVX512-NEXT:    [[TMP10:%.*]] = icmp ne <8 x i8> [[TMP6]], zeroinitializer
 ; AVX512-NEXT:    [[TMP11:%.*]] = icmp ne <8 x i8> [[TMP7]], zeroinitializer
-; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 128
 ; AVX512-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 192
@@ -1572,7 +1572,7 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[TMP21:%.*]] = select <8 x i1> [[TMP9]], <8 x i1> [[TMP17]], <8 x i1> zeroinitializer
 ; AVX512-NEXT:    [[TMP22:%.*]] = select <8 x i1> [[TMP10]], <8 x i1> [[TMP18]], <8 x i1> zeroinitializer
 ; AVX512-NEXT:    [[TMP23:%.*]] = select <8 x i1> [[TMP11]], <8 x i1> [[TMP19]], <8 x i1> zeroinitializer
-; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX512-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 128
 ; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 192
@@ -1600,11 +1600,11 @@ define void @foo7(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[WIDE_LOAD11:%.*]] = load <8 x i8>, ptr [[TMP29]], align 1
 ; AVX512-NEXT:    [[TMP30:%.*]] = and <8 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX512-NEXT:    [[TMP31:%.*]] = icmp ne <8 x i8> [[TMP30]], zeroinitializer
-; AVX512-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX512-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX512-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <8 x ptr> @llvm.masked.load.v8p0.p0(ptr align 8 [[TMP32]], <8 x i1> [[TMP31]], <8 x ptr> poison)
 ; AVX512-NEXT:    [[TMP33:%.*]] = icmp ne <8 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX512-NEXT:    [[TMP34:%.*]] = select <8 x i1> [[TMP31]], <8 x i1> [[TMP33]], <8 x i1> zeroinitializer
-; AVX512-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX512-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX512-NEXT:    call void @llvm.masked.store.v8f64.p0(<8 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <8 x i1> [[TMP34]])
 ; AVX512-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 8
 ; AVX512-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]
@@ -1693,7 +1693,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[TMP9:%.*]] = icmp ne <4 x i8> [[TMP5]], zeroinitializer
 ; AVX1-NEXT:    [[TMP10:%.*]] = icmp ne <4 x i8> [[TMP6]], zeroinitializer
 ; AVX1-NEXT:    [[TMP11:%.*]] = icmp ne <4 x i8> [[TMP7]], zeroinitializer
-; AVX1-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX1-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX1-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -1709,7 +1709,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[TMP21:%.*]] = select <4 x i1> [[TMP9]], <4 x i1> [[TMP17]], <4 x i1> zeroinitializer
 ; AVX1-NEXT:    [[TMP22:%.*]] = select <4 x i1> [[TMP10]], <4 x i1> [[TMP18]], <4 x i1> zeroinitializer
 ; AVX1-NEXT:    [[TMP23:%.*]] = select <4 x i1> [[TMP11]], <4 x i1> [[TMP19]], <4 x i1> zeroinitializer
-; AVX1-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX1-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX1-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 32
 ; AVX1-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX1-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 96
@@ -1737,11 +1737,11 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX1-NEXT:    [[WIDE_LOAD11:%.*]] = load <4 x i8>, ptr [[TMP29]], align 1
 ; AVX1-NEXT:    [[TMP30:%.*]] = and <4 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX1-NEXT:    [[TMP31:%.*]] = icmp ne <4 x i8> [[TMP30]], zeroinitializer
-; AVX1-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX1-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX1-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <4 x ptr> @llvm.masked.load.v4p0.p0(ptr align 8 [[TMP32]], <4 x i1> [[TMP31]], <4 x ptr> poison)
 ; AVX1-NEXT:    [[TMP33:%.*]] = icmp ne <4 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX1-NEXT:    [[TMP34:%.*]] = select <4 x i1> [[TMP31]], <4 x i1> [[TMP33]], <4 x i1> zeroinitializer
-; AVX1-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX1-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX1-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <4 x i1> [[TMP34]])
 ; AVX1-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 4
 ; AVX1-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]
@@ -1785,7 +1785,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[TMP9:%.*]] = icmp ne <4 x i8> [[TMP5]], zeroinitializer
 ; AVX2-NEXT:    [[TMP10:%.*]] = icmp ne <4 x i8> [[TMP6]], zeroinitializer
 ; AVX2-NEXT:    [[TMP11:%.*]] = icmp ne <4 x i8> [[TMP7]], zeroinitializer
-; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 32
 ; AVX2-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX2-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 96
@@ -1801,7 +1801,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[TMP21:%.*]] = select <4 x i1> [[TMP9]], <4 x i1> [[TMP17]], <4 x i1> zeroinitializer
 ; AVX2-NEXT:    [[TMP22:%.*]] = select <4 x i1> [[TMP10]], <4 x i1> [[TMP18]], <4 x i1> zeroinitializer
 ; AVX2-NEXT:    [[TMP23:%.*]] = select <4 x i1> [[TMP11]], <4 x i1> [[TMP19]], <4 x i1> zeroinitializer
-; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX2-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX2-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 32
 ; AVX2-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX2-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 96
@@ -1829,11 +1829,11 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX2-NEXT:    [[WIDE_LOAD11:%.*]] = load <4 x i8>, ptr [[TMP29]], align 1
 ; AVX2-NEXT:    [[TMP30:%.*]] = and <4 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX2-NEXT:    [[TMP31:%.*]] = icmp ne <4 x i8> [[TMP30]], zeroinitializer
-; AVX2-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX2-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX2-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <4 x ptr> @llvm.masked.load.v4p0.p0(ptr align 8 [[TMP32]], <4 x i1> [[TMP31]], <4 x ptr> poison)
 ; AVX2-NEXT:    [[TMP33:%.*]] = icmp ne <4 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX2-NEXT:    [[TMP34:%.*]] = select <4 x i1> [[TMP31]], <4 x i1> [[TMP33]], <4 x i1> zeroinitializer
-; AVX2-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX2-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX2-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <4 x i1> [[TMP34]])
 ; AVX2-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 4
 ; AVX2-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]
@@ -1877,7 +1877,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[TMP9:%.*]] = icmp ne <8 x i8> [[TMP5]], zeroinitializer
 ; AVX512-NEXT:    [[TMP10:%.*]] = icmp ne <8 x i8> [[TMP6]], zeroinitializer
 ; AVX512-NEXT:    [[TMP11:%.*]] = icmp ne <8 x i8> [[TMP7]], zeroinitializer
-; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP12:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP12]], i64 64
 ; AVX512-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP12]], i64 128
 ; AVX512-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP12]], i64 192
@@ -1893,7 +1893,7 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[TMP21:%.*]] = select <8 x i1> [[TMP9]], <8 x i1> [[TMP17]], <8 x i1> zeroinitializer
 ; AVX512-NEXT:    [[TMP22:%.*]] = select <8 x i1> [[TMP10]], <8 x i1> [[TMP18]], <8 x i1> zeroinitializer
 ; AVX512-NEXT:    [[TMP23:%.*]] = select <8 x i1> [[TMP11]], <8 x i1> [[TMP19]], <8 x i1> zeroinitializer
-; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX]]
+; AVX512-NEXT:    [[TMP24:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; AVX512-NEXT:    [[TMP25:%.*]] = getelementptr i8, ptr [[TMP24]], i64 64
 ; AVX512-NEXT:    [[TMP26:%.*]] = getelementptr i8, ptr [[TMP24]], i64 128
 ; AVX512-NEXT:    [[TMP27:%.*]] = getelementptr i8, ptr [[TMP24]], i64 192
@@ -1921,11 +1921,11 @@ define void @foo8(ptr noalias nocapture %out, ptr noalias nocapture readonly %in
 ; AVX512-NEXT:    [[WIDE_LOAD11:%.*]] = load <8 x i8>, ptr [[TMP29]], align 1
 ; AVX512-NEXT:    [[TMP30:%.*]] = and <8 x i8> [[WIDE_LOAD11]], splat (i8 1)
 ; AVX512-NEXT:    [[TMP31:%.*]] = icmp ne <8 x i8> [[TMP30]], zeroinitializer
-; AVX512-NEXT:    [[TMP32:%.*]] = getelementptr ptr, ptr [[IN]], i64 [[INDEX10]]
+; AVX512-NEXT:    [[TMP32:%.*]] = getelementptr [8 x i8], ptr [[IN]], i64 [[INDEX10]]
 ; AVX512-NEXT:    [[WIDE_MASKED_LOAD12:%.*]] = call <8 x ptr> @llvm.masked.load.v8p0.p0(ptr align 8 [[TMP32]], <8 x i1> [[TMP31]], <8 x ptr> poison)
 ; AVX512-NEXT:    [[TMP33:%.*]] = icmp ne <8 x ptr> [[WIDE_MASKED_LOAD12]], splat (ptr null)
 ; AVX512-NEXT:    [[TMP34:%.*]] = select <8 x i1> [[TMP31]], <8 x i1> [[TMP33]], <8 x i1> zeroinitializer
-; AVX512-NEXT:    [[TMP35:%.*]] = getelementptr double, ptr [[OUT]], i64 [[INDEX10]]
+; AVX512-NEXT:    [[TMP35:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[INDEX10]]
 ; AVX512-NEXT:    call void @llvm.masked.store.v8f64.p0(<8 x double> splat (double 5.000000e-01), ptr align 8 [[TMP35]], <8 x i1> [[TMP34]])
 ; AVX512-NEXT:    [[INDEX_NEXT13]] = add nuw i64 [[INDEX10]], 8
 ; AVX512-NEXT:    [[TMP36:%.*]] = icmp eq i64 [[INDEX_NEXT13]], [[N_VEC9]]

@@ -22,7 +22,7 @@ define i64 @for_liveout_blocked_by_ind_predicate(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP6:%.*]] = sitofp <4 x i64> [[TMP5]] to <4 x double>
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    store <4 x double> [[TMP6]], ptr [[TMP7]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -45,7 +45,7 @@ define i64 @for_liveout_blocked_by_ind_predicate(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[F:%.*]] = sitofp i64 [[PREV]] to double
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store double [[F]], ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP3:![0-9]+]]
@@ -72,7 +72,7 @@ define i64 @for_liveout_blocked_by_ind_predicate(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = sitofp <4 x i64> [[TMP5]] to <4 x double>
-; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; THRESHOLD-NEXT:    store <4 x double> [[TMP6]], ptr [[TMP7]], align 8
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -95,7 +95,7 @@ define i64 @for_liveout_blocked_by_ind_predicate(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[F:%.*]] = sitofp i64 [[PREV]] to double
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[IV]]
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV]]
 ; THRESHOLD-NEXT:    store double [[F]], ptr [[GEP]], align 8
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; THRESHOLD-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP3:![0-9]+]]
@@ -143,7 +143,7 @@ define void @for_inflates_scev_threshold(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP6:%.*]] = sitofp <4 x i64> [[TMP5]] to <4 x double>
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    store <4 x double> [[TMP6]], ptr [[TMP7]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -166,7 +166,7 @@ define void @for_inflates_scev_threshold(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[F:%.*]] = sitofp i64 [[PREV]] to double
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store double [[F]], ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP5:![0-9]+]]
@@ -192,7 +192,7 @@ define void @for_inflates_scev_threshold(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = sitofp <4 x i64> [[TMP5]] to <4 x double>
-; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; THRESHOLD-NEXT:    store <4 x double> [[TMP6]], ptr [[TMP7]], align 8
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -215,7 +215,7 @@ define void @for_inflates_scev_threshold(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[F:%.*]] = sitofp i64 [[PREV]] to double
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[IV]]
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV]]
 ; THRESHOLD-NEXT:    store double [[F]], ptr [[GEP]], align 8
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; THRESHOLD-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP5:![0-9]+]]
@@ -269,7 +269,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; CHECK-NEXT:    [[TMP7:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; CHECK:       [[PRED_STORE_IF]]:
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractelement <4 x double> [[TMP6]], i64 0
 ; CHECK-NEXT:    store double [[TMP9]], ptr [[TMP8]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -278,7 +278,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; CHECK-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; CHECK:       [[PRED_STORE_IF2]]:
 ; CHECK-NEXT:    [[TMP11:%.*]] = add i64 [[INDEX]], 1
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP11]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP11]]
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractelement <4 x double> [[TMP6]], i64 1
 ; CHECK-NEXT:    store double [[TMP13]], ptr [[TMP12]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -287,7 +287,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; CHECK-NEXT:    br i1 [[TMP14]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; CHECK:       [[PRED_STORE_IF4]]:
 ; CHECK-NEXT:    [[TMP15:%.*]] = add i64 [[INDEX]], 2
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP15]]
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP15]]
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x double> [[TMP6]], i64 2
 ; CHECK-NEXT:    store double [[TMP17]], ptr [[TMP16]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -296,7 +296,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; CHECK-NEXT:    br i1 [[TMP18]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; CHECK:       [[PRED_STORE_IF6]]:
 ; CHECK-NEXT:    [[TMP19:%.*]] = add i64 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP19]]
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP19]]
 ; CHECK-NEXT:    [[TMP21:%.*]] = extractelement <4 x double> [[TMP6]], i64 3
 ; CHECK-NEXT:    store double [[TMP21]], ptr [[TMP20]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
@@ -337,7 +337,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP7:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; THRESHOLD-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF]]:
-; THRESHOLD-NEXT:    [[TMP8:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[INDEX]]
 ; THRESHOLD-NEXT:    [[TMP9:%.*]] = extractelement <4 x double> [[TMP6]], i64 0
 ; THRESHOLD-NEXT:    store double [[TMP9]], ptr [[TMP8]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -346,7 +346,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; THRESHOLD-NEXT:    br i1 [[TMP10]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF2]]:
 ; THRESHOLD-NEXT:    [[TMP11:%.*]] = add i64 [[INDEX]], 1
-; THRESHOLD-NEXT:    [[TMP12:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP11]]
+; THRESHOLD-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP11]]
 ; THRESHOLD-NEXT:    [[TMP13:%.*]] = extractelement <4 x double> [[TMP6]], i64 1
 ; THRESHOLD-NEXT:    store double [[TMP13]], ptr [[TMP12]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -355,7 +355,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; THRESHOLD-NEXT:    br i1 [[TMP14]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF4]]:
 ; THRESHOLD-NEXT:    [[TMP15:%.*]] = add i64 [[INDEX]], 2
-; THRESHOLD-NEXT:    [[TMP16:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP15]]
+; THRESHOLD-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP15]]
 ; THRESHOLD-NEXT:    [[TMP17:%.*]] = extractelement <4 x double> [[TMP6]], i64 2
 ; THRESHOLD-NEXT:    store double [[TMP17]], ptr [[TMP16]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -364,7 +364,7 @@ define void @for_blocks_vectorization_optsize(ptr %dst, i64 %n) optsize {
 ; THRESHOLD-NEXT:    br i1 [[TMP18]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; THRESHOLD:       [[PRED_STORE_IF6]]:
 ; THRESHOLD-NEXT:    [[TMP19:%.*]] = add i64 [[INDEX]], 3
-; THRESHOLD-NEXT:    [[TMP20:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 [[TMP19]]
+; THRESHOLD-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP19]]
 ; THRESHOLD-NEXT:    [[TMP21:%.*]] = extractelement <4 x double> [[TMP6]], i64 3
 ; THRESHOLD-NEXT:    store double [[TMP21]], ptr [[TMP20]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
@@ -425,7 +425,7 @@ define i64 @for_and_ind_liveout_gep(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP6]] = zext <4 x i16> [[TMP5]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP6]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP7]], i64 0
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP8]]
 ; CHECK-NEXT:    store <4 x i64> [[VEC_IND]], ptr [[TMP9]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add nuw nsw <4 x i64> [[VEC_IND]], splat (i64 4)
@@ -448,7 +448,7 @@ define i64 @for_and_ind_liveout_gep(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[PREV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[PREV]]
 ; CHECK-NEXT:    store i64 [[IV]], ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP8:![0-9]+]]
@@ -467,7 +467,7 @@ define i64 @for_and_ind_liveout_gep(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[PREV]]
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[PREV]]
 ; THRESHOLD-NEXT:    store i64 [[IV]], ptr [[GEP]], align 8
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; THRESHOLD-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT:.*]]
@@ -520,7 +520,7 @@ define void @for_and_ind_trunc_sole_canonical_iv(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP7]] = zext <4 x i16> [[TMP6]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP7]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP9:%.*]] = trunc <4 x i64> [[TMP8]] to <4 x i32>
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP5]]
 ; CHECK-NEXT:    store <4 x i32> [[TMP9]], ptr [[TMP10]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -542,7 +542,7 @@ define void @for_and_ind_trunc_sole_canonical_iv(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[PREV_TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[PREV_TRUNC]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
@@ -572,7 +572,7 @@ define void @for_and_ind_trunc_sole_canonical_iv(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[TMP7]] = zext <4 x i16> [[TMP6]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP8:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP7]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; THRESHOLD-NEXT:    [[TMP9:%.*]] = trunc <4 x i64> [[TMP8]] to <4 x i32>
-; THRESHOLD-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[TMP5]]
+; THRESHOLD-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP5]]
 ; THRESHOLD-NEXT:    store <4 x i32> [[TMP9]], ptr [[TMP10]], align 4
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -594,7 +594,7 @@ define void @for_and_ind_trunc_sole_canonical_iv(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[PREV_TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[IV]]
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[IV]]
 ; THRESHOLD-NEXT:    store i32 [[PREV_TRUNC]], ptr [[GEP]], align 4
 ; THRESHOLD-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
@@ -644,7 +644,7 @@ define void @for_and_ind_trunc_another_canonical_iv(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP6:%.*]] = trunc <4 x i64> [[TMP5]] to <4 x i32>
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[INDEX]]
 ; CHECK-NEXT:    store <4 x i32> [[TMP6]], ptr [[TMP7]], align 4
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -666,7 +666,7 @@ define void @for_and_ind_trunc_another_canonical_iv(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[PREV_TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[PREV_TRUNC]], ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
@@ -693,7 +693,7 @@ define void @for_and_ind_trunc_another_canonical_iv(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = trunc <4 x i64> [[TMP5]] to <4 x i32>
-; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[INDEX]]
 ; THRESHOLD-NEXT:    store <4 x i32> [[TMP6]], ptr [[TMP7]], align 4
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -715,7 +715,7 @@ define void @for_and_ind_trunc_another_canonical_iv(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[PREV_TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 [[IV]]
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[IV]]
 ; THRESHOLD-NEXT:    store i32 [[PREV_TRUNC]], ptr [[GEP]], align 4
 ; THRESHOLD-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
@@ -765,14 +765,15 @@ define void @for_and_ind_trunc_predicate_not_implied(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[TMP5]] = zext <4 x i16> [[TMP4]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP6:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP5]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP7:%.*]] = trunc <4 x i64> [[TMP6]] to <4 x i32>
-; CHECK-NEXT:    [[TMP8:%.*]] = extractelement <4 x i32> [[TMP7]], i64 0
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP8]]
-; CHECK-NEXT:    [[TMP10:%.*]] = extractelement <4 x i32> [[TMP7]], i64 1
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP10]]
-; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i32> [[TMP7]], i64 2
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP12]]
-; CHECK-NEXT:    [[TMP14:%.*]] = extractelement <4 x i32> [[TMP7]], i64 3
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP14]]
+; CHECK-NEXT:    [[TMP8:%.*]] = sext <4 x i32> [[TMP7]] to <4 x i64>
+; CHECK-NEXT:    [[TMP10:%.*]] = extractelement <4 x i64> [[TMP8]], i64 0
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP8]], i64 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP12]]
+; CHECK-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP8]], i64 2
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP14]]
+; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x i64> [[TMP8]], i64 3
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP17]]
 ; CHECK-NEXT:    store i32 0, ptr [[TMP9]], align 4
 ; CHECK-NEXT:    store i32 0, ptr [[TMP11]], align 4
 ; CHECK-NEXT:    store i32 0, ptr [[TMP13]], align 4
@@ -798,7 +799,8 @@ define void @for_and_ind_trunc_predicate_not_implied(ptr %dst, i64 %n) {
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 3
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TRUNC]]
+; CHECK-NEXT:    [[TMP18:%.*]] = sext i32 [[TRUNC]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP18]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP14:![0-9]+]]
@@ -825,14 +827,15 @@ define void @for_and_ind_trunc_predicate_not_implied(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[TMP5]] = zext <4 x i16> [[TMP4]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP5]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; THRESHOLD-NEXT:    [[TMP7:%.*]] = trunc <4 x i64> [[TMP6]] to <4 x i32>
-; THRESHOLD-NEXT:    [[TMP8:%.*]] = extractelement <4 x i32> [[TMP7]], i64 0
-; THRESHOLD-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP8]]
-; THRESHOLD-NEXT:    [[TMP10:%.*]] = extractelement <4 x i32> [[TMP7]], i64 1
-; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP10]]
-; THRESHOLD-NEXT:    [[TMP12:%.*]] = extractelement <4 x i32> [[TMP7]], i64 2
-; THRESHOLD-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP12]]
-; THRESHOLD-NEXT:    [[TMP14:%.*]] = extractelement <4 x i32> [[TMP7]], i64 3
-; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TMP14]]
+; THRESHOLD-NEXT:    [[TMP8:%.*]] = sext <4 x i32> [[TMP7]] to <4 x i64>
+; THRESHOLD-NEXT:    [[TMP10:%.*]] = extractelement <4 x i64> [[TMP8]], i64 0
+; THRESHOLD-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP10]]
+; THRESHOLD-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP8]], i64 1
+; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP12]]
+; THRESHOLD-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP8]], i64 2
+; THRESHOLD-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP14]]
+; THRESHOLD-NEXT:    [[TMP17:%.*]] = extractelement <4 x i64> [[TMP8]], i64 3
+; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP17]]
 ; THRESHOLD-NEXT:    store i32 0, ptr [[TMP9]], align 4
 ; THRESHOLD-NEXT:    store i32 0, ptr [[TMP11]], align 4
 ; THRESHOLD-NEXT:    store i32 0, ptr [[TMP13]], align 4
@@ -858,7 +861,8 @@ define void @for_and_ind_trunc_predicate_not_implied(ptr %dst, i64 %n) {
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 3
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[TRUNC:%.*]] = trunc i64 [[PREV]] to i32
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[TRUNC]]
+; THRESHOLD-NEXT:    [[TMP18:%.*]] = sext i32 [[TRUNC]] to i64
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[DST]], i64 [[TMP18]]
 ; THRESHOLD-NEXT:    store i32 0, ptr [[GEP]], align 4
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; THRESHOLD-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP12:![0-9]+]]
@@ -943,17 +947,17 @@ define void @for_and_ind_indupdate_feeds_gep_index(ptr %dst, ptr %dst2, i64 %n) 
 ; CHECK-NEXT:    store i8 0, ptr [[TMP23]], align 1, !alias.scope [[META15]], !noalias [[META18]]
 ; CHECK-NEXT:    store i8 0, ptr [[TMP25]], align 1, !alias.scope [[META15]], !noalias [[META18]]
 ; CHECK-NEXT:    [[TMP26:%.*]] = extractelement <4 x i64> [[TMP17]], i64 0
-; CHECK-NEXT:    [[TMP27:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[TMP26]]
+; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[TMP26]]
 ; CHECK-NEXT:    [[TMP28:%.*]] = extractelement <4 x i64> [[TMP17]], i64 1
-; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[TMP28]]
+; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[TMP28]]
 ; CHECK-NEXT:    [[TMP30:%.*]] = extractelement <4 x i64> [[TMP17]], i64 2
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[TMP30]]
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[TMP30]]
 ; CHECK-NEXT:    [[TMP32:%.*]] = extractelement <4 x i64> [[TMP17]], i64 3
-; CHECK-NEXT:    [[TMP33:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[TMP32]]
-; CHECK-NEXT:    store i64 0, ptr [[TMP27]], align 8, !alias.scope [[META18]]
-; CHECK-NEXT:    store i64 0, ptr [[TMP29]], align 8, !alias.scope [[META18]]
+; CHECK-NEXT:    [[TMP36:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[TMP32]]
 ; CHECK-NEXT:    store i64 0, ptr [[TMP31]], align 8, !alias.scope [[META18]]
 ; CHECK-NEXT:    store i64 0, ptr [[TMP33]], align 8, !alias.scope [[META18]]
+; CHECK-NEXT:    store i64 0, ptr [[TMP35]], align 8, !alias.scope [[META18]]
+; CHECK-NEXT:    store i64 0, ptr [[TMP36]], align 8, !alias.scope [[META18]]
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 12)
 ; CHECK-NEXT:    [[TMP34:%.*]] = icmp eq i64 [[INDEX_NEXT]], [[N_VEC]]
@@ -976,7 +980,7 @@ define void @for_and_ind_indupdate_feeds_gep_index(ptr %dst, ptr %dst2, i64 %n) 
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 [[EXT]]
 ; CHECK-NEXT:    store i8 0, ptr [[GEP]], align 1
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[PREV]]
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[PREV]]
 ; CHECK-NEXT:    store i64 0, ptr [[GEP2]], align 8
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT]], !llvm.loop [[LOOP21:![0-9]+]]
@@ -996,7 +1000,7 @@ define void @for_and_ind_indupdate_feeds_gep_index(ptr %dst, ptr %dst2, i64 %n) 
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
 ; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 [[EXT]]
 ; THRESHOLD-NEXT:    store i8 0, ptr [[GEP]], align 1
-; THRESHOLD-NEXT:    [[GEP2:%.*]] = getelementptr inbounds i64, ptr [[DST2]], i64 [[PREV]]
+; THRESHOLD-NEXT:    [[GEP2:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST2]], i64 [[PREV]]
 ; THRESHOLD-NEXT:    store i64 0, ptr [[GEP2]], align 8
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i64 [[IV_NEXT]], [[N]]
 ; THRESHOLD-NEXT:    br i1 [[CMP]], label %[[LOOP]], label %[[EXIT:.*]]
@@ -1049,10 +1053,12 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP3:%.*]] = add <4 x i16> [[VEC_IND]], splat (i16 1)
 ; CHECK-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; CHECK-NEXT:    [[TMP10:%.*]] = sext <4 x i32> [[VEC_IND1]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP6]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; CHECK:       [[PRED_STORE_IF]]:
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[INDEX]]
+; CHECK-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP10]], i64 0
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP14]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP5]], i64 0
 ; CHECK-NEXT:    store i64 [[TMP8]], ptr [[TMP7]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -1060,8 +1066,8 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractelement <4 x i1> [[TMP2]], i64 1
 ; CHECK-NEXT:    br i1 [[TMP9]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; CHECK:       [[PRED_STORE_IF2]]:
-; CHECK-NEXT:    [[TMP10:%.*]] = add i32 [[INDEX]], 1
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP10]]
+; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP10]], i64 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP18]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP5]], i64 1
 ; CHECK-NEXT:    store i64 [[TMP12]], ptr [[TMP11]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -1069,8 +1075,8 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractelement <4 x i1> [[TMP2]], i64 2
 ; CHECK-NEXT:    br i1 [[TMP13]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; CHECK:       [[PRED_STORE_IF4]]:
-; CHECK-NEXT:    [[TMP14:%.*]] = add i32 [[INDEX]], 2
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP14]]
+; CHECK-NEXT:    [[TMP22:%.*]] = extractelement <4 x i64> [[TMP10]], i64 2
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP22]]
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractelement <4 x i64> [[TMP5]], i64 2
 ; CHECK-NEXT:    store i64 [[TMP16]], ptr [[TMP15]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -1078,15 +1084,15 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP2]], i64 3
 ; CHECK-NEXT:    br i1 [[TMP17]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; CHECK:       [[PRED_STORE_IF6]]:
-; CHECK-NEXT:    [[TMP18:%.*]] = add i32 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP18]]
+; CHECK-NEXT:    [[TMP23:%.*]] = extractelement <4 x i64> [[TMP10]], i64 3
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP23]]
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractelement <4 x i64> [[TMP5]], i64 3
 ; CHECK-NEXT:    store i64 [[TMP20]], ptr [[TMP19]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
 ; CHECK:       [[PRED_STORE_CONTINUE7]]:
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
-; CHECK-NEXT:    [[VEC_IND_NEXT8]] = add nuw <4 x i32> [[VEC_IND1]], splat (i32 4)
+; CHECK-NEXT:    [[VEC_IND_NEXT8]] = add <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; CHECK-NEXT:    [[TMP21:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; CHECK-NEXT:    br i1 [[TMP21]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP22:![0-9]+]]
 ; CHECK:       [[MIDDLE_BLOCK]]:
@@ -1116,10 +1122,12 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP3:%.*]] = add <4 x i16> [[VEC_IND]], splat (i16 1)
 ; THRESHOLD-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; THRESHOLD-NEXT:    [[TMP10:%.*]] = sext <4 x i32> [[VEC_IND1]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; THRESHOLD-NEXT:    br i1 [[TMP6]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF]]:
-; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP10]], i64 0
+; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP14]]
 ; THRESHOLD-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP5]], i64 0
 ; THRESHOLD-NEXT:    store i64 [[TMP8]], ptr [[TMP7]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -1127,8 +1135,8 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP9:%.*]] = extractelement <4 x i1> [[TMP2]], i64 1
 ; THRESHOLD-NEXT:    br i1 [[TMP9]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF2]]:
-; THRESHOLD-NEXT:    [[TMP10:%.*]] = add i32 [[INDEX]], 1
-; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP10]]
+; THRESHOLD-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP10]], i64 1
+; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP18]]
 ; THRESHOLD-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP5]], i64 1
 ; THRESHOLD-NEXT:    store i64 [[TMP12]], ptr [[TMP11]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -1136,8 +1144,8 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP13:%.*]] = extractelement <4 x i1> [[TMP2]], i64 2
 ; THRESHOLD-NEXT:    br i1 [[TMP13]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF4]]:
-; THRESHOLD-NEXT:    [[TMP14:%.*]] = add i32 [[INDEX]], 2
-; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP14]]
+; THRESHOLD-NEXT:    [[TMP22:%.*]] = extractelement <4 x i64> [[TMP10]], i64 2
+; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP22]]
 ; THRESHOLD-NEXT:    [[TMP16:%.*]] = extractelement <4 x i64> [[TMP5]], i64 2
 ; THRESHOLD-NEXT:    store i64 [[TMP16]], ptr [[TMP15]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -1145,15 +1153,15 @@ define void @for_and_ind_optsize_prev_first(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP2]], i64 3
 ; THRESHOLD-NEXT:    br i1 [[TMP17]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; THRESHOLD:       [[PRED_STORE_IF6]]:
-; THRESHOLD-NEXT:    [[TMP18:%.*]] = add i32 [[INDEX]], 3
-; THRESHOLD-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP18]]
+; THRESHOLD-NEXT:    [[TMP23:%.*]] = extractelement <4 x i64> [[TMP10]], i64 3
+; THRESHOLD-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP23]]
 ; THRESHOLD-NEXT:    [[TMP20:%.*]] = extractelement <4 x i64> [[TMP5]], i64 3
 ; THRESHOLD-NEXT:    store i64 [[TMP20]], ptr [[TMP19]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
 ; THRESHOLD:       [[PRED_STORE_CONTINUE7]]:
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
-; THRESHOLD-NEXT:    [[VEC_IND_NEXT8]] = add nuw <4 x i32> [[VEC_IND1]], splat (i32 4)
+; THRESHOLD-NEXT:    [[VEC_IND_NEXT8]] = add <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; THRESHOLD-NEXT:    [[TMP21:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; THRESHOLD-NEXT:    br i1 [[TMP21]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP13:![0-9]+]]
 ; THRESHOLD:       [[MIDDLE_BLOCK]]:
@@ -1196,17 +1204,19 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE7:.*]] ]
+; CHECK-NEXT:    [[VEC_IND1:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT1:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; CHECK-NEXT:    [[VEC_IND:%.*]] = phi <4 x i16> [ <i16 0, i16 1, i16 2, i16 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; CHECK-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i64> [ <i64 poison, i64 poison, i64 poison, i64 0>, %[[VECTOR_PH]] ], [ [[TMP4:%.*]], %[[PRED_STORE_CONTINUE7]] ]
-; CHECK-NEXT:    [[VEC_IND1:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT8:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp ule <4 x i32> [[VEC_IND1]], [[BROADCAST_SPLAT]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = add <4 x i16> [[VEC_IND]], splat (i16 1)
 ; CHECK-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; CHECK-NEXT:    [[TMP10:%.*]] = sext <4 x i32> [[VEC_IND1]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP6:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP6]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; CHECK:       [[PRED_STORE_IF]]:
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[INDEX]]
+; CHECK-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP10]], i64 0
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP14]]
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP5]], i64 0
 ; CHECK-NEXT:    store i64 [[TMP8]], ptr [[TMP7]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -1214,8 +1224,8 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP9:%.*]] = extractelement <4 x i1> [[TMP2]], i64 1
 ; CHECK-NEXT:    br i1 [[TMP9]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; CHECK:       [[PRED_STORE_IF2]]:
-; CHECK-NEXT:    [[TMP10:%.*]] = add i32 [[INDEX]], 1
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP10]]
+; CHECK-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP10]], i64 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP18]]
 ; CHECK-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP5]], i64 1
 ; CHECK-NEXT:    store i64 [[TMP12]], ptr [[TMP11]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -1223,8 +1233,8 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractelement <4 x i1> [[TMP2]], i64 2
 ; CHECK-NEXT:    br i1 [[TMP13]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; CHECK:       [[PRED_STORE_IF4]]:
-; CHECK-NEXT:    [[TMP14:%.*]] = add i32 [[INDEX]], 2
-; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP14]]
+; CHECK-NEXT:    [[TMP22:%.*]] = extractelement <4 x i64> [[TMP10]], i64 2
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP22]]
 ; CHECK-NEXT:    [[TMP16:%.*]] = extractelement <4 x i64> [[TMP5]], i64 2
 ; CHECK-NEXT:    store i64 [[TMP16]], ptr [[TMP15]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -1232,15 +1242,15 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; CHECK-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP2]], i64 3
 ; CHECK-NEXT:    br i1 [[TMP17]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; CHECK:       [[PRED_STORE_IF6]]:
-; CHECK-NEXT:    [[TMP18:%.*]] = add i32 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP18]]
+; CHECK-NEXT:    [[TMP23:%.*]] = extractelement <4 x i64> [[TMP10]], i64 3
+; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP23]]
 ; CHECK-NEXT:    [[TMP20:%.*]] = extractelement <4 x i64> [[TMP5]], i64 3
 ; CHECK-NEXT:    store i64 [[TMP20]], ptr [[TMP19]], align 8
 ; CHECK-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
 ; CHECK:       [[PRED_STORE_CONTINUE7]]:
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; CHECK-NEXT:    [[VEC_IND_NEXT1]] = add <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
-; CHECK-NEXT:    [[VEC_IND_NEXT8]] = add nuw <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; CHECK-NEXT:    [[TMP21:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; CHECK-NEXT:    br i1 [[TMP21]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP23:![0-9]+]]
 ; CHECK:       [[MIDDLE_BLOCK]]:
@@ -1263,17 +1273,19 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; THRESHOLD:       [[VECTOR_BODY]]:
 ; THRESHOLD-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE7:.*]] ]
+; THRESHOLD-NEXT:    [[VEC_IND1:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT1:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; THRESHOLD-NEXT:    [[VEC_IND:%.*]] = phi <4 x i16> [ <i16 0, i16 1, i16 2, i16 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; THRESHOLD-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i64> [ <i64 poison, i64 poison, i64 poison, i64 0>, %[[VECTOR_PH]] ], [ [[TMP4:%.*]], %[[PRED_STORE_CONTINUE7]] ]
-; THRESHOLD-NEXT:    [[VEC_IND1:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT8:%.*]], %[[PRED_STORE_CONTINUE7]] ]
 ; THRESHOLD-NEXT:    [[TMP2:%.*]] = icmp ule <4 x i32> [[VEC_IND1]], [[BROADCAST_SPLAT]]
 ; THRESHOLD-NEXT:    [[TMP3:%.*]] = add <4 x i16> [[VEC_IND]], splat (i16 1)
 ; THRESHOLD-NEXT:    [[TMP4]] = zext <4 x i16> [[TMP3]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP5:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP4]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
+; THRESHOLD-NEXT:    [[TMP10:%.*]] = sext <4 x i32> [[VEC_IND1]] to <4 x i64>
 ; THRESHOLD-NEXT:    [[TMP6:%.*]] = extractelement <4 x i1> [[TMP2]], i64 0
 ; THRESHOLD-NEXT:    br i1 [[TMP6]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF]]:
-; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[INDEX]]
+; THRESHOLD-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP10]], i64 0
+; THRESHOLD-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP14]]
 ; THRESHOLD-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP5]], i64 0
 ; THRESHOLD-NEXT:    store i64 [[TMP8]], ptr [[TMP7]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -1281,8 +1293,8 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP9:%.*]] = extractelement <4 x i1> [[TMP2]], i64 1
 ; THRESHOLD-NEXT:    br i1 [[TMP9]], label %[[PRED_STORE_IF2:.*]], label %[[PRED_STORE_CONTINUE3:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF2]]:
-; THRESHOLD-NEXT:    [[TMP10:%.*]] = add i32 [[INDEX]], 1
-; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP10]]
+; THRESHOLD-NEXT:    [[TMP18:%.*]] = extractelement <4 x i64> [[TMP10]], i64 1
+; THRESHOLD-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP18]]
 ; THRESHOLD-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP5]], i64 1
 ; THRESHOLD-NEXT:    store i64 [[TMP12]], ptr [[TMP11]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE3]]
@@ -1290,8 +1302,8 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP13:%.*]] = extractelement <4 x i1> [[TMP2]], i64 2
 ; THRESHOLD-NEXT:    br i1 [[TMP13]], label %[[PRED_STORE_IF4:.*]], label %[[PRED_STORE_CONTINUE5:.*]]
 ; THRESHOLD:       [[PRED_STORE_IF4]]:
-; THRESHOLD-NEXT:    [[TMP14:%.*]] = add i32 [[INDEX]], 2
-; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP14]]
+; THRESHOLD-NEXT:    [[TMP22:%.*]] = extractelement <4 x i64> [[TMP10]], i64 2
+; THRESHOLD-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP22]]
 ; THRESHOLD-NEXT:    [[TMP16:%.*]] = extractelement <4 x i64> [[TMP5]], i64 2
 ; THRESHOLD-NEXT:    store i64 [[TMP16]], ptr [[TMP15]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE5]]
@@ -1299,15 +1311,15 @@ define void @for_and_ind_optsize_prev_last(ptr %dst, i32 %n) optsize {
 ; THRESHOLD-NEXT:    [[TMP17:%.*]] = extractelement <4 x i1> [[TMP2]], i64 3
 ; THRESHOLD-NEXT:    br i1 [[TMP17]], label %[[PRED_STORE_IF6:.*]], label %[[PRED_STORE_CONTINUE7]]
 ; THRESHOLD:       [[PRED_STORE_IF6]]:
-; THRESHOLD-NEXT:    [[TMP18:%.*]] = add i32 [[INDEX]], 3
-; THRESHOLD-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[TMP18]]
+; THRESHOLD-NEXT:    [[TMP23:%.*]] = extractelement <4 x i64> [[TMP10]], i64 3
+; THRESHOLD-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP23]]
 ; THRESHOLD-NEXT:    [[TMP20:%.*]] = extractelement <4 x i64> [[TMP5]], i64 3
 ; THRESHOLD-NEXT:    store i64 [[TMP20]], ptr [[TMP19]], align 8
 ; THRESHOLD-NEXT:    br label %[[PRED_STORE_CONTINUE7]]
 ; THRESHOLD:       [[PRED_STORE_CONTINUE7]]:
 ; THRESHOLD-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
+; THRESHOLD-NEXT:    [[VEC_IND_NEXT1]] = add <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; THRESHOLD-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
-; THRESHOLD-NEXT:    [[VEC_IND_NEXT8]] = add nuw <4 x i32> [[VEC_IND1]], splat (i32 4)
 ; THRESHOLD-NEXT:    [[TMP21:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; THRESHOLD-NEXT:    br i1 [[TMP21]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP14:![0-9]+]]
 ; THRESHOLD:       [[MIDDLE_BLOCK]]:
@@ -1359,9 +1371,10 @@ define i64 @for_and_ind_widest_type_modeled_as_induction(ptr noalias %dst, ptr n
 ; CHECK-NEXT:    [[TMP6]] = zext <4 x i16> [[TMP5]] to <4 x i64>
 ; CHECK-NEXT:    [[TMP7:%.*]] = shufflevector <4 x i64> [[VECTOR_RECUR]], <4 x i64> [[TMP6]], <4 x i32> <i32 3, i32 4, i32 5, i32 6>
 ; CHECK-NEXT:    [[TMP8:%.*]] = extractelement <4 x i64> [[TMP7]], i64 0
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP8]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i64>, ptr [[TMP9]], align 8
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[INDEX]]
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP12]]
 ; CHECK-NEXT:    store <4 x i64> [[WIDE_LOAD]], ptr [[TMP10]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
@@ -1382,9 +1395,10 @@ define i64 @for_and_ind_widest_type_modeled_as_induction(ptr noalias %dst, ptr n
 ; CHECK-NEXT:    [[PREV:%.*]] = phi i64 [ [[SCALAR_RECUR_INIT]], %[[SCALAR_PH]] ], [ [[EXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; CHECK-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
-; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[PREV]]
+; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[PREV]]
 ; CHECK-NEXT:    [[L:%.*]] = load i64, ptr [[GEP_SRC]], align 8
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP13:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP13]]
 ; CHECK-NEXT:    store i64 [[L]], ptr [[GEP]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp slt i32 [[IV_NEXT]], [[N]]
@@ -1403,9 +1417,10 @@ define i64 @for_and_ind_widest_type_modeled_as_induction(ptr noalias %dst, ptr n
 ; THRESHOLD-NEXT:    [[PREV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[EXT:%.*]], %[[LOOP]] ]
 ; THRESHOLD-NEXT:    [[INC]] = add i16 [[NARROW]], 1
 ; THRESHOLD-NEXT:    [[EXT]] = zext i16 [[INC]] to i64
-; THRESHOLD-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[PREV]]
+; THRESHOLD-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[PREV]]
 ; THRESHOLD-NEXT:    [[L:%.*]] = load i64, ptr [[GEP_SRC]], align 8
-; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds i64, ptr [[DST]], i32 [[IV]]
+; THRESHOLD-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; THRESHOLD-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP0]]
 ; THRESHOLD-NEXT:    store i64 [[L]], ptr [[GEP]], align 8
 ; THRESHOLD-NEXT:    [[IV_NEXT]] = add nuw nsw i32 [[IV]], 1
 ; THRESHOLD-NEXT:    [[CMP:%.*]] = icmp slt i32 [[IV_NEXT]], [[N]]

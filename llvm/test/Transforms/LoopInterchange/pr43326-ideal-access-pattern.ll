@@ -46,9 +46,13 @@ define void @pr43326-triply-nested(ptr noalias %e, ptr noalias %f) {
 ; CHECK:       [[FOR_INNERMOST_SPLIT1]]:
 ; CHECK-NEXT:    br label %[[FOR_MIDDLE_HEADER_PREHEADER1]]
 ; CHECK:       [[FOR_OUTERMOST_HEADER_PREHEADER]]:
-; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr [[E]], i64 [[INDVARS_INNERMOST]], i64 [[INDVARS_MIDDLE]], i64 [[INDVARS_OUTERMOST]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [400 x i8], ptr [[E]], i64 [[INDVARS_INNERMOST]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP7]], i64 [[INDVARS_MIDDLE]]
+; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP8]], i64 [[INDVARS_OUTERMOST]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[ARRAYIDX12]], align 4
-; CHECK-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [10 x [10 x i32]], ptr [[F]], i64 [[INDVARS_INNERMOST]], i64 [[INDVARS_MIDDLE]], i64 [[INDVARS_OUTERMOST]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [400 x i8], ptr [[F]], i64 [[INDVARS_INNERMOST]]
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP9]], i64 [[INDVARS_MIDDLE]]
+; CHECK-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP10]], i64 [[INDVARS_OUTERMOST]]
 ; CHECK-NEXT:    store i32 [[TMP2]], ptr [[ARRAYIDX18]], align 4
 ; CHECK-NEXT:    [[INDVARS_INNERMOST_NEXT:%.*]] = add nuw nsw i64 [[INDVARS_INNERMOST]], 1
 ; CHECK-NEXT:    [[EXITCOND_INNERMOST:%.*]] = icmp ne i64 [[INDVARS_INNERMOST_NEXT]], 10

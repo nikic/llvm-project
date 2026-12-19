@@ -138,7 +138,8 @@ define i32 @test_splat_gep_capture(<1 x i32> %index) {
 ; CHECK-SAME: <1 x i32> [[INDEX:%.*]]) {
 ; CHECK-NEXT:    [[A:%.*]] = alloca i32, align 4
 ; CHECK-NEXT:    store i32 123, ptr [[A]], align 4
-; CHECK-NEXT:    [[PTRS:%.*]] = getelementptr inbounds i32, ptr [[A]], <1 x i32> [[INDEX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext <1 x i32> [[INDEX]] to <1 x i64>
+; CHECK-NEXT:    [[PTRS:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], <1 x i64> [[TMP1]]
 ; CHECK-NEXT:    call void @some_call(<1 x ptr> [[PTRS]])
 ; CHECK-NEXT:    [[RELOAD:%.*]] = load i32, ptr [[A]], align 4
 ; CHECK-NEXT:    ret i32 [[RELOAD]]

@@ -23,12 +23,14 @@ define void @multiple_access_no_preloop(
 ; CHECK-NEXT:    [[ABC_A:%.*]] = icmp slt i32 [[IDX]], [[LEN_A]]
 ; CHECK-NEXT:    br i1 true, label [[IN_BOUNDS_A:%.*]], label [[OUT_OF_BOUNDS_LOOPEXIT3:%.*]], !prof [[PROF1:![0-9]+]]
 ; CHECK:       in.bounds.a:
-; CHECK-NEXT:    [[ADDR_A:%.*]] = getelementptr i32, ptr [[ARR_A:%.*]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR_A:%.*]] = getelementptr [4 x i8], ptr [[ARR_A:%.*]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR_A]], align 4
 ; CHECK-NEXT:    [[ABC_B:%.*]] = icmp slt i32 [[IDX]], [[LEN_B]]
 ; CHECK-NEXT:    br i1 true, label [[IN_BOUNDS_B]], label [[OUT_OF_BOUNDS_LOOPEXIT3]], !prof [[PROF1]]
 ; CHECK:       in.bounds.b:
-; CHECK-NEXT:    [[ADDR_B:%.*]] = getelementptr i32, ptr [[ARR_B:%.*]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR_B:%.*]] = getelementptr [4 x i8], ptr [[ARR_B:%.*]], i64 [[TMP4]]
 ; CHECK-NEXT:    store i32 -1, ptr [[ADDR_B]], align 4
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[IDX_NEXT]], [[N]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = icmp slt i32 [[IDX_NEXT]], [[EXIT_MAINLOOP_AT]]
@@ -61,12 +63,14 @@ define void @multiple_access_no_preloop(
 ; CHECK-NEXT:    [[ABC_A_POSTLOOP:%.*]] = icmp slt i32 [[IDX_POSTLOOP]], [[LEN_A]]
 ; CHECK-NEXT:    br i1 [[ABC_A_POSTLOOP]], label [[IN_BOUNDS_A_POSTLOOP:%.*]], label [[OUT_OF_BOUNDS_LOOPEXIT:%.*]], !prof [[PROF1]]
 ; CHECK:       in.bounds.a.postloop:
-; CHECK-NEXT:    [[ADDR_A_POSTLOOP:%.*]] = getelementptr i32, ptr [[ARR_A]], i32 [[IDX_POSTLOOP]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[IDX_POSTLOOP]] to i64
+; CHECK-NEXT:    [[ADDR_A_POSTLOOP:%.*]] = getelementptr [4 x i8], ptr [[ARR_A]], i64 [[TMP5]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR_A_POSTLOOP]], align 4
 ; CHECK-NEXT:    [[ABC_B_POSTLOOP:%.*]] = icmp slt i32 [[IDX_POSTLOOP]], [[LEN_B]]
 ; CHECK-NEXT:    br i1 [[ABC_B_POSTLOOP]], label [[IN_BOUNDS_B_POSTLOOP]], label [[OUT_OF_BOUNDS_LOOPEXIT]], !prof [[PROF1]]
 ; CHECK:       in.bounds.b.postloop:
-; CHECK-NEXT:    [[ADDR_B_POSTLOOP:%.*]] = getelementptr i32, ptr [[ARR_B]], i32 [[IDX_POSTLOOP]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[IDX_POSTLOOP]] to i64
+; CHECK-NEXT:    [[ADDR_B_POSTLOOP:%.*]] = getelementptr [4 x i8], ptr [[ARR_B]], i64 [[TMP6]]
 ; CHECK-NEXT:    store i32 -1, ptr [[ADDR_B_POSTLOOP]], align 4
 ; CHECK-NEXT:    [[NEXT_POSTLOOP:%.*]] = icmp slt i32 [[IDX_NEXT_POSTLOOP]], [[N]]
 ; CHECK-NEXT:    br i1 [[NEXT_POSTLOOP]], label [[LOOP_POSTLOOP]], label [[EXIT_LOOPEXIT_LOOPEXIT:%.*]], !llvm.loop [[LOOP2:![0-9]+]], !loop_constrainer.loop.clone [[META7:![0-9]+]]

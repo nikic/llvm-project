@@ -152,7 +152,8 @@ define void @unprofitable0(ptr %A) {
 ; CHECK-NEXT:    br label %[[LOOP_J:.*]]
 ; CHECK:       [[LOOP_J]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[LOOP_I_HEADER1]] ], [ [[TMP0:%.*]], %[[LOOP_J]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [1 x i8], ptr [[A]], i64 [[J]], i64 [[MUL]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 [[MUL]]
 ; CHECK-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[TMP0]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq i64 [[TMP0]], 10
@@ -205,11 +206,16 @@ define void @unprofitable1(ptr noalias %A, ptr noalias %B, ptr noalias %C) {
 ; CHECK-NEXT:    br label %[[LOOP_I_HEADER_PREHEADER:.*]]
 ; CHECK:       [[LOOP_I_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[LOOP_J]] ], [ [[TMP0:%.*]], %[[LOOP_I_HEADER_PREHEADER]] ]
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds [100 x i8], ptr [[A]], i64 [[I]], i64 [[J]]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds [100 x i8], ptr [[B]], i64 [[I]], i64 [[J]]
-; CHECK-NEXT:    [[GEP_C0:%.*]] = getelementptr inbounds [100 x i8], ptr [[C]], i64 [[J]], i64 [[I]]
-; CHECK-NEXT:    [[GEP_C1:%.*]] = getelementptr inbounds [99 x i8], ptr [[C]], i64 [[J]], i64 [[I]]
-; CHECK-NEXT:    [[GEP_C2:%.*]] = getelementptr inbounds [98 x i8], ptr [[C]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [100 x i8], ptr [[A]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds i8, ptr [[TMP5]], i64 [[J]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [100 x i8], ptr [[B]], i64 [[I]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr inbounds i8, ptr [[TMP6]], i64 [[J]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [100 x i8], ptr [[C]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_C0:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [99 x i8], ptr [[C]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_C1:%.*]] = getelementptr inbounds i8, ptr [[TMP3]], i64 [[I]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [98 x i8], ptr [[C]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_C2:%.*]] = getelementptr inbounds i8, ptr [[TMP4]], i64 [[I]]
 ; CHECK-NEXT:    [[VAL_B:%.*]] = load i8, ptr [[GEP_B]], align 1
 ; CHECK-NEXT:    [[VAL_C0:%.*]] = load i8, ptr [[GEP_C0]], align 1
 ; CHECK-NEXT:    [[VAL_C1:%.*]] = load i8, ptr [[GEP_C1]], align 1

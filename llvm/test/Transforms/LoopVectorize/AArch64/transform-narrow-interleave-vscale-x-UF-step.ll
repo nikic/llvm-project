@@ -28,8 +28,8 @@ define void @test(ptr noalias %A, i64 %v, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP3:%.*]] = mul i64 [[TMP0]], 1
 ; CHECK-NEXT:    [[TMP4:%.*]] = add i64 [[INDEX]], [[TMP3]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds { i64, i64 }, ptr [[A]], i64 [[INDEX]], i32 0
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds { i64, i64 }, ptr [[A]], i64 [[TMP4]], i32 0
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[TMP4]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[BROADCAST_SPLAT]], ptr [[TMP5]], align 8
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[BROADCAST_SPLAT]], ptr [[TMP6]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i64 [[INDEX]], [[TMP1]]
@@ -51,7 +51,7 @@ define void @test(ptr noalias %A, i64 %v, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX6:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT7:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds { i64, i64 }, ptr [[A]], i64 [[INDEX6]], i32 0
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[INDEX6]]
 ; CHECK-NEXT:    store <vscale x 2 x i64> [[BROADCAST_SPLAT5]], ptr [[TMP9]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT7]] = add nuw i64 [[INDEX6]], [[TMP8]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = icmp eq i64 [[INDEX_NEXT7]], [[N_VEC3]]
@@ -64,8 +64,9 @@ define void @test(ptr noalias %A, i64 %v, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    br label %[[FOR_BODY:.*]]
 ; CHECK:       [[FOR_BODY]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[FOR_BODY]] ]
-; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds { i64, i64 }, ptr [[A]], i64 [[IV]], i32 0
-; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds { i64, i64 }, ptr [[A]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[IDX_0:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [16 x i8], ptr [[A]], i64 [[IV]]
+; CHECK-NEXT:    [[IDX_1:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 8
 ; CHECK-NEXT:    store i64 [[V]], ptr [[IDX_0]], align 8
 ; CHECK-NEXT:    store i64 [[V]], ptr [[IDX_1]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1

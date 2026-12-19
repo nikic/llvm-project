@@ -12,7 +12,7 @@ define void @gep_iv_constant_step(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,4}<nuw><%loop> U: full-set S: full-set Exits: (-4 + (4 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr inbounds i32, ptr %iv, i64 1
+; CHECK-NEXT:    %iv.next = getelementptr inbounds i8, ptr %iv, i64 4
 ; CHECK-NEXT:    --> {(4 + %p),+,4}<nw><%loop> U: full-set S: full-set Exits: ((4 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -79,7 +79,7 @@ define void @gep_iv_nusw_negative_step(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,-4}<nw><%loop> U: full-set S: full-set Exits: (4 + (-4 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr nusw i32, ptr %iv, i64 -1
+; CHECK-NEXT:    %iv.next = getelementptr nusw i8, ptr %iv, i64 -4
 ; CHECK-NEXT:    --> {(-4 + %p),+,-4}<nw><%loop> U: full-set S: full-set Exits: ((-4 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -114,7 +114,9 @@ define void @gep_iv_narrow_index_type(ptr addrspace(1) %p, i64 %step, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,(4 * (trunc i64 %step to i32))}<nw><%loop> U: full-set S: full-set Exits: ((4 * (trunc i64 %step to i32) * (-1 + (trunc i64 %n to i32))) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr inbounds i32, ptr addrspace(1) %iv, i64 %step
+; CHECK-NEXT:    %0 = trunc nsw i64 %step to i32
+; CHECK-NEXT:    --> (trunc i64 %step to i32) U: full-set S: full-set Exits: (trunc i64 %step to i32) LoopDispositions: { %loop: Invariant }
+; CHECK-NEXT:    %iv.next = getelementptr inbounds [4 x i8], ptr addrspace(1) %iv, i32 %0
 ; CHECK-NEXT:    --> {((4 * (trunc i64 %step to i32)) + %p),+,(4 * (trunc i64 %step to i32))}<nw><%loop> U: full-set S: full-set Exits: ((4 * (trunc i64 %step to i32) * (trunc i64 %n to i32)) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -147,7 +149,11 @@ define void @gep_iv_scalable(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,(16 * vscale)}<%loop> U: full-set S: full-set Exits: ((16 * vscale * (-1 + %n)) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr <vscale x 4 x i32>, ptr %iv, i64 1
+; CHECK-NEXT:    %0 = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    --> vscale U: [1,0) S: [1,0) Exits: vscale LoopDispositions: { %loop: Invariant }
+; CHECK-NEXT:    %1 = mul i64 %0, 1
+; CHECK-NEXT:    --> vscale U: [1,0) S: [1,0) Exits: vscale LoopDispositions: { %loop: Invariant }
+; CHECK-NEXT:    %iv.next = getelementptr [16 x i8], ptr %iv, i64 %1
 ; CHECK-NEXT:    --> {((16 * vscale) + %p),+,(16 * vscale)}<%loop> U: full-set S: full-set Exits: ((16 * vscale * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -180,7 +186,7 @@ define void @gep_iv_struct_single_index(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,16}<nuw><%loop> U: full-set S: full-set Exits: (-16 + (16 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr inbounds %struct.S, ptr %iv, i64 1
+; CHECK-NEXT:    %iv.next = getelementptr inbounds i8, ptr %iv, i64 16
 ; CHECK-NEXT:    --> {(16 + %p),+,16}<nw><%loop> U: full-set S: full-set Exits: ((16 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -215,7 +221,7 @@ define void @gep_iv_zero_step(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> %p U: full-set S: full-set Exits: %p LoopDispositions: { %loop: Invariant }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr inbounds i32, ptr %iv, i64 0
+; CHECK-NEXT:    %iv.next = getelementptr inbounds i8, ptr %iv, i64 0
 ; CHECK-NEXT:    --> %p U: full-set S: full-set Exits: %p LoopDispositions: { %loop: Invariant }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -249,7 +255,7 @@ define void @gep_iv_struct_two_indices(ptr %p, i64 %n) {
 ; CHECK-NEXT:    --> {%p,+,16}<nuw><%loop> U: full-set S: full-set Exits: (-16 + (16 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr inbounds %struct.S, ptr %iv, i64 1, i32 0
+; CHECK-NEXT:    %iv.next = getelementptr inbounds i8, ptr %iv, i64 16
 ; CHECK-NEXT:    --> {(16 + %p),+,16}<nw><%loop> U: full-set S: full-set Exits: ((16 * %n) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }
@@ -316,7 +322,7 @@ define void @gep_iv_not_base(ptr %p, ptr %q, i64 %n) {
 ; CHECK-NEXT:    --> %iv U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Variant }
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808) Exits: (-1 + %n) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %iv.next = getelementptr i32, ptr %q, i64 %i
+; CHECK-NEXT:    %iv.next = getelementptr [4 x i8], ptr %q, i64 %i
 ; CHECK-NEXT:    --> {%q,+,4}<%loop> U: full-set S: full-set Exits: (-4 + (4 * %n) + %q) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nuw nsw i64 %i, 1
 ; CHECK-NEXT:    --> {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808) Exits: %n LoopDispositions: { %loop: Computable }

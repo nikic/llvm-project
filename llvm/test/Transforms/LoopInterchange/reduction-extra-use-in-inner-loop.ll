@@ -35,10 +35,12 @@ define i8 @extra_reduction_use_in_inner0(ptr noalias %A, ptr noalias %B) {
 ; CHECK:       [[OUTER_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[INNER]] ], [ [[TMP0:%.*]], %[[OUTER_HEADER_PREHEADER]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i8 [ [[SUM_OUTER]], %[[INNER]] ], [ [[SUM_INNER_NEXT:%.*]], %[[OUTER_HEADER_PREHEADER]] ]
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [2 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [2 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    [[A:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; CHECK-NEXT:    [[SUM_INNER_NEXT]] = add i8 [[SUM_INNER]], [[A]]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [2 x i8], ptr [[B]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [2 x i8], ptr [[B]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr i8, ptr [[TMP3]], i64 [[I]]
 ; CHECK-NEXT:    store i8 [[SUM_OUTER]], ptr [[GEP_B]], align 1
 ; CHECK-NEXT:    [[TMP0]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq i64 [[TMP0]], 2
@@ -118,10 +120,12 @@ define i8 @extra_reduction_use_in_inner1(ptr noalias %A, ptr noalias %B) {
 ; CHECK:       [[INNER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_NEXT:%.*]], %[[INNER]] ]
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i8 [ [[SUM_OUTER]], %[[OUTER_HEADER]] ], [ [[SUM_NEXT:%.*]], %[[INNER]] ]
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [2 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [2 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    [[A:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; CHECK-NEXT:    [[SUM_NEXT]] = add i8 [[SUM_INNER]], [[A]]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [2 x i8], ptr [[B]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [2 x i8], ptr [[B]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[I]]
 ; CHECK-NEXT:    store i8 [[SUM_NEXT]], ptr [[GEP_B]], align 1
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[EC_J:%.*]] = icmp eq i64 [[J_NEXT]], 2
@@ -200,10 +204,14 @@ define i8 @extra_reduction_use_in_inner2(ptr noalias %A, ptr noalias %B) {
 ; CHECK-NEXT:    [[SUM_INNER:%.*]] = phi i8 [ [[SUM_INNER_NEXT:%.*]], %[[INNER_SPLIT]] ], [ [[SUM_MIDDLE]], %[[INNER_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[MIDDLE_HEADER_SPLIT]]
 ; CHECK:       [[INNER]]:
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [2 x [2 x i8]], ptr [[A]], i64 [[K]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[K]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [2 x i8], ptr [[TMP4]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr i8, ptr [[TMP5]], i64 [[I]]
 ; CHECK-NEXT:    [[A:%.*]] = load i8, ptr [[GEP_A]], align 1
 ; CHECK-NEXT:    [[SUM_INNER_NEXT]] = add i8 [[SUM_INNER]], [[A]]
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [2 x [2 x i8]], ptr [[B]], i64 [[K]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr [4 x i8], ptr [[B]], i64 [[K]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr [2 x i8], ptr [[TMP6]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr i8, ptr [[TMP7]], i64 [[I]]
 ; CHECK-NEXT:    store i8 [[SUM_OUTER]], ptr [[GEP_B]], align 1
 ; CHECK-NEXT:    [[K_NEXT:%.*]] = add i64 [[K]], 1
 ; CHECK-NEXT:    [[EC_K:%.*]] = icmp eq i64 [[K_NEXT]], 2

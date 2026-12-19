@@ -27,9 +27,10 @@ define void @sink_replicate_region_1(i32 %x, ptr %ptr, ptr noalias %dst) optsize
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      FIRST-ORDER-RECURRENCE-PHI ir<%0> = phi ir<0>, ir<%conv>
+; CHECK-NEXT:      ir<%iv> = WIDEN-INDUCTION nsw ir<0>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      EMIT vp<[[VP6:%[0-9]+]]> = WIDEN-CANONICAL-INDUCTION nuw vp<[[VP4]]>
 ; CHECK-NEXT:      EMIT vp<[[VP7:%[0-9]+]]> = icmp ule vp<[[VP6]]>, vp<[[VP3]]>
-; CHECK-NEXT:      vp<[[VP8:%[0-9]+]]> = SCALAR-STEPS vp<[[VP4]]>, ir<1>, vp<[[VP0]]>
+; CHECK-NEXT:      WIDEN-CAST ir<%1> = sext ir<%iv> to i64
 ; CHECK-NEXT:    Successor(s): pred.load
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.load: {
@@ -38,19 +39,37 @@ define void @sink_replicate_region_1(i32 %x, ptr %ptr, ptr noalias %dst) optsize
 ; CHECK-NEXT:      Successor(s): pred.load.if, pred.load.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.load.if:
-; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, vp<[[VP8]]>
+; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, ir<%1>
 ; CHECK-NEXT:        REPLICATE ir<%lv> = load ir<%gep> (S->V)
 ; CHECK-NEXT:      Successor(s): pred.load.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.load.continue:
-; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP9:%[0-9]+]]> = ir<%lv>
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP8:%[0-9]+]]> = ir<%lv>
 ; CHECK-NEXT:      No successors
 ; CHECK-NEXT:    }
 ; CHECK-NEXT:    Successor(s): loop.0
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    loop.0:
-; CHECK-NEXT:      WIDEN-CAST ir<%conv> = sext vp<[[VP9]]> to i32
-; CHECK-NEXT:      EMIT vp<[[VP10:%[0-9]+]]> = first-order splice ir<%0>, ir<%conv>
+; CHECK-NEXT:      WIDEN-CAST ir<%conv> = sext vp<[[VP8]]> to i32
+; CHECK-NEXT:      EMIT vp<[[VP9:%[0-9]+]]> = first-order splice ir<%0>, ir<%conv>
+; CHECK-NEXT:    Successor(s): pred.srem
+; CHECK-EMPTY:
+; CHECK-NEXT:    <xVFxUF> pred.srem: {
+; CHECK-NEXT:      pred.srem.entry:
+; CHECK-NEXT:        BRANCH-ON-MASK vp<[[VP7]]>
+; CHECK-NEXT:      Successor(s): pred.srem.if, pred.srem.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.srem.if:
+; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP9]]>, ir<%x>
+; CHECK-NEXT:      Successor(s): pred.srem.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.srem.continue:
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP10:%[0-9]+]]> = ir<%rem>
+; CHECK-NEXT:      No successors
+; CHECK-NEXT:    }
+; CHECK-NEXT:    Successor(s): loop.1
+; CHECK-EMPTY:
+; CHECK-NEXT:    loop.1:
 ; CHECK-NEXT:    Successor(s): pred.store
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.store: {
@@ -59,9 +78,8 @@ define void @sink_replicate_region_1(i32 %x, ptr %ptr, ptr noalias %dst) optsize
 ; CHECK-NEXT:      Successor(s): pred.store.if, pred.store.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.store.if:
-; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP10]]>, ir<%x>
-; CHECK-NEXT:        REPLICATE ir<%gep.dst> = getelementptr ir<%dst>, vp<[[VP8]]>
-; CHECK-NEXT:        REPLICATE ir<%add> = add ir<%conv>, ir<%rem>
+; CHECK-NEXT:        REPLICATE ir<%gep.dst> = getelementptr ir<%dst>, ir<%1>
+; CHECK-NEXT:        REPLICATE ir<%add> = add ir<%conv>, vp<[[VP10]]>
 ; CHECK-NEXT:        REPLICATE store ir<%add>, ir<%gep.dst>
 ; CHECK-NEXT:      Successor(s): pred.store.continue
 ; CHECK-EMPTY:
@@ -90,11 +108,13 @@ define void @sink_replicate_region_1(i32 %x, ptr %ptr, ptr noalias %dst) optsize
 ; CHECK-NEXT:    IR   %0 = phi i32 [ 0, %entry ], [ %conv, %loop ] (extra operand: ir<0> from scalar.ph)
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: ir<0> from scalar.ph)
 ; CHECK-NEXT:    IR   %rem = srem i32 %0, %x
-; CHECK-NEXT:    IR   %gep = getelementptr i8, ptr %ptr, i32 %iv
+; CHECK-NEXT:    IR   %1 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr i8, ptr %ptr, i64 %1
 ; CHECK-NEXT:    IR   %lv = load i8, ptr %gep, align 1
 ; CHECK-NEXT:    IR   %conv = sext i8 %lv to i32
 ; CHECK-NEXT:    IR   %add = add i32 %conv, %rem
-; CHECK-NEXT:    IR   %gep.dst = getelementptr i32, ptr %dst, i32 %iv
+; CHECK-NEXT:    IR   %2 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %2
 ; CHECK-NEXT:    IR   store i32 %add, ptr %gep.dst, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nsw i32 %iv, 1
 ; CHECK-NEXT:    IR   %ec = icmp eq i32 %iv.next, 20001
@@ -150,6 +170,25 @@ define void @sink_replicate_region_2(i32 %x, i8 %y, ptr %ptr, i32 %z) optsize {
 ; CHECK-NEXT:      EMIT vp<[[VP8:%[0-9]+]]> = first-order splice ir<%recur>, ir<%recur.next>
 ; CHECK-NEXT:      WIDEN ir<%cond> = icmp eq ir<%iv>, ir<%z>
 ; CHECK-NEXT:      EMIT vp<[[VP9:%[0-9]+]]> = logical-and vp<[[VP7]]>, ir<%cond>
+; CHECK-NEXT:    Successor(s): pred.srem
+; CHECK-EMPTY:
+; CHECK-NEXT:    <xVFxUF> pred.srem: {
+; CHECK-NEXT:      pred.srem.entry:
+; CHECK-NEXT:        BRANCH-ON-MASK vp<[[VP9]]> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:      Successor(s): pred.srem.if, pred.srem.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.srem.if:
+; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP8]]>, ir<%x>
+; CHECK-NEXT:      Successor(s): pred.srem.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.srem.continue:
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP10:%[0-9]+]]> = ir<%rem>
+; CHECK-NEXT:      No successors
+; CHECK-NEXT:    }
+; CHECK-NEXT:    Successor(s): if.0
+; CHECK-EMPTY:
+; CHECK-NEXT:    if.0:
+; CHECK-NEXT:      WIDEN-CAST ir<%0> = sext ir<%iv> to i64
 ; CHECK-NEXT:    Successor(s): pred.store
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.store: {
@@ -158,10 +197,8 @@ define void @sink_replicate_region_2(i32 %x, i8 %y, ptr %ptr, i32 %z) optsize {
 ; CHECK-NEXT:      Successor(s): pred.store.if, pred.store.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.store.if:
-; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP8]]>, ir<%x>
-; CHECK-NEXT:        vp<[[VP10:%[0-9]+]]> = SCALAR-STEPS vp<[[VP4]]>, ir<1>, vp<[[VP0]]>
-; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, vp<[[VP10]]>
-; CHECK-NEXT:        REPLICATE ir<%add> = add ir<%rem>, ir<%recur.next> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
+; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, ir<%0>
+; CHECK-NEXT:        REPLICATE ir<%add> = add vp<[[VP10]]>, ir<%recur.next> (!vplan.execution.frequency 9223372036854775807 (50%, estimated))
 ; CHECK-NEXT:        REPLICATE store ir<%add>, ir<%gep>
 ; CHECK-NEXT:      Successor(s): pred.store.continue
 ; CHECK-EMPTY:
@@ -340,10 +377,11 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      FIRST-ORDER-RECURRENCE-PHI ir<%0> = phi ir<0>, ir<%conv>
+; CHECK-NEXT:      ir<%iv> = WIDEN-INDUCTION nsw ir<0>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      EMIT vp<[[VP6:%[0-9]+]]> = WIDEN-CANONICAL-INDUCTION nuw vp<[[VP4]]>
 ; CHECK-NEXT:      EMIT vp<[[VP7:%[0-9]+]]> = icmp ule vp<[[VP6]]>, vp<[[VP3]]>
-; CHECK-NEXT:      vp<[[VP8:%[0-9]+]]> = SCALAR-STEPS vp<[[VP4]]>, ir<1>, vp<[[VP0]]>
-; CHECK-NEXT:      REPLICATE ir<%gep> = getelementptr ir<%ptr>, vp<[[VP8]]>
+; CHECK-NEXT:      WIDEN-CAST ir<%1> = sext ir<%iv> to i64
+; CHECK-NEXT:      REPLICATE ir<%gep> = getelementptr ir<%ptr>, ir<%1>
 ; CHECK-NEXT:    Successor(s): pred.load
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.load: {
@@ -356,14 +394,14 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-NEXT:      Successor(s): pred.load.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.load.continue:
-; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP9:%[0-9]+]]> = ir<%lv>
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP8:%[0-9]+]]> = ir<%lv>
 ; CHECK-NEXT:      No successors
 ; CHECK-NEXT:    }
 ; CHECK-NEXT:    Successor(s): loop.0
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    loop.0:
-; CHECK-NEXT:      WIDEN-CAST ir<%conv> = sext vp<[[VP9]]> to i32
-; CHECK-NEXT:      EMIT vp<[[VP10:%[0-9]+]]> = first-order splice ir<%0>, ir<%conv>
+; CHECK-NEXT:      WIDEN-CAST ir<%conv> = sext vp<[[VP8]]> to i32
+; CHECK-NEXT:      EMIT vp<[[VP9:%[0-9]+]]> = first-order splice ir<%0>, ir<%conv>
 ; CHECK-NEXT:    Successor(s): pred.load
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.load: {
@@ -372,20 +410,20 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-NEXT:      Successor(s): pred.load.if, pred.load.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.load.if:
-; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP10]]>, ir<%x> (S->V)
+; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP9]]>, ir<%x> (S->V)
 ; CHECK-NEXT:        REPLICATE ir<%lv.2> = load ir<%gep> (S->V)
 ; CHECK-NEXT:      Successor(s): pred.load.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.load.continue:
-; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP11:%[0-9]+]]> = ir<%rem>
-; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP12:%[0-9]+]]> = ir<%lv.2>
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP10:%[0-9]+]]> = ir<%rem>
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP11:%[0-9]+]]> = ir<%lv.2>
 ; CHECK-NEXT:      No successors
 ; CHECK-NEXT:    }
 ; CHECK-NEXT:    Successor(s): loop.2
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    loop.2:
-; CHECK-NEXT:      WIDEN ir<%add.1> = add ir<%conv>, vp<[[VP11]]>
-; CHECK-NEXT:      WIDEN-CAST ir<%conv.lv.2> = sext vp<[[VP12]]> to i32
+; CHECK-NEXT:      WIDEN ir<%add.1> = add ir<%conv>, vp<[[VP10]]>
+; CHECK-NEXT:      WIDEN-CAST ir<%conv.lv.2> = sext vp<[[VP11]]> to i32
 ; CHECK-NEXT:      WIDEN ir<%add> = add ir<%add.1>, ir<%conv.lv.2>
 ; CHECK-NEXT:    Successor(s): pred.store
 ; CHECK-EMPTY:
@@ -395,7 +433,7 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-NEXT:      Successor(s): pred.store.if, pred.store.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.store.if:
-; CHECK-NEXT:        REPLICATE ir<%gep.dst> = getelementptr ir<%dst>, vp<[[VP8]]>
+; CHECK-NEXT:        REPLICATE ir<%gep.dst> = getelementptr ir<%dst>, ir<%1>
 ; CHECK-NEXT:        REPLICATE store ir<%add>, ir<%gep.dst>
 ; CHECK-NEXT:      Successor(s): pred.store.continue
 ; CHECK-EMPTY:
@@ -423,7 +461,8 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %0 = phi i32 [ 0, %entry ], [ %conv, %loop ] (extra operand: ir<0> from scalar.ph)
 ; CHECK-NEXT:    IR   %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: ir<0> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr i8, ptr %ptr, i32 %iv
+; CHECK-NEXT:    IR   %1 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr i8, ptr %ptr, i64 %1
 ; CHECK-NEXT:    IR   %rem = srem i32 %0, %x
 ; CHECK-NEXT:    IR   %lv = load i8, ptr %gep, align 1
 ; CHECK-NEXT:    IR   %conv = sext i8 %lv to i32
@@ -431,7 +470,8 @@ define void @sink_replicate_region_4_requires_split_at_end_of_block(i32 %x, ptr 
 ; CHECK-NEXT:    IR   %add.1 = add i32 %conv, %rem
 ; CHECK-NEXT:    IR   %conv.lv.2 = sext i8 %lv.2 to i32
 ; CHECK-NEXT:    IR   %add = add i32 %add.1, %conv.lv.2
-; CHECK-NEXT:    IR   %gep.dst = getelementptr i32, ptr %dst, i32 %iv
+; CHECK-NEXT:    IR   %2 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %2
 ; CHECK-NEXT:    IR   store i32 %add, ptr %gep.dst, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nsw i32 %iv, 1
 ; CHECK-NEXT:    IR   %ec = icmp eq i32 %iv.next, 20001
@@ -486,9 +526,30 @@ define void @sink_replicate_region_after_replicate_region(ptr %ptr, ptr noalias 
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    vector.body:
 ; CHECK-NEXT:      FIRST-ORDER-RECURRENCE-PHI ir<%recur> = phi ir<0>, ir<%recur.next>
+; CHECK-NEXT:      ir<%iv> = WIDEN-INDUCTION nsw ir<0>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      EMIT vp<[[VP7:%[0-9]+]]> = WIDEN-CANONICAL-INDUCTION nuw vp<[[VP5]]>
 ; CHECK-NEXT:      EMIT vp<[[VP8:%[0-9]+]]> = icmp ule vp<[[VP7]]>, vp<[[VP4]]>
 ; CHECK-NEXT:      EMIT vp<[[VP9:%[0-9]+]]> = first-order splice ir<%recur>, ir<%recur.next>
+; CHECK-NEXT:    Successor(s): pred.sdiv
+; CHECK-EMPTY:
+; CHECK-NEXT:    <xVFxUF> pred.sdiv: {
+; CHECK-NEXT:      pred.sdiv.entry:
+; CHECK-NEXT:        BRANCH-ON-MASK vp<[[VP8]]>
+; CHECK-NEXT:      Successor(s): pred.sdiv.if, pred.sdiv.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.sdiv.if:
+; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP9]]>, ir<%x>
+; CHECK-NEXT:        REPLICATE ir<%rem.div> = sdiv ir<20>, ir<%rem>
+; CHECK-NEXT:      Successor(s): pred.sdiv.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.sdiv.continue:
+; CHECK-NEXT:        PHI-PREDICATED-INSTRUCTION vp<[[VP10:%[0-9]+]]> = ir<%rem.div>
+; CHECK-NEXT:      No successors
+; CHECK-NEXT:    }
+; CHECK-NEXT:    Successor(s): loop.1
+; CHECK-EMPTY:
+; CHECK-NEXT:    loop.1:
+; CHECK-NEXT:      WIDEN-CAST ir<%0> = sext ir<%iv> to i64
 ; CHECK-NEXT:    Successor(s): pred.store
 ; CHECK-EMPTY:
 ; CHECK-NEXT:    <xVFxUF> pred.store: {
@@ -497,13 +558,26 @@ define void @sink_replicate_region_after_replicate_region(ptr %ptr, ptr noalias 
 ; CHECK-NEXT:      Successor(s): pred.store.if, pred.store.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.store.if:
-; CHECK-NEXT:        vp<[[VP10:%[0-9]+]]> = SCALAR-STEPS vp<[[VP5]]>, ir<1>, vp<[[VP0]]>
-; CHECK-NEXT:        REPLICATE ir<%rem> = srem vp<[[VP9]]>, ir<%x>
-; CHECK-NEXT:        REPLICATE ir<%rem.div> = sdiv ir<20>, ir<%rem>
-; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, vp<[[VP10]]>
-; CHECK-NEXT:        REPLICATE store ir<%rem.div>, ir<%gep>
-; CHECK-NEXT:        REPLICATE ir<%gep.2> = getelementptr ir<%dst.2>, vp<[[VP10]]>
-; CHECK-NEXT:        REPLICATE store ir<%rem.div>, ir<%gep.2>
+; CHECK-NEXT:        REPLICATE ir<%gep> = getelementptr ir<%ptr>, ir<%0>
+; CHECK-NEXT:        REPLICATE store vp<[[VP10]]>, ir<%gep>
+; CHECK-NEXT:      Successor(s): pred.store.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.store.continue:
+; CHECK-NEXT:      No successors
+; CHECK-NEXT:    }
+; CHECK-NEXT:    Successor(s): loop.2
+; CHECK-EMPTY:
+; CHECK-NEXT:    loop.2:
+; CHECK-NEXT:    Successor(s): pred.store
+; CHECK-EMPTY:
+; CHECK-NEXT:    <xVFxUF> pred.store: {
+; CHECK-NEXT:      pred.store.entry:
+; CHECK-NEXT:        BRANCH-ON-MASK vp<[[VP8]]>
+; CHECK-NEXT:      Successor(s): pred.store.if, pred.store.continue
+; CHECK-EMPTY:
+; CHECK-NEXT:      pred.store.if:
+; CHECK-NEXT:        REPLICATE ir<%gep.2> = getelementptr ir<%dst.2>, ir<%0>
+; CHECK-NEXT:        REPLICATE store vp<[[VP10]]>, ir<%gep.2>
 ; CHECK-NEXT:      Successor(s): pred.store.continue
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      pred.store.continue:
@@ -533,9 +607,11 @@ define void @sink_replicate_region_after_replicate_region(ptr %ptr, ptr noalias 
 ; CHECK-NEXT:    IR   %rem = srem i32 %recur, %x
 ; CHECK-NEXT:    IR   %rem.div = sdiv i32 20, %rem
 ; CHECK-NEXT:    IR   %recur.next = sext i8 %y to i32
-; CHECK-NEXT:    IR   %gep = getelementptr i32, ptr %ptr, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep = getelementptr [4 x i8], ptr %ptr, i64 %0
 ; CHECK-NEXT:    IR   store i32 %rem.div, ptr %gep, align 4
-; CHECK-NEXT:    IR   %gep.2 = getelementptr i32, ptr %dst.2, i32 %iv
+; CHECK-NEXT:    IR   %1 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %gep.2 = getelementptr [4 x i8], ptr %dst.2, i64 %1
 ; CHECK-NEXT:    IR   store i32 %rem.div, ptr %gep.2, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nsw i32 %iv, 1
 ; CHECK-NEXT:    IR   %C = icmp sgt i32 %iv.next, %recur.next
@@ -629,7 +705,7 @@ define void @need_new_block_after_sinking_pr56146(i32 %x, ptr %src, ptr noalias 
 ; CHECK-NEXT:    IR   %.pn = phi i32 [ 0, %entry ], [ %l, %loop ] (extra operand: ir<0> from scalar.ph)
 ; CHECK-NEXT:    IR   %val = sdiv i32 %.pn, %x
 ; CHECK-NEXT:    IR   %l = load i32, ptr %src, align 4
-; CHECK-NEXT:    IR   %gep.dst = getelementptr i32, ptr %dst, i64 %iv
+; CHECK-NEXT:    IR   %gep.dst = getelementptr [4 x i8], ptr %dst, i64 %iv
 ; CHECK-NEXT:    IR   store i32 %val, ptr %gep.dst, align 4
 ; CHECK-NEXT:    IR   %iv.next = add nuw nsw i64 %iv, 1
 ; CHECK-NEXT:    IR   %ec = icmp ugt i64 %iv, 3

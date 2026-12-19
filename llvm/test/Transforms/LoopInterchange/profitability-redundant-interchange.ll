@@ -44,10 +44,14 @@ define dso_local void @f() {
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ [[TMP4:%.*]], %[[FOR_BODY8_SPLIT]] ], [ 1, %[[FOR_BODY8_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[FOR_COND5_PREHEADER_PREHEADER]]
 ; CHECK:       [[FOR_BODY8_SPLIT1]]:
-; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds nuw [16 x [16 x [16 x i32]]], ptr @a, i64 0, i64 [[TMP0]], i64 [[INDVARS_IV]], i64 [[INDVARS_IV41]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds nuw [1024 x i8], ptr @a, i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds nuw [64 x i8], ptr [[TMP7]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX12:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[TMP8]], i64 [[INDVARS_IV41]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[ARRAYIDX12]], align 4
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT:%.*]] = add nuw nsw i64 [[INDVARS_IV]], 1
-; CHECK-NEXT:    [[ARRAYIDX20:%.*]] = getelementptr inbounds [16 x [16 x [16 x i32]]], ptr @a, i64 0, i64 [[INDVARS_IV46]], i64 [[INDVARS_IV_NEXT]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [1024 x i8], ptr @a, i64 [[INDVARS_IV46]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [64 x i8], ptr [[TMP9]], i64 [[INDVARS_IV_NEXT]]
+; CHECK-NEXT:    [[ARRAYIDX20:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP6]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[TMP3:%.*]] = load i32, ptr [[ARRAYIDX20]], align 4
 ; CHECK-NEXT:    [[SUB21:%.*]] = sub nsw i32 [[TMP3]], [[TMP2]]
 ; CHECK-NEXT:    store i32 [[SUB21]], ptr [[ARRAYIDX20]], align 4

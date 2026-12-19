@@ -94,8 +94,10 @@ define i64 @select_gep_offsets(i1 %cond) {
 ; CHECK-LABEL: @select_gep_offsets(
 ; CHECK-NEXT:    [[PTR:%.*]] = alloca [10 x i8], i64 2, align 1
 ; CHECK-NEXT:    [[OFFSET:%.*]] = select i1 [[COND:%.*]], i32 0, i32 1
-; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr inbounds [10 x i8], ptr [[PTR]], i32 [[OFFSET]], i32 5
-; CHECK-NEXT:    [[RES:%.*]] = select i1 [[COND]], i64 15, i64 5
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[OFFSET]] to i64
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [10 x i8], ptr [[PTR]], i64 [[TMP1]]
+; CHECK-NEXT:    [[PTR_SLIDE:%.*]] = getelementptr inbounds i8, ptr [[TMP2]], i64 5
+; CHECK-NEXT:    [[RES:%.*]] = select i1 [[COND]], i64 -1, i64 0
 ; CHECK-NEXT:    ret i64 [[RES]]
 ;
   %ptr = alloca [10 x i8], i64 2

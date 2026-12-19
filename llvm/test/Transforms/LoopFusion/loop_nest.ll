@@ -43,7 +43,8 @@ define void @dep_free() {
 ; CHECK-NEXT:    [[TMP21:%.*]] = mul nsw i32 [[TMP]], [[TMP20]]
 ; CHECK-NEXT:    [[TMP22:%.*]] = trunc i64 [[INDVARS_IV105]] to i32
 ; CHECK-NEXT:    [[TMP23:%.*]] = srem i32 [[TMP21]], [[TMP22]]
-; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1024 x [1024 x i32]], ptr @A, i64 0, i64 [[INDVARS_IV105]], i64 [[INDVARS_IV74]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [4096 x i8], ptr @A, i64 [[INDVARS_IV105]]
+; CHECK-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP0]], i64 [[INDVARS_IV74]]
 ; CHECK-NEXT:    store i32 [[TMP23]], ptr [[TMP24]], align 4
 ; CHECK-NEXT:    br label %[[BB25:.*]]
 ; CHECK:       [[BB25]]:
@@ -53,7 +54,8 @@ define void @dep_free() {
 ; CHECK-NEXT:    [[TMP39:%.*]] = mul nsw i32 [[TMP36]], [[TMP38]]
 ; CHECK-NEXT:    [[TMP40:%.*]] = trunc i64 [[INDVARS_IV42]] to i32
 ; CHECK-NEXT:    [[TMP41:%.*]] = srem i32 [[TMP39]], [[TMP40]]
-; CHECK-NEXT:    [[TMP42:%.*]] = getelementptr inbounds [1024 x [1024 x i32]], ptr @B, i64 0, i64 [[INDVARS_IV42]], i64 [[INDVARS_IV1]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [4096 x i8], ptr @B, i64 [[INDVARS_IV42]]
+; CHECK-NEXT:    [[TMP42:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP1]], i64 [[INDVARS_IV1]]
 ; CHECK-NEXT:    store i32 [[TMP41]], ptr [[TMP42]], align 4
 ; CHECK-NEXT:    br label %[[BB43]]
 ; CHECK:       [[BB31:.*]]:

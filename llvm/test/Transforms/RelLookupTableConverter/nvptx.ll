@@ -22,7 +22,8 @@ target triple = "nvptx64-nvidia-cuda"
 define ptr @internal_linkage(i32 %cond) {
 ; CHECK-LABEL: define ptr @internal_linkage(
 ; CHECK-SAME: i32 [[COND:%.*]]) {
-; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [3 x ptr], ptr @switch.table, i32 0, i32 [[COND]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[COND]] to i64
+; CHECK-NEXT:    [[SWITCH_GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @switch.table, i64 [[TMP1]]
 ; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = load ptr, ptr [[SWITCH_GEP]], align 8
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ;

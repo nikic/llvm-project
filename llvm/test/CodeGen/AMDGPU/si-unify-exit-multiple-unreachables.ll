@@ -92,7 +92,8 @@ define amdgpu_kernel void @kernel(i32 %a, ptr addrspace(1) %x, i32 noundef %n) {
 ; UNIFY-NEXT:    call void @llvm.trap()
 ; UNIFY-NEXT:    unreachable
 ; UNIFY:       [[IF_END6_SINK_SPLIT]]:
-; UNIFY-NEXT:    [[X1:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[X]], i32 [[TID]]
+; UNIFY-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; UNIFY-NEXT:    [[X1:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[X]], i64 [[TMP0]]
 ; UNIFY-NEXT:    store i32 [[A]], ptr addrspace(1) [[X1]], align 4
 ; UNIFY-NEXT:    br label %[[IF_END6]]
 ; UNIFY:       [[IF_END6]]:
@@ -209,7 +210,8 @@ define amdgpu_kernel void @kernel_callbr(i32 %a, ptr addrspace(1) %x, i32 nounde
 ; UNIFY-NEXT:    call void @llvm.trap()
 ; UNIFY-NEXT:    unreachable
 ; UNIFY:       [[IF_END6_SINK_SPLIT]]:
-; UNIFY-NEXT:    [[X1:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[X]], i32 [[TID]]
+; UNIFY-NEXT:    [[TMP0:%.*]] = sext i32 [[TID]] to i64
+; UNIFY-NEXT:    [[X1:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[X]], i64 [[TMP0]]
 ; UNIFY-NEXT:    store i32 [[A]], ptr addrspace(1) [[X1]], align 4
 ; UNIFY-NEXT:    callbr void asm "", ""()
 ; UNIFY-NEXT:            to label %[[IF_END6]] []

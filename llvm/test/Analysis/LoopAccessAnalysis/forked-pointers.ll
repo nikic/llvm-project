@@ -12,12 +12,12 @@ define void @forked_ptrs_simple(ptr nocapture readonly %Base1, ptr nocapture rea
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.Dest = getelementptr inbounds float, ptr %Dest, i64 %iv
+; CHECK-NEXT:          %gep.Dest = getelementptr inbounds [4 x i8], ptr %Dest, i64 %iv
 ; CHECK-NEXT:        Against group GRP1:
 ; CHECK-NEXT:          %select = select i1 %cmp, ptr %gep.1, ptr %gep.2
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.Dest = getelementptr inbounds float, ptr %Dest, i64 %iv
+; CHECK-NEXT:          %gep.Dest = getelementptr inbounds [4 x i8], ptr %Dest, i64 %iv
 ; CHECK-NEXT:        Against group GRP2:
 ; CHECK-NEXT:          %select = select i1 %cmp, ptr %gep.1, ptr %gep.2
 ; CHECK-NEXT:      Grouped accesses:
@@ -80,19 +80,19 @@ define dso_local void @forked_ptrs_different_base_same_offset(ptr nocapture read
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds float, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds float, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -141,19 +141,19 @@ define dso_local void @forked_ptrs_different_base_same_offset_64b(ptr nocapture 
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds double, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [8 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds double, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [8 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds double, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [8 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds double, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [8 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds double, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [8 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (800 + %Dest))
@@ -202,19 +202,19 @@ define dso_local void @forked_ptrs_different_base_same_offset_23b(ptr nocapture 
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i23, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i23, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds i23, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i23, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds i23, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (399 + %Dest))
@@ -263,19 +263,19 @@ define dso_local void @forked_ptrs_different_base_same_offset_6b(ptr nocapture r
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i6, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds i8, ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i6, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds i8, ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds i6, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds i8, ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds i6, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds i8, ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds i6, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds i8, ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (100 + %Dest))
@@ -324,19 +324,19 @@ define dso_local void @forked_ptrs_different_base_same_offset_possible_poison(pt
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds float, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %.sink.in = getelementptr inbounds float, ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -403,9 +403,9 @@ define dso_local void @forked_ptrs_same_base_different_offset(ptr nocapture read
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -453,15 +453,15 @@ define dso_local void @forked_ptrs_add_to_offset(ptr nocapture readonly %Base, p
 ; FULLDEPTH-NEXT:      Run-time memory checks:
 ; FULLDEPTH-NEXT:      Check 0:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP1:
-; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; FULLDEPTH-NEXT:      Check 1:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP2:
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
 ; FULLDEPTH-NEXT:      Grouped accesses:
 ; FULLDEPTH-NEXT:        Group GRP0:
 ; FULLDEPTH-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -486,9 +486,9 @@ define dso_local void @forked_ptrs_add_to_offset(ptr nocapture readonly %Base, p
 ; DEPTH2-NEXT:      Run-time memory checks:
 ; DEPTH2-NEXT:      Check 0:
 ; DEPTH2-NEXT:        Comparing group GRP0:
-; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; DEPTH2-NEXT:        Against group GRP1:
-; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; DEPTH2-NEXT:      Grouped accesses:
 ; DEPTH2-NEXT:        Group GRP0:
 ; DEPTH2-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -533,15 +533,15 @@ define dso_local void @forked_ptrs_sub_from_offset(ptr nocapture readonly %Base,
 ; FULLDEPTH-NEXT:      Run-time memory checks:
 ; FULLDEPTH-NEXT:      Check 0:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP1:
-; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; FULLDEPTH-NEXT:      Check 1:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP2:
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
 ; FULLDEPTH-NEXT:      Grouped accesses:
 ; FULLDEPTH-NEXT:        Group GRP0:
 ; FULLDEPTH-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -566,9 +566,9 @@ define dso_local void @forked_ptrs_sub_from_offset(ptr nocapture readonly %Base,
 ; DEPTH2-NEXT:      Run-time memory checks:
 ; DEPTH2-NEXT:      Check 0:
 ; DEPTH2-NEXT:        Comparing group GRP0:
-; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; DEPTH2-NEXT:        Against group GRP1:
-; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; DEPTH2-NEXT:      Grouped accesses:
 ; DEPTH2-NEXT:        Group GRP0:
 ; DEPTH2-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -613,15 +613,15 @@ define dso_local void @forked_ptrs_add_sub_offset(ptr nocapture readonly %Base, 
 ; FULLDEPTH-NEXT:      Run-time memory checks:
 ; FULLDEPTH-NEXT:      Check 0:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP1:
-; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; FULLDEPTH-NEXT:      Check 1:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; FULLDEPTH-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; FULLDEPTH-NEXT:        Against group GRP2:
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
-; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds float, ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
+; FULLDEPTH-NEXT:          %arrayidx3 = getelementptr inbounds [4 x i8], ptr %Base, i64 %offset
 ; FULLDEPTH-NEXT:      Grouped accesses:
 ; FULLDEPTH-NEXT:        Group GRP0:
 ; FULLDEPTH-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -646,9 +646,9 @@ define dso_local void @forked_ptrs_add_sub_offset(ptr nocapture readonly %Base, 
 ; DEPTH2-NEXT:      Run-time memory checks:
 ; DEPTH2-NEXT:      Check 0:
 ; DEPTH2-NEXT:        Comparing group GRP0:
-; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; DEPTH2-NEXT:        Against group GRP1:
-; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; DEPTH2-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; DEPTH2-NEXT:      Grouped accesses:
 ; DEPTH2-NEXT:        Group GRP0:
 ; DEPTH2-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -696,9 +696,9 @@ define dso_local void @forked_ptrs_mul_by_offset(ptr nocapture readonly %Base, p
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -746,9 +746,9 @@ define dso_local void @forked_ptrs_uniform_and_strided_forks(ptr nocapture reado
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -801,9 +801,9 @@ define dso_local void @forked_ptrs_gather_and_contiguous_forks(ptr nocapture rea
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -852,9 +852,9 @@ define dso_local void @forked_ptrs_two_forks_gep(ptr nocapture readonly %Base1, 
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -939,14 +939,24 @@ exit:
 define void @forked_ptrs_too_many_gep_ops(ptr nocapture readonly %Base1, ptr nocapture readonly %Base2, ptr nocapture %Dest, ptr nocapture readonly %Preds) {
 ; CHECK-LABEL: 'forked_ptrs_too_many_gep_ops'
 ; CHECK-NEXT:    for.body:
-; CHECK-NEXT:      Report: cannot identify array bounds
+; CHECK-NEXT:      Memory dependences are safe with run-time checks
 ; CHECK-NEXT:      Dependences:
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds float, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:      Check 1:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:        Against group GRP2:
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:      Check 2:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %1 = getelementptr inbounds [4 x i8], ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:        Against group GRP3:
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [4 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (400 + %Dest))
@@ -954,7 +964,12 @@ define void @forked_ptrs_too_many_gep_ops(ptr nocapture readonly %Base1, ptr noc
 ; CHECK-NEXT:        Group GRP1:
 ; CHECK-NEXT:          (Low: %Preds High: (400 + %Preds))
 ; CHECK-NEXT:            Member: {%Preds,+,4}<nuw><%for.body>
-; CHECK-NEXT:      Generated run-time checks are incomplete
+; CHECK-NEXT:        Group GRP2:
+; CHECK-NEXT:          (Low: %Base2 High: (400 + %Base2))
+; CHECK-NEXT:            Member: {%Base2,+,4}<nw><%for.body>
+; CHECK-NEXT:        Group GRP3:
+; CHECK-NEXT:          (Low: %Base1 High: (400 + %Base1))
+; CHECK-NEXT:            Member: {%Base1,+,4}<nw><%for.body>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
@@ -987,14 +1002,24 @@ for.cond.cleanup:
 define void @forked_ptrs_vector_gep(ptr nocapture readonly %Base1, ptr nocapture readonly %Base2, ptr nocapture %Dest, ptr nocapture readonly %Preds) {
 ; CHECK-LABEL: 'forked_ptrs_vector_gep'
 ; CHECK-NEXT:    for.body:
-; CHECK-NEXT:      Report: cannot identify array bounds
+; CHECK-NEXT:      Memory dependences are safe with run-time checks
 ; CHECK-NEXT:      Dependences:
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %1 = getelementptr inbounds <4 x float>, ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:          %1 = getelementptr inbounds [16 x i8], ptr %Dest, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:      Check 1:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %1 = getelementptr inbounds [16 x i8], ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:        Against group GRP2:
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [16 x i8], ptr %spec.select, i64 %indvars.iv
+; CHECK-NEXT:      Check 2:
+; CHECK-NEXT:        Comparing group GRP0:
+; CHECK-NEXT:          %1 = getelementptr inbounds [16 x i8], ptr %Dest, i64 %indvars.iv
+; CHECK-NEXT:        Against group GRP3:
+; CHECK-NEXT:          %.sink.in = getelementptr inbounds [16 x i8], ptr %spec.select, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Dest High: (1552 + %Dest))
@@ -1002,7 +1027,12 @@ define void @forked_ptrs_vector_gep(ptr nocapture readonly %Base1, ptr nocapture
 ; CHECK-NEXT:        Group GRP1:
 ; CHECK-NEXT:          (Low: %Preds High: (388 + %Preds))
 ; CHECK-NEXT:            Member: {%Preds,+,16}<nuw><%for.body>
-; CHECK-NEXT:      Generated run-time checks are incomplete
+; CHECK-NEXT:        Group GRP2:
+; CHECK-NEXT:          (Low: %Base2 High: (1552 + %Base2))
+; CHECK-NEXT:            Member: {%Base2,+,64}<nw><%for.body>
+; CHECK-NEXT:        Group GRP3:
+; CHECK-NEXT:          (Low: %Base1 High: (1552 + %Base1))
+; CHECK-NEXT:            Member: {%Base1,+,64}<nw><%for.body>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
@@ -1049,7 +1079,7 @@ define void @sc_add_expr_ice(ptr %Base1, ptr %Base2, i64 %N) {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %Base1
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %fptr = getelementptr inbounds double, ptr %Base2, i64 %sel
+; CHECK-NEXT:          %fptr = getelementptr inbounds [8 x i8], ptr %Base2, i64 %sel
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %Base1 High: (8 + %Base1))
@@ -1063,7 +1093,7 @@ define void @sc_add_expr_ice(ptr %Base1, ptr %Base2, i64 %N) {
 ; CHECK-NEXT:      {0,+,1}<%for.body> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %fptr = getelementptr inbounds double, ptr %Base2, i64 %sel:
+; CHECK-NEXT:      [PSE] %fptr = getelementptr inbounds [8 x i8], ptr %Base2, i64 %sel:
 ; CHECK-NEXT:        ((8 * (zext i32 {0,+,1}<%for.body> to i64))<nuw><nsw> + %Base2)<nuw>
 ; CHECK-NEXT:        --> {%Base2,+,8}<%for.body>
 ;
@@ -1094,24 +1124,24 @@ define void @forked_ptrs_with_different_base(ptr nocapture readonly %Preds, ptr 
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds double, ptr %.sink, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds [8 x i8], ptr %.sink, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds double, ptr %.sink, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds [8 x i8], ptr %.sink, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds double, ptr %0, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds [8 x i8], ptr %0, i64 %indvars.iv
 ; CHECK-NEXT:      Check 2:
 ; CHECK-NEXT:        Comparing group GRP1:
-; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds double, ptr %.sink, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds [8 x i8], ptr %.sink, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %arrayidx = getelementptr inbounds i32, ptr %Preds, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx = getelementptr inbounds [4 x i8], ptr %Preds, i64 %indvars.iv
 ; CHECK-NEXT:      Check 3:
 ; CHECK-NEXT:        Comparing group GRP1:
-; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds double, ptr %.sink, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx7 = getelementptr inbounds [8 x i8], ptr %.sink, i64 %indvars.iv
 ; CHECK-NEXT:        Against group GRP3:
-; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds double, ptr %0, i64 %indvars.iv
+; CHECK-NEXT:          %arrayidx5 = getelementptr inbounds [8 x i8], ptr %0, i64 %indvars.iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %1 High: (63992 + %1))
@@ -1232,14 +1262,14 @@ define void @forked_ptrs_header_phi_varying_latch_value(ptr %Base, ptr %Dest, i6
 ; FULLDEPTH-NEXT:      Run-time memory checks:
 ; FULLDEPTH-NEXT:      Check 0:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %gep.Dest = getelementptr inbounds i32, ptr %Dest, i64 %iv
+; FULLDEPTH-NEXT:          %gep.Dest = getelementptr inbounds [4 x i8], ptr %Dest, i64 %iv
 ; FULLDEPTH-NEXT:        Against group GRP1:
-; FULLDEPTH-NEXT:          %gep.Base = getelementptr i32, ptr %Base, i64 %idx
+; FULLDEPTH-NEXT:          %gep.Base = getelementptr [4 x i8], ptr %Base, i64 %idx
 ; FULLDEPTH-NEXT:      Check 1:
 ; FULLDEPTH-NEXT:        Comparing group GRP0:
-; FULLDEPTH-NEXT:          %gep.Dest = getelementptr inbounds i32, ptr %Dest, i64 %iv
+; FULLDEPTH-NEXT:          %gep.Dest = getelementptr inbounds [4 x i8], ptr %Dest, i64 %iv
 ; FULLDEPTH-NEXT:        Against group GRP2:
-; FULLDEPTH-NEXT:          %gep.Base = getelementptr i32, ptr %Base, i64 %idx
+; FULLDEPTH-NEXT:          %gep.Base = getelementptr [4 x i8], ptr %Base, i64 %idx
 ; FULLDEPTH-NEXT:      Grouped accesses:
 ; FULLDEPTH-NEXT:        Group GRP0:
 ; FULLDEPTH-NEXT:          (Low: %Dest High: ((4 * %n) + %Dest))

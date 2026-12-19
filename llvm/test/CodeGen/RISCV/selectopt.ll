@@ -22,21 +22,21 @@
 define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %h, i64 noundef %c, i64 noundef %rc, i64 noundef %ma, i64 noundef %n) {
 ; NO-SELECT-OPT-LABEL: @replace(
 ; NO-SELECT-OPT-NEXT:  entry:
-; NO-SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; NO-SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; NO-SELECT-OPT-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; NO-SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; NO-SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; NO-SELECT-OPT-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; NO-SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; NO-SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; NO-SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; NO-SELECT-OPT-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; NO-SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; NO-SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; NO-SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; NO-SELECT-OPT-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -46,37 +46,47 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; NO-SELECT-OPT-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; NO-SELECT-OPT-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; NO-SELECT-OPT-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; NO-SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; NO-SELECT-OPT-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; NO-SELECT-OPT:       while.body:
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; NO-SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; NO-SELECT-OPT-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; NO-SELECT-OPT-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; NO-SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 16
 ; NO-SELECT-OPT-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; NO-SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; NO-SELECT-OPT-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 24
 ; NO-SELECT-OPT-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; NO-SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; NO-SELECT-OPT-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; NO-SELECT-OPT-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; NO-SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; NO-SELECT-OPT-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; NO-SELECT-OPT-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; NO-SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; NO-SELECT-OPT-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
 ; NO-SELECT-OPT-NEXT:    [[TMP6:%.*]] = load i64, ptr [[C36]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; NO-SELECT-OPT-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP6]], ptr [[ORG_C45]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 56
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; NO-SELECT-OPT-NEXT:    [[TMP7:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; NO-SELECT-OPT-NEXT:    store i32 [[TMP7]], ptr [[ARRAYIDX26]], align 8
 ; NO-SELECT-OPT-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; NO-SELECT-OPT-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; NO-SELECT-OPT-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; NO-SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -86,9 +96,11 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; NO-SELECT-OPT-NEXT:    br i1 [[CMP77_NOT]], label [[IF_END87]], label [[IF_THEN:%.*]]
 ; NO-SELECT-OPT:       if.then:
 ; NO-SELECT-OPT-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; NO-SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; NO-SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW81]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; NO-SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP9:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP8]], [[TMP9]]
 ; NO-SELECT-OPT-NEXT:    [[SPEC_SELECT:%.*]] = select i1 [[CMP84]], i64 [[ADD]], i64 [[MUL]]
@@ -102,21 +114,21 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ;
 ; SELECT-OPT-LABEL: @replace(
 ; SELECT-OPT-NEXT:  entry:
-; SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; SELECT-OPT-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; SELECT-OPT-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; SELECT-OPT-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; SELECT-OPT-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; SELECT-OPT-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; SELECT-OPT-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -126,37 +138,47 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; SELECT-OPT-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; SELECT-OPT-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; SELECT-OPT-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; SELECT-OPT-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; SELECT-OPT-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; SELECT-OPT-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; SELECT-OPT:       while.body:
-; SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; SELECT-OPT-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; SELECT-OPT-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 16
 ; SELECT-OPT-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; SELECT-OPT-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 24
 ; SELECT-OPT-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; SELECT-OPT-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; SELECT-OPT-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; SELECT-OPT-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; SELECT-OPT-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; SELECT-OPT-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
 ; SELECT-OPT-NEXT:    [[TMP6:%.*]] = load i64, ptr [[C36]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; SELECT-OPT-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[TMP6]], ptr [[ORG_C45]], align 8
-; SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; SELECT-OPT-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 56
 ; SELECT-OPT-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; SELECT-OPT-NEXT:    [[TMP7:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; SELECT-OPT-NEXT:    store i32 [[TMP7]], ptr [[ARRAYIDX26]], align 8
 ; SELECT-OPT-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; SELECT-OPT-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; SELECT-OPT-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; SELECT-OPT-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -166,9 +188,11 @@ define void @replace(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %
 ; SELECT-OPT-NEXT:    br i1 [[CMP77_NOT]], label [[IF_END87]], label [[IF_THEN:%.*]]
 ; SELECT-OPT:       if.then:
 ; SELECT-OPT-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; SELECT-OPT-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW81]], align 8
-; SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; SELECT-OPT-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP9:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; SELECT-OPT-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP8]], [[TMP9]]
 ; SELECT-OPT-NEXT:    [[CMP84_FROZEN:%.*]] = freeze i1 [[CMP84]]
@@ -273,21 +297,21 @@ while.end:                                        ; preds = %land.rhs, %if.end87
 define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr noundef %h, i64 noundef %c, i64 noundef %rc, i64 noundef %ma, i64 noundef %n) {
 ; NO-SELECT-OPT-LABEL: @replace_or(
 ; NO-SELECT-OPT-NEXT:  entry:
-; NO-SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; NO-SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; NO-SELECT-OPT-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; NO-SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; NO-SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; NO-SELECT-OPT-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; NO-SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; NO-SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; NO-SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; NO-SELECT-OPT-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; NO-SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; NO-SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; NO-SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; NO-SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; NO-SELECT-OPT-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -297,36 +321,46 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; NO-SELECT-OPT-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; NO-SELECT-OPT-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; NO-SELECT-OPT-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; NO-SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; NO-SELECT-OPT-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; NO-SELECT-OPT:       while.body:
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; NO-SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 16
 ; NO-SELECT-OPT-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; NO-SELECT-OPT-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; NO-SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 16
 ; NO-SELECT-OPT-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; NO-SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; NO-SELECT-OPT-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 24
 ; NO-SELECT-OPT-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; NO-SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; NO-SELECT-OPT-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP9]], i64 24
 ; NO-SELECT-OPT-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; NO-SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; NO-SELECT-OPT-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; NO-SELECT-OPT-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; NO-SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; NO-SELECT-OPT-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; NO-SELECT-OPT-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[ORG_C45]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; NO-SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 56
 ; NO-SELECT-OPT-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; NO-SELECT-OPT-NEXT:    [[TMP6:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; NO-SELECT-OPT-NEXT:    store i32 [[TMP6]], ptr [[ARRAYIDX26]], align 8
 ; NO-SELECT-OPT-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; NO-SELECT-OPT-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; NO-SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; NO-SELECT-OPT-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; NO-SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 64
 ; NO-SELECT-OPT-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; NO-SELECT-OPT-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; NO-SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -335,9 +369,11 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; NO-SELECT-OPT-NEXT:    br i1 [[CMP77_NOT_NOT]], label [[IF_THEN:%.*]], label [[IF_END87]]
 ; NO-SELECT-OPT:       if.then:
 ; NO-SELECT-OPT-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; NO-SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; NO-SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP7:%.*]] = load i64, ptr [[FLOW81]], align 8
-; NO-SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; NO-SELECT-OPT-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; NO-SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 56
 ; NO-SELECT-OPT-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; NO-SELECT-OPT-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP7]], [[TMP8]]
 ; NO-SELECT-OPT-NEXT:    [[ADD:%.*]] = zext i1 [[CMP84]] to i64
@@ -352,21 +388,21 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ;
 ; SELECT-OPT-LABEL: @replace_or(
 ; SELECT-OPT-NEXT:  entry:
-; SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds [[STRUCT_ST:%.*]], ptr [[NEWST:%.*]], i64 0, i32 2
+; SELECT-OPT-NEXT:    [[T1:%.*]] = getelementptr inbounds i8, ptr [[NEWST:%.*]], i64 16
 ; SELECT-OPT-NEXT:    store ptr [[T:%.*]], ptr [[T1]], align 8
-; SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 3
+; SELECT-OPT-NEXT:    [[H3:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 24
 ; SELECT-OPT-NEXT:    store ptr [[H:%.*]], ptr [[H3]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 8
+; SELECT-OPT-NEXT:    [[ORG_C:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[C:%.*]], ptr [[ORG_C]], align 8
-; SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 1
+; SELECT-OPT-NEXT:    [[C6:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 8
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C6]], align 8
-; SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 0, i32 7
+; SELECT-OPT-NEXT:    [[FLOW:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 56
 ; SELECT-OPT-NEXT:    store i64 [[RC:%.*]], ptr [[FLOW]], align 8
 ; SELECT-OPT-NEXT:    [[CONV:%.*]] = trunc i64 [[N:%.*]] to i32
 ; SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[NEWST]], align 8
-; SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 1, i32 7
+; SELECT-OPT-NEXT:    [[FLOW10:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 128
 ; SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i64, ptr [[FLOW10]], align 8
-; SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 2, i32 7
+; SELECT-OPT-NEXT:    [[FLOW12:%.*]] = getelementptr inbounds i8, ptr [[NEWST]], i64 200
 ; SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i64, ptr [[FLOW12]], align 8
 ; SELECT-OPT-NEXT:    [[CMP13:%.*]] = icmp sgt i64 [[TMP0]], [[TMP1]]
 ; SELECT-OPT-NEXT:    [[CONV15:%.*]] = select i1 [[CMP13]], i64 2, i64 3
@@ -376,36 +412,46 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; SELECT-OPT-NEXT:    [[CMP_0151:%.*]] = phi i64 [ [[CMP_1:%.*]], [[IF_END87:%.*]] ], [ [[CONV15]], [[ENTRY:%.*]] ]
 ; SELECT-OPT-NEXT:    [[POS_0150:%.*]] = phi i64 [ [[CMP_0151]], [[IF_END87]] ], [ 1, [[ENTRY]] ]
 ; SELECT-OPT-NEXT:    [[SUB:%.*]] = add nsw i64 [[CMP_0151]], -1
-; SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 7
+; SELECT-OPT-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[FLOW19:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP2:%.*]] = load i64, ptr [[FLOW19]], align 8
 ; SELECT-OPT-NEXT:    [[CMP20:%.*]] = icmp sgt i64 [[TMP2]], [[RC]]
 ; SELECT-OPT-NEXT:    br i1 [[CMP20]], label [[WHILE_BODY:%.*]], label [[WHILE_END]]
 ; SELECT-OPT:       while.body:
-; SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]]
-; SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 2
+; SELECT-OPT-NEXT:    [[ARRAYIDX18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[TMP15:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[T24:%.*]] = getelementptr inbounds i8, ptr [[TMP15]], i64 16
 ; SELECT-OPT-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[T24]], align 8
 ; SELECT-OPT-NEXT:    [[SUB25:%.*]] = add nsw i64 [[POS_0150]], -1
-; SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]]
-; SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 2
+; SELECT-OPT-NEXT:    [[ARRAYIDX26:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[T27:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i64 16
 ; SELECT-OPT-NEXT:    store ptr [[TMP3]], ptr [[T27]], align 8
-; SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 3
+; SELECT-OPT-NEXT:    [[TMP20:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[H30:%.*]] = getelementptr inbounds i8, ptr [[TMP20]], i64 24
 ; SELECT-OPT-NEXT:    [[TMP4:%.*]] = load ptr, ptr [[H30]], align 8
-; SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 3
+; SELECT-OPT-NEXT:    [[TMP21:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[H33:%.*]] = getelementptr inbounds i8, ptr [[TMP21]], i64 24
 ; SELECT-OPT-NEXT:    store ptr [[TMP4]], ptr [[H33]], align 8
-; SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 1
+; SELECT-OPT-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[C36:%.*]] = getelementptr inbounds i8, ptr [[TMP10]], i64 8
 ; SELECT-OPT-NEXT:    [[TMP5:%.*]] = load i64, ptr [[C36]], align 8
-; SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 1
+; SELECT-OPT-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[C39:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 8
 ; SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[C39]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 8
+; SELECT-OPT-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[ORG_C45:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[TMP5]], ptr [[ORG_C45]], align 8
-; SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB25]], i32 7
+; SELECT-OPT-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB25]]
+; SELECT-OPT-NEXT:    [[FLOW51:%.*]] = getelementptr inbounds i8, ptr [[TMP14]], i64 56
 ; SELECT-OPT-NEXT:    store i64 [[TMP2]], ptr [[FLOW51]], align 8
 ; SELECT-OPT-NEXT:    [[TMP6:%.*]] = load i32, ptr [[ARRAYIDX18]], align 8
 ; SELECT-OPT-NEXT:    store i32 [[TMP6]], ptr [[ARRAYIDX26]], align 8
 ; SELECT-OPT-NEXT:    store ptr [[T]], ptr [[T24]], align 8
 ; SELECT-OPT-NEXT:    store ptr [[H]], ptr [[H30]], align 8
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[C36]], align 8
-; SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB]], i32 8
+; SELECT-OPT-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB]]
+; SELECT-OPT-NEXT:    [[ORG_C69:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i64 64
 ; SELECT-OPT-NEXT:    store i64 [[C]], ptr [[ORG_C69]], align 8
 ; SELECT-OPT-NEXT:    store i64 [[RC]], ptr [[FLOW19]], align 8
 ; SELECT-OPT-NEXT:    store i32 [[CONV]], ptr [[ARRAYIDX18]], align 8
@@ -414,9 +460,11 @@ define void @replace_or(ptr nocapture noundef %newst, ptr noundef %t, ptr nounde
 ; SELECT-OPT-NEXT:    br i1 [[CMP77_NOT_NOT]], label [[IF_THEN:%.*]], label [[IF_END87]]
 ; SELECT-OPT:       if.then:
 ; SELECT-OPT-NEXT:    [[SUB79:%.*]] = add nsw i64 [[MUL]], -1
-; SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[SUB79]], i32 7
+; SELECT-OPT-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[SUB79]]
+; SELECT-OPT-NEXT:    [[FLOW81:%.*]] = getelementptr inbounds i8, ptr [[TMP17]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP7:%.*]] = load i64, ptr [[FLOW81]], align 8
-; SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds [[STRUCT_ST]], ptr [[NEWST]], i64 [[MUL]], i32 7
+; SELECT-OPT-NEXT:    [[TMP19:%.*]] = getelementptr inbounds [72 x i8], ptr [[NEWST]], i64 [[MUL]]
+; SELECT-OPT-NEXT:    [[FLOW83:%.*]] = getelementptr inbounds i8, ptr [[TMP19]], i64 56
 ; SELECT-OPT-NEXT:    [[TMP8:%.*]] = load i64, ptr [[FLOW83]], align 8
 ; SELECT-OPT-NEXT:    [[CMP84:%.*]] = icmp slt i64 [[TMP7]], [[TMP8]]
 ; SELECT-OPT-NEXT:    [[ADD:%.*]] = zext i1 [[CMP84]] to i64
@@ -535,13 +583,13 @@ define i32 @or_notatendofblock(ptr nocapture noundef %x, i32 noundef %n, ptr noc
 ; CHECK:       for.body:
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; CHECK-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; CHECK-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; CHECK-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; CHECK:       if.then:
-; CHECK-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; CHECK-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; CHECK-NEXT:    [[DIV:%.*]] = sdiv i32 [[TMP0]], [[TMP1]]
 ; CHECK-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -615,13 +663,13 @@ define i32 @or_samegroup(ptr nocapture noundef %x, i32 noundef %n, ptr nocapture
 ; NO-SELECT-OPT:       for.body:
 ; NO-SELECT-OPT-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; NO-SELECT-OPT-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; NO-SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; NO-SELECT-OPT-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; NO-SELECT-OPT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; NO-SELECT-OPT-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; NO-SELECT-OPT:       if.then:
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; NO-SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; NO-SELECT-OPT-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; NO-SELECT-OPT-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -650,13 +698,13 @@ define i32 @or_samegroup(ptr nocapture noundef %x, i32 noundef %n, ptr nocapture
 ; SELECT-OPT:       for.body:
 ; SELECT-OPT-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; SELECT-OPT-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; SELECT-OPT-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; SELECT-OPT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; SELECT-OPT-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; SELECT-OPT:       if.then:
-; SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; SELECT-OPT-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; SELECT-OPT-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -733,13 +781,13 @@ define i32 @or_oneusevalues(ptr nocapture noundef %x, i32 noundef %n, ptr nocapt
 ; NO-SELECT-OPT:       for.body:
 ; NO-SELECT-OPT-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; NO-SELECT-OPT-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; NO-SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; NO-SELECT-OPT-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; NO-SELECT-OPT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; NO-SELECT-OPT-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; NO-SELECT-OPT:       if.then:
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; NO-SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; NO-SELECT-OPT-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; NO-SELECT-OPT-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -769,13 +817,13 @@ define i32 @or_oneusevalues(ptr nocapture noundef %x, i32 noundef %n, ptr nocapt
 ; SELECT-OPT:       for.body:
 ; SELECT-OPT-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[IF_END]] ]
 ; SELECT-OPT-NEXT:    [[Y_020:%.*]] = phi i32 [ 0, [[FOR_BODY_PREHEADER]] ], [ [[Y_1]], [[IF_END]] ]
-; SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds i32, ptr [[X:%.*]], i64 [[INDVARS_IV]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[X:%.*]], i64 [[INDVARS_IV]]
 ; SELECT-OPT-NEXT:    [[TMP0:%.*]] = load i32, ptr [[ARRAYIDX]], align 4
 ; SELECT-OPT-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], [[Y_020]]
 ; SELECT-OPT-NEXT:    [[TOBOOL_NOT:%.*]] = icmp eq i32 [[ADD]], 0
 ; SELECT-OPT-NEXT:    br i1 [[TOBOOL_NOT]], label [[IF_END]], label [[IF_THEN:%.*]]
 ; SELECT-OPT:       if.then:
-; SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds i32, ptr [[Z:%.*]], i64 [[INDVARS_IV]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX4:%.*]] = getelementptr inbounds [4 x i8], ptr [[Z:%.*]], i64 [[INDVARS_IV]]
 ; SELECT-OPT-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX4]], align 4
 ; SELECT-OPT-NEXT:    [[DIV:%.*]] = sdiv i32 [[Y_020]], [[TMP1]]
 ; SELECT-OPT-NEXT:    [[DIV1:%.*]] = sdiv i32 [[DIV]], [[TMP1]]
@@ -849,9 +897,9 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; NO-SELECT-OPT-NEXT:    [[K_020_US:%.*]] = phi i64 [ [[INC7_US:%.*]], [[LATCH:%.*]] ], [ 0, [[ENTRY:%.*]] ]
 ; NO-SELECT-OPT-NEXT:    [[J:%.*]] = phi i64 [ [[J_NEXT:%.*]], [[LATCH]] ], [ 0, [[ENTRY]] ]
 ; NO-SELECT-OPT-NEXT:    [[I:%.*]] = phi i64 [ [[I_NEXT:%.*]], [[LATCH]] ], [ 0, [[ENTRY]] ]
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC:%.*]], i64 [[I]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC:%.*]], i64 [[I]]
 ; NO-SELECT-OPT-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[ARRAYIDX_US]], align 8
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC]], i64 [[J]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[J]]
 ; NO-SELECT-OPT-NEXT:    [[TMP1:%.*]] = load ptr, ptr [[ARRAYIDX1_US]], align 8
 ; NO-SELECT-OPT-NEXT:    br label [[INNER_LOOP:%.*]]
 ; NO-SELECT-OPT:       inner.loop:
@@ -869,7 +917,7 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; NO-SELECT-OPT-NEXT:    [[J_NEXT]] = add nsw i64 [[J]], [[INC4_US]]
 ; NO-SELECT-OPT-NEXT:    [[COND_IN_US:%.*]] = select i1 [[CMP2_US]], ptr [[ARRAYIDX1_US]], ptr [[ARRAYIDX_US]]
 ; NO-SELECT-OPT-NEXT:    [[COND_US:%.*]] = load ptr, ptr [[COND_IN_US]], align 8
-; NO-SELECT-OPT-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds ptr, ptr [[DST:%.*]], i64 [[K_020_US]]
+; NO-SELECT-OPT-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST:%.*]], i64 [[K_020_US]]
 ; NO-SELECT-OPT-NEXT:    store ptr [[COND_US]], ptr [[ARRAYIDX6_US]], align 8
 ; NO-SELECT-OPT-NEXT:    [[INC7_US]] = add i64 [[K_020_US]], 1
 ; NO-SELECT-OPT-NEXT:    [[EXITCOND23_NOT:%.*]] = icmp eq i64 [[K_020_US]], 1000
@@ -884,9 +932,9 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; SELECT-OPT-NEXT:    [[K_020_US:%.*]] = phi i64 [ [[INC7_US:%.*]], [[SELECT_END:%.*]] ], [ 0, [[ENTRY:%.*]] ]
 ; SELECT-OPT-NEXT:    [[J:%.*]] = phi i64 [ [[J_NEXT:%.*]], [[SELECT_END]] ], [ 0, [[ENTRY]] ]
 ; SELECT-OPT-NEXT:    [[I:%.*]] = phi i64 [ [[I_NEXT:%.*]], [[SELECT_END]] ], [ 0, [[ENTRY]] ]
-; SELECT-OPT-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC:%.*]], i64 [[I]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC:%.*]], i64 [[I]]
 ; SELECT-OPT-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[ARRAYIDX_US]], align 8
-; SELECT-OPT-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds ptr, ptr [[SRC]], i64 [[J]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX1_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[J]]
 ; SELECT-OPT-NEXT:    [[TMP1:%.*]] = load ptr, ptr [[ARRAYIDX1_US]], align 8
 ; SELECT-OPT-NEXT:    br label [[INNER_LOOP:%.*]]
 ; SELECT-OPT:       inner.loop:
@@ -913,7 +961,7 @@ define void @outer_latch_heuristic(ptr %dst, ptr %src, i64 %p, i64 %dim) {
 ; SELECT-OPT-NEXT:    [[J_NEXT]] = phi i64 [ [[TMP2]], [[SELECT_TRUE_SINK]] ], [ [[J]], [[SELECT_FALSE_SINK]] ]
 ; SELECT-OPT-NEXT:    [[COND_IN_US:%.*]] = phi ptr [ [[ARRAYIDX1_US]], [[SELECT_TRUE_SINK]] ], [ [[ARRAYIDX_US]], [[SELECT_FALSE_SINK]] ]
 ; SELECT-OPT-NEXT:    [[COND_US:%.*]] = load ptr, ptr [[COND_IN_US]], align 8
-; SELECT-OPT-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds ptr, ptr [[DST:%.*]], i64 [[K_020_US]]
+; SELECT-OPT-NEXT:    [[ARRAYIDX6_US:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST:%.*]], i64 [[K_020_US]]
 ; SELECT-OPT-NEXT:    store ptr [[COND_US]], ptr [[ARRAYIDX6_US]], align 8
 ; SELECT-OPT-NEXT:    [[INC7_US]] = add i64 [[K_020_US]], 1
 ; SELECT-OPT-NEXT:    [[EXITCOND23_NOT:%.*]] = icmp eq i64 [[K_020_US]], 1000
@@ -967,7 +1015,7 @@ define void @keep_branchless_selects(ptr %in, ptr %out, i64 %n, i16 %floor, i16 
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, [[ENTRY:%.*]] ], [ [[NEXT:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i16, ptr [[IN:%.*]], i64 [[I]]
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [2 x i8], ptr [[IN:%.*]], i64 [[I]]
 ; CHECK-NEXT:    [[X:%.*]] = load i16, ptr [[ADDR]], align 2
 ; CHECK-NEXT:    [[ABOVE_FLOOR:%.*]] = icmp sgt i16 [[X]], [[FLOOR:%.*]]
 ; CHECK-NEXT:    [[MAX:%.*]] = select i1 [[ABOVE_FLOOR]], i16 [[X]], i16 [[FLOOR]]
@@ -976,7 +1024,7 @@ define void @keep_branchless_selects(ptr %in, ptr %out, i64 %n, i16 %floor, i16 
 ; CHECK-NEXT:    [[MASKED:%.*]] = select i1 [[BELOW_LIMIT]], i8 [[BITS]], i8 0
 ; CHECK-NEXT:    [[USE_POINTER:%.*]] = icmp ne i8 [[MASKED]], [[KEY]]
 ; CHECK-NEXT:    [[P:%.*]] = select i1 [[USE_POINTER]], ptr [[FALLBACK:%.*]], ptr null
-; CHECK-NEXT:    [[OUT_ADDR:%.*]] = getelementptr ptr, ptr [[OUT:%.*]], i64 [[I]]
+; CHECK-NEXT:    [[OUT_ADDR:%.*]] = getelementptr [8 x i8], ptr [[OUT:%.*]], i64 [[I]]
 ; CHECK-NEXT:    store ptr [[P]], ptr [[OUT_ADDR]], align 8
 ; CHECK-NEXT:    [[NEXT]] = add i64 [[I]], 1
 ; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i64 [[NEXT]], [[N:%.*]]
@@ -1015,13 +1063,13 @@ define void @prefer_profiled_branch(ptr %in, ptr %out, i64 %n, i64 %limit, i64 %
 ; NO-SELECT-OPT-NEXT:    br label [[LOOP:%.*]]
 ; NO-SELECT-OPT:       loop:
 ; NO-SELECT-OPT-NEXT:    [[I:%.*]] = phi i64 [ 0, [[ENTRY:%.*]] ], [ [[NEXT:%.*]], [[LOOP]] ]
-; NO-SELECT-OPT-NEXT:    [[ADDR:%.*]] = getelementptr i64, ptr [[IN:%.*]], i64 [[I]]
+; NO-SELECT-OPT-NEXT:    [[ADDR:%.*]] = getelementptr [8 x i8], ptr [[IN:%.*]], i64 [[I]]
 ; NO-SELECT-OPT-NEXT:    [[X:%.*]] = load i64, ptr [[ADDR]], align 8
 ; NO-SELECT-OPT-NEXT:    [[BELOW_LIMIT:%.*]] = icmp ult i64 [[X]], [[LIMIT:%.*]]
 ; NO-SELECT-OPT-NEXT:    [[DELTA:%.*]] = select i1 [[BELOW_LIMIT]], i64 0, i64 [[OFFSET:%.*]], !prof [[PROF0:![0-9]+]]
 ; NO-SELECT-OPT-NEXT:    [[PRODUCT:%.*]] = mul i64 [[DELTA]], [[OFFSET]]
 ; NO-SELECT-OPT-NEXT:    [[RESULT:%.*]] = lshr i64 [[PRODUCT]], 16
-; NO-SELECT-OPT-NEXT:    [[OUT_ADDR:%.*]] = getelementptr i64, ptr [[OUT:%.*]], i64 [[I]]
+; NO-SELECT-OPT-NEXT:    [[OUT_ADDR:%.*]] = getelementptr [8 x i8], ptr [[OUT:%.*]], i64 [[I]]
 ; NO-SELECT-OPT-NEXT:    store i64 [[RESULT]], ptr [[OUT_ADDR]], align 8
 ; NO-SELECT-OPT-NEXT:    [[NEXT]] = add i64 [[I]], 1
 ; NO-SELECT-OPT-NEXT:    [[DONE:%.*]] = icmp eq i64 [[NEXT]], [[N:%.*]]
@@ -1034,7 +1082,7 @@ define void @prefer_profiled_branch(ptr %in, ptr %out, i64 %n, i64 %limit, i64 %
 ; SELECT-OPT-NEXT:    br label [[LOOP:%.*]]
 ; SELECT-OPT:       loop:
 ; SELECT-OPT-NEXT:    [[I:%.*]] = phi i64 [ 0, [[ENTRY:%.*]] ], [ [[NEXT:%.*]], [[SELECT_END:%.*]] ]
-; SELECT-OPT-NEXT:    [[ADDR:%.*]] = getelementptr i64, ptr [[IN:%.*]], i64 [[I]]
+; SELECT-OPT-NEXT:    [[ADDR:%.*]] = getelementptr [8 x i8], ptr [[IN:%.*]], i64 [[I]]
 ; SELECT-OPT-NEXT:    [[X:%.*]] = load i64, ptr [[ADDR]], align 8
 ; SELECT-OPT-NEXT:    [[BELOW_LIMIT:%.*]] = icmp ult i64 [[X]], [[LIMIT:%.*]]
 ; SELECT-OPT-NEXT:    [[BELOW_LIMIT_FROZEN:%.*]] = freeze i1 [[BELOW_LIMIT]]
@@ -1045,7 +1093,7 @@ define void @prefer_profiled_branch(ptr %in, ptr %out, i64 %n, i64 %limit, i64 %
 ; SELECT-OPT-NEXT:    [[DELTA:%.*]] = phi i64 [ 0, [[LOOP]] ], [ [[OFFSET:%.*]], [[SELECT_FALSE]] ]
 ; SELECT-OPT-NEXT:    [[PRODUCT:%.*]] = mul i64 [[DELTA]], [[OFFSET]]
 ; SELECT-OPT-NEXT:    [[RESULT:%.*]] = lshr i64 [[PRODUCT]], 16
-; SELECT-OPT-NEXT:    [[OUT_ADDR:%.*]] = getelementptr i64, ptr [[OUT:%.*]], i64 [[I]]
+; SELECT-OPT-NEXT:    [[OUT_ADDR:%.*]] = getelementptr [8 x i8], ptr [[OUT:%.*]], i64 [[I]]
 ; SELECT-OPT-NEXT:    store i64 [[RESULT]], ptr [[OUT_ADDR]], align 8
 ; SELECT-OPT-NEXT:    [[NEXT]] = add i64 [[I]], 1
 ; SELECT-OPT-NEXT:    [[DONE:%.*]] = icmp eq i64 [[NEXT]], [[N:%.*]]

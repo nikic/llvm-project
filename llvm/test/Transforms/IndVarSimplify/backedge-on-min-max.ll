@@ -19,7 +19,8 @@ define void @min.signed.1(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -70,7 +71,8 @@ define void @min.signed.2(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -121,7 +123,8 @@ define void @min.signed.3(ptr %a, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -172,7 +175,8 @@ define void @min.signed.4(ptr %a, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -223,7 +227,8 @@ define void @max.signed.1(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -274,7 +279,8 @@ define void @max.signed.2(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -325,7 +331,8 @@ define void @max.signed.3(ptr %a, i32 %n, i32 %init) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -376,7 +383,8 @@ define void @max.signed.4(ptr %a, i32 %n, i32 %init) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -429,7 +437,8 @@ define void @min.unsigned.1(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -480,7 +489,8 @@ define void @min.unsigned.2(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -531,7 +541,8 @@ define void @min.unsigned.3(ptr %a, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -582,7 +593,8 @@ define void @min.unsigned.4(ptr %a, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add nuw nsw i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -633,7 +645,8 @@ define void @max.unsigned.1(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -684,7 +697,8 @@ define void @max.unsigned.2(ptr %a, i32 %a_len, i32 %n) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -735,7 +749,8 @@ define void @max.unsigned.3(ptr %a, i32 %n, i32 %init) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:
@@ -786,7 +801,8 @@ define void @max.unsigned.4(ptr %a, i32 %n, i32 %init) {
 ; CHECK-NEXT:    [[IDX_INC]] = add i32 [[IDX]], 1
 ; CHECK-NEXT:    br i1 true, label [[OK:%.*]], label [[LATCH]]
 ; CHECK:       ok:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[A]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[A]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[IDX]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    br label [[LATCH]]
 ; CHECK:       latch:

@@ -264,7 +264,9 @@ define void @main() {
 ; CHECK-NEXT:   %ones = shufflevector <vscale x 1 x i32> %insert, <vscale x 1 x i32> poison, <vscale x 1 x i32> zeroinitializer => { i32 1, i32 1, i32 1, i32 1 }
 ; CHECK-NEXT:   %twos = add <vscale x 1 x i32> %ones, %ones => { i32 2, i32 2, i32 2, i32 2 }
 ; CHECK-NEXT:   store <vscale x 1 x i32> %ones, ptr %alloc_vscale, align 4
-; CHECK-NEXT:   %gep3 = getelementptr <vscale x 1 x i32>, ptr %alloc_vscale, i64 1 => ptr 0x28 [alloc_vscale + 16]
+; CHECK-NEXT:   %1 = call i64 @llvm.vscale.i64() => i64 4
+; CHECK-NEXT:   %2 = mul i64 %1, 1 => i64 4
+; CHECK-NEXT:   %gep3 = getelementptr [4 x i8], ptr %alloc_vscale, i64 %2 => ptr 0x28 [alloc_vscale + 16]
 ; CHECK-NEXT:   store <vscale x 1 x i32> %twos, ptr %gep3, align 4
 ; CHECK-NEXT:   %val18 = load <vscale x 2 x i32>, ptr %alloc_vscale, align 8 => { i32 1, i32 1, i32 1, i32 1, i32 2, i32 2, i32 2, i32 2 }
 ; CHECK-NEXT:   %alloc_struct = alloca %struct, align 8 => ptr 0x40 [alloc_struct]
@@ -279,7 +281,9 @@ define void @main() {
 ; CHECK-NEXT:   %val24 = load i64, ptr %alloc_struct_packed, align 8 => i64 12885032961
 ; CHECK-NEXT:   %alloc_struct_vscale = alloca %struct.vscale, align 8 => ptr 0x68 [alloc_struct_vscale]
 ; CHECK-NEXT:   store %struct.vscale zeroinitializer, ptr %alloc_struct_vscale, align 4
-; CHECK-NEXT:   %gep4 = getelementptr <vscale x 1 x i32>, ptr %alloc_struct_vscale, i32 1 => ptr 0x78 [alloc_struct_vscale + 16]
+; CHECK-NEXT:   %3 = call i64 @llvm.vscale.i64() => i64 4
+; CHECK-NEXT:   %4 = mul i64 %3, 1 => i64 4
+; CHECK-NEXT:   %gep4 = getelementptr [4 x i8], ptr %alloc_struct_vscale, i64 %4 => ptr 0x78 [alloc_struct_vscale + 16]
 ; CHECK-NEXT:   store <vscale x 1 x i32> %ones, ptr %gep4, align 4
 ; CHECK-NEXT:   %val25 = load %struct.vscale, ptr %alloc_struct_vscale, align 4 => { { i32 0, i32 0, i32 0, i32 0 }, { i32 1, i32 1, i32 1, i32 1 } }
 ; CHECK-NEXT:   %alloc_array = alloca [2 x i32], align 4 => ptr 0x8C [alloc_array]
@@ -350,9 +354,9 @@ define void @main() {
 ; CHECK-NEXT:   %bytes_trunc_b7 = load b7, ptr %alloc_byte, align 1 => b7 !!!!!!! 
 ; CHECK-NEXT:   %alloc_ptr_array = alloca [4 x ptr], align 8 => ptr 0xE0 [alloc_ptr_array]
 ; CHECK-NEXT:   store i64 0, ptr %alloc_ptr_array, align 8
-; CHECK-NEXT:   %ptr_array_1 = getelementptr ptr, ptr %alloc_ptr_array, i64 1 => ptr 0xE8 [alloc_ptr_array + 8]
+; CHECK-NEXT:   %ptr_array_1 = getelementptr i8, ptr %alloc_ptr_array, i64 8 => ptr 0xE8 [alloc_ptr_array + 8]
 ; CHECK-NEXT:   store ptr %alloc_ptr_array, ptr %ptr_array_1, align 8
-; CHECK-NEXT:   %ptr_array_2 = getelementptr ptr, ptr %alloc_ptr_array, i64 2 => ptr 0xF0 [alloc_ptr_array + 16]
+; CHECK-NEXT:   %ptr_array_2 = getelementptr i8, ptr %alloc_ptr_array, i64 16 => ptr 0xF0 [alloc_ptr_array + 16]
 ; CHECK-NEXT:   store ptr %alloc_ptr_array, ptr %ptr_array_2, align 8
 ; CHECK-NEXT:   %ptr_array_2_middle = getelementptr i8, ptr %alloc_ptr_array, i64 20 => ptr 0xF4 [alloc_ptr_array + 20]
 ; CHECK-NEXT:   store i8 0, ptr %ptr_array_2_middle, align 1

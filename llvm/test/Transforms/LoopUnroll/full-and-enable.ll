@@ -13,7 +13,7 @@ define void @full_and_enable(ptr %p, i32 %n) {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 1, [[BOUND]]
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[LOOP_1:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[LOOP_1]]:
-; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 1
+; CHECK-NEXT:    [[PTR_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 1
 ; CHECK-NEXT:    store i32 0, ptr [[PTR_1]], align 4
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
@@ -45,7 +45,8 @@ define void @full_only(ptr %p, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[IV]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IV]] to i64
+; CHECK-NEXT:    [[PTR:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[PTR]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw i32 [[IV]], 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[IV_NEXT]], [[BOUND]]

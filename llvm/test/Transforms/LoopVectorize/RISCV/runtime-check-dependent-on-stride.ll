@@ -11,15 +11,15 @@ define void @foo(ptr %p, ptr %p.strided, i64 %n, i64 %stride) vscale_range(2, 10
 ; UNIT-STRIDE-MV-NEXT:    [[ADD:%.*]] = add nuw nsw i64 [[STRIDE]], 2
 ; UNIT-STRIDE-MV-NEXT:    [[MUL:%.*]] = mul nuw nsw i64 [[ADD]], [[ADD]]
 ; UNIT-STRIDE-MV-NEXT:    [[OUT_OFFSET:%.*]] = add i64 [[MUL]], 16
-; UNIT-STRIDE-MV-NEXT:    [[OUT:%.*]] = getelementptr i64, ptr [[P]], i64 [[OUT_OFFSET]]
+; UNIT-STRIDE-MV-NEXT:    [[OUT:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[OUT_OFFSET]]
 ; UNIT-STRIDE-MV-NEXT:    br label %[[HEADER:.*]]
 ; UNIT-STRIDE-MV:       [[HEADER]]:
 ; UNIT-STRIDE-MV-NEXT:    [[IV:%.*]] = phi i64 [ 1, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[HEADER]] ]
 ; UNIT-STRIDE-MV-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], 1
 ; UNIT-STRIDE-MV-NEXT:    [[IDX:%.*]] = mul i64 [[IV]], [[STRIDE]]
-; UNIT-STRIDE-MV-NEXT:    [[GEP_LD:%.*]] = getelementptr i64, ptr [[P]], i64 [[IV]]
-; UNIT-STRIDE-MV-NEXT:    [[GEP_ST:%.*]] = getelementptr i64, ptr [[OUT]], i64 [[IV]]
-; UNIT-STRIDE-MV-NEXT:    [[GEP_STRIDED:%.*]] = getelementptr i64, ptr [[P_STRIDED]], i64 [[IDX]]
+; UNIT-STRIDE-MV-NEXT:    [[GEP_LD:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[IV]]
+; UNIT-STRIDE-MV-NEXT:    [[GEP_ST:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[IV]]
+; UNIT-STRIDE-MV-NEXT:    [[GEP_STRIDED:%.*]] = getelementptr [8 x i8], ptr [[P_STRIDED]], i64 [[IDX]]
 ; UNIT-STRIDE-MV-NEXT:    [[LD1:%.*]] = load i64, ptr [[GEP_LD]], align 8
 ; UNIT-STRIDE-MV-NEXT:    [[LD2:%.*]] = load i64, ptr [[GEP_STRIDED]], align 8
 ; UNIT-STRIDE-MV-NEXT:    [[LD:%.*]] = add i64 [[LD1]], [[LD2]]
@@ -35,7 +35,7 @@ define void @foo(ptr %p, ptr %p.strided, i64 %n, i64 %stride) vscale_range(2, 10
 ; NO-UNIT-STRIDE-MV-NEXT:    [[ADD:%.*]] = add nuw nsw i64 [[STRIDE]], 2
 ; NO-UNIT-STRIDE-MV-NEXT:    [[MUL:%.*]] = mul nuw nsw i64 [[ADD]], [[ADD]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[OUT_OFFSET:%.*]] = add i64 [[MUL]], 16
-; NO-UNIT-STRIDE-MV-NEXT:    [[OUT:%.*]] = getelementptr i64, ptr [[P]], i64 [[OUT_OFFSET]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[OUT:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[OUT_OFFSET]]
 ; NO-UNIT-STRIDE-MV-NEXT:    br label %[[VECTOR_SCEVCHECK:.*]]
 ; NO-UNIT-STRIDE-MV:       [[VECTOR_SCEVCHECK]]:
 ; NO-UNIT-STRIDE-MV-NEXT:    [[TMP2:%.*]] = shl i64 [[STRIDE]], 3
@@ -96,13 +96,13 @@ define void @foo(ptr %p, ptr %p.strided, i64 %n, i64 %stride) vscale_range(2, 10
 ; NO-UNIT-STRIDE-MV-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <vscale x 2 x i64> [[BROADCAST_SPLATINSERT14]], <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
 ; NO-UNIT-STRIDE-MV-NEXT:    [[OFFSET_IDX:%.*]] = add i64 1, [[INDEX]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[TMP34:%.*]] = mul <vscale x 2 x i64> [[STEP_ADD_3]], [[BROADCAST_SPLAT16]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[TMP30:%.*]] = getelementptr i64, ptr [[P]], i64 [[OFFSET_IDX]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[TMP31:%.*]] = getelementptr i64, ptr [[OUT]], i64 [[OFFSET_IDX]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[TMP33:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[OFFSET_IDX]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[TMP36:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[OFFSET_IDX]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[WIDE_GEP:%.*]] = getelementptr [8 x i8], ptr [[P_STRIDED]], <vscale x 2 x i64> [[TMP34]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[WIDE_LOAD19:%.*]] = call <vscale x 2 x i64> @llvm.vp.load.nxv2i64.p0(ptr align 8 [[TMP30]], <vscale x 2 x i1> splat (i1 true), i32 [[TMP25]]), !alias.scope [[META0:![0-9]+]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[WIDE_LOAD19:%.*]] = call <vscale x 2 x i64> @llvm.vp.load.nxv2i64.p0(ptr align 8 [[TMP33]], <vscale x 2 x i1> splat (i1 true), i32 [[TMP25]]), !alias.scope [[META0:![0-9]+]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[WIDE_MASKED_GATHER22:%.*]] = call <vscale x 2 x i64> @llvm.vp.gather.nxv2i64.nxv2p0(<vscale x 2 x ptr> align 8 [[WIDE_GEP]], <vscale x 2 x i1> splat (i1 true), i32 [[TMP25]]), !alias.scope [[META3:![0-9]+]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[TMP49:%.*]] = add <vscale x 2 x i64> [[WIDE_LOAD19]], [[WIDE_MASKED_GATHER22]]
-; NO-UNIT-STRIDE-MV-NEXT:    call void @llvm.vp.store.nxv2i64.p0(<vscale x 2 x i64> [[TMP49]], ptr align 8 [[TMP31]], <vscale x 2 x i1> splat (i1 true), i32 [[TMP25]]), !alias.scope [[META5:![0-9]+]], !noalias [[META7:![0-9]+]]
+; NO-UNIT-STRIDE-MV-NEXT:    call void @llvm.vp.store.nxv2i64.p0(<vscale x 2 x i64> [[TMP49]], ptr align 8 [[TMP36]], <vscale x 2 x i1> splat (i1 true), i32 [[TMP25]]), !alias.scope [[META5:![0-9]+]], !noalias [[META7:![0-9]+]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[INDEX_EVL_NEXT]] = add nuw i64 [[TMP26]], [[INDEX]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[AVL_NEXT]] = sub nuw i64 [[AVL]], [[TMP26]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[VEC_IND_NEXT]] = add nsw <vscale x 2 x i64> [[STEP_ADD_3]], [[BROADCAST_SPLAT]]
@@ -116,9 +116,9 @@ define void @foo(ptr %p, ptr %p.strided, i64 %n, i64 %stride) vscale_range(2, 10
 ; NO-UNIT-STRIDE-MV-NEXT:    [[IV:%.*]] = phi i64 [ 1, %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[HEADER1]] ]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[IV_NEXT]] = add nsw i64 [[IV]], 1
 ; NO-UNIT-STRIDE-MV-NEXT:    [[IDX:%.*]] = mul i64 [[IV]], [[STRIDE]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_LD:%.*]] = getelementptr i64, ptr [[P]], i64 [[IV]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_ST:%.*]] = getelementptr i64, ptr [[OUT]], i64 [[IV]]
-; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_STRIDED:%.*]] = getelementptr i64, ptr [[P_STRIDED]], i64 [[IDX]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_LD:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[IV]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_ST:%.*]] = getelementptr [8 x i8], ptr [[OUT]], i64 [[IV]]
+; NO-UNIT-STRIDE-MV-NEXT:    [[GEP_STRIDED:%.*]] = getelementptr [8 x i8], ptr [[P_STRIDED]], i64 [[IDX]]
 ; NO-UNIT-STRIDE-MV-NEXT:    [[LD1:%.*]] = load i64, ptr [[GEP_LD]], align 8
 ; NO-UNIT-STRIDE-MV-NEXT:    [[LD2:%.*]] = load i64, ptr [[GEP_STRIDED]], align 8
 ; NO-UNIT-STRIDE-MV-NEXT:    [[LD:%.*]] = add i64 [[LD1]], [[LD2]]

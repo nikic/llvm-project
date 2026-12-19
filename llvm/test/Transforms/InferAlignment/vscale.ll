@@ -5,7 +5,9 @@
 define void @alignment_sustain(ptr align 16 %ptr) {
 ; CHECK-LABEL: define void @alignment_sustain
 ; CHECK-SAME: (ptr align 16 [[PTR:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr <vscale x 4 x i32>, ptr [[PTR]], i32 3
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 3
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[PTR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <4 x i32>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    store <4 x i32> zeroinitializer, ptr [[GEP]], align 16
 ; CHECK-NEXT:    ret void
@@ -22,7 +24,9 @@ define void @alignment_sustain(ptr align 16 %ptr) {
 define void @alignment_increase(ptr align 32 %ptr) {
 ; CHECK-LABEL: define void @alignment_increase
 ; CHECK-SAME: (ptr align 32 [[PTR:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr <vscale x 8 x i32>, ptr [[PTR]], i32 3
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 3
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [32 x i8], ptr [[PTR]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <8 x i32>, ptr [[GEP]], align 32
 ; CHECK-NEXT:    store <8 x i32> zeroinitializer, ptr [[GEP]], align 32
 ; CHECK-NEXT:    ret void

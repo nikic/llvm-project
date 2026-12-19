@@ -11,7 +11,7 @@ define i32 @scalar_loop(ptr %start, i32 %count) {
 ; CHECK-NEXT:    [[P:%.*]] = phi ptr [ [[START]], %[[ENTRY]] ], [ [[NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[REMAINING:%.*]] = phi i32 [ [[COUNT]], %[[ENTRY]] ], [ [[DEC:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[VALUE:%.*]] = load i32, ptr [[P]], align 4
-; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds i32, ptr [[P]], i32 1
+; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds i8, ptr [[P]], i32 4
 ; CHECK-NEXT:    [[DEC]] = sub i32 [[REMAINING]], 1
 ; CHECK-NEXT:    [[MORE:%.*]] = icmp ne i32 [[DEC]], 0
 ; CHECK-NEXT:    br i1 [[MORE]], label %[[LOOP]], label %[[EXIT:.*]]
@@ -51,11 +51,11 @@ define i32 @select_subarray(i1 %condition, i32 %row, i32 %column) {
 ; CHECK-NEXT:    br label %[[MERGE]]
 ; CHECK:       [[MERGE]]:
 ; CHECK-NEXT:    [[P:%.*]] = phi ptr [ [[A_SUBARRAY2]], %[[LEFT]] ], [ [[B_SUBARRAY1]], %[[RIGHT]] ]
-; CHECK-NEXT:    [[TMP0:%.*]] = mul i32 [[COLUMN]], 1
+; CHECK-NEXT:    [[TMP0:%.*]] = mul i32 [[COLUMN]], 4
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i32 0, [[TMP0]]
-; CHECK-NEXT:    [[TMP2:%.*]] = mul i32 [[ROW]], 3
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i32 [[ROW]], 12
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i32 [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    [[ELEMENT3:%.*]] = getelementptr inbounds [6 x i32], ptr [[P]], i32 0, i32 [[TMP3]]
+; CHECK-NEXT:    [[ELEMENT3:%.*]] = getelementptr inbounds [12 x i8], ptr [[P]], i32 0, i32 [[TMP3]]
 ; CHECK-NEXT:    [[VALUE:%.*]] = load i32, ptr [[ELEMENT3]], align 4
 ; CHECK-NEXT:    ret i32 [[VALUE]]
 ;
@@ -89,7 +89,7 @@ define ptr @array_loop(ptr %start, i32 %count) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[P:%.*]] = phi ptr [ [[START]], %[[ENTRY]] ], [ [[NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[REMAINING:%.*]] = phi i32 [ [[COUNT]], %[[ENTRY]] ], [ [[DEC:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds [6 x i32], ptr [[P]], i32 0, i32 6
+; CHECK-NEXT:    [[NEXT]] = getelementptr inbounds i8, ptr [[P]], i32 24
 ; CHECK-NEXT:    [[DEC]] = sub i32 [[REMAINING]], 1
 ; CHECK-NEXT:    [[MORE:%.*]] = icmp ne i32 [[DEC]], 0
 ; CHECK-NEXT:    br i1 [[MORE]], label %[[LOOP]], label %[[EXIT:.*]]
@@ -126,11 +126,11 @@ define i32 @select_array(i1 %condition, i32 %row, i32 %column) {
 ; CHECK-NEXT:    br label %[[MERGE]]
 ; CHECK:       [[MERGE]]:
 ; CHECK-NEXT:    [[P:%.*]] = phi ptr [ [[A_1DIM]], %[[LEFT]] ], [ [[B_1DIM]], %[[RIGHT]] ]
-; CHECK-NEXT:    [[TMP0:%.*]] = mul i32 [[ROW]], 3
+; CHECK-NEXT:    [[TMP0:%.*]] = mul i32 [[COLUMN]], 4
 ; CHECK-NEXT:    [[ROWIDX:%.*]] = add i32 0, [[TMP0]]
-; CHECK-NEXT:    [[COL:%.*]] = mul i32 [[COLUMN]], 1
+; CHECK-NEXT:    [[COL:%.*]] = mul i32 [[ROW]], 12
 ; CHECK-NEXT:    [[INDEX:%.*]] = add i32 [[ROWIDX]], [[COL]]
-; CHECK-NEXT:    [[ELEMENT1:%.*]] = getelementptr inbounds [6 x i32], ptr [[P]], i32 0, i32 [[INDEX]]
+; CHECK-NEXT:    [[ELEMENT1:%.*]] = getelementptr inbounds [12 x i8], ptr [[P]], i32 0, i32 [[INDEX]]
 ; CHECK-NEXT:    [[VALUE:%.*]] = load i32, ptr [[ELEMENT1]], align 4
 ; CHECK-NEXT:    ret i32 [[VALUE]]
 ;

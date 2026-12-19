@@ -22,11 +22,14 @@
 ; CHECK: %[[#]] = OpVariable %[[#ConstantStorClassGlobalPtrTy]] UniformConstant %[[#ConstantCompositeId]]
 ; CHECK: %[[#]] = OpVariable %[[#CrossWFStorClassGlobalPtrTy]] CrossWorkgroup %[[#ConstantCompositeId]]
 ; CHECK: %[[#]] = OpVariable %[[#WGStorClassGlobalPtrTy]] Workgroup{{ *$}}
-; CHECK: %[[#GEP1:]] = OpInBoundsPtrAccessChain %[[#FunctionStorClassPtrTy]] %[[#]] %[[#]] %[[#]]
+; CHECK: %[[#CAST1:]] = OpBitcast %[[#FunctionStorClassPtrTy]] %[[#]]
+; CHECK-NEXT: %[[#GEP1:]] = OpInBoundsPtrAccessChain %[[#FunctionStorClassPtrTy]] %[[#CAST1]] %[[#]]{{$}}
 ; CHECK: %[[#]] = OpExtInst %[[#TypeInt32Id]] %[[#ExtInstSetId]] printf %[[#GEP1]]
-; CHECK: %[[#GEP2:]] = OpInBoundsPtrAccessChain %[[#CrossWFStorClassPtrTy]] %[[#]] %[[#]] %[[#]]
+; CHECK: %[[#CAST2:]] = OpBitcast %[[#CrossWFStorClassPtrTy]] %[[#]]
+; CHECK-NEXT: %[[#GEP2:]] = OpInBoundsPtrAccessChain %[[#CrossWFStorClassPtrTy]] %[[#CAST2]] %[[#]]{{$}}
 ; CHECK: %[[#]] = OpExtInst %[[#TypeInt32Id]] %[[#ExtInstSetId]] printf %[[#GEP2]]
-; CHECK: %[[#GEP3:]] = OpInBoundsPtrAccessChain %[[#WGStorClassPtrTy]] %[[#]] %[[#]] %[[#]]
+; CHECK: %[[#CAST3:]] = OpBitcast %[[#WGStorClassPtrTy]] %[[#]]
+; CHECK-NEXT: %[[#GEP3:]] = OpInBoundsPtrAccessChain %[[#WGStorClassPtrTy]] %[[#CAST3]] %[[#]]{{$}}
 ; CHECK: %[[#]] = OpExtInst %[[#TypeInt32Id]] %[[#ExtInstSetId]] printf %[[#GEP3]]
 
 ; CHECK-ERROR: LLVM ERROR: SPV_EXT_relaxed_printf_string_address_space is required because printf uses a format string not in constant address space.

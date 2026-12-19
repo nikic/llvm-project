@@ -24,8 +24,7 @@ define ptr @invoke_index_cast(ptr %p) personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT:            to label %[[CONT:.*]] unwind label %[[LPAD:.*]]
 ; CHECK:       [[CONT]]:
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX]] to i64
-; CHECK-NEXT:    [[TMP0:%.*]] = shl i64 [[IDXPROM]], 5
-; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr [32 x i8], ptr [[P]], i64 [[IDXPROM]]
 ; CHECK-NEXT:    [[UGLYGEP2:%.*]] = getelementptr i8, ptr [[UGLYGEP]], i64 20
 ; CHECK-NEXT:    ret ptr [[UGLYGEP2]]
 ; CHECK:       [[LPAD]]:
@@ -56,8 +55,7 @@ define ptr @invoke_index_extract(ptr %p) personality ptr @__gxx_personality_v0 {
 ; CHECK-NEXT:    [[IDX:%.*]] = invoke i64 @get_i64()
 ; CHECK-NEXT:            to label %[[CONT:.*]] unwind label %[[LPAD:.*]]
 ; CHECK:       [[CONT]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = shl i64 [[IDX]], 5
-; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr [32 x i8], ptr [[P]], i64 [[IDX]]
 ; CHECK-NEXT:    [[UGLYGEP1:%.*]] = getelementptr i8, ptr [[UGLYGEP]], i64 20
 ; CHECK-NEXT:    ret ptr [[UGLYGEP1]]
 ; CHECK:       [[LPAD]]:
@@ -91,8 +89,7 @@ define ptr @callbr_index(ptr %p) {
 ; CHECK-NEXT:    ret ptr null
 ; CHECK:       [[INDIRECT]]:
 ; CHECK-NEXT:    [[IDXPROM:%.*]] = sext i32 [[IDX]] to i64
-; CHECK-NEXT:    [[TMP0:%.*]] = shl i64 [[IDXPROM]], 5
-; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr i8, ptr [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[UGLYGEP:%.*]] = getelementptr [32 x i8], ptr [[P]], i64 [[IDXPROM]]
 ; CHECK-NEXT:    [[UGLYGEP2:%.*]] = getelementptr i8, ptr [[UGLYGEP]], i64 20
 ; CHECK-NEXT:    ret ptr [[UGLYGEP2]]
 ;

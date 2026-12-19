@@ -12,7 +12,7 @@
 ; CHECK-DAG: @g2 = external global %A.0
 ; CHECK-DAG: @g3 = external global %B.1
 
-; CHECK-DAG: getelementptr %A.0, ptr null, i32 0
+; CHECK-DAG: %a = alloca %A.0
 
 %A = type opaque
 %B = type { %C, %C, ptr }

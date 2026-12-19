@@ -29,8 +29,8 @@ define void @multi_as_reduction_different_sized(ptr addrspace(3) %lds, i32 %idx0
 ; CHECK-NEXT:    [[FLAT:%.*]] = addrspacecast ptr addrspace(3) [[LDS:%.*]] to ptr
 ; CHECK-NEXT:    [[ADD0:%.*]] = add i32 [[IDX0:%.*]], 2
 ; CHECK-NEXT:    [[ADD1:%.*]] = add i64 [[IDX1:%.*]], 1
-; CHECK-NEXT:    [[LDS_1:%.*]] = getelementptr inbounds i32, ptr addrspace(3) [[LDS]], i32 [[ADD0]]
-; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds i32, ptr [[FLAT]], i64 [[ADD1]]
+; CHECK-NEXT:    [[LDS_1:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(3) [[LDS]], i32 [[ADD0]]
+; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[FLAT]], i64 [[ADD1]]
 ; CHECK-NEXT:    [[LOAD_LDS_0:%.*]] = load i32, ptr addrspace(3) [[LDS]], align 4
 ; CHECK-NEXT:    [[LOAD_LDS_1:%.*]] = load i32, ptr addrspace(3) [[LDS_1]], align 4
 ; CHECK-NEXT:    [[LOAD_FLAT_0:%.*]] = load i32, ptr [[FLAT]], align 4
@@ -70,8 +70,8 @@ define void @multi_as_reduction_same_size(ptr addrspace(1) %global, i64 %idx0, i
 ; CHECK-NEXT:    [[FLAT:%.*]] = addrspacecast ptr addrspace(1) [[GLOBAL:%.*]] to ptr
 ; CHECK-NEXT:    [[ADD0:%.*]] = add i64 [[IDX0:%.*]], 2
 ; CHECK-NEXT:    [[ADD1:%.*]] = add i64 [[IDX1:%.*]], 1
-; CHECK-NEXT:    [[GLOBAL_1:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[GLOBAL]], i64 [[ADD0]]
-; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds i32, ptr [[FLAT]], i64 [[ADD1]]
+; CHECK-NEXT:    [[GLOBAL_1:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[GLOBAL]], i64 [[ADD0]]
+; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[FLAT]], i64 [[ADD1]]
 ; CHECK-NEXT:    [[LOAD_GLOBAL_0:%.*]] = load i32, ptr addrspace(1) [[GLOBAL]], align 4
 ; CHECK-NEXT:    [[LOAD_GLOBAL_1:%.*]] = load i32, ptr addrspace(1) [[GLOBAL_1]], align 4
 ; CHECK-NEXT:    [[LOAD_FLAT_0:%.*]] = load i32, ptr [[FLAT]], align 4
@@ -112,8 +112,9 @@ define void @multi_as_reduction_different_sized_noncanon(ptr addrspace(3) %lds, 
 ; CHECK-NEXT:    [[FLAT:%.*]] = addrspacecast ptr addrspace(3) [[LDS:%.*]] to ptr
 ; CHECK-NEXT:    [[ADD0:%.*]] = add i64 [[IDX0:%.*]], 2
 ; CHECK-NEXT:    [[ADD1:%.*]] = add i64 [[IDX1:%.*]], 1
-; CHECK-NEXT:    [[LDS_1:%.*]] = getelementptr inbounds i32, ptr addrspace(3) [[LDS]], i64 [[ADD0]]
-; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds i32, ptr [[FLAT]], i64 [[ADD1]]
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc nsw i64 [[ADD0]] to i32
+; CHECK-NEXT:    [[LDS_1:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(3) [[LDS]], i32 [[TMP0]]
+; CHECK-NEXT:    [[FLAT_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[FLAT]], i64 [[ADD1]]
 ; CHECK-NEXT:    [[LOAD_LDS_0:%.*]] = load i32, ptr addrspace(3) [[LDS]], align 4
 ; CHECK-NEXT:    [[LOAD_LDS_1:%.*]] = load i32, ptr addrspace(3) [[LDS_1]], align 4
 ; CHECK-NEXT:    [[LOAD_FLAT_0:%.*]] = load i32, ptr [[FLAT]], align 4
@@ -149,10 +150,10 @@ bb:
 define void @slp_crash_on_addrspacecast() {
 ; CHECK-LABEL: @slp_crash_on_addrspacecast(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds i64, ptr addrspace(3) undef, i32 undef
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [8 x i8], ptr addrspace(3) undef, i32 undef
 ; CHECK-NEXT:    [[P0:%.*]] = addrspacecast ptr addrspace(3) [[TMP0]] to ptr
 ; CHECK-NEXT:    store i64 undef, ptr [[P0]], align 8
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i64, ptr addrspace(3) undef, i32 undef
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds [8 x i8], ptr addrspace(3) undef, i32 undef
 ; CHECK-NEXT:    [[P1:%.*]] = addrspacecast ptr addrspace(3) [[TMP1]] to ptr
 ; CHECK-NEXT:    store i64 undef, ptr [[P1]], align 8
 ; CHECK-NEXT:    ret void

@@ -48,7 +48,7 @@ entry:
 ; DETAILED-PROPERTIES-DAG: CastInstructionCount: 0
 ; DETAILED-PROPERTIES-DAG: FloatingPointInstructionCount: 0
 ; DETAILED-PROPERTIES-DAG: IntegerInstructionCount: 0
-; DETAILED-PROPERTIES-DAG: ConstantIntOperandCount: 14
+; DETAILED-PROPERTIES-DAG: ConstantIntOperandCount: 11
 ; DETAILED-PROPERTIES-DAG: ConstantFPOperandCount: 0
 ; DETAILED-PROPERTIES-DAG: ConstantOperandCount: 0
 ; DETAILED-PROPERTIES-DAG: InstructionOperandCount: 7
@@ -205,7 +205,7 @@ for.end26:                                        ; preds = %for.cond
 ; DETAILED-PROPERTIES-DAG: CastInstructionCount: 8
 ; DETAILED-PROPERTIES-DAG: FloatingPointInstructionCount: 0
 ; DETAILED-PROPERTIES-DAG: IntegerInstructionCount: 33
-; DETAILED-PROPERTIES-DAG: ConstantIntOperandCount: 20
+; DETAILED-PROPERTIES-DAG: ConstantIntOperandCount: 16
 ; DETAILED-PROPERTIES-DAG: ConstantFPOperandCount: 0
 ; DETAILED-PROPERTIES-DAG: ConstantOperandCount: 0
 ; DETAILED-PROPERTIES-DAG: InstructionOperandCount: 73

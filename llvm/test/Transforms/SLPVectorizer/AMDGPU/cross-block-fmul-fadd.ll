@@ -16,10 +16,12 @@ define void @cross_block_fmul_lhs(ptr addrspace(1) %p, ptr addrspace(1) %q, ptr 
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TID:%.*]] = call i32 @llvm.amdgcn.workitem.id.x()
 ; CHECK-NEXT:    [[I0:%.*]] = shl i32 [[TID]], 1
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[P]], i32 [[I0]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[P0]], i32 1
-; CHECK-NEXT:    [[Q0:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[Q]], i32 [[I0]]
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[Q0]], i32 1
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I0]] to i64
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[P0]], i64 4
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I0]] to i64
+; CHECK-NEXT:    [[Q0:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[Q]], i64 [[TMP1]]
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[Q0]], i64 4
 ; CHECK-NEXT:    [[A0:%.*]] = load float, ptr addrspace(1) [[P0]], align 4
 ; CHECK-NEXT:    [[A1:%.*]] = load float, ptr addrspace(1) [[P1]], align 4
 ; CHECK-NEXT:    [[B0:%.*]] = load float, ptr addrspace(1) [[Q0]], align 4
@@ -29,12 +31,14 @@ define void @cross_block_fmul_lhs(ptr addrspace(1) %p, ptr addrspace(1) %q, ptr 
 ; CHECK-NEXT:    br i1 [[C]], label %[[T:.*]], label %[[F:.*]]
 ; CHECK:       [[T]]:
 ; CHECK-NEXT:    [[S0:%.*]] = fadd contract float [[M0]], [[X]]
-; CHECK-NEXT:    [[RT:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[R]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[RT:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[R]], i64 [[TMP2]]
 ; CHECK-NEXT:    store float [[S0]], ptr addrspace(1) [[RT]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[F]]:
 ; CHECK-NEXT:    [[S1:%.*]] = fadd contract float [[M1]], [[Y]]
-; CHECK-NEXT:    [[RF:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[R2]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[RF:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[R2]], i64 [[TMP3]]
 ; CHECK-NEXT:    store float [[S1]], ptr addrspace(1) [[RF]], align 4
 ; CHECK-NEXT:    ret void
 ;
@@ -74,10 +78,12 @@ define void @cross_block_fmul_rhs(ptr addrspace(1) %p, ptr addrspace(1) %q, ptr 
 ; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TID:%.*]] = call i32 @llvm.amdgcn.workitem.id.x()
 ; CHECK-NEXT:    [[I0:%.*]] = shl i32 [[TID]], 1
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[P]], i32 [[I0]]
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[P0]], i32 1
-; CHECK-NEXT:    [[Q0:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[Q]], i32 [[I0]]
-; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[Q0]], i32 1
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I0]] to i64
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[P0]], i64 4
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I0]] to i64
+; CHECK-NEXT:    [[Q0:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[Q]], i64 [[TMP1]]
+; CHECK-NEXT:    [[Q1:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[Q0]], i64 4
 ; CHECK-NEXT:    [[A0:%.*]] = load float, ptr addrspace(1) [[P0]], align 4
 ; CHECK-NEXT:    [[A1:%.*]] = load float, ptr addrspace(1) [[P1]], align 4
 ; CHECK-NEXT:    [[B0:%.*]] = load float, ptr addrspace(1) [[Q0]], align 4
@@ -87,12 +93,14 @@ define void @cross_block_fmul_rhs(ptr addrspace(1) %p, ptr addrspace(1) %q, ptr 
 ; CHECK-NEXT:    br i1 [[C]], label %[[T:.*]], label %[[F:.*]]
 ; CHECK:       [[T]]:
 ; CHECK-NEXT:    [[S0:%.*]] = fadd contract float [[X]], [[TMP3]]
-; CHECK-NEXT:    [[RT:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[R]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[RT:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[R]], i64 [[TMP2]]
 ; CHECK-NEXT:    store float [[S0]], ptr addrspace(1) [[RT]], align 4
 ; CHECK-NEXT:    ret void
 ; CHECK:       [[F]]:
 ; CHECK-NEXT:    [[S1:%.*]] = fadd contract float [[Y]], [[TMP4]]
-; CHECK-NEXT:    [[RF:%.*]] = getelementptr inbounds float, ptr addrspace(1) [[R2]], i32 [[TID]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[TID]] to i64
+; CHECK-NEXT:    [[RF:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[R2]], i64 [[TMP5]]
 ; CHECK-NEXT:    store float [[S1]], ptr addrspace(1) [[RF]], align 4
 ; CHECK-NEXT:    ret void
 ;

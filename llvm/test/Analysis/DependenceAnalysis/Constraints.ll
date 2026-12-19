@@ -16,135 +16,135 @@ define void @dep_constraint_crash_test(i32 %M, i32 %N) {
 ; CHECK-LABEL: 'dep_constraint_crash_test'
 ; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %out_l.promoted = load i32, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 0, ptr %13, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 0, ptr %15, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %18 = load i32, ptr %17, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %22 = load i32, ptr %21, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %20 = load i32, ptr %19, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %23 = load i32, ptr %22, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %24, ptr %25, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %27 = load i32, ptr %26, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %25 = load i32, ptr %24, align 4
 ; CHECK-NEXT:    da analyze - none!
 ; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %29 = load i32, ptr %28, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %30, ptr %33, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %37 = load i32, ptr %36, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %40 = load i32, ptr %39, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %41, ptr %43, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: %44 = load i32, ptr %6, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %out_l.promoted = load i32, ptr @out_l, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - anti [|<]!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: store i32 0, ptr %13, align 4
-; CHECK-NEXT:    da analyze - output [S * *]!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %18 = load i32, ptr %17, align 4
-; CHECK-NEXT:    da analyze - flow [S * *|<]!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %20 = load i32, ptr %19, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %23 = load i32, ptr %22, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: store i32 %24, ptr %25, align 4
-; CHECK-NEXT:    da analyze - output [S * *|<]!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %27 = load i32, ptr %26, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: store i32 0, ptr %15, align 4
+; CHECK-NEXT:    da analyze - output [* * *]!
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %22 = load i32, ptr %21, align 4
 ; CHECK-NEXT:    da analyze - flow [* * *|<]!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %29 = load i32, ptr %28, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %25 = load i32, ptr %24, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %29 = load i32, ptr %28, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: store i32 %30, ptr %33, align 4
+; CHECK-NEXT:    da analyze - output [* * *|<]!
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %37 = load i32, ptr %36, align 4
+; CHECK-NEXT:    da analyze - flow [* * *|<]!
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %40 = load i32, ptr %39, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 0, ptr %13, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: store i32 %41, ptr %43, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %18 = load i32, ptr %17, align 4
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: %44 = load i32, ptr %6, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 0, ptr %15, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %22 = load i32, ptr %21, align 4
 ; CHECK-NEXT:    da analyze - input [S * * *]!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %20 = load i32, ptr %19, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %25 = load i32, ptr %24, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %23 = load i32, ptr %22, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %29 = load i32, ptr %28, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: store i32 %24, ptr %25, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: store i32 %30, ptr %33, align 4
 ; CHECK-NEXT:    da analyze - anti [S * * *|<]!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %27 = load i32, ptr %26, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %37 = load i32, ptr %36, align 4
 ; CHECK-NEXT:    da analyze - input [S * *|<]!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %29 = load i32, ptr %28, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %40 = load i32, ptr %39, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: store i32 %41, ptr %43, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: %44 = load i32, ptr %6, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %18 = load i32, ptr %17, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: %22 = load i32, ptr %21, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: %20 = load i32, ptr %19, align 4
-; CHECK-NEXT:    da analyze - input [S * S *]!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: %23 = load i32, ptr %22, align 4
-; CHECK-NEXT:    da analyze - input [S * * *|<]!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: store i32 %24, ptr %25, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: %25 = load i32, ptr %24, align 4
+; CHECK-NEXT:    da analyze - input [* * * *]!
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: %29 = load i32, ptr %28, align 4
+; CHECK-NEXT:    da analyze - input [* * * *|<]!
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: store i32 %30, ptr %33, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: %27 = load i32, ptr %26, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: %37 = load i32, ptr %36, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: %29 = load i32, ptr %28, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: %40 = load i32, ptr %39, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: store i32 %41, ptr %43, align 4
 ; CHECK-NEXT:    da analyze - anti [* * *|<]!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: %44 = load i32, ptr %6, align 4
 ; CHECK-NEXT:    da analyze - input [S|<]!
-; CHECK-NEXT:  Src: %20 = load i32, ptr %19, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: %23 = load i32, ptr %22, align 4
-; CHECK-NEXT:    da analyze - input [S * * *]!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: store i32 %24, ptr %25, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: %27 = load i32, ptr %26, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: %29 = load i32, ptr %28, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: store i32 %30, ptr %31, align 4
-; CHECK-NEXT:    da analyze - anti [S * *|<]!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: %32 = load i32, ptr %6, align 4
-; CHECK-NEXT:    da analyze - input [S|<]!
-; CHECK-NEXT:  Src: %23 = load i32, ptr %22, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: store i32 %24, ptr %25, align 4
-; CHECK-NEXT:    da analyze - output [S * * *]!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: %27 = load i32, ptr %26, align 4
-; CHECK-NEXT:    da analyze - flow [S * *|<]!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: %29 = load i32, ptr %28, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: store i32 %30, ptr %31, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: %32 = load i32, ptr %6, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %24, ptr %25, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %27 = load i32, ptr %26, align 4 --> Dst: %27 = load i32, ptr %26, align 4
-; CHECK-NEXT:    da analyze - input [S * *]!
-; CHECK-NEXT:  Src: %27 = load i32, ptr %26, align 4 --> Dst: %29 = load i32, ptr %28, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %27 = load i32, ptr %26, align 4 --> Dst: store i32 %30, ptr %31, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %27 = load i32, ptr %26, align 4 --> Dst: %32 = load i32, ptr %6, align 4
-; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %27 = load i32, ptr %26, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: %25 = load i32, ptr %24, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
 ; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: %29 = load i32, ptr %28, align 4
+; CHECK-NEXT:    da analyze - input [S * * *]!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: store i32 %30, ptr %33, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: %37 = load i32, ptr %36, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: %40 = load i32, ptr %39, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: store i32 %41, ptr %43, align 4
+; CHECK-NEXT:    da analyze - anti [S * *|<]!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: %44 = load i32, ptr %6, align 4
+; CHECK-NEXT:    da analyze - input [S|<]!
+; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: store i32 %30, ptr %33, align 4
+; CHECK-NEXT:    da analyze - output [S * * *]!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: %37 = load i32, ptr %36, align 4
+; CHECK-NEXT:    da analyze - flow [S * *|<]!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: %40 = load i32, ptr %39, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: store i32 %41, ptr %43, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: %44 = load i32, ptr %6, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 %30, ptr %33, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %37 = load i32, ptr %36, align 4 --> Dst: %37 = load i32, ptr %36, align 4
 ; CHECK-NEXT:    da analyze - input [S * *]!
-; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: %37 = load i32, ptr %36, align 4 --> Dst: %40 = load i32, ptr %39, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: %37 = load i32, ptr %36, align 4 --> Dst: store i32 %41, ptr %43, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %29 = load i32, ptr %28, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: %37 = load i32, ptr %36, align 4 --> Dst: %44 = load i32, ptr %6, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %30, ptr %31, align 4 --> Dst: store i32 %30, ptr %31, align 4
+; CHECK-NEXT:  Src: %37 = load i32, ptr %36, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %40 = load i32, ptr %39, align 4 --> Dst: %40 = load i32, ptr %39, align 4
+; CHECK-NEXT:    da analyze - input [S * *]!
+; CHECK-NEXT:  Src: %40 = load i32, ptr %39, align 4 --> Dst: store i32 %41, ptr %43, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %40 = load i32, ptr %39, align 4 --> Dst: %44 = load i32, ptr %6, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: %40 = load i32, ptr %39, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
+; CHECK-NEXT:    da analyze - none!
+; CHECK-NEXT:  Src: store i32 %41, ptr %43, align 4 --> Dst: store i32 %41, ptr %43, align 4
 ; CHECK-NEXT:    da analyze - output [S * *]!
-; CHECK-NEXT:  Src: store i32 %30, ptr %31, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: store i32 %41, ptr %43, align 4 --> Dst: %44 = load i32, ptr %6, align 4
 ; CHECK-NEXT:    da analyze - flow [S|<]!
-; CHECK-NEXT:  Src: store i32 %30, ptr %31, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: store i32 %41, ptr %43, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: %32 = load i32, ptr %6, align 4 --> Dst: %32 = load i32, ptr %6, align 4
+; CHECK-NEXT:  Src: %44 = load i32, ptr %6, align 4 --> Dst: %44 = load i32, ptr %6, align 4
 ; CHECK-NEXT:    da analyze - input [S]!
-; CHECK-NEXT:  Src: %32 = load i32, ptr %6, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: %44 = load i32, ptr %6, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
-; CHECK-NEXT:  Src: store i32 %33, ptr @out_l, align 4 --> Dst: store i32 %33, ptr @out_l, align 4
+; CHECK-NEXT:  Src: store i32 %45, ptr @out_l, align 4 --> Dst: store i32 %45, ptr @out_l, align 4
 ; CHECK-NEXT:    da analyze - none!
 ;
   %1 = icmp sgt i32 %N, 0

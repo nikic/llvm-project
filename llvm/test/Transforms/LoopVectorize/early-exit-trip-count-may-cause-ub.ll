@@ -171,7 +171,8 @@ define i32 @udiv_by_poison_step_early_exit_load(i32 %x) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 [[J]]
+; CHECK-NEXT:    [[TMP6:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i8>, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[TMP7:%.*]] = icmp eq <4 x i8> [[WIDE_LOAD]], zeroinitializer
 ; CHECK-NEXT:    [[TMP8:%.*]] = freeze <4 x i1> [[TMP7]]
@@ -193,7 +194,8 @@ define i32 @udiv_by_poison_step_early_exit_load(i32 %x) {
 ; CHECK:       [[LOOP1]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[INC:%.*]], %[[LATCH:.*]] ]
 ; CHECK-NEXT:    [[J1:%.*]] = phi i32 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[JNEXT:%.*]], %[[LATCH]] ]
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 [[J1]]
+; CHECK-NEXT:    [[TMP12:%.*]] = sext i32 [[J1]] to i64
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP12]]
 ; CHECK-NEXT:    [[LD:%.*]] = load i8, ptr [[GEP1]], align 1
 ; CHECK-NEXT:    [[FOUND:%.*]] = icmp eq i8 [[LD]], 0
 ; CHECK-NEXT:    br i1 [[FOUND]], label %[[EXIT]], label %[[LATCH]]
@@ -253,7 +255,8 @@ define i32 @udiv_by_nonzero_nonpoison_step_early_exit_load(i32 noundef %x) {
 ; CHECK-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; CHECK:       [[VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 [[INDEX]]
+; CHECK-NEXT:    [[TMP9:%.*]] = sext i32 [[INDEX]] to i64
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP9]]
 ; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i8>, ptr [[TMP4]], align 1
 ; CHECK-NEXT:    [[TMP5:%.*]] = icmp eq <4 x i8> [[WIDE_LOAD]], zeroinitializer
 ; CHECK-NEXT:    [[TMP6:%.*]] = freeze <4 x i1> [[TMP5]]
@@ -275,7 +278,8 @@ define i32 @udiv_by_nonzero_nonpoison_step_early_exit_load(i32 noundef %x) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[INC:%.*]], %[[LATCH:.*]] ]
 ; CHECK-NEXT:    [[J:%.*]] = phi i32 [ [[BC_RESUME_VAL1]], %[[SCALAR_PH]] ], [ [[JNEXT:%.*]], %[[LATCH]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 [[J]]
+; CHECK-NEXT:    [[TMP10:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr [[P]], i64 [[TMP10]]
 ; CHECK-NEXT:    [[LD:%.*]] = load i8, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[FOUND:%.*]] = icmp eq i8 [[LD]], 0
 ; CHECK-NEXT:    br i1 [[FOUND]], label %[[EXIT]], label %[[LATCH]]

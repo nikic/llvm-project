@@ -20,7 +20,7 @@ define ptr @testFunc(ptr readonly %array, i1 %skip) {
 ; CHECK-NEXT:    indirectbr ptr @indirectBrPtr, [label [[LOOPFOOTER]], label [[ENDBLOCK:%.*]]]
 ; CHECK:       loopFooter:
 ; CHECK-NEXT:    [[ISGOODVALUE:%.*]] = icmp eq i8 [[ELEMENTVALUE]], 0
-; CHECK-NEXT:    [[NEXTARRAYELEMENT]] = getelementptr inbounds [[STRUCT_BLUB:%.*]], ptr [[CURRENTARRAYELEMENT]], i64 1
+; CHECK-NEXT:    [[NEXTARRAYELEMENT]] = getelementptr inbounds i8, ptr [[ELEMENTVALUEPTR]], i64 15
 ; CHECK-NEXT:    br i1 [[ISGOODVALUE]], label [[LOOPHEADER]], label [[ENDBLOCK_CLONE]]
 ; CHECK:       endBlock:
 ; CHECK-NEXT:    br label [[DOTSPLIT:%.*]]

@@ -126,8 +126,8 @@ define i8 @t5(ptr %X, i32 %i) {
 ; X64-LABEL: t5:
 ; X64:       # %bb.0: # %entry
 ; X64-NEXT:    shll $2, %esi
-; X64-NEXT:    andl $-56, %esi
 ; X64-NEXT:    movslq %esi, %rax
+; X64-NEXT:    andq $-56, %rax
 ; X64-NEXT:    movzbl (%rdi,%rax), %eax
 ; X64-NEXT:    retq
 entry:
@@ -150,8 +150,8 @@ define i8 @t6(ptr %X, i32 %i) {
 ; X64-LABEL: t6:
 ; X64:       # %bb.0: # %entry
 ; X64-NEXT:    shll $2, %esi
-; X64-NEXT:    andl $-1020, %esi # imm = 0xFC04
 ; X64-NEXT:    movslq %esi, %rax
+; X64-NEXT:    andq $-1020, %rax # imm = 0xFC04
 ; X64-NEXT:    movzbl (%rdi,%rax), %eax
 ; X64-NEXT:    retq
 entry:

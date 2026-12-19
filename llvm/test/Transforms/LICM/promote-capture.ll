@@ -68,7 +68,8 @@ define void @test_captured_after_loop_unrelated_load(ptr %pp, i32 %len) {
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[C_INC1:%.*]] = phi i32 [ [[COUNT_PROMOTED]], [[ENTRY:%.*]] ], [ [[C_INC:%.*]], [[LOOP]] ]
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i32, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[V:%.*]] = load i32, ptr [[GEP]], align 4
 ; CHECK-NEXT:    [[C_INC]] = add i32 [[C_INC1]], [[V]]
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw i32 [[I]], 1
@@ -317,7 +318,7 @@ define void @test_promoted_capture(ptr %pp, i1 %cond, i64 %n) {
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[TMP0:%.*]] = phi i32 [ [[A_PROMOTED]], [[ENTRY:%.*]] ], [ [[TMP1:%.*]], [[LATCH:%.*]] ]
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, [[ENTRY]] ], [ [[I_NEXT:%.*]], [[LATCH]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[I]]
 ; CHECK-NEXT:    [[Q:%.*]] = load ptr, ptr [[PP:%.*]], align 8
 ; CHECK-NEXT:    store i32 1, ptr [[Q]], align 4
 ; CHECK-NEXT:    call void @use(i32 [[TMP0]])

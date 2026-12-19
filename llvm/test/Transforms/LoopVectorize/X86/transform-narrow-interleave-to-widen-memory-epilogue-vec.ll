@@ -23,10 +23,10 @@ define void @test_4xi64_epilogue_vec(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i64 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i64 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [[S4:%.*]], ptr [[DATA]], i64 [[INDEX]], i32 0
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP0]], i32 0
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP1]], i32 0
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP2]], i32 0
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP2]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP3]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP4]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP5]], align 8
@@ -45,7 +45,7 @@ define void @test_4xi64_epilogue_vec(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX2:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT3:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[INDEX2]], i32 0
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX2]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP8]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT3]] = add nuw i64 [[INDEX2]], 1
 ; CHECK-NEXT:    [[TMP9:%.*]] = icmp eq i64 [[INDEX_NEXT3]], [[N]]
@@ -57,13 +57,16 @@ define void @test_4xi64_epilogue_vec(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 0
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
 ; CHECK-NEXT:    store i64 1, ptr [[P0]], align 8
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 8
 ; CHECK-NEXT:    store i64 1, ptr [[P1]], align 8
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 16
 ; CHECK-NEXT:    store i64 1, ptr [[P2]], align 8
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 3
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 24
 ; CHECK-NEXT:    store i64 1, ptr [[P3]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]
@@ -110,10 +113,10 @@ define i64 @test_4xi64_with_iv_live_out(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    [[TMP0:%.*]] = add i64 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i64 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [[S4:%.*]], ptr [[DATA]], i64 [[INDEX]], i32 0
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP0]], i32 0
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP1]], i32 0
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP2]], i32 0
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP2]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP3]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP4]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP5]], align 8
@@ -132,7 +135,7 @@ define i64 @test_4xi64_with_iv_live_out(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX2:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT3:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[INDEX2]], i32 0
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX2]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP8]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT3]] = add nuw i64 [[INDEX2]], 1
 ; CHECK-NEXT:    [[TMP9:%.*]] = icmp eq i64 [[INDEX_NEXT3]], [[N]]
@@ -144,13 +147,16 @@ define i64 @test_4xi64_with_iv_live_out(ptr noalias %data, i64 noundef %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 0
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
 ; CHECK-NEXT:    store i64 1, ptr [[P0]], align 8
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 8
 ; CHECK-NEXT:    store i64 1, ptr [[P1]], align 8
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 16
 ; CHECK-NEXT:    store i64 1, ptr [[P2]], align 8
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 3
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 24
 ; CHECK-NEXT:    store i64 1, ptr [[P3]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]
@@ -197,10 +203,10 @@ define void @test_non_unit_step_resume_values(ptr %p) #1 {
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i64 [[TMP0]], 4
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 [[TMP0]], 8
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i64 [[TMP0]], 12
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr double, ptr [[P]], i64 [[TMP0]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr double, ptr [[P]], i64 [[TMP1]]
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr double, ptr [[P]], i64 [[TMP2]]
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr double, ptr [[P]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP0]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[WIDE_LOAD4:%.*]] = load <4 x double>, ptr [[TMP4]], align 8
 ; CHECK-NEXT:    [[WIDE_LOAD5:%.*]] = load <4 x double>, ptr [[TMP5]], align 8
 ; CHECK-NEXT:    [[WIDE_LOAD6:%.*]] = load <4 x double>, ptr [[TMP6]], align 8
@@ -226,7 +232,7 @@ define void @test_non_unit_step_resume_values(ptr %p) #1 {
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX9:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT12:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[OFFSET_IDX:%.*]] = shl i64 [[INDEX9]], 2
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr double, ptr [[P]], i64 [[OFFSET_IDX]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[OFFSET_IDX]]
 ; CHECK-NEXT:    [[WIDE_LOAD11:%.*]] = load <4 x double>, ptr [[TMP13]], align 8
 ; CHECK-NEXT:    [[TMP14:%.*]] = fadd <4 x double> [[WIDE_LOAD11]], [[WIDE_LOAD11]]
 ; CHECK-NEXT:    store <4 x double> [[TMP14]], ptr [[TMP13]], align 8
@@ -242,19 +248,19 @@ define void @test_non_unit_step_resume_values(ptr %p) #1 {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL8]], %[[VEC_EPILOG_SCALAR_PH]] ]
 ; CHECK-NEXT:    [[CNT:%.*]] = phi i64 [ [[CNT_NEXT:%.*]], %[[LOOP]] ], [ [[BC_RESUME_VAL9]], %[[VEC_EPILOG_SCALAR_PH]] ]
-; CHECK-NEXT:    [[GEP0:%.*]] = getelementptr double, ptr [[P]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP0:%.*]] = getelementptr [8 x i8], ptr [[P]], i64 [[IV]]
 ; CHECK-NEXT:    [[V0:%.*]] = load double, ptr [[GEP0]], align 8
 ; CHECK-NEXT:    [[R0:%.*]] = fadd double [[V0]], [[V0]]
 ; CHECK-NEXT:    store double [[R0]], ptr [[GEP0]], align 8
-; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr double, ptr [[GEP0]], i64 1
+; CHECK-NEXT:    [[GEP1:%.*]] = getelementptr i8, ptr [[GEP0]], i64 8
 ; CHECK-NEXT:    [[V1:%.*]] = load double, ptr [[GEP1]], align 8
 ; CHECK-NEXT:    [[R1:%.*]] = fadd double [[V1]], [[V1]]
 ; CHECK-NEXT:    store double [[R1]], ptr [[GEP1]], align 8
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr double, ptr [[GEP0]], i64 2
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[GEP0]], i64 16
 ; CHECK-NEXT:    [[V2:%.*]] = load double, ptr [[GEP2]], align 8
 ; CHECK-NEXT:    [[R2:%.*]] = fadd double [[V2]], [[V2]]
 ; CHECK-NEXT:    store double [[R2]], ptr [[GEP2]], align 8
-; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr double, ptr [[GEP0]], i64 3
+; CHECK-NEXT:    [[GEP3:%.*]] = getelementptr i8, ptr [[GEP0]], i64 24
 ; CHECK-NEXT:    [[V3:%.*]] = load double, ptr [[GEP3]], align 8
 ; CHECK-NEXT:    [[R3:%.*]] = fadd double [[V3]], [[V3]]
 ; CHECK-NEXT:    store double [[R3]], ptr [[GEP3]], align 8
@@ -321,10 +327,10 @@ define void @test_4xi64_epilogue_entered_from_main_bypass(ptr noalias %dst, i64 
 ; CHECK-NEXT:    [[TMP6:%.*]] = add i64 [[TMP5]], 4
 ; CHECK-NEXT:    [[TMP7:%.*]] = add i64 [[TMP5]], 8
 ; CHECK-NEXT:    [[TMP8:%.*]] = add i64 [[TMP5]], 12
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP5]]
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP6]]
-; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP7]]
-; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP5]]
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP6]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP8]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP9]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP10]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP11]], align 8
@@ -345,7 +351,7 @@ define void @test_4xi64_epilogue_entered_from_main_bypass(ptr noalias %dst, i64 
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX2:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT3:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
 ; CHECK-NEXT:    [[TMP15:%.*]] = shl nuw i64 [[INDEX2]], 2
-; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[TMP15]]
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[TMP15]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP16]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT3]] = add nuw i64 [[INDEX2]], 1
 ; CHECK-NEXT:    [[TMP17:%.*]] = icmp eq i64 [[INDEX_NEXT3]], [[TMP2]]
@@ -357,16 +363,16 @@ define void @test_4xi64_epilogue_entered_from_main_bypass(ptr noalias %dst, i64 
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[GEP_0:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_0:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV]]
 ; CHECK-NEXT:    store i64 1, ptr [[GEP_0]], align 8
 ; CHECK-NEXT:    [[IV_1:%.*]] = or disjoint i64 [[IV]], 1
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[IV_1]]
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV_1]]
 ; CHECK-NEXT:    store i64 1, ptr [[GEP_1]], align 8
 ; CHECK-NEXT:    [[IV_2:%.*]] = or disjoint i64 [[IV]], 2
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[IV_2]]
+; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV_2]]
 ; CHECK-NEXT:    store i64 1, ptr [[GEP_2]], align 8
 ; CHECK-NEXT:    [[IV_3:%.*]] = or disjoint i64 [[IV]], 3
-; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr inbounds i64, ptr [[DST]], i64 [[IV_3]]
+; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr inbounds [8 x i8], ptr [[DST]], i64 [[IV_3]]
 ; CHECK-NEXT:    store i64 1, ptr [[GEP_3]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp ult i64 [[IV_NEXT]], [[N]]
@@ -415,10 +421,10 @@ define void @test_4xi64_tc_at_least_vf_x_uf(ptr noalias %data, i64 range(i64 16,
 ; CHECK-NEXT:    [[TMP1:%.*]] = add i64 [[INDEX]], 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = add i64 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP3:%.*]] = add i64 [[INDEX]], 3
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[S4:%.*]], ptr [[DATA]], i64 [[INDEX]], i32 0
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP1]], i32 0
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP2]], i32 0
-; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[TMP3]], i32 0
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[TMP3]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP4]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP5]], align 8
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP6]], align 8
@@ -437,7 +443,7 @@ define void @test_4xi64_tc_at_least_vf_x_uf(ptr noalias %data, i64 range(i64 16,
 ; CHECK-NEXT:    br label %[[VEC_EPILOG_VECTOR_BODY:.*]]
 ; CHECK:       [[VEC_EPILOG_VECTOR_BODY]]:
 ; CHECK-NEXT:    [[INDEX1:%.*]] = phi i64 [ [[VEC_EPILOG_RESUME_VAL]], %[[VEC_EPILOG_PH]] ], [ [[INDEX_NEXT2:%.*]], %[[VEC_EPILOG_VECTOR_BODY]] ]
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[INDEX1]], i32 0
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[INDEX1]]
 ; CHECK-NEXT:    store <4 x i64> splat (i64 1), ptr [[TMP9]], align 8
 ; CHECK-NEXT:    [[INDEX_NEXT2]] = add nuw i64 [[INDEX1]], 1
 ; CHECK-NEXT:    [[TMP10:%.*]] = icmp eq i64 [[INDEX_NEXT2]], [[N]]
@@ -449,13 +455,16 @@ define void @test_4xi64_tc_at_least_vf_x_uf(ptr noalias %data, i64 range(i64 16,
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[VEC_EPILOG_SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 0
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
 ; CHECK-NEXT:    store i64 1, ptr [[P0]], align 8
-; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P1:%.*]] = getelementptr inbounds i8, ptr [[TMP11]], i64 8
 ; CHECK-NEXT:    store i64 1, ptr [[P1]], align 8
-; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 2
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P2:%.*]] = getelementptr inbounds i8, ptr [[TMP12]], i64 16
 ; CHECK-NEXT:    store i64 1, ptr [[P2]], align 8
-; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds [[S4]], ptr [[DATA]], i64 [[IV]], i32 3
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [32 x i8], ptr [[DATA]], i64 [[IV]]
+; CHECK-NEXT:    [[P3:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 24
 ; CHECK-NEXT:    store i64 1, ptr [[P3]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]

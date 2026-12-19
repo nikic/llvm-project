@@ -779,7 +779,9 @@ define void @non_streaming_caller_locally_streaming_callee_dont_inline(ptr %ptr)
 define ptr @vscale_dependent_op(ptr %p, i64 %k) {
 ; CHECK-LABEL: define ptr @vscale_dependent_op
 ; CHECK-SAME: (ptr [[P:%.*]], i64 [[K:%.*]]) #[[ATTR1]] {
-; CHECK-NEXT:    [[RES:%.*]] = getelementptr <vscale x 4 x i32>, ptr [[P]], i64 [[K]]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], [[K]]
+; CHECK-NEXT:    [[RES:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP2]]
 ; CHECK-NEXT:    ret ptr [[RES]]
 ;
   %res = getelementptr <vscale x 4 x i32>, ptr %p, i64 %k
@@ -789,7 +791,9 @@ define ptr @vscale_dependent_op(ptr %p, i64 %k) {
 define ptr @vscale_dependent_op_vl_dependent_args(ptr %p, i64 %k, <vscale x 4 x i32> %other) {
 ; CHECK-LABEL: define ptr @vscale_dependent_op_vl_dependent_args
 ; CHECK-SAME: (ptr [[P:%.*]], i64 [[K:%.*]], <vscale x 4 x i32> [[OTHER:%.*]]) #[[ATTR1]] {
-; CHECK-NEXT:    [[RES:%.*]] = getelementptr <vscale x 4 x i32>, ptr [[P]], i64 [[K]]
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], [[K]]
+; CHECK-NEXT:    [[RES:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP2]]
 ; CHECK-NEXT:    store <vscale x 4 x i32> [[OTHER]], ptr [[RES]], align 16
 ; CHECK-NEXT:    ret ptr [[RES]]
 ;
@@ -802,7 +806,9 @@ define void @vscale_dependent_operations(ptr %p, ptr %res1ptr, ptr %res2ptr) "aa
 ; CHECK-LABEL: define void @vscale_dependent_operations
 ; CHECK-SAME: (ptr [[P:%.*]], ptr [[RES1PTR:%.*]], ptr [[RES2PTR:%.*]]) #[[ATTR2]] {
 ; CHECK-NEXT:    [[RES1:%.*]] = call ptr @vscale_dependent_op(ptr [[P]], i64 4)
-; CHECK-NEXT:    [[RES_I:%.*]] = getelementptr <vscale x 4 x i32>, ptr [[P]], i64 4
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 4
+; CHECK-NEXT:    [[RES_I:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP2]]
 ; CHECK-NEXT:    store <vscale x 4 x i32> zeroinitializer, ptr [[RES_I]], align 16
 ; CHECK-NEXT:    store ptr [[RES1]], ptr [[RES1PTR]], align 8
 ; CHECK-NEXT:    store ptr [[RES_I]], ptr [[RES2PTR]], align 8

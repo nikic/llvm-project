@@ -136,19 +136,33 @@ exit:
 }
 
 define void @different_index_types(ptr %ptr, i1 %c, i32 %arg) {
-; CHECK-LABEL: define void @different_index_types
-; CHECK-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i32 [[ARG:%.*]]) {
-; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[ARG]] to i64
-; CHECK-NEXT:    [[INVARIANT_GEP:%.*]] = getelementptr i8, ptr [[PTR]], i64 [[TMP0]]
-; CHECK-NEXT:    br label [[LOOP:%.*]]
-; CHECK:       loop:
-; CHECK-NEXT:    [[VAL:%.*]] = call i64 @get.i64()
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP]], i64 [[VAL]]
-; CHECK-NEXT:    call void @use(ptr [[GEP]])
-; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret void
+; SPEC-LABEL: define void @different_index_types
+; SPEC-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i32 [[ARG:%.*]]) {
+; SPEC-NEXT:  entry:
+; SPEC-NEXT:    [[TMP0:%.*]] = sext i32 [[ARG]] to i64
+; SPEC-NEXT:    [[INVARIANT_GEP:%.*]] = getelementptr i8, ptr [[PTR]], i64 [[TMP0]]
+; SPEC-NEXT:    br label [[LOOP:%.*]]
+; SPEC:       loop:
+; SPEC-NEXT:    [[VAL:%.*]] = call i64 @get.i64()
+; SPEC-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP]], i64 [[VAL]]
+; SPEC-NEXT:    call void @use(ptr [[GEP]])
+; SPEC-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
+; SPEC:       exit:
+; SPEC-NEXT:    ret void
+;
+; NOSPEC-LABEL: define void @different_index_types
+; NOSPEC-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i32 [[ARG:%.*]]) {
+; NOSPEC-NEXT:  entry:
+; NOSPEC-NEXT:    br label [[LOOP:%.*]]
+; NOSPEC:       loop:
+; NOSPEC-NEXT:    [[VAL:%.*]] = call i64 @get.i64()
+; NOSPEC-NEXT:    [[PTR2:%.*]] = getelementptr i8, ptr [[PTR]], i64 [[VAL]]
+; NOSPEC-NEXT:    [[TMP0:%.*]] = sext i32 [[ARG]] to i64
+; NOSPEC-NEXT:    [[PTR3:%.*]] = getelementptr i8, ptr [[PTR2]], i64 [[TMP0]]
+; NOSPEC-NEXT:    call void @use(ptr [[PTR3]])
+; NOSPEC-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
+; NOSPEC:       exit:
+; NOSPEC-NEXT:    ret void
 ;
 entry:
   br label %loop
@@ -173,8 +187,8 @@ define void @different_index_count(ptr %ptr, i1 %c, i64 %arg1, i64 %arg2) {
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[VAL:%.*]] = call i64 @get.i64()
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP1]], i64 [[VAL]]
-; CHECK-NEXT:    call void @use(ptr [[GEP]])
+; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP1]], i64 [[VAL]]
+; CHECK-NEXT:    call void @use(ptr [[GEP2]])
 ; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
 ; CHECK-NEXT:    ret void
@@ -313,15 +327,15 @@ define void @multiple_indices(ptr %ptr, i1 %c, i64 %arg1, i64 %arg2) {
 ; CHECK-LABEL: define void @multiple_indices
 ; CHECK-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i64 [[ARG1:%.*]], i64 [[ARG2:%.*]]) {
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[INVARIANT_GEP:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[ARG1]]
-; CHECK-NEXT:    [[INVARIANT_GEP1:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP]], i64 [[ARG2]]
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
 ; CHECK-NEXT:    [[VAL1:%.*]] = call i64 @get.i64()
 ; CHECK-NEXT:    [[VAL2:%.*]] = call i64 @get.i64()
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [0 x i8], ptr [[INVARIANT_GEP1]], i64 [[VAL1]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[GEP]], i64 [[VAL2]]
-; CHECK-NEXT:    call void @use(ptr [[GEP2]])
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[VAL1]]
+; CHECK-NEXT:    [[PTR2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[VAL2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [0 x i8], ptr [[PTR2]], i64 [[ARG1]]
+; CHECK-NEXT:    [[PTR3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[ARG2]]
+; CHECK-NEXT:    call void @use(ptr [[PTR3]])
 ; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
 ; CHECK-NEXT:    ret void
@@ -350,8 +364,10 @@ define void @multiple_indices_not_invariant(ptr %ptr, i1 %c, i64 %arg1) {
 ; CHECK-NEXT:    [[VAL1:%.*]] = call i64 @get.i64()
 ; CHECK-NEXT:    [[VAL2:%.*]] = call i64 @get.i64()
 ; CHECK-NEXT:    [[VAL3:%.*]] = call i64 @get.i64()
-; CHECK-NEXT:    [[PTR2:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[VAL1]], i64 [[VAL2]]
-; CHECK-NEXT:    [[PTR3:%.*]] = getelementptr [0 x i8], ptr [[PTR2]], i64 [[ARG1]], i64 [[VAL3]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[VAL1]]
+; CHECK-NEXT:    [[PTR2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[VAL2]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [0 x i8], ptr [[PTR2]], i64 [[ARG1]]
+; CHECK-NEXT:    [[PTR3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[VAL3]]
 ; CHECK-NEXT:    call void @use(ptr [[PTR3]])
 ; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
 ; CHECK:       exit:
@@ -374,20 +390,35 @@ exit:
 }
 
 define void @multiple_indices_very_invariant(ptr %ptr, i1 %c, i64 %arg1, i64 %arg2, i64 %arg3) {
-; CHECK-LABEL: define void @multiple_indices_very_invariant
-; CHECK-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i64 [[ARG1:%.*]], i64 [[ARG2:%.*]], i64 [[ARG3:%.*]]) {
-; CHECK-NEXT:  entry:
-; CHECK-NEXT:    [[INVARIANT_GEP:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[ARG1]]
-; CHECK-NEXT:    [[INVARIANT_GEP1:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP]], i64 [[ARG2]]
-; CHECK-NEXT:    br label [[LOOP:%.*]]
-; CHECK:       loop:
-; CHECK-NEXT:    [[VAL1:%.*]] = call i64 @get.i64()
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [0 x i8], ptr [[INVARIANT_GEP1]], i64 [[ARG3]]
-; CHECK-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[GEP]], i64 [[VAL1]]
-; CHECK-NEXT:    call void @use(ptr [[GEP2]])
-; CHECK-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret void
+; SPEC-LABEL: define void @multiple_indices_very_invariant
+; SPEC-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i64 [[ARG1:%.*]], i64 [[ARG2:%.*]], i64 [[ARG3:%.*]]) {
+; SPEC-NEXT:  entry:
+; SPEC-NEXT:    [[TMP0:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[ARG3]]
+; SPEC-NEXT:    [[INVARIANT_GEP:%.*]] = getelementptr [0 x i8], ptr [[TMP0]], i64 [[ARG1]]
+; SPEC-NEXT:    [[INVARIANT_GEP1:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP]], i64 [[ARG2]]
+; SPEC-NEXT:    br label [[LOOP:%.*]]
+; SPEC:       loop:
+; SPEC-NEXT:    [[VAL1:%.*]] = call i64 @get.i64()
+; SPEC-NEXT:    [[GEP2:%.*]] = getelementptr i8, ptr [[INVARIANT_GEP1]], i64 [[VAL1]]
+; SPEC-NEXT:    call void @use(ptr [[GEP2]])
+; SPEC-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
+; SPEC:       exit:
+; SPEC-NEXT:    ret void
+;
+; NOSPEC-LABEL: define void @multiple_indices_very_invariant
+; NOSPEC-SAME: (ptr [[PTR:%.*]], i1 [[C:%.*]], i64 [[ARG1:%.*]], i64 [[ARG2:%.*]], i64 [[ARG3:%.*]]) {
+; NOSPEC-NEXT:  entry:
+; NOSPEC-NEXT:    br label [[LOOP:%.*]]
+; NOSPEC:       loop:
+; NOSPEC-NEXT:    [[VAL1:%.*]] = call i64 @get.i64()
+; NOSPEC-NEXT:    [[TMP0:%.*]] = getelementptr [0 x i8], ptr [[PTR]], i64 [[ARG3]]
+; NOSPEC-NEXT:    [[PTR2:%.*]] = getelementptr i8, ptr [[TMP0]], i64 [[VAL1]]
+; NOSPEC-NEXT:    [[TMP1:%.*]] = getelementptr [0 x i8], ptr [[PTR2]], i64 [[ARG1]]
+; NOSPEC-NEXT:    [[PTR3:%.*]] = getelementptr i8, ptr [[TMP1]], i64 [[ARG2]]
+; NOSPEC-NEXT:    call void @use(ptr [[PTR3]])
+; NOSPEC-NEXT:    br i1 [[C]], label [[LOOP]], label [[EXIT:%.*]]
+; NOSPEC:       exit:
+; NOSPEC-NEXT:    ret void
 ;
 entry:
   br label %loop

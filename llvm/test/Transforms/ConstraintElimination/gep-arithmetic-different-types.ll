@@ -8,9 +8,9 @@ define i1 @gep_constant_positive_index(ptr %A, ptr %upper) {
 ; CHECK-NEXT:    [[ADD_I8_4:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i64 4
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I8_4]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
-; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds i16, ptr [[A]], i64 4
+; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 8
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I16_4]], [[UPPER]]
-; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds i16, ptr [[A]], i64 2
+; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 4
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[C_1]], true
 ; CHECK-NEXT:    ret i1 [[RES_1]]
 ;
@@ -33,8 +33,8 @@ define i1 @gep_constant_positive_index_chained(ptr %A, ptr %upper) {
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I8_4]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
 ; CHECK-NEXT:    [[ADD_I8_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 1
-; CHECK-NEXT:    [[ADD_I16_1:%.*]] = getelementptr inbounds i16, ptr [[ADD_I8_1]], i64 1
-; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds i16, ptr [[ADD_I8_1]], i64 2
+; CHECK-NEXT:    [[ADD_I16_1:%.*]] = getelementptr inbounds i8, ptr [[ADD_I8_1]], i64 2
+; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds i8, ptr [[ADD_I8_1]], i64 4
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I16_2]], [[UPPER]]
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 true, [[C_1]]
 ; CHECK-NEXT:    ret i1 [[RES_1]]
@@ -58,11 +58,11 @@ define i1 @gep_var_positive_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_POS:%.*]] = icmp sge i8 [[IDX:%.*]], 0
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[IDX_POS]])
 ; CHECK-NEXT:    [[ADD_I16_IDX_IDX:%.*]] = sext i8 [[IDX]] to i64
-; CHECK-NEXT:    [[ADD_I16_IDX:%.*]] = getelementptr inbounds i16, ptr [[A:%.*]], i64 [[ADD_I16_IDX_IDX]]
+; CHECK-NEXT:    [[ADD_I16_IDX:%.*]] = getelementptr inbounds [2 x i8], ptr [[A:%.*]], i64 [[ADD_I16_IDX_IDX]]
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I16_IDX]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
 ; CHECK-NEXT:    [[ADD_I32_IDX_IDX:%.*]] = sext i8 [[IDX]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_IDX:%.*]] = sext i8 [[IDX]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_IDX]]
@@ -97,13 +97,13 @@ define i1 @gep_add_nsw_positive_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
 ; CHECK-NEXT:    [[IDX_1:%.*]] = add nuw nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[C_1]], true
 ; CHECK-NEXT:    [[ADD_I16_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds i16, ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds [2 x i8], ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_2:%.*]] = icmp ult ptr [[ADD_I16_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[RES_2:%.*]] = xor i1 [[RES_1]], [[C_2]]
 ; CHECK-NEXT:    ret i1 [[RES_2]]
@@ -144,7 +144,7 @@ define i1 @gep_shl_nsw_positive_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
 ; CHECK-NEXT:    [[IDX_1:%.*]] = shl nuw nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -181,13 +181,13 @@ define i1 @gep_zext_add_nuw_nsw_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_1:%.*]] = add nuw nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[C_1]], true
 ; CHECK-NEXT:    [[ADD_I16_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds i16, ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds [2 x i8], ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_2:%.*]] = icmp ult ptr [[ADD_I16_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[RES_2:%.*]] = xor i1 [[RES_1]], [[C_2]]
 ; CHECK-NEXT:    ret i1 [[RES_2]]
@@ -228,7 +228,7 @@ define i1 @gep_zext_add_nuw_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_1:%.*]] = add nuw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -265,7 +265,7 @@ define i1 @gep_zext_add_nsw_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_1:%.*]] = add nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -301,7 +301,7 @@ define i1 @gep_zext_index(ptr %A, ptr %upper, i8 %idx.1, i8 %idx.2) {
 ; CHECK-NEXT:    [[ADD_I8_IDX_2:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i64 [[ADD_I8_IDX_2_IDX]]
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[ADD_I8_IDX_2]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -337,7 +337,7 @@ define i1 @gep_zext_shl_nsw_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_1:%.*]] = shl nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -377,7 +377,7 @@ define i1 @gep_zext_shl_nuw_index(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    [[IDX_1:%.*]] = shl nuw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[IDX_1_EXT:%.*]] = zext i8 [[IDX_1]] to i16
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = zext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
@@ -413,21 +413,21 @@ define i1 @gep_add_nsw_positive_index_struct(ptr %A, ptr %upper, i8 %idx) {
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[IDX_POS]])
 ; CHECK-NEXT:    [[IDX_3:%.*]] = add nuw nsw i8 [[IDX]], 2
 ; CHECK-NEXT:    [[ADD_I8_IDX_3_IDX:%.*]] = sext i8 [[IDX_3]] to i64
-; CHECK-NEXT:    [[ADD_I8_IDX_3:%.*]] = getelementptr inbounds [[STRUCT_T:%.*]], ptr [[A:%.*]], i64 [[ADD_I8_IDX_3_IDX]]
+; CHECK-NEXT:    [[ADD_I8_IDX_3:%.*]] = getelementptr inbounds [2 x i8], ptr [[A:%.*]], i64 [[ADD_I8_IDX_3_IDX]]
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I8_IDX_3]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
 ; CHECK-NEXT:    [[IDX_1:%.*]] = add nuw nsw i8 [[IDX]], 1
 ; CHECK-NEXT:    [[ADD_I32_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds i32, ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I32_IDX_1:%.*]] = getelementptr inbounds [4 x i8], ptr [[A]], i64 [[ADD_I32_IDX_1_IDX]]
 ; CHECK-NEXT:    [[T_1:%.*]] = icmp ult ptr [[ADD_I32_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[ADD_I8_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
 ; CHECK-NEXT:    [[ADD_I8_IDX_1:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 [[ADD_I8_IDX_1_IDX]]
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[T_1]], true
 ; CHECK-NEXT:    [[ADD_I16_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds i16, ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I16_IDX_1:%.*]] = getelementptr inbounds [2 x i8], ptr [[A]], i64 [[ADD_I16_IDX_1_IDX]]
 ; CHECK-NEXT:    [[RES_2:%.*]] = xor i1 [[RES_1]], true
 ; CHECK-NEXT:    [[ADD_I64_IDX_1_IDX:%.*]] = sext i8 [[IDX_1]] to i64
-; CHECK-NEXT:    [[ADD_I64_IDX_1:%.*]] = getelementptr inbounds i64, ptr [[A]], i64 [[ADD_I64_IDX_1_IDX]]
+; CHECK-NEXT:    [[ADD_I64_IDX_1:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[ADD_I64_IDX_1_IDX]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I64_IDX_1]], [[UPPER]]
 ; CHECK-NEXT:    [[RES_3:%.*]] = xor i1 [[RES_2]], [[C_1]]
 ; CHECK-NEXT:    ret i1 [[RES_3]]
@@ -464,12 +464,12 @@ define i1 @gep_add_nsw_positive_index_struct(ptr %A, ptr %upper, i8 %idx) {
 
 define i1 @gep_constant_positive_index_fixed_vector_ty(ptr %A, ptr %upper) {
 ; CHECK-LABEL: @gep_constant_positive_index_fixed_vector_ty(
-; CHECK-NEXT:    [[ADD_I8_4:%.*]] = getelementptr inbounds <4 x i8>, ptr [[A:%.*]], i64 4
+; CHECK-NEXT:    [[ADD_I8_4:%.*]] = getelementptr inbounds i8, ptr [[A:%.*]], i64 16
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I8_4]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
-; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds <4 x i16>, ptr [[A]], i64 4
+; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 32
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I16_4]], [[UPPER]]
-; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds <4 x i16>, ptr [[A]], i64 2
+; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds i8, ptr [[A]], i64 16
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[C_1]], true
 ; CHECK-NEXT:    ret i1 [[RES_1]]
 ;
@@ -488,12 +488,18 @@ define i1 @gep_constant_positive_index_fixed_vector_ty(ptr %A, ptr %upper) {
 
 define i1 @gep_constant_positive_index_scalable_vector_ty(ptr %A, ptr %upper) {
 ; CHECK-LABEL: @gep_constant_positive_index_scalable_vector_ty(
-; CHECK-NEXT:    [[ADD_I8_4:%.*]] = getelementptr inbounds <vscale x 4 x i8>, ptr [[A:%.*]], i64 4
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul nsw i64 [[TMP1]], 4
+; CHECK-NEXT:    [[ADD_I8_4:%.*]] = getelementptr inbounds [4 x i8], ptr [[A:%.*]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[C_0:%.*]] = icmp ult ptr [[ADD_I8_4]], [[UPPER:%.*]]
 ; CHECK-NEXT:    call void @llvm.assume(i1 [[C_0]])
-; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds <vscale x 4 x i16>, ptr [[A]], i64 4
+; CHECK-NEXT:    [[TMP3:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP4:%.*]] = mul nsw i64 [[TMP3]], 4
+; CHECK-NEXT:    [[ADD_I16_4:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP4]]
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp ult ptr [[ADD_I16_4]], [[UPPER]]
-; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds <vscale x 4 x i16>, ptr [[A]], i64 2
+; CHECK-NEXT:    [[TMP5:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP6:%.*]] = mul nsw i64 [[TMP5]], 2
+; CHECK-NEXT:    [[ADD_I16_2:%.*]] = getelementptr inbounds [8 x i8], ptr [[A]], i64 [[TMP6]]
 ; CHECK-NEXT:    [[T_1:%.*]] = icmp ult ptr [[ADD_I16_2]], [[UPPER]]
 ; CHECK-NEXT:    [[RES_1:%.*]] = xor i1 [[C_1]], [[T_1]]
 ; CHECK-NEXT:    ret i1 [[RES_1]]

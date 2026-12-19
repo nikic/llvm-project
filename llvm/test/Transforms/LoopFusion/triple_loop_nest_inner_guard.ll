@@ -36,17 +36,25 @@ define i32 @triple_loop_nest_inner_guard(i32 %m, i32 %n, i32 %mm) {
 ; CHECK:       [[INNER1_BODY]]:
 ; CHECK-NEXT:    [[IV112:%.*]] = phi i64 [ [[IV_NEXT113:%.*]], %[[INNER1_BODY]] ], [ 0, %[[INNER1_PH]] ]
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[IV_NEXT:%.*]], %[[INNER1_BODY]] ], [ 0, %[[INNER1_PH]] ]
-; CHECK-NEXT:    [[IDX12:%.*]] = getelementptr inbounds [10 x [10 x [10 x i32]]], ptr @a, i64 0, i64 [[IV120]], i64 [[IV116]], i64 [[IV112]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [400 x i8], ptr @a, i64 [[IV120]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP2]], i64 [[IV116]]
+; CHECK-NEXT:    [[IDX12:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP7]], i64 [[IV112]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i32, ptr [[IDX12]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i32 [[TMP0]], 2
-; CHECK-NEXT:    [[IDX18:%.*]] = getelementptr inbounds [10 x [10 x [10 x i32]]], ptr @b, i64 0, i64 [[IV120]], i64 [[IV116]], i64 [[IV112]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [400 x i8], ptr @b, i64 [[IV120]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP3]], i64 [[IV116]]
+; CHECK-NEXT:    [[IDX18:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP4]], i64 [[IV112]]
 ; CHECK-NEXT:    store i32 [[ADD]], ptr [[IDX18]], align 4
 ; CHECK-NEXT:    [[IV_NEXT113]] = add nuw nsw i64 [[IV112]], 1
 ; CHECK-NEXT:    [[EXITCOND115:%.*]] = icmp eq i64 [[IV_NEXT113]], [[WIDE_TRIP_COUNT114]]
-; CHECK-NEXT:    [[IDX45:%.*]] = getelementptr inbounds [10 x [10 x [10 x i32]]], ptr @a, i64 0, i64 [[IV108]], i64 [[IV104]], i64 [[IV]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [400 x i8], ptr @a, i64 [[IV108]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP5]], i64 [[IV104]]
+; CHECK-NEXT:    [[IDX45:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP6]], i64 [[IV]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[IDX45]], align 4
 ; CHECK-NEXT:    [[MUL:%.*]] = shl nsw i32 [[TMP1]], 1
-; CHECK-NEXT:    [[IDX51:%.*]] = getelementptr inbounds [10 x [10 x [10 x i32]]], ptr @c, i64 0, i64 [[IV108]], i64 [[IV104]], i64 [[IV]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [400 x i8], ptr @c, i64 [[IV108]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds [40 x i8], ptr [[TMP8]], i64 [[IV104]]
+; CHECK-NEXT:    [[IDX51:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP9]], i64 [[IV]]
 ; CHECK-NEXT:    store i32 [[MUL]], ptr [[IDX51]], align 4
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EXITCOND:%.*]] = icmp eq i64 [[IV_NEXT]], [[WIDE_TRIP_COUNT114]]

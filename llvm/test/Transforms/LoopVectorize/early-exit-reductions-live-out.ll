@@ -1035,7 +1035,8 @@ define i32 @add_reduction_used_on_early_exit_i32_iv(ptr align 4 dereferenceable(
 ; VF4:       [[VECTOR_BODY]]:
 ; VF4-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
 ; VF4-NEXT:    [[VEC_PHI:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP1:%.*]], %[[VECTOR_BODY_INTERIM]] ]
-; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i32 [[INDEX]]
+; VF4-NEXT:    [[TMP11:%.*]] = zext nneg i32 [[INDEX]] to i64
+; VF4-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[TMP11]]
 ; VF4-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i32>, ptr [[TMP0]], align 4
 ; VF4-NEXT:    [[TMP1]] = add <4 x i32> [[VEC_PHI]], [[WIDE_LOAD]]
 ; VF4-NEXT:    [[TMP2:%.*]] = icmp eq <4 x i32> [[WIDE_LOAD]], zeroinitializer
@@ -1071,7 +1072,8 @@ define i32 @add_reduction_used_on_early_exit_i32_iv(ptr align 4 dereferenceable(
 ; VF4IC2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY_INTERIM:.*]] ]
 ; VF4IC2-NEXT:    [[VEC_PHI:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP2:%.*]], %[[VECTOR_BODY_INTERIM]] ]
 ; VF4IC2-NEXT:    [[VEC_PHI2:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP3:%.*]], %[[VECTOR_BODY_INTERIM]] ]
-; VF4IC2-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i32 [[INDEX]]
+; VF4IC2-NEXT:    [[TMP23:%.*]] = zext nneg i32 [[INDEX]] to i64
+; VF4IC2-NEXT:    [[TMP0:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[TMP23]]
 ; VF4IC2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw i8, ptr [[TMP0]], i64 16
 ; VF4IC2-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x i32>, ptr [[TMP0]], align 4
 ; VF4IC2-NEXT:    [[WIDE_LOAD3:%.*]] = load <4 x i32>, ptr [[TMP1]], align 4
@@ -1124,8 +1126,10 @@ define i32 @add_reduction_used_on_early_exit_i32_iv(ptr align 4 dereferenceable(
 ; VF1IC2-NEXT:    [[VEC_PHI:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[TMP5:%.*]], %[[VECTOR_BODY_INTERIM]] ]
 ; VF1IC2-NEXT:    [[VEC_PHI2:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[TMP6:%.*]], %[[VECTOR_BODY_INTERIM]] ]
 ; VF1IC2-NEXT:    [[TMP0:%.*]] = add i32 [[INDEX]], 1
-; VF1IC2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i32 [[INDEX]]
-; VF1IC2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i32 [[TMP0]]
+; VF1IC2-NEXT:    [[TMP26:%.*]] = zext nneg i32 [[INDEX]] to i64
+; VF1IC2-NEXT:    [[TMP27:%.*]] = zext nneg i32 [[TMP0]] to i64
+; VF1IC2-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[TMP26]]
+; VF1IC2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[SRC]], i64 [[TMP27]]
 ; VF1IC2-NEXT:    [[TMP3:%.*]] = load i32, ptr [[TMP1]], align 4
 ; VF1IC2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[TMP2]], align 4
 ; VF1IC2-NEXT:    [[TMP5]] = add i32 [[VEC_PHI]], [[TMP3]]

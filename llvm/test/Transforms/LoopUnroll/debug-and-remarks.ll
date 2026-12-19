@@ -36,7 +36,7 @@
 ; REQUIRES: asserts
 
 ; CHECK-LABEL:Loop Unroll: F[pragma_full_unroll_unknown_tc] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Explicit unroll requested: pragma-full
 ; CHECK-NEXT: Trying pragma unroll...
@@ -72,7 +72,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[full_unroll_cost_exceeds] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=100, MaxTripCount=0, TripMultiple=100
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -178,7 +178,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[inline_prevents_unroll] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 8
+; CHECK-NEXT:Loop Size = 9
 ; CHECK-NEXT: Not unrolling loop with inlinable calls.
 
 define internal i32 @single_use_helper(i32 %x) {
@@ -320,7 +320,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[full_unroll_size_under_threshold] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=4, MaxTripCount=0, TripMultiple=4
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -348,7 +348,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[pragma_full_known_tc] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=6, MaxTripCount=0, TripMultiple=6
 ; CHECK-NEXT: Explicit unroll requested: pragma-full
 ; CHECK-NEXT: Trying pragma unroll...
@@ -376,7 +376,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[pragma_count_unroll] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=12, MaxTripCount=0, TripMultiple=12
 ; CHECK-NEXT: Explicit unroll requested: pragma-count(3)
 ; CHECK-NEXT: Trying pragma unroll...
@@ -404,7 +404,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[no_viable_strategy] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -457,7 +457,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[upper_bound_unroll] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=3, TripMultiple=1
 ; CHECK-NEXT: Explicit unroll requested: pragma-enable
 ; CHECK-NEXT: Trying pragma unroll...
@@ -488,7 +488,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[runtime_small_max_tc] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=3, TripMultiple=1
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -521,7 +521,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[runtime_unroll_disabled_pragma] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -553,7 +553,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[heuristic_peel] Loop %for.header (depth=1)
-; CHECK-NEXT:Loop Size = 9
+; CHECK-NEXT:Loop Size = 10
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -591,7 +591,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[runtime_unroll_simple] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Explicit unroll requested: pragma-enable
 ; CHECK-NEXT: Trying pragma unroll...
@@ -606,7 +606,7 @@ exit:
 ; CHECK-NEXT:remark: <unknown>:0:0: unrolled loop by a factor of 8 with run-time trip count
 ;
 ; REMAINDER-LABEL:Loop Unroll: F[runtime_unroll_simple] Loop %for.body (depth=1)
-; REMAINDER-NEXT:Loop Size = 6
+; REMAINDER-NEXT:Loop Size = 7
 ; REMAINDER-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; REMAINDER-NEXT: Explicit unroll requested: pragma-enable
 ; REMAINDER-NEXT: Trying pragma unroll...
@@ -621,7 +621,7 @@ exit:
 ; REMAINDER-NEXT:remark: <unknown>:0:0: unrolled loop by a factor of 8 with run-time trip count (remainder unrolled)
 ;
 ; RUNTIME-NOPROFIT-LABEL:Loop Unroll: F[runtime_unroll_simple] Loop %for.body (depth=1)
-; RUNTIME-NOPROFIT-NEXT:Loop Size = 6
+; RUNTIME-NOPROFIT-NEXT:Loop Size = 7
 ; RUNTIME-NOPROFIT-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; RUNTIME-NOPROFIT-NEXT: Explicit unroll requested: pragma-enable
 ; RUNTIME-NOPROFIT-NEXT: Trying pragma unroll...
@@ -654,7 +654,7 @@ exit:
 }
 
 ; PARTIAL-ALLOW-LABEL:Loop Unroll: F[partial_unroll_cost_analysis] Loop %for.body (depth=1)
-; PARTIAL-ALLOW-NEXT:Loop Size = 6
+; PARTIAL-ALLOW-NEXT:Loop Size = 7
 ; PARTIAL-ALLOW-NEXT: Computing unroll count: TripCount=200, MaxTripCount=0, TripMultiple=200
 ; PARTIAL-ALLOW-NEXT: Trying pragma unroll...
 ; PARTIAL-ALLOW-NEXT: Trying full unroll...
@@ -688,7 +688,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[pragma_full_tc_too_large] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=1000001, MaxTripCount=0, TripMultiple=1000001
 ; CHECK-NEXT: Explicit unroll requested: pragma-full
 ; CHECK-NEXT: Trying pragma unroll...
@@ -726,7 +726,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[nested_loop_cost] Loop %inner (depth=2)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; CHECK-NEXT: Trying pragma unroll...
 ; CHECK-NEXT: Trying full unroll...
@@ -791,7 +791,7 @@ exit:
 }
 
 ; USER-COUNT-LABEL:Loop Unroll: F[user_count_unroll] Loop %for.body (depth=1)
-; USER-COUNT-NEXT:Loop Size = 6
+; USER-COUNT-NEXT:Loop Size = 7
 ; USER-COUNT-NEXT: Computing unroll count: TripCount=12, MaxTripCount=0, TripMultiple=12
 ; USER-COUNT-NEXT: Explicit unroll requested: user-count
 ; USER-COUNT-NEXT: Trying pragma unroll...
@@ -801,7 +801,7 @@ exit:
 ; USER-COUNT-NEXT:remark: <unknown>:0:0: unrolled loop by a factor of 4
 ;
 ; USER-COUNT-EXCEED-LABEL:Loop Unroll: F[user_count_unroll] Loop %for.body (depth=1)
-; USER-COUNT-EXCEED-NEXT:Loop Size = 6
+; USER-COUNT-EXCEED-NEXT:Loop Size = 7
 ; USER-COUNT-EXCEED-NEXT: Computing unroll count: TripCount=12, MaxTripCount=0, TripMultiple=12
 ; USER-COUNT-EXCEED-NEXT: Explicit unroll requested: user-count
 ; USER-COUNT-EXCEED-NEXT: Trying pragma unroll...
@@ -831,7 +831,7 @@ exit:
 }
 
 ; EXPLICIT-PEEL-LABEL:Loop Unroll: F[explicit_peel_count] Loop %for.body (depth=1)
-; EXPLICIT-PEEL-NEXT:Loop Size = 6
+; EXPLICIT-PEEL-NEXT:Loop Size = 7
 ; EXPLICIT-PEEL-NEXT: Computing unroll count: TripCount=0, MaxTripCount=2147483647, TripMultiple=1
 ; EXPLICIT-PEEL-NEXT:  Using explicit peel count: 2.
 ; EXPLICIT-PEEL-NEXT:PEELING loop %for.body with iteration count 2!
@@ -880,7 +880,7 @@ exit:
 }
 
 ; MAX-COUNT-LABEL:Loop Unroll: F[max_count_unroll] Loop %for.body (depth=1)
-; MAX-COUNT-NEXT:Loop Size = 6
+; MAX-COUNT-NEXT:Loop Size = 7
 ; MAX-COUNT-NEXT: Computing unroll count: TripCount=10, MaxTripCount=0, TripMultiple=10
 ; MAX-COUNT-NEXT: Trying pragma unroll...
 ; MAX-COUNT-NEXT: Trying full unroll...
@@ -910,7 +910,7 @@ exit:
 }
 
 ; PARTIAL-NOPROFIT-LABEL:Loop Unroll: F[partial_no_profit] Loop %for.body (depth=1)
-; PARTIAL-NOPROFIT-NEXT:Loop Size = 6
+; PARTIAL-NOPROFIT-NEXT:Loop Size = 7
 ; PARTIAL-NOPROFIT-NEXT: Computing unroll count: TripCount=200, MaxTripCount=0, TripMultiple=200
 ; PARTIAL-NOPROFIT-NEXT: Trying pragma unroll...
 ; PARTIAL-NOPROFIT-NEXT: Trying full unroll...
@@ -943,7 +943,7 @@ exit:
 }
 
 ; PRAGMA-NOREMAINDER-LABEL:Loop Unroll: F[pragma_count_no_remainder] Loop %for.body (depth=1)
-; PRAGMA-NOREMAINDER-NEXT:Loop Size = 6
+; PRAGMA-NOREMAINDER-NEXT:Loop Size = 7
 ; PRAGMA-NOREMAINDER-NEXT: Computing unroll count: TripCount=10, MaxTripCount=0, TripMultiple=10
 ; PRAGMA-NOREMAINDER-NEXT: Explicit unroll requested: pragma-count(3)
 ; PRAGMA-NOREMAINDER-NEXT: Trying pragma unroll...
@@ -975,7 +975,7 @@ exit:
 }
 
 ; CHECK-LABEL:Loop Unroll: F[header_address_taken] Loop %for.body (depth=1)
-; CHECK-NEXT:Loop Size = 6
+; CHECK-NEXT:Loop Size = 7
 ; CHECK-NEXT: Computing unroll count: TripCount=4, MaxTripCount=0, TripMultiple=4
 ; CHECK-NEXT: Explicit unroll requested: pragma-enable
 ; CHECK-NEXT: Trying pragma unroll...

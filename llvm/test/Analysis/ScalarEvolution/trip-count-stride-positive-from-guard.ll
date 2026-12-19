@@ -11,7 +11,9 @@ define void @pos_stride_guard(i32 %n, i32 %s, i32 %bound, ptr %p) {
 ; CHECK-NEXT:  Classifying expressions for: @pos_stride_guard
 ; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %latch ]
 ; CHECK-NEXT:    --> {0,+,%s}<nsw><%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %addr = getelementptr i32, ptr %p, i32 %i
+; CHECK-NEXT:    %0 = sext i32 %i to i64
+; CHECK-NEXT:    --> {0,+,(sext i32 %s to i64)}<nsw><%loop> U: [-4611686018427387904,4611686016279904257) S: [-4611686018427387904,4611686016279904257) Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
+; CHECK-NEXT:    %addr = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    --> {%p,+,(4 * (sext i32 %s to i64))<nsw>}<%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nsw i32 %i, %s
 ; CHECK-NEXT:    --> {%s,+,%s}<nw><%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
@@ -52,7 +54,9 @@ define void @no_guard(i32 %n, i32 %s, i32 %bound, ptr %p) {
 ; CHECK-NEXT:  Classifying expressions for: @no_guard
 ; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %latch ]
 ; CHECK-NEXT:    --> {0,+,%s}<nsw><%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %addr = getelementptr i32, ptr %p, i32 %i
+; CHECK-NEXT:    %0 = sext i32 %i to i64
+; CHECK-NEXT:    --> {0,+,(sext i32 %s to i64)}<nsw><%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
+; CHECK-NEXT:    %addr = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    --> {%p,+,(4 * (sext i32 %s to i64))<nsw>}<%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nsw i32 %i, %s
 ; CHECK-NEXT:    --> {%s,+,%s}<nw><%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
@@ -91,7 +95,9 @@ define void @single_exit_stride(i32 %n, i32 %s, ptr %p) mustprogress {
 ; CHECK-NEXT:  Classifying expressions for: @single_exit_stride
 ; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,%s}<nsw><%loop> U: full-set S: full-set Exits: (((((-1 * (1 umin ((-1 * %s) + (%n smax %s))))<nuw><nsw> + (-1 * %s) + (%n smax %s)) /u (1 umax %s)) + (1 umin ((-1 * %s) + (%n smax %s)))) * %s) LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %addr = getelementptr i32, ptr %p, i32 %i
+; CHECK-NEXT:    %0 = sext i32 %i to i64
+; CHECK-NEXT:    --> {0,+,(sext i32 %s to i64)}<nsw><%loop> U: [-9223372034707292160,9223372030412324866) S: [-9223372034707292160,9223372030412324866) Exits: ((zext i32 ((((-1 * (1 umin ((-1 * %s) + (%n smax %s))))<nuw><nsw> + (-1 * %s) + (%n smax %s)) /u (1 umax %s)) + (1 umin ((-1 * %s) + (%n smax %s)))) to i64) * (sext i32 %s to i64)) LoopDispositions: { %loop: Computable }
+; CHECK-NEXT:    %addr = getelementptr [4 x i8], ptr %p, i64 %0
 ; CHECK-NEXT:    --> {%p,+,(4 * (sext i32 %s to i64))<nsw>}<%loop> U: full-set S: full-set Exits: ((4 * (zext i32 ((((-1 * (1 umin ((-1 * %s) + (%n smax %s))))<nuw><nsw> + (-1 * %s) + (%n smax %s)) /u (1 umax %s)) + (1 umin ((-1 * %s) + (%n smax %s)))) to i64) * (sext i32 %s to i64)) + %p) LoopDispositions: { %loop: Computable }
 ; CHECK-NEXT:    %i.next = add nsw i32 %i, %s
 ; CHECK-NEXT:    --> {%s,+,%s}<nsw><%loop> U: full-set S: full-set Exits: ((1 + (((-1 * (1 umin ((-1 * %s) + (%n smax %s))))<nuw><nsw> + (-1 * %s) + (%n smax %s)) /u (1 umax %s)) + (1 umin ((-1 * %s) + (%n smax %s)))) * %s) LoopDispositions: { %loop: Computable }

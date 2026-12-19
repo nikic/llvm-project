@@ -2,8 +2,8 @@
 ; REQUIRES: asserts
 
 ; We should generate new GEPs with "inbounds" flag.
-; CHECK: new GEP:{{.*}}inbounds
-; CHECK: new GEP:{{.*}}inbounds
+; CHECK: new GEP:{{.*}}getelementptr inbounds i8, ptr %t, i32 2
+; CHECK-NOT: new GEP:
 
 target triple = "hexagon"
 

@@ -1,4 +1,5 @@
-; RUN: opt < %s -passes=gvn-sink,simplifycfg -hoist-common-insts=true -simplifycfg-sink-common=false -S | FileCheck %s
+; RUN: opt < %s -passes=gvn-sink,simplifycfg -hoist-common-insts=true -simplifycfg-sink-common=false -S | FileCheck %s --check-prefixes=CHECK,CANON
+; RUN: opt < %s -irparser-canonicalize-geps=false -passes=gvn-sink,simplifycfg -hoist-common-insts=true -simplifycfg-sink-common=false -S | FileCheck %s --check-prefixes=CHECK,NOCANON
 
 define zeroext i1 @test1(i1 zeroext %flag, i32 %blksA, i32 %blksB, i32 %nblks) {
 entry:
@@ -210,6 +211,8 @@ if.end:
 %struct.anon = type { i32, i32, i32 }
 
 ; The GEP indexes a struct type so cannot have a variable last index.
+; With GEP canonicalization in the IR parser the struct GEPs become i8 GEPs
+; with constant offsets, which can be sunk with a phi of the offsets.
 define i32 @test10(i1 zeroext %flag, i32 %x, ptr %y, ptr %s) {
 entry:
   br i1 %flag, label %if.then, label %if.else
@@ -231,10 +234,15 @@ if.end:
 }
 
 ; CHECK-LABEL: test10
-; CHECK: getelementptr
-; CHECK: store volatile
-; CHECK: getelementptr
-; CHECK: store volatile
+; NOCANON: getelementptr
+; NOCANON: store volatile
+; NOCANON: getelementptr
+; NOCANON: store volatile
+; CANON:      if.end:
+; CANON-NEXT: [[OFF:%.*]] = phi i64 [ 8, %if.else ], [ 4, %if.then ]
+; CANON-NEXT: [[GEP:%.*]] = getelementptr inbounds i8, ptr %s, i64 [[OFF]]
+; CANON-NEXT: store volatile i32 %x, ptr [[GEP]]
+; CANON-NOT:  store volatile
 
 ; The shufflevector's mask operand cannot be merged in a PHI.
 define i32 @test11(i1 zeroext %flag, i32 %w, <2 x i32> %x, <2 x i32> %y) {

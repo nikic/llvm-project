@@ -22,7 +22,11 @@ target datalayout = "n8:16:32:64"
 
 define signext i16 @ExtractBufferedBlocksIgnored(ptr %globp)  nounwind {
 ; CHECK-LABEL: @ExtractBufferedBlocksIgnored(
-; CHECK: sext
+; The GEP index of %tmp10 is now an explicit sext (it was implicit in the
+; i32-indexed GEP); it can't be removed since %tmp10.rec has no nsw.
+; CHECK: sext i32 %tmp10.rec to i64
+; CHECK-NOT: sext
+; CHECK: sext i16
 ; CHECK-NOT: sext
 entry:
 	%tmp4311 = getelementptr %struct.JPEGGlobals, ptr %globp, i32 0, i32 70		; <ptr> [#uses=1]

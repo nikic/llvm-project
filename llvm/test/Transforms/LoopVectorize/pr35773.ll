@@ -13,7 +13,8 @@ define void @doit1(ptr %ptr) {
 
 ; CHECK-NEXT:    [[I8_IV_NEXT]] = add <4 x i8> [[I8_IV]], [[IV_FROM_TRUNC]]
 
-; CHECK-NEXT:    [[GEP1:%.+]] = getelementptr inbounds i32, ptr %ptr, i32 [[MAIN_IV]]
+; CHECK-NEXT:    [[MAIN_IV_EXT:%.+]] = sext i32 [[MAIN_IV]] to i64
+; CHECK-NEXT:    [[GEP1:%.+]] = getelementptr inbounds [4 x i8], ptr %ptr, i64 [[MAIN_IV_EXT]]
 ; CHECK-NEXT:    store <4 x i32> [[I32_IV]], ptr [[GEP1]], align 4
 
 ; CHECK-NEXT:    [[MAIN_IV_NEXT]] = add nuw i32 [[MAIN_IV]], 4

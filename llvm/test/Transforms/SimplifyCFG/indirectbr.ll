@@ -232,7 +232,8 @@ define void @indbrtest7() {
 ; CHECK-NEXT:    br label [[XLAB5X:%.*]]
 ; CHECK:       xlab8x:
 ; CHECK-NEXT:    [[XVALUEX:%.*]] = call i32 @xselectorx()
-; CHECK-NEXT:    [[XBLKX_X:%.*]] = getelementptr [9 x ptr], ptr @xblkx.bbs, i32 0, i32 [[XVALUEX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[XVALUEX]] to i64
+; CHECK-NEXT:    [[XBLKX_X:%.*]] = getelementptr [8 x i8], ptr @xblkx.bbs, i64 [[TMP0]]
 ; CHECK-NEXT:    [[XBLKX_LOAD:%.*]] = load ptr, ptr [[XBLKX_X]], align 8
 ; CHECK-NEXT:    indirectbr ptr [[XBLKX_LOAD]], [label [[XLAB4X:%.*]], label %v2j]
 ; CHECK:       v2j:

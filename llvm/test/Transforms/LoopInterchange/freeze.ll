@@ -27,7 +27,8 @@ define void @outer_preheader_freeze(ptr noalias %A, ptr noalias %R) {
 ; CHECK-NEXT:    [[SUM_I]] = phi double [ 0.000000e+00, %[[INNER_HEADER_PREHEADER]] ], [ [[SUM_NEXT:%.*]], %[[INNER_HEADER_SPLIT]] ]
 ; CHECK-NEXT:    br label %[[OUTER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    [[VALUE:%.*]] = load double, ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[CHOICE]], double [[VALUE]], double 0.000000e+00
 ; CHECK-NEXT:    [[SUM_NEXT_J]] = fadd reassoc double [[SUM_J]], [[SELECTED]]
@@ -110,7 +111,8 @@ define void @inner_body_freeze(ptr noalias %A, ptr noalias %R) {
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
 ; CHECK-NEXT:    [[CHOICE:%.*]] = freeze i1 poison
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    [[VALUE:%.*]] = load double, ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[CHOICE]], double [[VALUE]], double 0.000000e+00
 ; CHECK-NEXT:    [[SUM_NEXT_J]] = fadd reassoc double [[SUM_J]], [[SELECTED]]
@@ -185,7 +187,8 @@ define void @header_preheader_control(ptr noalias %A, i1 %choice) {
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    store double [[SELECTED]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
@@ -252,7 +255,8 @@ define void @outer_header_freeze(ptr noalias %A, i1 %choice) {
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[INNER_PREHEADER]] ], [ [[J_NEXT:%.*]], %[[INNER_HEADER]] ]
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double [[SELECTED]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
@@ -315,7 +319,8 @@ define void @inner_preheader_freeze(ptr noalias %A, i1 %choice) {
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[INNER_PREHEADER]] ], [ [[J_NEXT:%.*]], %[[INNER_HEADER]] ]
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double [[SELECTED]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
@@ -376,14 +381,15 @@ define void @exit_latch_control(ptr noalias %A, ptr noalias %R, i1 %choice) {
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ [[TMP2:%.*]], %[[INNER_HEADER_SPLIT:.*]] ], [ 0, %[[OUTER_HEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_HEADER_SPLIT1]]:
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double 1.000000e+00, ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
 ; CHECK-NEXT:    br label %[[INNER_EXIT:.*]]
 ; CHECK:       [[INNER_HEADER_SPLIT]]:
-; CHECK-NEXT:    [[TMP0:%.*]] = phi i1 [ [[EXIT_BIT:%.*]], %[[OUTER_LATCH]] ]
-; CHECK-NEXT:    [[TMP1:%.*]] = phi i1 [ [[LATCH_BIT:%.*]], %[[OUTER_LATCH]] ]
+; CHECK-NEXT:    [[TMP1:%.*]] = phi i1 [ [[EXIT_BIT:%.*]], %[[OUTER_LATCH]] ]
+; CHECK-NEXT:    [[TMP4:%.*]] = phi i1 [ [[LATCH_BIT:%.*]], %[[OUTER_LATCH]] ]
 ; CHECK-NEXT:    [[TMP2]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[TMP3:%.*]] = icmp eq i64 [[TMP2]], 4
 ; CHECK-NEXT:    br i1 [[TMP3]], label %[[EXIT:.*]], label %[[INNER_HEADER1]]
@@ -396,8 +402,8 @@ define void @exit_latch_control(ptr noalias %A, ptr noalias %R, i1 %choice) {
 ; CHECK-NEXT:    [[I_EC:%.*]] = icmp eq i64 [[I_NEXT]], 4
 ; CHECK-NEXT:    br i1 [[I_EC]], label %[[INNER_HEADER_SPLIT]], label %[[INNER_HEADER]]
 ; CHECK:       [[EXIT]]:
-; CHECK-NEXT:    [[EXIT_OUT:%.*]] = phi i1 [ [[TMP0]], %[[INNER_HEADER_SPLIT]] ]
-; CHECK-NEXT:    [[LATCH_OUT:%.*]] = phi i1 [ [[TMP1]], %[[INNER_HEADER_SPLIT]] ]
+; CHECK-NEXT:    [[EXIT_OUT:%.*]] = phi i1 [ [[TMP1]], %[[INNER_HEADER_SPLIT]] ]
+; CHECK-NEXT:    [[LATCH_OUT:%.*]] = phi i1 [ [[TMP4]], %[[INNER_HEADER_SPLIT]] ]
 ; CHECK-NEXT:    [[SELECTED_OUT:%.*]] = and i1 [[EXIT_OUT]], [[LATCH_OUT]]
 ; CHECK-NEXT:    [[VALUE:%.*]] = select i1 [[SELECTED_OUT]], double 1.000000e+00, double 0.000000e+00
 ; CHECK-NEXT:    store double [[VALUE]], ptr [[R]], align 8
@@ -451,7 +457,8 @@ define void @inner_exit_freeze(ptr noalias %A, ptr noalias %R, i1 %choice) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_NEXT:%.*]], %[[INNER_HEADER]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double 1.000000e+00, ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
@@ -521,7 +528,8 @@ define void @outer_latch_freeze(ptr noalias %A, ptr noalias %R, i1 %choice) {
 ; CHECK-NEXT:    br label %[[INNER_HEADER:.*]]
 ; CHECK:       [[INNER_HEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[OUTER_HEADER]] ], [ [[J_NEXT:%.*]], %[[INNER_HEADER]] ]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double 1.000000e+00, ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], 4
@@ -609,7 +617,8 @@ define void @inner_latch_clone_control(ptr noalias %A, ptr noalias %R,
 ; CHECK-NEXT:    [[SELECTED_BIT:%.*]] = and i1 [[CONDITION_CHOICE]], [[STEP_CHOICE]]
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
 ; CHECK-NEXT:    [[VALUE:%.*]] = fadd double [[SELECTED]], [[K_FP]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP11]], i64 [[I]]
 ; CHECK-NEXT:    store double [[VALUE]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], [[BOUND]]
@@ -711,7 +720,8 @@ define void @inner_latch_condition_freeze(ptr noalias %A, ptr noalias %R,
 ; CHECK-NEXT:    [[SELECTED_BIT:%.*]] = and i1 [[CONDITION_CHOICE]], [[STEP_CHOICE]]
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
 ; CHECK-NEXT:    [[VALUE:%.*]] = fadd double [[SELECTED]], [[K_FP]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double [[VALUE]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], [[BOUND]]
@@ -802,7 +812,8 @@ define void @inner_latch_induction_freeze(ptr noalias %A, ptr noalias %R,
 ; CHECK-NEXT:    [[SELECTED_BIT:%.*]] = and i1 [[CONDITION_CHOICE]], [[STEP_CHOICE]]
 ; CHECK-NEXT:    [[SELECTED:%.*]] = select i1 [[SELECTED_BIT]], double 1.000000e+00, double 0.000000e+00
 ; CHECK-NEXT:    [[VALUE:%.*]] = fadd double [[SELECTED]], [[K_FP]]
-; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [4 x double], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds [32 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[IDX:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP0]], i64 [[I]]
 ; CHECK-NEXT:    store double [[VALUE]], ptr [[IDX]], align 8
 ; CHECK-NEXT:    [[J_NEXT]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[J_EC:%.*]] = icmp eq i64 [[J_NEXT]], [[BOUND]]

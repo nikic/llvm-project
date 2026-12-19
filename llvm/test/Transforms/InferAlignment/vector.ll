@@ -54,7 +54,8 @@ define void @global(<2 x i64> %y) {
 define void @vector_singular(i32 %i, <2 x i64> %y) {
 ; CHECK-LABEL: define void @vector_singular
 ; CHECK-SAME: (i32 [[I:%.*]], <2 x i64> [[Y:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr <2 x i64>, ptr @vector, i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr @vector, i64 [[TMP1]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <2 x i64>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    store <2 x i64> [[Y]], ptr [[GEP]], align 16
 ; CHECK-NEXT:    ret void
@@ -72,7 +73,10 @@ define void @vector_singular(i32 %i, <2 x i64> %y) {
 define void @vector_array(i32 %i, i32 %j, <2 x i64> %y) {
 ; CHECK-LABEL: define void @vector_array
 ; CHECK-SAME: (i32 [[I:%.*]], i32 [[J:%.*]], <2 x i64> [[Y:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [13 x <2 x i64>], ptr @vector.arr, i32 [[I]], i32 [[J]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [208 x i8], ptr @vector.arr, i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [16 x i8], ptr [[TMP2]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load <2 x i64>, ptr [[GEP]], align 16
 ; CHECK-NEXT:    store <2 x i64> [[Y]], ptr [[GEP]], align 16
 ; CHECK-NEXT:    ret void
@@ -95,7 +99,7 @@ define void @nonvector_array() {
 ; CHECK-LABEL: define void @nonvector_array() {
 ; CHECK-NEXT:    [[LOAD_0:%.*]] = load <16 x i8>, ptr @x.array, align 16
 ; CHECK-NEXT:    store <16 x i8> zeroinitializer, ptr @x.array, align 16
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i32], ptr @x.array, i16 0, i16 2
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr @x.array, i64 8
 ; CHECK-NEXT:    [[LOAD_1:%.*]] = load <16 x i8>, ptr [[GEP]], align 8
 ; CHECK-NEXT:    store <16 x i8> zeroinitializer, ptr [[GEP]], align 8
 ; CHECK-NEXT:    ret void

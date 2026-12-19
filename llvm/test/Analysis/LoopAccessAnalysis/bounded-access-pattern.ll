@@ -22,7 +22,7 @@ define void @load_store_same_bounded_i32(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds i32, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i4 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -54,9 +54,9 @@ define void @store_bounded_load_linear(ptr %a, ptr %b) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.b = getelementptr inbounds i32, ptr %b, i64 %iv
+; CHECK-NEXT:          %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.a = getelementptr inbounds i32, ptr %a, i64 %idx.mod
+; CHECK-NEXT:          %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.mod
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %b High: (4096 + %b))
@@ -70,7 +70,7 @@ define void @store_bounded_load_linear(ptr %a, ptr %b) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds i32, ptr %a, i64 %idx.mod:
+; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.mod:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -143,7 +143,7 @@ define void @bounded_power_of_2(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds i32, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -260,10 +260,10 @@ define void @bounded_offset_load(ptr %a) {
 ; CHECK-NEXT:      {1,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.load = getelementptr inbounds i32, ptr %a, i64 %idx.load:
+; CHECK-NEXT:      [PSE] %gep.load = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.load:
 ; CHECK-NEXT:        ((4 * (zext i3 {1,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {(4 + %a),+,4}<nw><%loop>
-; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds i32, ptr %a, i64 %idx.store:
+; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.store:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -306,7 +306,7 @@ define void @bounded_small_bound(ptr %a) {
 ; CHECK-NEXT:      {false,+,true}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds i32, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i1 {false,+,true}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,-4}<nw><%loop>
 ;
@@ -384,7 +384,7 @@ define void @bounded_and_linear_same_array(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds i32, ptr %a, i64 %idx.mod:
+; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.mod:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nuw><%loop>
 ;
@@ -462,10 +462,10 @@ define void @different_bounded_bounds_same_array(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.load = getelementptr inbounds i32, ptr %a, i64 %idx.load:
+; CHECK-NEXT:      [PSE] %gep.load = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.load:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
-; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds i32, ptr %a, i64 %idx.store:
+; CHECK-NEXT:      [PSE] %gep.store = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.store:
 ; CHECK-NEXT:        ((4 * (zext i2 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -573,7 +573,7 @@ define void @bounded_i64_type(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds i64, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds [8 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((8 * (zext i2 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,8}<nw><%loop>
 ;
@@ -638,9 +638,9 @@ define void @bounded_different_arrays_same_bound(ptr %a, ptr %b) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.a = getelementptr inbounds i32, ptr %a, i64 %idx
+; CHECK-NEXT:          %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.b = getelementptr inbounds i32, ptr %b, i64 %idx
+; CHECK-NEXT:          %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %idx
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %a High: (4096 + %a))
@@ -654,10 +654,10 @@ define void @bounded_different_arrays_same_bound(ptr %a, ptr %b) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.b = getelementptr inbounds i32, ptr %b, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i4 {0,+,1}<%loop> to i64))<nuw><nsw> + %b)<nuw>
 ; CHECK-NEXT:        --> {%b,+,4}<nw><%loop>
-; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds i32, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i4 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -706,10 +706,10 @@ define void @two_stores_different_bounded(ptr %a, i32 %x, i32 %y) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep4 = getelementptr inbounds i32, ptr %a, i64 %idx4:
+; CHECK-NEXT:      [PSE] %gep4 = getelementptr inbounds [4 x i8], ptr %a, i64 %idx4:
 ; CHECK-NEXT:        ((4 * (zext i2 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
-; CHECK-NEXT:      [PSE] %gep8 = getelementptr inbounds i32, ptr %a, i64 %idx8:
+; CHECK-NEXT:      [PSE] %gep8 = getelementptr inbounds [4 x i8], ptr %a, i64 %idx8:
 ; CHECK-NEXT:        ((4 * (zext i3 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -809,7 +809,7 @@ define void @bounded_mod_256_narrow_cutoff(ptr %a) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds i32, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i8 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -893,10 +893,10 @@ define void @bounded_load_bounded_store_same(ptr %a) {
 ; CHECK-NEXT:      {1,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.l = getelementptr inbounds i32, ptr %a, i64 %idx.l:
+; CHECK-NEXT:      [PSE] %gep.l = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.l:
 ; CHECK-NEXT:        ((4 * (zext i2 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
-; CHECK-NEXT:      [PSE] %gep.s = getelementptr inbounds i32, ptr %a, i64 %idx.s:
+; CHECK-NEXT:      [PSE] %gep.s = getelementptr inbounds [4 x i8], ptr %a, i64 %idx.s:
 ; CHECK-NEXT:        ((4 * (zext i2 {1,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {(4 + %a),+,4}<nw><%loop>
 ;
@@ -933,9 +933,9 @@ define void @bounded_i24_store_size(ptr %a, ptr %b) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.b = getelementptr inbounds i24, ptr %b, i64 %iv
+; CHECK-NEXT:          %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.a = getelementptr inbounds i24, ptr %a, i64 %idx
+; CHECK-NEXT:          %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %b High: (4095 + %b))
@@ -949,7 +949,7 @@ define void @bounded_i24_store_size(ptr %a, ptr %b) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds i24, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds [4 x i8], ptr %a, i64 %idx:
 ; CHECK-NEXT:        ((4 * (zext i2 {0,+,1}<%loop> to i64))<nuw><nsw> + %a)<nuw>
 ; CHECK-NEXT:        --> {%a,+,4}<nw><%loop>
 ;
@@ -986,14 +986,14 @@ define void @bounded_scalable_with_dep(ptr %a, ptr %b) {
 ; CHECK-NEXT:      Run-time memory checks:
 ; CHECK-NEXT:      Check 0:
 ; CHECK-NEXT:        Comparing group GRP0:
-; CHECK-NEXT:          %gep.b2 = getelementptr inbounds i32, ptr %a, i64 %iv
+; CHECK-NEXT:          %gep.b2 = getelementptr inbounds [4 x i8], ptr %a, i64 %iv
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %gep.b = getelementptr inbounds i32, ptr %b, i64 %iv
+; CHECK-NEXT:          %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
 ; CHECK-NEXT:      Check 1:
 ; CHECK-NEXT:        Comparing group GRP1:
-; CHECK-NEXT:          %gep.a = getelementptr inbounds <vscale x 4 x i32>, ptr %a, i64 %idx
+; CHECK-NEXT:          %gep.a = getelementptr inbounds [16 x i8], ptr %a, i64 %1
 ; CHECK-NEXT:        Against group GRP2:
-; CHECK-NEXT:          %gep.b = getelementptr inbounds i32, ptr %b, i64 %iv
+; CHECK-NEXT:          %gep.b = getelementptr inbounds [4 x i8], ptr %b, i64 %iv
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %a High: (4096 + %a))
@@ -1010,7 +1010,7 @@ define void @bounded_scalable_with_dep(ptr %a, ptr %b) {
 ; CHECK-NEXT:      {0,+,1}<%loop> Added Flags: <nusw>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Expressions re-written:
-; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds <vscale x 4 x i32>, ptr %a, i64 %idx:
+; CHECK-NEXT:      [PSE] %gep.a = getelementptr inbounds [16 x i8], ptr %a, i64 %1:
 ; CHECK-NEXT:        ((16 * vscale * (zext i2 {0,+,1}<%loop> to i64)) + %a)
 ; CHECK-NEXT:        --> {%a,+,(16 * vscale)}<%loop>
 ;

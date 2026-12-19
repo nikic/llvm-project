@@ -9,28 +9,52 @@
 @glob = global i16 0, align 2
 
 define fastcc void @novectorize(ptr %__args1, i16 %__args3) {
-; SPARC-LABEL: define fastcc void @novectorize(
-; SPARC-SAME: ptr [[__ARGS1:%.*]], i16 [[__ARGS3:%.*]]) {
-; SPARC-NEXT:  [[ENTRY:.*:]]
-; SPARC-NEXT:    [[TOBOOL_NOT2_I_I:%.*]] = icmp eq i16 [[__ARGS3]], 0
-; SPARC-NEXT:    br i1 [[TOBOOL_NOT2_I_I]], label %[[EXIT:.*]], label %[[FOR_BODY_PREHEADER_I_I:.*]]
-; SPARC:       [[FOR_BODY_PREHEADER_I_I]]:
-; SPARC-NEXT:    [[GLOB_PROMOTED_I_I:%.*]] = load i16, ptr @glob, align 2
-; SPARC-NEXT:    br label %[[FOR_BODY_I_I:.*]]
-; SPARC:       [[FOR_BODY_I_I]]:
-; SPARC-NEXT:    [[I_04_I_I:%.*]] = phi i16 [ [[SUB_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[__ARGS3]], %[[FOR_BODY_PREHEADER_I_I]] ]
-; SPARC-NEXT:    [[COND13_I_I:%.*]] = phi i16 [ [[COND_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[GLOB_PROMOTED_I_I]], %[[FOR_BODY_PREHEADER_I_I]] ]
-; SPARC-NEXT:    [[IDXPROM_I_I:%.*]] = sext i16 [[I_04_I_I]] to i32
-; SPARC-NEXT:    [[ARRAYIDX_I_I:%.*]] = getelementptr inbounds i16, ptr [[__ARGS1]], i32 [[IDXPROM_I_I]]
-; SPARC-NEXT:    [[TMP0:%.*]] = load i16, ptr [[ARRAYIDX_I_I]], align 2
-; SPARC-NEXT:    [[TOBOOL2_NOT_I_I:%.*]] = icmp eq i16 [[TMP0]], 0
-; SPARC-NEXT:    [[COND_I_I]] = select i1 [[TOBOOL2_NOT_I_I]], i16 [[COND13_I_I]], i16 [[TMP0]]
-; SPARC-NEXT:    store i16 [[COND_I_I]], ptr @glob, align 2
-; SPARC-NEXT:    [[SUB_I_I]] = add i16 [[I_04_I_I]], -1
-; SPARC-NEXT:    [[TOBOOL_NOT_I_I:%.*]] = icmp eq i16 [[SUB_I_I]], 0
-; SPARC-NEXT:    br i1 [[TOBOOL_NOT_I_I]], label %[[EXIT]], label %[[FOR_BODY_I_I]], !llvm.loop [[LOOP0:![0-9]+]]
-; SPARC:       [[EXIT]]:
-; SPARC-NEXT:    ret void
+; SPARC32-LABEL: define fastcc void @novectorize(
+; SPARC32-SAME: ptr [[__ARGS1:%.*]], i16 [[__ARGS3:%.*]]) {
+; SPARC32-NEXT:  [[ENTRY:.*:]]
+; SPARC32-NEXT:    [[TOBOOL_NOT2_I_I:%.*]] = icmp eq i16 [[__ARGS3]], 0
+; SPARC32-NEXT:    br i1 [[TOBOOL_NOT2_I_I]], label %[[EXIT:.*]], label %[[FOR_BODY_PREHEADER_I_I:.*]]
+; SPARC32:       [[FOR_BODY_PREHEADER_I_I]]:
+; SPARC32-NEXT:    [[GLOB_PROMOTED_I_I:%.*]] = load i16, ptr @glob, align 2
+; SPARC32-NEXT:    br label %[[FOR_BODY_I_I:.*]]
+; SPARC32:       [[FOR_BODY_I_I]]:
+; SPARC32-NEXT:    [[I_04_I_I:%.*]] = phi i16 [ [[SUB_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[__ARGS3]], %[[FOR_BODY_PREHEADER_I_I]] ]
+; SPARC32-NEXT:    [[COND13_I_I:%.*]] = phi i16 [ [[COND_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[GLOB_PROMOTED_I_I]], %[[FOR_BODY_PREHEADER_I_I]] ]
+; SPARC32-NEXT:    [[IDXPROM_I_I:%.*]] = sext i16 [[I_04_I_I]] to i32
+; SPARC32-NEXT:    [[ARRAYIDX_I_I:%.*]] = getelementptr inbounds [2 x i8], ptr [[__ARGS1]], i32 [[IDXPROM_I_I]]
+; SPARC32-NEXT:    [[TMP0:%.*]] = load i16, ptr [[ARRAYIDX_I_I]], align 2
+; SPARC32-NEXT:    [[TOBOOL2_NOT_I_I:%.*]] = icmp eq i16 [[TMP0]], 0
+; SPARC32-NEXT:    [[COND_I_I]] = select i1 [[TOBOOL2_NOT_I_I]], i16 [[COND13_I_I]], i16 [[TMP0]]
+; SPARC32-NEXT:    store i16 [[COND_I_I]], ptr @glob, align 2
+; SPARC32-NEXT:    [[SUB_I_I]] = add i16 [[I_04_I_I]], -1
+; SPARC32-NEXT:    [[TOBOOL_NOT_I_I:%.*]] = icmp eq i16 [[SUB_I_I]], 0
+; SPARC32-NEXT:    br i1 [[TOBOOL_NOT_I_I]], label %[[EXIT]], label %[[FOR_BODY_I_I]], !llvm.loop [[LOOP0:![0-9]+]]
+; SPARC32:       [[EXIT]]:
+; SPARC32-NEXT:    ret void
+;
+; SPARC64-LABEL: define fastcc void @novectorize(
+; SPARC64-SAME: ptr [[__ARGS1:%.*]], i16 [[__ARGS3:%.*]]) {
+; SPARC64-NEXT:  [[ENTRY:.*:]]
+; SPARC64-NEXT:    [[TOBOOL_NOT2_I_I:%.*]] = icmp eq i16 [[__ARGS3]], 0
+; SPARC64-NEXT:    br i1 [[TOBOOL_NOT2_I_I]], label %[[EXIT:.*]], label %[[FOR_BODY_PREHEADER_I_I:.*]]
+; SPARC64:       [[FOR_BODY_PREHEADER_I_I]]:
+; SPARC64-NEXT:    [[GLOB_PROMOTED_I_I:%.*]] = load i16, ptr @glob, align 2
+; SPARC64-NEXT:    br label %[[FOR_BODY_I_I:.*]]
+; SPARC64:       [[FOR_BODY_I_I]]:
+; SPARC64-NEXT:    [[I_04_I_I:%.*]] = phi i16 [ [[SUB_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[__ARGS3]], %[[FOR_BODY_PREHEADER_I_I]] ]
+; SPARC64-NEXT:    [[COND13_I_I:%.*]] = phi i16 [ [[COND_I_I:%.*]], %[[FOR_BODY_I_I]] ], [ [[GLOB_PROMOTED_I_I]], %[[FOR_BODY_PREHEADER_I_I]] ]
+; SPARC64-NEXT:    [[IDXPROM_I_I:%.*]] = sext i16 [[I_04_I_I]] to i32
+; SPARC64-NEXT:    [[TMP0:%.*]] = sext i32 [[IDXPROM_I_I]] to i64
+; SPARC64-NEXT:    [[ARRAYIDX_I_I:%.*]] = getelementptr inbounds [2 x i8], ptr [[__ARGS1]], i64 [[TMP0]]
+; SPARC64-NEXT:    [[TMP1:%.*]] = load i16, ptr [[ARRAYIDX_I_I]], align 2
+; SPARC64-NEXT:    [[TOBOOL2_NOT_I_I:%.*]] = icmp eq i16 [[TMP1]], 0
+; SPARC64-NEXT:    [[COND_I_I]] = select i1 [[TOBOOL2_NOT_I_I]], i16 [[COND13_I_I]], i16 [[TMP1]]
+; SPARC64-NEXT:    store i16 [[COND_I_I]], ptr @glob, align 2
+; SPARC64-NEXT:    [[SUB_I_I]] = add i16 [[I_04_I_I]], -1
+; SPARC64-NEXT:    [[TOBOOL_NOT_I_I:%.*]] = icmp eq i16 [[SUB_I_I]], 0
+; SPARC64-NEXT:    br i1 [[TOBOOL_NOT_I_I]], label %[[EXIT]], label %[[FOR_BODY_I_I]], !llvm.loop [[LOOP0:![0-9]+]]
+; SPARC64:       [[EXIT]]:
+; SPARC64-NEXT:    ret void
 ;
 entry:
   %tobool.not2.i.i = icmp eq i16 %__args3, 0
@@ -70,5 +94,4 @@ exit:
 ; SPARC64: [[META2]] = !{!"llvm.loop.vectorize.enable"}
 ;.
 ;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; SPARC32: {{.*}}
-; SPARC64: {{.*}}
+; SPARC: {{.*}}

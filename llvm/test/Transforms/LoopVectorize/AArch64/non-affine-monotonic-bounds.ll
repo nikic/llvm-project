@@ -159,15 +159,15 @@ define void @bitset_copy_i64_word(ptr %src, ptr %out, i64 %N) {
 ; CHECK-NEXT:    [[TMP6:%.*]] = add i64 [[INDEX]], 2
 ; CHECK-NEXT:    [[TMP7:%.*]] = lshr i64 [[INDEX]], 6
 ; CHECK-NEXT:    [[TMP8:%.*]] = lshr i64 [[TMP6]], 6
-; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[TMP7]]
-; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[TMP8]]
-; CHECK-NEXT:    [[TMP11:%.*]] = load i64, ptr [[TMP9]], align 8, !alias.scope [[META7:![0-9]+]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[TMP8]]
+; CHECK-NEXT:    [[TMP11:%.*]] = load i64, ptr [[TMP14]], align 8, !alias.scope [[META7:![0-9]+]]
 ; CHECK-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <2 x i64> poison, i64 [[TMP11]], i64 0
 ; CHECK-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <2 x i64> [[BROADCAST_SPLATINSERT]], <2 x i64> poison, <2 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP12:%.*]] = load i64, ptr [[TMP10]], align 8, !alias.scope [[META7]]
+; CHECK-NEXT:    [[TMP12:%.*]] = load i64, ptr [[TMP17]], align 8, !alias.scope [[META7]]
 ; CHECK-NEXT:    [[BROADCAST_SPLATINSERT2:%.*]] = insertelement <2 x i64> poison, i64 [[TMP12]], i64 0
 ; CHECK-NEXT:    [[BROADCAST_SPLAT3:%.*]] = shufflevector <2 x i64> [[BROADCAST_SPLATINSERT2]], <2 x i64> poison, <2 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds i64, ptr [[OUT]], i64 [[INDEX]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr inbounds [8 x i8], ptr [[OUT]], i64 [[INDEX]]
 ; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds i8, ptr [[TMP13]], i64 16
 ; CHECK-NEXT:    store <2 x i64> [[BROADCAST_SPLAT]], ptr [[TMP13]], align 8, !alias.scope [[META10:![0-9]+]], !noalias [[META7]]
 ; CHECK-NEXT:    store <2 x i64> [[BROADCAST_SPLAT3]], ptr [[TMP16]], align 8, !alias.scope [[META10]], !noalias [[META7]]
@@ -183,9 +183,9 @@ define void @bitset_copy_i64_word(ptr %src, ptr %out, i64 %N) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ [[BC_RESUME_VAL]], %[[SCALAR_PH]] ], [ [[IV_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[DIV:%.*]] = lshr i64 [[IV]], 6
-; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds i64, ptr [[SRC]], i64 [[DIV]]
+; CHECK-NEXT:    [[GEP_SRC:%.*]] = getelementptr inbounds [8 x i8], ptr [[SRC]], i64 [[DIV]]
 ; CHECK-NEXT:    [[W:%.*]] = load i64, ptr [[GEP_SRC]], align 8
-; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds i64, ptr [[OUT]], i64 [[IV]]
+; CHECK-NEXT:    [[GEP_OUT:%.*]] = getelementptr inbounds [8 x i8], ptr [[OUT]], i64 [[IV]]
 ; CHECK-NEXT:    store i64 [[W]], ptr [[GEP_OUT]], align 8
 ; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], [[N]]

@@ -13,7 +13,7 @@ define void @geps_may_wrap(ptr %a, ptr %b, i64 %N) {
 ; CHECK-NEXT:        Comparing group GRP0:
 ; CHECK-NEXT:        ptr %b
 ; CHECK-NEXT:        Against group GRP1:
-; CHECK-NEXT:          %gep.iv = getelementptr i32, ptr %a, i64 %iv
+; CHECK-NEXT:          %gep.iv = getelementptr [4 x i8], ptr %a, i16 %0
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
 ; CHECK-NEXT:          (Low: %b High: (4 + %b))

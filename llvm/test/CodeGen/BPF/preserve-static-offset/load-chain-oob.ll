@@ -44,13 +44,13 @@ entry:
 
 ; CHECK:      %[[v1:.*]] = call i32 (ptr, i1, i8, i8, i8, i1, ...)
 ; CHECK-SAME:    @llvm.bpf.getelementptr.and.load.i32
-; CHECK-SAME:      (ptr readonly elementtype(%struct.bar) %{{[^,]+}},
+; CHECK-SAME:      (ptr readonly elementtype(i8) %{{[^,]+}},
 ; CHECK-SAME:       i1 false, i8 0, i8 1, i8 2, i1 false,
 ;                                               ^^^^^^^^
 ;                                             not inbounds
-; CHECK-SAME:       i32 immarg 0, i32 immarg 1, i32 immarg 0, i64 immarg 1)
-;                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-;                                         folded gep chain
+; CHECK-SAME:       i64 immarg 8)
+;                   ^^^^^^^^^^^^^
+;                   folded gep chain
 ; CHECK-NEXT: call void @consume(i32 noundef %[[v1]])
 
 declare void @consume(i32 noundef) #1

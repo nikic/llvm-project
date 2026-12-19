@@ -33,8 +33,8 @@ define void @f0(ptr noalias nocapture readonly %a0, ptr noalias nocapture %a1, i
 ; CHECK-NEXT:     vmem(r1+#2) = v30
 ; CHECK-NEXT:    }
 ; CHECK-NEXT:    {
-; CHECK-NEXT:     r0 = add(r0,#256)
 ; CHECK-NEXT:     r1 = add(r1,#256)
+; CHECK-NEXT:     r0 = add(r0,#256)
 ; CHECK-NEXT:     v31.cur = vmem(r0+#3)
 ; CHECK-NEXT:     vmem(r1+#3) = v31
 ; CHECK-NEXT:    }

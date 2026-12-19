@@ -126,7 +126,7 @@ define ptr @load_relative_2(i64 %offset) {
 ;
 ; aarch64-LABEL: define ptr @load_relative_2(
 ; aarch64-SAME: i64 [[OFFSET:%.*]]) {
-; aarch64-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x ptr], ptr @load_relative_2.table, i64 0, i64 [[OFFSET]]
+; aarch64-NEXT:    [[GEP:%.*]] = getelementptr inbounds [8 x i8], ptr @load_relative_2.table, i64 [[OFFSET]]
 ; aarch64-NEXT:    [[LOAD:%.*]] = load ptr, ptr [[GEP]], align 8
 ; aarch64-NEXT:    ret ptr [[LOAD]]
 ;
@@ -166,8 +166,9 @@ define ptr @color_name(i32 %c) {
 ; CHECK-NEXT:    [[OK:%.*]] = icmp ult i32 [[C]], 3
 ; CHECK-NEXT:    br i1 [[OK]], label %[[LOOKUP:.*]], label %[[RET:.*]]
 ; CHECK:       [[LOOKUP]]:
-; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i32 [[C]], 2
-; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i32(ptr @switch.table.color_name.rel, i32 [[RELTABLE_SHIFT]])
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[C]] to i64
+; CHECK-NEXT:    [[RELTABLE_SHIFT:%.*]] = shl i64 [[TMP0]], 2
+; CHECK-NEXT:    [[RELTABLE_INTRINSIC:%.*]] = call ptr @llvm.load.relative.i64(ptr @switch.table.color_name.rel, i64 [[RELTABLE_SHIFT]])
 ; CHECK-NEXT:    ret ptr [[RELTABLE_INTRINSIC]]
 ; CHECK:       [[RET]]:
 ; CHECK-NEXT:    ret ptr null

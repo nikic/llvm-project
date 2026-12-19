@@ -55,7 +55,8 @@ define ptr @gep_no_nuw_struct_offset_negative_in_index_type(ptr %p, i16 %i, i16 
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i16 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [[S_BIG:%.*]], ptr [[P]], i16 [[I]], i32 1
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw [40001 x i8], ptr [[P]], i16 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i8, ptr [[TMP0]], i16 -25536
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -88,7 +89,8 @@ define ptr @gep_no_nuw_inner_stride_negative_in_index_type(ptr %p, i16 %i, i16 %
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i16 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [4 x [40000 x i8]], ptr [[P]], i16 [[I]], i16 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw [160000 x i8], ptr [[P]], i16 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [40000 x i8], ptr [[TMP0]], i16 [[J]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -120,7 +122,7 @@ define ptr @gep_nuw_stride_fits_index_type(ptr %p, i16 %i, i16 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i16 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i16, ptr [[P]], i16 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [2 x i8], ptr [[P]], i16 [[I]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -152,7 +154,8 @@ define ptr @gep_nuw_struct_offset_fits_index_type(ptr %p, i16 %i, i16 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i16 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [[S_SMALL:%.*]], ptr [[P]], i16 [[I]], i32 1
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr nusw [4 x i8], ptr [[P]], i16 [[I]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i8, ptr [[TMP0]], i16 2
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null
@@ -186,7 +189,8 @@ define ptr @gep_nuw_index_wider_than_index_type(ptr %p, i64 %i, i64 %j) {
 ; CHECK-NEXT:    [[C_1:%.*]] = icmp sgt i64 [[J]], 0
 ; CHECK-NEXT:    br i1 [[C_1]], label %[[BB_2:.*]], label %[[EXIT]]
 ; CHECK:       [[BB_2]]:
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw i16, ptr [[P]], i64 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = trunc nuw nsw i64 [[I]] to i16
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nusw [2 x i8], ptr [[P]], i16 [[TMP0]]
 ; CHECK-NEXT:    ret ptr [[GEP]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret ptr null

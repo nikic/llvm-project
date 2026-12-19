@@ -7,13 +7,16 @@
 define i8 @ctpop(i8 %x) {
 ; NOZBB-LABEL: define i8 @ctpop(
 ; NOZBB-SAME: i8 [[X:%.*]]) {
-; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i8 [[X]]
+; NOZBB-NEXT:    [[TMP2:%.*]] = sext i8 [[X]] to i64
+; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr @ctpop.i8.table, i64 [[TMP2]]
 ; NOZBB-NEXT:    [[TMP1:%.*]] = load i8, ptr [[GEP]], align 1
 ; NOZBB-NEXT:    ret i8 [[TMP1]]
 ;
 ; ZBB-LABEL: define i8 @ctpop(
 ; ZBB-SAME: i8 [[X:%.*]]) #[[ATTR0:[0-9]+]] {
-; ZBB-NEXT:    [[TMP1:%.*]] = call i8 @llvm.ctpop.i8(i8 [[X]])
+; ZBB-NEXT:    [[TMP3:%.*]] = sext i8 [[X]] to i64
+; ZBB-NEXT:    [[TMP2:%.*]] = call i64 @llvm.ctpop.i64(i64 [[TMP3]])
+; ZBB-NEXT:    [[TMP1:%.*]] = trunc i64 [[TMP2]] to i8
 ; ZBB-NEXT:    ret i8 [[TMP1]]
 ;
   %gep = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i8 %x
@@ -25,7 +28,7 @@ define i8 @ctpop_zext(i8 %x) {
 ; NOZBB-LABEL: define i8 @ctpop_zext(
 ; NOZBB-SAME: i8 [[X:%.*]]) {
 ; NOZBB-NEXT:    [[IDXPROM:%.*]] = zext i8 [[X]] to i64
-; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i64 [[IDXPROM]]
+; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr @ctpop.i8.table, i64 [[IDXPROM]]
 ; NOZBB-NEXT:    [[TMP2:%.*]] = load i8, ptr [[GEP]], align 1
 ; NOZBB-NEXT:    ret i8 [[TMP2]]
 ;
@@ -45,14 +48,16 @@ define i8 @ctpop_zext(i8 %x) {
 define i8 @non_pow_2_idx_ty(i24 %x) {
 ; NOZBB-LABEL: define i8 @non_pow_2_idx_ty(
 ; NOZBB-SAME: i24 [[X:%.*]]) {
-; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i24 [[X]]
+; NOZBB-NEXT:    [[TMP1:%.*]] = sext i24 [[X]] to i64
+; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr @ctpop.i8.table, i64 [[TMP1]]
 ; NOZBB-NEXT:    [[RES:%.*]] = load i8, ptr [[GEP]], align 1
 ; NOZBB-NEXT:    ret i8 [[RES]]
 ;
 ; ZBB-LABEL: define i8 @non_pow_2_idx_ty(
 ; ZBB-SAME: i24 [[X:%.*]]) #[[ATTR0]] {
-; ZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i24 [[X]]
-; ZBB-NEXT:    [[RES:%.*]] = load i8, ptr [[GEP]], align 1
+; ZBB-NEXT:    [[TMP1:%.*]] = sext i24 [[X]] to i64
+; ZBB-NEXT:    [[TMP2:%.*]] = call i64 @llvm.ctpop.i64(i64 [[TMP1]])
+; ZBB-NEXT:    [[RES:%.*]] = trunc i64 [[TMP2]] to i8
 ; ZBB-NEXT:    ret i8 [[RES]]
 ;
   %gep = getelementptr inbounds [256 x i8], ptr @ctpop.i8.table, i32 0, i24 %x
@@ -65,14 +70,16 @@ define i8 @non_pow_2_idx_ty(i24 %x) {
 define i32 @wider_elt_ty(i8 %x) {
 ; NOZBB-LABEL: define i32 @wider_elt_ty(
 ; NOZBB-SAME: i8 [[X:%.*]]) {
-; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [16 x i32], ptr @ctpop.i32.table, i32 0, i8 [[X]]
+; NOZBB-NEXT:    [[TMP1:%.*]] = sext i8 [[X]] to i64
+; NOZBB-NEXT:    [[GEP:%.*]] = getelementptr inbounds [4 x i8], ptr @ctpop.i32.table, i64 [[TMP1]]
 ; NOZBB-NEXT:    [[RES:%.*]] = load i32, ptr [[GEP]], align 4
 ; NOZBB-NEXT:    ret i32 [[RES]]
 ;
 ; ZBB-LABEL: define i32 @wider_elt_ty(
 ; ZBB-SAME: i8 [[X:%.*]]) #[[ATTR0]] {
-; ZBB-NEXT:    [[TMP1:%.*]] = call i8 @llvm.ctpop.i8(i8 [[X]])
-; ZBB-NEXT:    [[TMP2:%.*]] = zext i8 [[TMP1]] to i32
+; ZBB-NEXT:    [[TMP1:%.*]] = sext i8 [[X]] to i64
+; ZBB-NEXT:    [[TMP3:%.*]] = call i64 @llvm.ctpop.i64(i64 [[TMP1]])
+; ZBB-NEXT:    [[TMP2:%.*]] = trunc i64 [[TMP3]] to i32
 ; ZBB-NEXT:    ret i32 [[TMP2]]
 ;
   %gep = getelementptr inbounds [16 x i32], ptr @ctpop.i32.table, i32 0, i8 %x

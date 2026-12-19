@@ -8,7 +8,7 @@
 @g3 = external global %B
 
 define void @f1()  {
-  getelementptr %A, ptr null, i32 0
+  %a = alloca %A
   ret void
 }
 

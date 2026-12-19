@@ -25,7 +25,7 @@ entry:
 for.cond:                                         ; preds = %for.inc, %entry
   %pNode.0 = phi ptr addrspace(1) [ %pNodes, %entry ], [ %1, %for.inc ]
   %j.0 = phi i32 [ 0, %entry ], [ %inc, %for.inc ]
-; CHECK:      %[[#]] = OpPhi %[[#]] %[[#]] %[[#]] %[[#BitcastResultId:]] %[[#]]
+; CHECK:      %[[#]] = OpPhi %[[#]] %[[#]] %[[#]] %[[#LoadResultId:]] %[[#]]
 ; CHECK-NEXT: OpPhi
 
   %cmp = icmp slt i32 %j.0, 10
@@ -36,8 +36,8 @@ for.body:                                         ; preds = %for.cond
 
   %0 = load ptr addrspace(1), ptr addrspace(1) %pNext, align 4
   %1 = bitcast ptr addrspace(1) %0 to ptr addrspace(1)
-; CHECK: %[[#LoadResultId:]] = OpLoad %[[#]]
-; CHECK: %[[#BitcastResultId]] = OpBitcast %[[#]] %[[#LoadResultId]]
+; CHECK: %[[#BitcastResultId:]] = OpBitcast %[[#]]
+; CHECK: %[[#LoadResultId]] = OpLoad %[[#]] %[[#BitcastResultId]]
 
   br label %for.inc
 

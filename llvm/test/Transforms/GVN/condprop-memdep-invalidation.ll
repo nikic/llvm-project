@@ -16,21 +16,22 @@ define i16 @test_PR31651(ptr %ub.16) {
 ; CHECK-NEXT:    br i1 [[CMP_1]], label [[CONT_1:%.*]], label [[THEN_1:%.*]]
 ; CHECK:       then.1:
 ; CHECK-NEXT:    [[_TMP18:%.*]] = add i16 [[IV_1]], -1
-; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [4 x i16], ptr [[UB_16:%.*]], i16 1, i16 [[_TMP18]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[UB_16:%.*]], i16 8
+; CHECK-NEXT:    [[GEP_1:%.*]] = getelementptr [2 x i8], ptr [[TMP1]], i16 [[_TMP18]]
 ; CHECK-NEXT:    [[L_1:%.*]] = load i16, ptr [[GEP_1]], align 2
 ; CHECK-NEXT:    br label [[CONT_1]]
 ; CHECK:       cont.1:
 ; CHECK-NEXT:    [[IV_1_SINK:%.*]] = phi i16 [ [[IV_1]], [[THEN_1]] ], [ 0, [[LOOP_1_HEADER]] ]
 ; CHECK-NEXT:    [[SINK:%.*]] = phi i16 [ [[L_1]], [[THEN_1]] ], [ 10, [[LOOP_1_HEADER]] ]
-; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr [4 x i16], ptr [[UB_16]], i16 1, i16 [[IV_1_SINK]]
+; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr i8, ptr [[UB_16]], i16 8
+; CHECK-NEXT:    [[GEP_2:%.*]] = getelementptr [2 x i8], ptr [[GEP_3]], i16 [[IV_1_SINK]]
 ; CHECK-NEXT:    br i1 [[CMP_1]], label [[THEN_2:%.*]], label [[ELSE_2:%.*]]
 ; CHECK:       then.2:
-; CHECK-NEXT:    [[GEP_3:%.*]] = getelementptr [4 x i16], ptr [[UB_16]], i16 1, i16 0
 ; CHECK-NEXT:    [[L_2:%.*]] = load i16, ptr [[GEP_3]], align 2
 ; CHECK-NEXT:    call void @use(i16 [[L_2]])
 ; CHECK-NEXT:    br label [[LOOP_1_LATCH]]
 ; CHECK:       else.2:
-; CHECK-NEXT:    [[GEP_4:%.*]] = getelementptr [4 x i16], ptr [[UB_16]], i16 1, i16 [[IV_1]]
+; CHECK-NEXT:    [[GEP_4:%.*]] = getelementptr [2 x i8], ptr [[GEP_3]], i16 [[IV_1]]
 ; CHECK-NEXT:    [[L_3:%.*]] = load i16, ptr [[GEP_4]], align 2
 ; CHECK-NEXT:    call void @use(i16 [[L_3]])
 ; CHECK-NEXT:    br label [[LOOP_1_LATCH]]
@@ -41,7 +42,7 @@ define i16 @test_PR31651(ptr %ub.16) {
 ; CHECK:       loop.2:
 ; CHECK-NEXT:    [[IV_2:%.*]] = phi i16 [ 0, [[LOOP_1_LATCH]] ], [ [[IV_2_NEXT:%.*]], [[LOOP_2]] ]
 ; CHECK-NEXT:    [[SUM:%.*]] = phi i16 [ 0, [[LOOP_1_LATCH]] ], [ [[SUM_NEXT:%.*]], [[LOOP_2]] ]
-; CHECK-NEXT:    [[GEP_5:%.*]] = getelementptr [4 x i16], ptr [[UB_16]], i16 1, i16 [[IV_2]]
+; CHECK-NEXT:    [[GEP_5:%.*]] = getelementptr [2 x i8], ptr [[GEP_3]], i16 [[IV_2]]
 ; CHECK-NEXT:    [[L_4:%.*]] = load i16, ptr [[GEP_5]], align 2
 ; CHECK-NEXT:    [[SUM_NEXT]] = add i16 [[SUM]], [[L_4]]
 ; CHECK-NEXT:    [[IV_2_NEXT]] = add i16 [[IV_2]], 1

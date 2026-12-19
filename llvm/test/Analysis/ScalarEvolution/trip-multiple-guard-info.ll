@@ -729,7 +729,9 @@ define void @test_urem_non_constant(ptr %dst, i32 %a, i32 %b) {
 ; CHECK-NEXT:    --> (%pre.1 umin %pre.2 umin %pre.0) U: full-set S: full-set
 ; CHECK-NEXT:    %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ]
 ; CHECK-NEXT:    --> {0,+,%b}<%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }
-; CHECK-NEXT:    %gep.dst = getelementptr inbounds i8, ptr %dst, i32 %b
+; CHECK-NEXT:    %0 = sext i32 %b to i64
+; CHECK-NEXT:    --> (sext i32 %b to i64) U: [-2147483648,2147483648) S: [-2147483648,2147483648) Exits: (sext i32 %b to i64) LoopDispositions: { %loop: Invariant }
+; CHECK-NEXT:    %gep.dst = getelementptr inbounds i8, ptr %dst, i64 %0
 ; CHECK-NEXT:    --> ((sext i32 %b to i64) + %dst) U: full-set S: full-set Exits: ((sext i32 %b to i64) + %dst) LoopDispositions: { %loop: Invariant }
 ; CHECK-NEXT:    %iv.next = add i32 %iv, %b
 ; CHECK-NEXT:    --> {%b,+,%b}<%loop> U: full-set S: full-set Exits: <<Unknown>> LoopDispositions: { %loop: Computable }

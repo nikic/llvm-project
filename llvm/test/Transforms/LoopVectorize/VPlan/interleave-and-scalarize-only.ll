@@ -25,7 +25,8 @@ define void @test_scalarize_call(i32 %start, ptr %dst) {
 ; CHECK-NEXT:      vp<[[VP6:%[0-9]+]]> = DERIVED-IV ir<%start> + vp<[[VP5]]> * ir<1>
 ; CHECK-NEXT:      vp<[[VP7:%[0-9]+]]> = SCALAR-STEPS vp<[[VP6]]>, ir<1>, vp<[[VP0]]>
 ; CHECK-NEXT:      CLONE ir<%min> = call @llvm.smin.i32(vp<[[VP7]]>, ir<65535>)
-; CHECK-NEXT:      CLONE ir<%arrayidx> = getelementptr inbounds ir<%dst>, vp<[[VP7]]>
+; CHECK-NEXT:      EMIT-SCALAR ir<%0> = sext vp<[[VP7]]> to i64
+; CHECK-NEXT:      CLONE ir<%arrayidx> = getelementptr inbounds ir<%dst>, ir<%0>
 ; CHECK-NEXT:      CLONE store ir<%min>, ir<%arrayidx>
 ; CHECK-NEXT:      EMIT vp<%index.next> = add nuw vp<[[VP5]]>, vp<[[VP1]]>
 ; CHECK-NEXT:      EMIT branch-on-count vp<%index.next>, vp<[[VP2]]>
@@ -48,7 +49,8 @@ define void @test_scalarize_call(i32 %start, ptr %dst) {
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i32 [ %start, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
 ; CHECK-NEXT:    IR   %min = tail call i32 @llvm.smin.i32(i32 %iv, i32 65535)
-; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds i32, ptr %dst, i32 %iv
+; CHECK-NEXT:    IR   %0 = sext i32 %iv to i64
+; CHECK-NEXT:    IR   %arrayidx = getelementptr inbounds [4 x i8], ptr %dst, i64 %0
 ; CHECK-NEXT:    IR   store i32 %min, ptr %arrayidx, align 8
 ; CHECK-NEXT:    IR   %iv.next = add nsw i32 %iv, 1
 ; CHECK-NEXT:    IR   %tobool.not = icmp eq i32 %iv.next, 1000
@@ -357,7 +359,7 @@ define void @scalarize_ptrtoint(ptr %src, ptr %dst) {
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ir-bb<loop>:
 ; CHECK-NEXT:    IR   %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop ] (extra operand: vp<%bc.resume.val> from scalar.ph)
-; CHECK-NEXT:    IR   %gep = getelementptr ptr, ptr %src, i64 %iv
+; CHECK-NEXT:    IR   %gep = getelementptr [8 x i8], ptr %src, i64 %iv
 ; CHECK-NEXT:    IR   %l = load ptr, ptr %gep, align 8
 ; CHECK-NEXT:    IR   %cast = ptrtoint ptr %l to i64
 ; CHECK-NEXT:    IR   %add = add i64 %cast, 10
@@ -439,7 +441,7 @@ define void @pr76986_trunc_sext_interleaving_only(i16 %arg, ptr noalias %src, pt
 ; CHECK-NEXT:    IR   %sext = sext i8 %l to i32
 ; CHECK-NEXT:    IR   %trunc = trunc i32 %sext to i16
 ; CHECK-NEXT:    IR   %sdiv = sdiv i16 %trunc, %arg
-; CHECK-NEXT:    IR   %gep.dst = getelementptr inbounds i16, ptr %dst, i64 %iv
+; CHECK-NEXT:    IR   %gep.dst = getelementptr inbounds [2 x i8], ptr %dst, i64 %iv
 ; CHECK-NEXT:    IR   store i16 %sdiv, ptr %gep.dst, align 2
 ; CHECK-NEXT:    IR   %iv.next = add i64 %iv, 1
 ; CHECK-NEXT:    IR   %icmp = icmp ult i64 %iv, 14933

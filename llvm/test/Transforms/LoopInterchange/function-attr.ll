@@ -78,10 +78,12 @@ define void @call_mem_none(ptr noalias %A, ptr noalias %B) {
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ [[TMP0:%.*]], %[[INNER_SPLIT:.*]] ], [ 0, %[[INNER_PREHEADER]] ]
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER]]
 ; CHECK:       [[INNER_SPLIT1]]:
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [100 x i32], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [400 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr [4 x i8], ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    store i32 0, ptr [[GEP_A]], align 4
 ; CHECK-NEXT:    [[VAL:%.*]] = call i32 @mem_none(ptr [[A]])
-; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [100 x i32], ptr [[B]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr [400 x i8], ptr [[B]], i64 [[J]]
+; CHECK-NEXT:    [[GEP_B:%.*]] = getelementptr [4 x i8], ptr [[TMP3]], i64 [[I]]
 ; CHECK-NEXT:    store i32 [[VAL]], ptr [[GEP_B]], align 4
 ; CHECK-NEXT:    [[J_NEXT:%.*]] = add i64 [[J]], 1
 ; CHECK-NEXT:    [[EC_INNER:%.*]] = icmp eq i64 [[J_NEXT]], 100
@@ -144,7 +146,8 @@ define void @call_throw_exception(ptr %A) {
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER:.*]]
 ; CHECK:       [[OUTER_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[J:%.*]] = phi i64 [ 0, %[[INNER_HEADER]] ], [ [[TMP0:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [10 x i8], ptr [[A]], i64 [[J]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[COND:%.*]] = icmp eq i64 [[J]], 1
 ; CHECK-NEXT:    br i1 [[COND]], label %[[UNWIND:.*]], label %[[INNER_LATCH]]
@@ -216,7 +219,8 @@ define void @call_not_return() {
 ; CHECK-NEXT:    br label %[[OUTER_HEADER_PREHEADER:.*]]
 ; CHECK:       [[OUTER_HEADER_PREHEADER]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[INNER_HEADER1]] ], [ [[TMP0:%.*]], %[[INNER_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [10 x i8], ptr @ARR_100, i64 [[J]], i64 [[I]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr [10 x i8], ptr @ARR_100, i64 [[J]]
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[TMP2]], i64 [[I]]
 ; CHECK-NEXT:    store i8 0, ptr [[GEP]], align 1
 ; CHECK-NEXT:    [[COND:%.*]] = icmp eq i64 [[I]], 1
 ; CHECK-NEXT:    br i1 [[COND]], label %[[TRAP:.*]], label %[[INNER_LATCH]]

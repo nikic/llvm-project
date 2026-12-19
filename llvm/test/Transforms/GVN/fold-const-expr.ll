@@ -12,7 +12,7 @@ define i32 @_Z16vector3util_mainv(i32 %x, i32 %y)  {
 ; CHECK-LABEL: define i32 @_Z16vector3util_mainv(
 ; CHECK-SAME: i32 [[X:%.*]], i32 [[Y:%.*]]) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = alloca [[TMP0:%.*]], align 4
-; CHECK-NEXT:    [[TMP114:%.*]] = getelementptr inbounds [[TMP0]], ptr [[TMP1]], i64 0, i32 1
+; CHECK-NEXT:    [[TMP114:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i64 4
 ; CHECK-NEXT:    store <4 x i32> <i32 234567891, i32 345678912, i32 456789123, i32 0>, ptr [[TMP114]], align 4
 ; CHECK-NEXT:    store i32 310393545, ptr [[TMP114]], align 4
 ; CHECK-NEXT:    store i32 -383584258, ptr [[TMP114]], align 4

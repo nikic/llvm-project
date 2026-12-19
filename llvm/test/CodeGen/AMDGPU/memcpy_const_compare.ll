@@ -45,15 +45,15 @@ define amdgpu_kernel void @_start() {
 ; CHECK-NEXT:    s_sub_u32 s4, 29, 13
 ; CHECK-NEXT:    s_subb_u32 s5, 0, 0
 ; CHECK-NEXT:    s_getpc_b64 s[0:1]
-; CHECK-NEXT:    s_add_u32 s0, s0, src_array@gotpcrel32@lo+4
-; CHECK-NEXT:    s_addc_u32 s1, s1, src_array@gotpcrel32@hi+12
+; CHECK-NEXT:    s_add_u32 s0, s0, dst_array@gotpcrel32@lo+4
+; CHECK-NEXT:    s_addc_u32 s1, s1, dst_array@gotpcrel32@hi+12
 ; CHECK-NEXT:    s_load_dwordx2 s[0:1], s[0:1], 0x0
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    s_add_u32 s2, s0, s4
 ; CHECK-NEXT:    s_addc_u32 s3, s1, s5
 ; CHECK-NEXT:    s_getpc_b64 s[0:1]
-; CHECK-NEXT:    s_add_u32 s0, s0, dst_array@gotpcrel32@lo+4
-; CHECK-NEXT:    s_addc_u32 s1, s1, dst_array@gotpcrel32@hi+12
+; CHECK-NEXT:    s_add_u32 s0, s0, src_array@gotpcrel32@lo+4
+; CHECK-NEXT:    s_addc_u32 s1, s1, src_array@gotpcrel32@hi+12
 ; CHECK-NEXT:    s_load_dwordx2 s[0:1], s[0:1], 0x0
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    s_add_u32 s4, s0, s4
@@ -61,12 +61,12 @@ define amdgpu_kernel void @_start() {
 ; CHECK-NEXT:    s_mov_b64 s[0:1], 0
 ; CHECK-NEXT:  .LBB0_4: ; %dynamic-memcpy-expansion-residual-body
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    s_add_u32 s6, s2, s0
-; CHECK-NEXT:    s_addc_u32 s7, s3, s1
-; CHECK-NEXT:    v_pk_mov_b32 v[0:1], s[6:7], s[6:7] op_sel:[0,1]
-; CHECK-NEXT:    flat_load_ubyte v2, v[0:1]
 ; CHECK-NEXT:    s_add_u32 s6, s4, s0
 ; CHECK-NEXT:    s_addc_u32 s7, s5, s1
+; CHECK-NEXT:    v_pk_mov_b32 v[0:1], s[6:7], s[6:7] op_sel:[0,1]
+; CHECK-NEXT:    flat_load_ubyte v2, v[0:1]
+; CHECK-NEXT:    s_add_u32 s6, s2, s0
+; CHECK-NEXT:    s_addc_u32 s7, s3, s1
 ; CHECK-NEXT:    s_add_u32 s0, s0, 1
 ; CHECK-NEXT:    s_addc_u32 s1, s1, 0
 ; CHECK-NEXT:    v_pk_mov_b32 v[0:1], s[6:7], s[6:7] op_sel:[0,1]

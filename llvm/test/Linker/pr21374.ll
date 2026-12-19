@@ -10,11 +10,11 @@
 ; Test that we get the same result with or without lazy loading.
 
 ; CHECK: %foo = type { ptr }
-; CHECK-DAG: getelementptr %foo, ptr null, i64 1
+; CHECK-DAG: %a = alloca %foo
 ; CHECK-DAG: define void @g(%foo %x)
 
 %foo = type { ptr }
 define void @f() {
-  getelementptr %foo, ptr null, i64 1
+  %a = alloca %foo
   ret void
 }

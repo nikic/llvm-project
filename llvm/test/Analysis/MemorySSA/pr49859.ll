@@ -68,7 +68,7 @@ final.cleanup:                                          ; preds = %if.then, %for
 
 ; CHECK: for.end:
 ; CHECK-NEXT: ; MemoryUse([[NO20]])
-; CHECK-NEXT:  %3 = load i8, ptr %sum, align 1
+; CHECK-NEXT:  %5 = load i8, ptr %sum, align 1
 for.end:                                          ; preds = %final.cleanup
   %8 = load i8, ptr %sum, align 1
   call  void @llvm.lifetime.start.p0(ptr %res.addr.i)

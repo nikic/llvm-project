@@ -38,7 +38,7 @@ define i32 @func1() {
 define i32 @offset_zero(i64 %idx) {
 ; CHECK-LABEL: define i32 @offset_zero(
 ; CHECK-SAME: i64 [[IDX:%.*]]) {
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [[STRUCT0:%.*]], ptr @table0, i64 [[IDX]], i32 0
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [9 x i8], ptr @table0, i64 [[IDX]]
 ; CHECK-NEXT:    [[F:%.*]] = load ptr, ptr [[P]], align 8
 ; CHECK-NEXT:    switch i64 [[IDX]], label %[[DEFAULT_SWITCH_CASE_UNREACHABLE:.*]] [
 ; CHECK-NEXT:      i64 0, label %[[CALL_0:.*]]
@@ -66,7 +66,8 @@ define i32 @offset_zero(i64 %idx) {
 define i32 @offset_less_than_stride(i64 %idx) {
 ; CHECK-LABEL: define i32 @offset_less_than_stride(
 ; CHECK-SAME: i64 [[IDX:%.*]]) {
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [[STRUCT1:%.*]], ptr @table1, i64 [[IDX]], i32 1
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [9 x i8], ptr @table1, i64 [[IDX]]
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds i8, ptr [[TMP3]], i64 1
 ; CHECK-NEXT:    [[F:%.*]] = load ptr, ptr [[P]], align 8
 ; CHECK-NEXT:    switch i64 [[IDX]], label %[[DEFAULT_SWITCH_CASE_UNREACHABLE:.*]] [
 ; CHECK-NEXT:      i64 0, label %[[CALL_0:.*]]
@@ -94,7 +95,8 @@ define i32 @offset_less_than_stride(i64 %idx) {
 define i32 @offset_equal_to_stride(i64 %idx) {
 ; CHECK-LABEL: define i32 @offset_equal_to_stride(
 ; CHECK-SAME: i64 [[IDX:%.*]]) {
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [[STRUCT2:%.*]], ptr @table2, i64 0, i32 1, i64 [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr @table2, i64 8
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[IDX]]
 ; CHECK-NEXT:    [[F:%.*]] = load ptr, ptr [[P]], align 8
 ; CHECK-NEXT:    [[RES:%.*]] = call i32 [[F]]()
 ; CHECK-NEXT:    ret i32 [[RES]]
@@ -109,7 +111,8 @@ define i32 @offset_equal_to_stride(i64 %idx) {
 define i32 @offset_larger_than_stride(i64 %idx) {
 ; CHECK-LABEL: define i32 @offset_larger_than_stride(
 ; CHECK-SAME: i64 [[IDX:%.*]]) {
-; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [[STRUCT3:%.*]], ptr @table3, i64 0, i32 3, i64 [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr @table3, i64 24
+; CHECK-NEXT:    [[P:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP1]], i64 [[IDX]]
 ; CHECK-NEXT:    [[F:%.*]] = load ptr, ptr [[P]], align 8
 ; CHECK-NEXT:    [[RES:%.*]] = call i32 [[F]]()
 ; CHECK-NEXT:    ret i32 [[RES]]

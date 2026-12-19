@@ -85,11 +85,12 @@ define i1 @siblings(ptr align 1 %lhs, ptr align 1 %rhs, i32 %len) {
 ; CHECK-NEXT:    %weird.cond = call i1 @bar()
 ; CHECK-NEXT:    br i1 %weird.cond, label %weird_loop, label %loop.preheader
 ; CHECK:       loop.preheader:
-; CHECK-NEXT:    %weird.iv.lcssa = phi i32 [ %weird.iv, %weird_loop ]
+; CHECK-NEXT:    %weird.iv.lcssa1 = phi i32 [ %weird.iv, %weird_loop ]
+; CHECK-NEXT:    %0 = sext i32 %weird.iv.lcssa1 to i64
 ; CHECK-NEXT:    br label %loop
 ; CHECK:       loop:
-; CHECK-NEXT:    %left_ptr = getelementptr inbounds i8, ptr %lhs, i32 %weird.iv.lcssa
-; CHECK-NEXT:    %right_ptr = getelementptr inbounds i8, ptr %rhs, i32 %weird.iv.lcssa
+; CHECK-NEXT:    %left_ptr = getelementptr inbounds i8, ptr %lhs, i64 %0
+; CHECK-NEXT:    %right_ptr = getelementptr inbounds i8, ptr %rhs, i64 %0
 ; CHECK-NEXT:    %result = call i1 @foo(ptr %left_ptr, ptr %right_ptr)
 ; CHECK-NEXT:    br i1 %result, label %exiting_1, label %exit.loopexit
 ; CHECK:       exiting_1:

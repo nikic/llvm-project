@@ -10,10 +10,12 @@ define dso_local void @foo(ptr noundef %ptr0, ptr nocapture noundef readonly %pt
 ; CHECK:       do.body:
 ; CHECK-NEXT:    [[DONT_PROMOTE:%.*]] = phi i32 [ [[TMP0]], [[ENTRY:%.*]] ], [ [[COND_I:%.*]], [[DO_BODY]] ]
 ; CHECK-NEXT:    [[EXT0:%.*]] = zext i32 [[DONT_PROMOTE]] to i64
-; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[PTR1:%.*]], i64 [[EXT0]]
+; CHECK-NEXT:    [[TMP3:%.*]] = trunc nsw i64 [[EXT0]] to i32
+; CHECK-NEXT:    [[ARRAYIDX1:%.*]] = getelementptr inbounds i8, ptr [[PTR1:%.*]], i32 [[TMP3]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = load i32, ptr [[ARRAYIDX1]], align 2
 ; CHECK-NEXT:    [[TMP2:%.*]] = zext i32 [[TMP1]] to i64
-; CHECK-NEXT:    [[COND_IN_I:%.*]] = getelementptr inbounds i8, ptr [[PTR1]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP4:%.*]] = trunc nsw i64 [[TMP2]] to i32
+; CHECK-NEXT:    [[COND_IN_I:%.*]] = getelementptr inbounds i8, ptr [[PTR1]], i32 [[TMP4]]
 ; CHECK-NEXT:    [[COND_I]] = load i32, ptr [[COND_IN_I]], align 1
 ; CHECK-NEXT:    store i32 [[TMP1]], ptr [[DEST:%.*]], align 1
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[COND_I]], 0

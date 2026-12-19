@@ -46,8 +46,8 @@ define void @struct_nonzero(ptr %p) {
 
 define void @vector_fixed_length_nonzero(ptr %p) {
 ; CHECK-LABEL: @vector_fixed_length_nonzero(
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr <16 x i8>, ptr [[P]], i64 1
-; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 16 [[P:%.*]], i8 0, i64 32, i1 false)
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[P:%.*]], i64 16
+; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 16 [[P]], i8 0, i64 32, i1 false)
 ; CHECK-NEXT:    ret void
 ;
   store <16 x i8> zeroinitializer, ptr %p

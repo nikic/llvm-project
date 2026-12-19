@@ -548,7 +548,8 @@ define void @ub(ptr %0) {
 ; TUNIT-SAME: (ptr nofree writeonly captures(none) [[TMP0:%.*]]) #[[ATTR8:[0-9]+]] {
 ; TUNIT-NEXT:    [[POISON:%.*]] = sub nuw i32 0, 1
 ; TUNIT-NEXT:    [[STILL_POISON:%.*]] = and i32 [[POISON]], 0
-; TUNIT-NEXT:    [[POISON_YET_AGAIN:%.*]] = getelementptr i32, ptr [[TMP0]], i32 [[STILL_POISON]]
+; TUNIT-NEXT:    [[TMP2:%.*]] = sext i32 [[STILL_POISON]] to i64
+; TUNIT-NEXT:    [[POISON_YET_AGAIN:%.*]] = getelementptr [4 x i8], ptr [[TMP0]], i64 [[TMP2]]
 ; TUNIT-NEXT:    store i32 0, ptr [[POISON_YET_AGAIN]], align 4
 ; TUNIT-NEXT:    ret void
 ;
@@ -557,7 +558,8 @@ define void @ub(ptr %0) {
 ; CGSCC-SAME: (ptr nofree writeonly captures(none) [[TMP0:%.*]]) #[[ATTR10:[0-9]+]] {
 ; CGSCC-NEXT:    [[POISON:%.*]] = sub nuw i32 0, 1
 ; CGSCC-NEXT:    [[STILL_POISON:%.*]] = and i32 [[POISON]], 0
-; CGSCC-NEXT:    [[POISON_YET_AGAIN:%.*]] = getelementptr i32, ptr [[TMP0]], i32 [[STILL_POISON]]
+; CGSCC-NEXT:    [[TMP2:%.*]] = sext i32 [[STILL_POISON]] to i64
+; CGSCC-NEXT:    [[POISON_YET_AGAIN:%.*]] = getelementptr [4 x i8], ptr [[TMP0]], i64 [[TMP2]]
 ; CGSCC-NEXT:    store i32 0, ptr [[POISON_YET_AGAIN]], align 4
 ; CGSCC-NEXT:    ret void
 ;
@@ -2539,9 +2541,11 @@ define internal void @dead_with_blockaddress_users(ptr nocapture %pc) nounwind r
 ; CGSCC-NEXT:    ret void
 ; CGSCC:       indirectgoto:
 ; CGSCC-NEXT:    [[INDVAR]] = phi i32 [ [[INDVAR_NEXT]], [[LAB0:%.*]] ], [ 0, [[ENTRY:%.*]] ]
-; CGSCC-NEXT:    [[PC_ADDR_0:%.*]] = getelementptr i32, ptr [[PC]], i32 [[INDVAR]]
+; CGSCC-NEXT:    [[TMP0:%.*]] = sext i32 [[INDVAR]] to i64
+; CGSCC-NEXT:    [[PC_ADDR_0:%.*]] = getelementptr [4 x i8], ptr [[PC]], i64 [[TMP0]]
 ; CGSCC-NEXT:    [[TMP1_PN:%.*]] = load i32, ptr [[PC_ADDR_0]], align 4
-; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST_IN:%.*]] = getelementptr inbounds [2 x ptr], ptr @dead_with_blockaddress_users.l, i32 0, i32 [[TMP1_PN]]
+; CGSCC-NEXT:    [[TMP1:%.*]] = sext i32 [[TMP1_PN]] to i64
+; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST_IN:%.*]] = getelementptr inbounds [8 x i8], ptr @dead_with_blockaddress_users.l, i64 [[TMP1]]
 ; CGSCC-NEXT:    [[INDIRECT_GOTO_DEST:%.*]] = load ptr, ptr [[INDIRECT_GOTO_DEST_IN]], align 8
 ; CGSCC-NEXT:    indirectbr ptr [[INDIRECT_GOTO_DEST]], [label [[LAB0]], label [[END:%.*]]]
 ;

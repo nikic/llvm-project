@@ -375,10 +375,10 @@ define i8 @load_from_null(i64 %idx) {
 define i8 @load_global_non_canonical_gep(i32 %idx) {
 ; CHECK-LABEL: define i8 @load_global_non_canonical_gep(
 ; CHECK-SAME: i32 [[IDX:%.*]]) {
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nuw i8, ptr @g, i32 [[IDX]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr nuw i8, ptr @g, i64 [[TMP1]]
 ; CHECK-NEXT:    [[LOAD:%.*]] = load i8, ptr [[GEP]], align 1
-; CHECK-NEXT:    [[CMP:%.*]] = icmp ult i32 [[IDX]], 5
-; CHECK-NEXT:    [[ZEXT:%.*]] = zext i1 [[CMP]] to i8
+; CHECK-NEXT:    [[ZEXT:%.*]] = zext i1 true to i8
 ; CHECK-NEXT:    [[ADD:%.*]] = add i8 [[LOAD]], [[ZEXT]]
 ; CHECK-NEXT:    ret i8 [[ADD]]
 ;

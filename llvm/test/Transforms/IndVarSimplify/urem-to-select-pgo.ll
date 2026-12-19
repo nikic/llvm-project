@@ -110,7 +110,8 @@ define i32 @early_exit(ptr %arr, i32 %target) !prof !0 {
 ; CHECK-NEXT:    [[NEXT]] = add nuw nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp eq i32 [[NEXT]], 4
 ; CHECK-NEXT:    [[IV_REM:%.*]] = select i1 [[TMP0]], i32 0, i32 [[NEXT]], !prof [[PROF2]]
-; CHECK-NEXT:    [[ARR_GEP:%.*]] = getelementptr inbounds i32, ptr [[ARR]], i32 [[IV_REM]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[IV_REM]] to i64
+; CHECK-NEXT:    [[ARR_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[ARR]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[ARR_GEP]], align 4
 ; CHECK-NEXT:    [[FOUND:%.*]] = icmp eq i32 [[VAL]], [[TARGET]]
 ; CHECK-NEXT:    br i1 [[FOUND]], label %[[FOUND_EXIT:.*]], label %[[LATCH]]
@@ -150,15 +151,18 @@ define void @conditional_execution(ptr %flags, ptr %buffer, ptr %out) !prof !0 {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[NEXT:%.*]], %[[LATCH:.*]] ]
 ; CHECK-NEXT:    [[NEXT]] = add nuw nsw i32 [[I]], 1
-; CHECK-NEXT:    [[FLAG_GEP:%.*]] = getelementptr inbounds i1, ptr [[FLAGS]], i32 [[I]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[FLAG_GEP:%.*]] = getelementptr inbounds i8, ptr [[FLAGS]], i64 [[TMP1]]
 ; CHECK-NEXT:    [[IS_ACTIVE:%.*]] = load i1, ptr [[FLAG_GEP]], align 1
 ; CHECK-NEXT:    br i1 [[IS_ACTIVE]], label %[[THEN:.*]], label %[[LATCH]]
 ; CHECK:       [[THEN]]:
 ; CHECK-NEXT:    [[TMP0:%.*]] = icmp eq i32 [[NEXT]], 4
 ; CHECK-NEXT:    [[IV_REM:%.*]] = select i1 [[TMP0]], i32 0, i32 [[NEXT]], !prof [[PROF2]]
-; CHECK-NEXT:    [[BUF_GEP:%.*]] = getelementptr inbounds i32, ptr [[BUFFER]], i32 [[IV_REM]]
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[IV_REM]] to i64
+; CHECK-NEXT:    [[BUF_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[BUFFER]], i64 [[TMP2]]
 ; CHECK-NEXT:    [[VAL:%.*]] = load i32, ptr [[BUF_GEP]], align 4
-; CHECK-NEXT:    [[OUT_GEP:%.*]] = getelementptr inbounds i32, ptr [[OUT]], i32 [[I]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[OUT_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[OUT]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 [[VAL]], ptr [[OUT_GEP]], align 4
 ; CHECK-NEXT:    br label %[[LATCH]]
 ; CHECK:       [[LATCH]]:

@@ -221,7 +221,8 @@ define void @test_loop_no_fence_inside(ptr %p, i32 %v, i32 %n) {
 ; CHECK-NEXT:    br label %[[LOOP:.*]]
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
-; CHECK-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[P_GEP:%.*]] = getelementptr inbounds [4 x i8], ptr [[P]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[V]], ptr [[P_GEP]], align 4, !nontemporal [[META0]]
 ; CHECK-NEXT:    [[I_NEXT]] = add i32 [[I]], 1
 ; CHECK-NEXT:    [[COND:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]

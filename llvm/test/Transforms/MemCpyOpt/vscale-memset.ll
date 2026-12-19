@@ -8,7 +8,9 @@
 define void @foo(ptr %p) {
 ; CHECK-LABEL: @foo(
 ; CHECK-NEXT:    store <vscale x 16 x i8> zeroinitializer, ptr [[P:%.*]], align 16
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr <vscale x 16 x i8>, ptr [[P]], i64 1
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 1
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP2]]
 ; CHECK-NEXT:    store <vscale x 16 x i8> zeroinitializer, ptr [[TMP1]], align 16
 ; CHECK-NEXT:    ret void
 ;
@@ -75,8 +77,90 @@ define void @memset_vscale_index_zero(ptr %p, i8 %z) {
 
 define void @memset_vscale_index_nonzero(ptr %p, i8 %z) {
 ; CHECK-LABEL: @memset_vscale_index_nonzero(
-; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr <vscale x 16 x i8>, ptr [[P:%.*]], i32 1, i32 0
-; CHECK-NEXT:    call void @llvm.memset.p0.i64(ptr align 1 [[TMP0]], i8 [[Z:%.*]], i64 17, i1 false)
+; CHECK-NEXT:    [[TMP1:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP2:%.*]] = mul i64 [[TMP1]], 1
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr [16 x i8], ptr [[P:%.*]], i64 [[TMP2]]
+; CHECK-NEXT:    store i8 [[Z:%.*]], ptr [[TMP0]], align 1
+; CHECK-NEXT:    [[TMP3:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP4:%.*]] = mul i64 [[TMP3]], 1
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[TMP5]], i64 1
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP1]], align 1
+; CHECK-NEXT:    [[TMP6:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP7:%.*]] = mul i64 [[TMP6]], 1
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP7]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr [[TMP8]], i64 2
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP2]], align 1
+; CHECK-NEXT:    [[TMP9:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP10:%.*]] = mul i64 [[TMP9]], 1
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP10]]
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr i8, ptr [[TMP11]], i64 3
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP3]], align 1
+; CHECK-NEXT:    [[TMP12:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP13:%.*]] = mul i64 [[TMP12]], 1
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP13]]
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[TMP14]], i64 4
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP4]], align 1
+; CHECK-NEXT:    [[TMP15:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP16:%.*]] = mul i64 [[TMP15]], 1
+; CHECK-NEXT:    [[TMP17:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP16]]
+; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr i8, ptr [[TMP17]], i64 5
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP5]], align 1
+; CHECK-NEXT:    [[TMP18:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP19:%.*]] = mul i64 [[TMP18]], 1
+; CHECK-NEXT:    [[TMP20:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP19]]
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[TMP20]], i64 6
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP6]], align 1
+; CHECK-NEXT:    [[TMP21:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP22:%.*]] = mul i64 [[TMP21]], 1
+; CHECK-NEXT:    [[TMP23:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP22]]
+; CHECK-NEXT:    [[TMP7:%.*]] = getelementptr i8, ptr [[TMP23]], i64 7
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP7]], align 1
+; CHECK-NEXT:    [[TMP24:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP25:%.*]] = mul i64 [[TMP24]], 1
+; CHECK-NEXT:    [[TMP26:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP25]]
+; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr i8, ptr [[TMP26]], i64 8
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP8]], align 1
+; CHECK-NEXT:    [[TMP27:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP28:%.*]] = mul i64 [[TMP27]], 1
+; CHECK-NEXT:    [[TMP29:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP28]]
+; CHECK-NEXT:    [[TMP9:%.*]] = getelementptr i8, ptr [[TMP29]], i64 9
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP9]], align 1
+; CHECK-NEXT:    [[TMP30:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP31:%.*]] = mul i64 [[TMP30]], 1
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP31]]
+; CHECK-NEXT:    [[TMP10:%.*]] = getelementptr i8, ptr [[TMP32]], i64 10
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP10]], align 1
+; CHECK-NEXT:    [[TMP33:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP34:%.*]] = mul i64 [[TMP33]], 1
+; CHECK-NEXT:    [[TMP35:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP34]]
+; CHECK-NEXT:    [[TMP11:%.*]] = getelementptr i8, ptr [[TMP35]], i64 11
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP11]], align 1
+; CHECK-NEXT:    [[TMP36:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP37:%.*]] = mul i64 [[TMP36]], 1
+; CHECK-NEXT:    [[TMP38:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP37]]
+; CHECK-NEXT:    [[TMP12:%.*]] = getelementptr i8, ptr [[TMP38]], i64 12
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP12]], align 1
+; CHECK-NEXT:    [[TMP39:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP40:%.*]] = mul i64 [[TMP39]], 1
+; CHECK-NEXT:    [[TMP41:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP40]]
+; CHECK-NEXT:    [[TMP13:%.*]] = getelementptr i8, ptr [[TMP41]], i64 13
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP13]], align 1
+; CHECK-NEXT:    [[TMP42:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP43:%.*]] = mul i64 [[TMP42]], 1
+; CHECK-NEXT:    [[TMP44:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP43]]
+; CHECK-NEXT:    [[TMP14:%.*]] = getelementptr i8, ptr [[TMP44]], i64 14
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP14]], align 1
+; CHECK-NEXT:    [[TMP45:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP46:%.*]] = mul i64 [[TMP45]], 1
+; CHECK-NEXT:    [[TMP47:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP46]]
+; CHECK-NEXT:    [[TMP15:%.*]] = getelementptr i8, ptr [[TMP47]], i64 15
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP15]], align 1
+; CHECK-NEXT:    [[TMP48:%.*]] = call i64 @llvm.vscale.i64()
+; CHECK-NEXT:    [[TMP49:%.*]] = mul i64 [[TMP48]], 1
+; CHECK-NEXT:    [[TMP50:%.*]] = getelementptr [16 x i8], ptr [[P]], i64 [[TMP49]]
+; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr i8, ptr [[TMP50]], i64 16
+; CHECK-NEXT:    store i8 [[Z]], ptr [[TMP16]], align 1
 ; CHECK-NEXT:    ret void
 ;
   %tmp0 = getelementptr <vscale x 16 x i8>, ptr %p, i32 1, i32 0

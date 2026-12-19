@@ -22,15 +22,15 @@ define amdgpu_kernel void @test_iglp_opt_mfma_gemm(ptr addrspace(3) noalias %in,
 ; SDAG-NEXT:    ; iglp_opt mask(0x00000000)
 ; SDAG-NEXT:    s_waitcnt lgkmcnt(0)
 ; SDAG-NEXT:    v_add_u32_e32 v1, s0, v0
-; SDAG-NEXT:    v_add_u32_e32 v2, 0x6000, v1
-; SDAG-NEXT:    ds_read_b128 a[28:31], v2 offset:57456
-; SDAG-NEXT:    ds_read_b128 a[24:27], v2 offset:57440
-; SDAG-NEXT:    ds_read_b128 a[20:23], v2 offset:57424
-; SDAG-NEXT:    ds_read_b128 a[16:19], v2 offset:57408
-; SDAG-NEXT:    ds_read_b128 a[0:3], v2 offset:57344
-; SDAG-NEXT:    ds_read_b128 a[4:7], v2 offset:57360
-; SDAG-NEXT:    ds_read_b128 a[8:11], v2 offset:57376
-; SDAG-NEXT:    ds_read_b128 a[12:15], v2 offset:57392
+; SDAG-NEXT:    v_add_u32_e32 v2, 0xc000, v1
+; SDAG-NEXT:    ds_read_b128 a[28:31], v2 offset:32880
+; SDAG-NEXT:    ds_read_b128 a[24:27], v2 offset:32864
+; SDAG-NEXT:    ds_read_b128 a[20:23], v2 offset:32848
+; SDAG-NEXT:    ds_read_b128 a[16:19], v2 offset:32832
+; SDAG-NEXT:    ds_read_b128 a[0:3], v2 offset:32768
+; SDAG-NEXT:    ds_read_b128 a[4:7], v2 offset:32784
+; SDAG-NEXT:    ds_read_b128 a[8:11], v2 offset:32800
+; SDAG-NEXT:    ds_read_b128 a[12:15], v2 offset:32816
 ; SDAG-NEXT:    v_mov_b32_e32 v2, 1.0
 ; SDAG-NEXT:    v_add_u32_e32 v0, s1, v0
 ; SDAG-NEXT:    s_waitcnt lgkmcnt(0)
@@ -455,7 +455,7 @@ define amdgpu_kernel void @test_iglp_opt_rev_mfma_gemm(ptr addrspace(3) noalias 
 ; SDAG-NEXT:    ds_read_b128 a[40:43], v3 offset:8224
 ; SDAG-NEXT:    ds_read_b128 a[36:39], v3 offset:8208
 ; SDAG-NEXT:    ds_read_b128 a[32:35], v3 offset:8192
-; SDAG-NEXT:    v_add_u32_e32 v4, 0x6000, v3
+; SDAG-NEXT:    v_add_u32_e32 v4, 0xc000, v3
 ; SDAG-NEXT:    v_add_u32_e32 v0, s1, v0
 ; SDAG-NEXT:    ; iglp_opt mask(0x00000001)
 ; SDAG-NEXT:    s_waitcnt lgkmcnt(0)
@@ -480,14 +480,14 @@ define amdgpu_kernel void @test_iglp_opt_rev_mfma_gemm(ptr addrspace(3) noalias 
 ; SDAG-NEXT:    ds_read_b128 a[96:99], v3 offset:49152
 ; SDAG-NEXT:    s_waitcnt lgkmcnt(0)
 ; SDAG-NEXT:    v_mfma_f32_32x32x1f32 a[96:127], v2, v1, a[96:127]
-; SDAG-NEXT:    ds_read_b128 a[156:159], v4 offset:57456
-; SDAG-NEXT:    ds_read_b128 a[152:155], v4 offset:57440
-; SDAG-NEXT:    ds_read_b128 a[148:151], v4 offset:57424
-; SDAG-NEXT:    ds_read_b128 a[144:147], v4 offset:57408
-; SDAG-NEXT:    ds_read_b128 a[128:131], v4 offset:57344
-; SDAG-NEXT:    ds_read_b128 a[132:135], v4 offset:57360
-; SDAG-NEXT:    ds_read_b128 a[136:139], v4 offset:57376
-; SDAG-NEXT:    ds_read_b128 a[140:143], v4 offset:57392
+; SDAG-NEXT:    ds_read_b128 a[156:159], v4 offset:32880
+; SDAG-NEXT:    ds_read_b128 a[152:155], v4 offset:32864
+; SDAG-NEXT:    ds_read_b128 a[148:151], v4 offset:32848
+; SDAG-NEXT:    ds_read_b128 a[144:147], v4 offset:32832
+; SDAG-NEXT:    ds_read_b128 a[128:131], v4 offset:32768
+; SDAG-NEXT:    ds_read_b128 a[132:135], v4 offset:32784
+; SDAG-NEXT:    ds_read_b128 a[136:139], v4 offset:32800
+; SDAG-NEXT:    ds_read_b128 a[140:143], v4 offset:32816
 ; SDAG-NEXT:    s_waitcnt lgkmcnt(0)
 ; SDAG-NEXT:    v_mfma_f32_32x32x1f32 a[128:159], v2, v1, a[128:159]
 ; SDAG-NEXT:    ds_write_b128 v0, a[28:31] offset:112

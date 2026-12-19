@@ -13,12 +13,16 @@
 define void @v1_v2_v4_v1_to_v8_levels_6_7_8_8(i32 %arg0, ptr align 16 %arg1) {
 ; CHECK-LABEL: define void @v1_v2_v4_v1_to_v8_levels_6_7_8_8(
 ; CHECK-SAME: i32 [[ARG0:%.*]], ptr align 16 [[ARG1:%.*]]) #[[ATTR0:[0-9]+]] {
-; CHECK-NEXT:    [[LEVEL1:%.*]] = getelementptr i8, ptr [[ARG1]], i32 917504
-; CHECK-NEXT:    [[LEVEL2:%.*]] = getelementptr i8, ptr [[LEVEL1]], i32 [[ARG0]]
-; CHECK-NEXT:    [[LEVEL3:%.*]] = getelementptr i8, ptr [[LEVEL2]], i32 32768
-; CHECK-NEXT:    [[LEVEL4:%.*]] = getelementptr i8, ptr [[LEVEL3]], i32 [[ARG0]]
-; CHECK-NEXT:    [[LEVEL5:%.*]] = getelementptr i8, ptr [[LEVEL4]], i32 [[ARG0]]
-; CHECK-NEXT:    [[A6:%.*]] = getelementptr i8, ptr [[LEVEL5]], i32 [[ARG0]]
+; CHECK-NEXT:    [[LEVEL1:%.*]] = getelementptr i8, ptr [[ARG1]], i64 917504
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL2:%.*]] = getelementptr i8, ptr [[LEVEL1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[LEVEL3:%.*]] = getelementptr i8, ptr [[LEVEL2]], i64 32768
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL4:%.*]] = getelementptr i8, ptr [[LEVEL3]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL5:%.*]] = getelementptr i8, ptr [[LEVEL4]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[A6:%.*]] = getelementptr i8, ptr [[LEVEL5]], i64 [[TMP4]]
 ; CHECK-NEXT:    store <8 x half> zeroinitializer, ptr [[A6]], align 16
 ; CHECK-NEXT:    ret void
 ;
@@ -44,12 +48,16 @@ define void @v1_v2_v4_v1_to_v8_levels_6_7_8_8(i32 %arg0, ptr align 16 %arg1) {
 define void @v1x8_levels_6_7_8_9_10_11_12_13(i32 %arg0, ptr align 16 %arg1) {
 ; CHECK-LABEL: define void @v1x8_levels_6_7_8_9_10_11_12_13(
 ; CHECK-SAME: i32 [[ARG0:%.*]], ptr align 16 [[ARG1:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[LEVEL1:%.*]] = getelementptr i8, ptr [[ARG1]], i32 917504
-; CHECK-NEXT:    [[LEVEL2:%.*]] = getelementptr i8, ptr [[LEVEL1]], i32 [[ARG0]]
-; CHECK-NEXT:    [[LEVEL3:%.*]] = getelementptr i8, ptr [[LEVEL2]], i32 32768
-; CHECK-NEXT:    [[LEVEL4:%.*]] = getelementptr i8, ptr [[LEVEL3]], i32 [[ARG0]]
-; CHECK-NEXT:    [[LEVEL5:%.*]] = getelementptr i8, ptr [[LEVEL4]], i32 [[ARG0]]
-; CHECK-NEXT:    [[A6:%.*]] = getelementptr i8, ptr [[LEVEL5]], i32 [[ARG0]]
+; CHECK-NEXT:    [[LEVEL1:%.*]] = getelementptr i8, ptr [[ARG1]], i64 917504
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL2:%.*]] = getelementptr i8, ptr [[LEVEL1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[LEVEL3:%.*]] = getelementptr i8, ptr [[LEVEL2]], i64 32768
+; CHECK-NEXT:    [[TMP2:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL4:%.*]] = getelementptr i8, ptr [[LEVEL3]], i64 [[TMP2]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[LEVEL5:%.*]] = getelementptr i8, ptr [[LEVEL4]], i64 [[TMP3]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[ARG0]] to i64
+; CHECK-NEXT:    [[A6:%.*]] = getelementptr i8, ptr [[LEVEL5]], i64 [[TMP4]]
 ; CHECK-NEXT:    store <8 x half> zeroinitializer, ptr [[A6]], align 16
 ; CHECK-NEXT:    ret void
 ;
@@ -83,18 +91,23 @@ define void @v1x8_levels_6_7_8_9_10_11_12_13(i32 %arg0, ptr align 16 %arg1) {
 define void @v1_4_4_4_2_1_to_v8_8_levels_6_7(i32 %arg0, ptr addrspace(3) align 16 %arg1_ptr, i32 %arg2, i32 %arg3, i32 %arg4, i32 %arg5, half %arg6_half, half %arg7_half, <2 x half> %arg8_2xhalf) {
 ; CHECK-LABEL: define void @v1_4_4_4_2_1_to_v8_8_levels_6_7(
 ; CHECK-SAME: i32 [[ARG0:%.*]], ptr addrspace(3) align 16 [[ARG1_PTR:%.*]], i32 [[ARG2:%.*]], i32 [[ARG3:%.*]], i32 [[ARG4:%.*]], i32 [[ARG5:%.*]], half [[ARG6_HALF:%.*]], half [[ARG7_HALF:%.*]], <2 x half> [[ARG8_2XHALF:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[ARG1_PTR]], i32 458752
-; CHECK-NEXT:    br [[DOTPREHEADER11_PREHEADER:label %.*]]
-; CHECK:       [[_PREHEADER11_PREHEADER:.*:]]
+; CHECK-NEXT:    [[BASE1:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[ARG1_PTR]], i64 458752
+; CHECK-NEXT:    br label %[[DOTPREHEADER11_PREHEADER:.*]]
+; CHECK:       [[DOTPREHEADER11_PREHEADER]]:
 ; CHECK-NEXT:    [[TMP2:%.*]] = shl nuw nsw i32 [[ARG0]], 6
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP1]], i32 [[TMP2]]
-; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP3]], i32 [[ARG2]]
-; CHECK-NEXT:    [[TMP5:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP4]], i32 [[ARG3]]
+; CHECK-NEXT:    [[TMP1:%.*]] = sext i32 [[TMP2]] to i64
+; CHECK-NEXT:    [[BASE3:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[BASE1]], i64 [[TMP1]]
+; CHECK-NEXT:    [[TMP17:%.*]] = sext i32 [[ARG2]] to i64
+; CHECK-NEXT:    [[BASE4:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[BASE3]], i64 [[TMP17]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[ARG3]] to i64
+; CHECK-NEXT:    [[BASE5:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[BASE4]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp sgt i32 [[ARG0]], 2
-; CHECK-NEXT:    br i1 [[CMP]], [[DOTLR_PH:label %.*]], [[DOTEXIT_POINT:label %.*]]
-; CHECK:       [[_LR_PH:.*:]]
-; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[TMP5]], i32 [[ARG4]]
-; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[GEP]], i32 [[ARG5]]
+; CHECK-NEXT:    br i1 [[CMP]], label %[[DOTLR_PH:.*]], label %[[DOTEXIT_POINT:.*]]
+; CHECK:       [[DOTLR_PH]]:
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[ARG4]] to i64
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[BASE5]], i64 [[TMP4]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[ARG5]] to i64
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr inbounds i8, ptr addrspace(3) [[GEP]], i64 [[TMP5]]
 ; CHECK-NEXT:    [[TMP10:%.*]] = insertelement <8 x half> poison, half [[ARG6_HALF]], i64 0
 ; CHECK-NEXT:    [[TMP11:%.*]] = insertelement <8 x half> [[TMP10]], half 0.000000e+00, i64 1
 ; CHECK-NEXT:    [[TMP12:%.*]] = insertelement <8 x half> [[TMP11]], half 0.000000e+00, i64 2
@@ -106,8 +119,8 @@ define void @v1_4_4_4_2_1_to_v8_8_levels_6_7(i32 %arg0, ptr addrspace(3) align 1
 ; CHECK-NEXT:    [[TMP9:%.*]] = insertelement <8 x half> [[TMP7]], half [[TMP8]], i64 6
 ; CHECK-NEXT:    [[TMP16:%.*]] = insertelement <8 x half> [[TMP9]], half [[ARG7_HALF]], i64 7
 ; CHECK-NEXT:    store <8 x half> [[TMP16]], ptr addrspace(3) [[TMP6]], align 2
-; CHECK-NEXT:    br [[DOTEXIT_POINT]]
-; CHECK:       [[_EXIT_POINT:.*:]]
+; CHECK-NEXT:    br label %[[DOTEXIT_POINT]]
+; CHECK:       [[DOTEXIT_POINT]]:
 ; CHECK-NEXT:    ret void
 ;
   %base1 = getelementptr inbounds i8, ptr addrspace(3) %arg1_ptr, i32 458752
@@ -150,10 +163,10 @@ define void @variadics1(ptr %vlist) {
 ; CHECK-SAME: ptr [[VLIST:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:    [[ARGP_CUR7_ALIGNED2:%.*]] = call ptr @llvm.ptrmask.p0.i64(ptr [[VLIST]], i64 0)
 ; CHECK-NEXT:    [[ARGP_NEXT8:%.*]] = getelementptr i8, ptr [[ARGP_CUR7_ALIGNED2]], i64 8
-; CHECK-NEXT:    [[X0:%.*]] = getelementptr i8, ptr [[ARGP_NEXT8]], i32 7
+; CHECK-NEXT:    [[X0:%.*]] = getelementptr i8, ptr [[ARGP_NEXT8]], i64 7
 ; CHECK-NEXT:    [[ARGP_CUR11_ALIGNED:%.*]] = call ptr @llvm.ptrmask.p0.i64(ptr [[X0]], i64 0)
 ; CHECK-NEXT:    [[ARGP_NEXT12:%.*]] = getelementptr i8, ptr [[ARGP_CUR11_ALIGNED]], i64 8
-; CHECK-NEXT:    [[X2:%.*]] = getelementptr i8, ptr [[ARGP_NEXT12]], i32 7
+; CHECK-NEXT:    [[X2:%.*]] = getelementptr i8, ptr [[ARGP_NEXT12]], i64 7
 ; CHECK-NEXT:    [[ARGP_CUR16_ALIGNED:%.*]] = call ptr @llvm.ptrmask.p0.i64(ptr [[X2]], i64 0)
 ; CHECK-NEXT:    [[TMP1:%.*]] = load <2 x double>, ptr [[ARGP_CUR16_ALIGNED]], align 4294967296
 ; CHECK-NEXT:    [[X31:%.*]] = extractelement <2 x double> [[TMP1]], i64 0

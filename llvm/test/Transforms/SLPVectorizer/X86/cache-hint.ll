@@ -134,8 +134,8 @@ define void @gather_identical_hints(ptr noalias %src, ptr noalias %dst) {
 ; CHECK-SAME: ptr noalias [[SRC:%.*]], ptr noalias [[DST:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:    [[TMP1:%.*]] = insertelement <8 x ptr> poison, ptr [[SRC]], i64 0
 ; CHECK-NEXT:    [[TMP2:%.*]] = shufflevector <8 x ptr> [[TMP1]], <8 x ptr> poison, <8 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [8 x i8], <8 x ptr> [[TMP2]], <8 x i64> <i64 0, i64 3, i64 7, i64 11, i64 18, i64 21, i64 27, i64 32>
-; CHECK-NEXT:    [[DST0:%.*]] = getelementptr inbounds double, ptr [[DST]], i64 0
+; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds i8, <8 x ptr> [[TMP2]], <8 x i64> <i64 0, i64 24, i64 56, i64 88, i64 144, i64 168, i64 216, i64 256>
+; CHECK-NEXT:    [[DST0:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 0
 ; CHECK-NEXT:    [[TMP4:%.*]] = call <8 x double> @llvm.masked.gather.v8f64.v8p0(<8 x ptr> align 8 [[TMP3]], <8 x i1> splat (i1 true), <8 x double> poison), !mem.cache_hint [[META0]]
 ; CHECK-NEXT:    [[TMP5:%.*]] = fadd <8 x double> [[TMP4]], splat (double 1.000000e+00)
 ; CHECK-NEXT:    store <8 x double> [[TMP5]], ptr [[DST0]], align 8
@@ -188,7 +188,7 @@ define void @masked_store_identical_hints(ptr noalias %src, ptr noalias %dst) {
 ; CHECK-LABEL: define void @masked_store_identical_hints(
 ; CHECK-SAME: ptr noalias [[SRC:%.*]], ptr noalias [[DST:%.*]]) #[[ATTR0]] {
 ; CHECK-NEXT:    [[V:%.*]] = load <8 x i32>, ptr [[SRC]], align 4
-; CHECK-NEXT:    [[DST0:%.*]] = getelementptr inbounds i32, ptr [[DST]], i64 0
+; CHECK-NEXT:    [[DST0:%.*]] = getelementptr inbounds i8, ptr [[DST]], i64 0
 ; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <8 x i32> [[V]], <8 x i32> poison, <15 x i32> <i32 0, i32 poison, i32 1, i32 poison, i32 2, i32 poison, i32 3, i32 poison, i32 4, i32 poison, i32 5, i32 poison, i32 6, i32 poison, i32 7>
 ; CHECK-NEXT:    call void @llvm.masked.store.v15i32.p0(<15 x i32> [[TMP1]], ptr align 4 [[DST0]], <15 x i1> <i1 true, i1 false, i1 true, i1 false, i1 true, i1 false, i1 true, i1 false, i1 true, i1 false, i1 true, i1 false, i1 true, i1 false, i1 true>), !mem.cache_hint [[META2]]
 ; CHECK-NEXT:    ret void

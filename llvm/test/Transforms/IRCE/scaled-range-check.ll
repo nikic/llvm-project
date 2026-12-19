@@ -26,7 +26,8 @@ define void @scaled_4(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -100,7 +101,8 @@ define void @scaled_offsets(ptr %arr, ptr %a_len_ptr, ptr %start_ptr, i32 %n) {
 ; CHECK-NEXT:    [[C3:%.*]] = icmp slt i32 [[P3]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C3]], label %[[OK3]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[OK3]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[P3]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]
@@ -180,7 +182,8 @@ define void @scaled_unknown_start(ptr %arr, ptr %a_len_ptr, i32 %start, i32 %n) 
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[P1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 [[P0]], ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]
@@ -244,7 +247,8 @@ define void @scaled_unsigned_latch(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp ult i32 [[I_NEXT]], 100
@@ -305,7 +309,8 @@ define void @scaled_unsigned_checks(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp ult i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -365,7 +370,8 @@ define void @iv_step_2_check_step_4(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 2
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], 4
@@ -429,7 +435,8 @@ define void @scaled_nonzero_iv_start(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -492,7 +499,8 @@ define void @scaled_symbolic_iv_start(ptr %arr, ptr %a_len_ptr, ptr %a_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 2000
@@ -558,7 +566,8 @@ define void @scaled_independent_index(ptr %arr, ptr %a_len_ptr, ptr %j_start_ptr
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], 4
@@ -625,7 +634,7 @@ define void @scaled_wide_checks(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i64 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i64 [[IDX]]
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[IDX]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -679,7 +688,8 @@ define void @single_scaled_check(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C0:%.*]] = icmp slt i32 [[IDX]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C0]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS:.*]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -738,7 +748,8 @@ define void @scaled_and_unit_step_checks(ptr %arr, ptr %a_len_ptr, ptr %b_len_pt
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[I]], [[BLEN]]
 ; CHECK-NEXT:    br i1 true, label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS_LOOPEXIT1]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP3]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 100
@@ -773,7 +784,8 @@ define void @scaled_and_unit_step_checks(ptr %arr, ptr %a_len_ptr, ptr %b_len_pt
 ; CHECK-NEXT:    [[C1_POSTLOOP:%.*]] = icmp slt i32 [[I_POSTLOOP]], [[BLEN]]
 ; CHECK-NEXT:    br i1 [[C1_POSTLOOP]], label %[[IN_BOUNDS_POSTLOOP]], label %[[OUT_OF_BOUNDS_LOOPEXIT]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS_POSTLOOP]]:
-; CHECK-NEXT:    [[ADDR_POSTLOOP:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX_POSTLOOP]]
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i32 [[IDX_POSTLOOP]] to i64
+; CHECK-NEXT:    [[ADDR_POSTLOOP:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP4]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR_POSTLOOP]], align 4
 ; CHECK-NEXT:    [[I_NEXT_POSTLOOP]] = add nsw i32 [[I_POSTLOOP]], 1
 ; CHECK-NEXT:    [[NEXT_POSTLOOP:%.*]] = icmp slt i32 [[I_NEXT_POSTLOOP]], 100
@@ -829,7 +841,8 @@ define void @step_not_a_multiple(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 2
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], 3
@@ -891,7 +904,8 @@ define void @check_step_smaller_than_iv_step(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[J]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[J]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 4
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], 2
@@ -953,7 +967,8 @@ define void @decreasing(ptr %arr, ptr %a_len_ptr) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], -1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp sgt i32 [[I_NEXT]], 0
@@ -1014,7 +1029,8 @@ define void @n_times_start_may_wrap(ptr %arr, ptr %a_len_ptr, i32 %a) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[IDX1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[IDX]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[IDX]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[NEXT:%.*]] = icmp slt i32 [[I_NEXT]], 2000
@@ -1078,7 +1094,8 @@ define void @c_minus_n_times_start_may_wrap(ptr %arr, ptr %a_len_ptr, i32 %j.sta
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], 4
@@ -1143,7 +1160,8 @@ define void @non_constant_check_step(ptr %arr, ptr %a_len_ptr, i32 %s) {
 ; CHECK-NEXT:    [[C1:%.*]] = icmp slt i32 [[J1]], [[LEN]]
 ; CHECK-NEXT:    br i1 [[C1]], label %[[IN_BOUNDS]], label %[[OUT_OF_BOUNDS]], !prof [[PROF1]]
 ; CHECK:       [[IN_BOUNDS]]:
-; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr i32, ptr [[ARR]], i32 [[I]]
+; CHECK-NEXT:    [[TMP0:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr [4 x i8], ptr [[ARR]], i64 [[TMP0]]
 ; CHECK-NEXT:    store i32 0, ptr [[ADDR]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[J_NEXT]] = add nsw i32 [[J]], [[S]]

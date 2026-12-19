@@ -18,15 +18,15 @@ define i32 @dot8_sext_i8(ptr addrspace(1) %a, ptr addrspace(1) %b) {
 ; CHECK-LABEL: define i32 @dot8_sext_i8(
 ; CHECK-SAME: ptr addrspace(1) [[A:%.*]], ptr addrspace(1) [[B:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 0
-; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i32 0
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 0
+; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <4 x i8>, ptr addrspace(1) [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext <4 x i8> [[TMP0]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP2:%.*]] = load <4 x i8>, ptr addrspace(1) [[PB0]], align 1
 ; CHECK-NEXT:    [[TMP3:%.*]] = sext <4 x i8> [[TMP2]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP4:%.*]] = mul nsw <4 x i32> [[TMP1]], [[TMP3]]
-; CHECK-NEXT:    [[PA4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 4
-; CHECK-NEXT:    [[PB4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i32 4
+; CHECK-NEXT:    [[PA4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 4
+; CHECK-NEXT:    [[PB4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i64 4
 ; CHECK-NEXT:    [[TMP5:%.*]] = load <4 x i8>, ptr addrspace(1) [[PA4]], align 1
 ; CHECK-NEXT:    [[TMP6:%.*]] = sext <4 x i8> [[TMP5]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP7:%.*]] = load <4 x i8>, ptr addrspace(1) [[PB4]], align 1
@@ -107,7 +107,7 @@ define i32 @sum4_zext_i8(ptr addrspace(1) %a) {
 ; CHECK-LABEL: define i32 @sum4_zext_i8(
 ; CHECK-SAME: ptr addrspace(1) [[A:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 0
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <4 x i8>, ptr addrspace(1) [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = zext <4 x i8> [[TMP0]] to <4 x i16>
 ; CHECK-NEXT:    [[TMP2:%.*]] = call i16 @llvm.vector.reduce.add.v4i16(<4 x i16> [[TMP1]])
@@ -137,7 +137,7 @@ define i32 @and8_zext_i8(ptr addrspace(1) %a) {
 ; CHECK-LABEL: define i32 @and8_zext_i8(
 ; CHECK-SAME: ptr addrspace(1) [[A:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 0
+; CHECK-NEXT:    [[P0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <8 x i8>, ptr addrspace(1) [[P0]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = call i8 @llvm.vector.reduce.and.v8i8(<8 x i8> [[TMP0]])
 ; CHECK-NEXT:    [[TMP2:%.*]] = zext i8 [[TMP1]] to i32
@@ -188,12 +188,14 @@ define void @sum4_zext_i8_loop(ptr addrspace(1) %a, ptr addrspace(1) %out) {
 ; CHECK:       [[LOOP]]:
 ; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[LOOP]] ]
 ; CHECK-NEXT:    [[OFF:%.*]] = shl i32 [[I]], 2
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 [[OFF]]
+; CHECK-NEXT:    [[TMP3:%.*]] = sext i32 [[OFF]] to i64
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 [[TMP3]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <4 x i8>, ptr addrspace(1) [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = zext <4 x i8> [[TMP0]] to <4 x i16>
 ; CHECK-NEXT:    [[TMP2:%.*]] = call i16 @llvm.vector.reduce.add.v4i16(<4 x i16> [[TMP1]])
 ; CHECK-NEXT:    [[R3:%.*]] = zext i16 [[TMP2]] to i32
-; CHECK-NEXT:    [[PO:%.*]] = getelementptr inbounds i32, ptr addrspace(1) [[OUT]], i32 [[I]]
+; CHECK-NEXT:    [[TMP5:%.*]] = sext i32 [[I]] to i64
+; CHECK-NEXT:    [[PO:%.*]] = getelementptr inbounds [4 x i8], ptr addrspace(1) [[OUT]], i64 [[TMP5]]
 ; CHECK-NEXT:    store i32 [[R3]], ptr addrspace(1) [[PO]], align 4
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
 ; CHECK-NEXT:    [[C:%.*]] = icmp ult i32 [[I_NEXT]], 16
@@ -395,7 +397,7 @@ define i16 @sum4_sext_i8_i16(ptr addrspace(1) %a) {
 ; CHECK-LABEL: define i16 @sum4_sext_i8_i16(
 ; CHECK-SAME: ptr addrspace(1) [[A:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i32 0
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <4 x i8>, ptr addrspace(1) [[PA0]], align 1
 ; CHECK-NEXT:    [[TMP1:%.*]] = sext <4 x i8> [[TMP0]] to <4 x i16>
 ; CHECK-NEXT:    [[TMP2:%.*]] = call i16 @llvm.vector.reduce.add.v4i16(<4 x i16> [[TMP1]])
@@ -426,15 +428,15 @@ define i32 @dot8_zext_i16(ptr addrspace(1) %a, ptr addrspace(1) %b) {
 ; CHECK-LABEL: define i32 @dot8_zext_i16(
 ; CHECK-SAME: ptr addrspace(1) [[A:%.*]], ptr addrspace(1) [[B:%.*]]) {
 ; CHECK-NEXT:  [[ENTRY:.*:]]
-; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i16, ptr addrspace(1) [[A]], i32 0
-; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i16, ptr addrspace(1) [[B]], i32 0
+; CHECK-NEXT:    [[PA0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 0
+; CHECK-NEXT:    [[PB0:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i64 0
 ; CHECK-NEXT:    [[TMP0:%.*]] = load <4 x i16>, ptr addrspace(1) [[PA0]], align 2
 ; CHECK-NEXT:    [[TMP1:%.*]] = zext <4 x i16> [[TMP0]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP2:%.*]] = load <4 x i16>, ptr addrspace(1) [[PB0]], align 2
 ; CHECK-NEXT:    [[TMP3:%.*]] = zext <4 x i16> [[TMP2]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP4:%.*]] = mul nsw <4 x i32> [[TMP1]], [[TMP3]]
-; CHECK-NEXT:    [[PA4:%.*]] = getelementptr inbounds i16, ptr addrspace(1) [[A]], i32 4
-; CHECK-NEXT:    [[PB4:%.*]] = getelementptr inbounds i16, ptr addrspace(1) [[B]], i32 4
+; CHECK-NEXT:    [[PA4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[A]], i64 8
+; CHECK-NEXT:    [[PB4:%.*]] = getelementptr inbounds i8, ptr addrspace(1) [[B]], i64 8
 ; CHECK-NEXT:    [[TMP5:%.*]] = load <4 x i16>, ptr addrspace(1) [[PA4]], align 2
 ; CHECK-NEXT:    [[TMP6:%.*]] = zext <4 x i16> [[TMP5]] to <4 x i32>
 ; CHECK-NEXT:    [[TMP7:%.*]] = load <4 x i16>, ptr addrspace(1) [[PB4]], align 2
