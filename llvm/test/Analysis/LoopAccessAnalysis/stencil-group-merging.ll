@@ -183,8 +183,8 @@ define void @constant_offsets_only(ptr %a, ptr %out, i64 %n) {
 ; CHECK-NEXT:          (Low: (16 + %a) High: (-16 + (8 * %n) + %a))
 ; CHECK-NEXT:            Member: {(48 + %a),+,8}<nuw><%loop>
 ; CHECK-NEXT:            Member: {(40 + %a),+,8}<nuw><%loop>
-; CHECK-NEXT:            Member: {(24 + %a),+,8}<nw><%loop>
-; CHECK-NEXT:            Member: {(16 + %a),+,8}<nw><%loop>
+; CHECK-NEXT:            Member: {(24 + %a),+,8}<nuw><%loop>
+; CHECK-NEXT:            Member: {(16 + %a),+,8}<nuw><%loop>
 ; CHECK-EMPTY:
 ; CHECK-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; CHECK-NEXT:      SCEV assumptions:
@@ -2035,7 +2035,7 @@ define void @stencil_merge_constant_and_stride_candidates(ptr %a, ptr %out, ptr 
 ; MERGE-NEXT:            Member: {(16 + %cdj + %a),+,8}<nw><%loop>
 ; MERGE-NEXT:            Member: {(16 + (-1 * %cdj) + %a),+,8}<nw><%loop>
 ; MERGE-NEXT:            Member: {(32 + %a),+,8}<nuw><%loop>
-; MERGE-NEXT:            Member: {%a,+,8}<nw><%loop>
+; MERGE-NEXT:            Member: {%a,+,8}<nuw><%loop>
 ; MERGE-EMPTY:
 ; MERGE-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; MERGE-NEXT:      SCEV assumptions:
@@ -2102,7 +2102,7 @@ define void @stencil_merge_constant_and_stride_candidates(ptr %a, ptr %out, ptr 
 ; NOMERGE-NEXT:        Group GRP4:
 ; NOMERGE-NEXT:          (Low: %a High: ((8 * %n) + %a))
 ; NOMERGE-NEXT:            Member: {(32 + %a),+,8}<nuw><%loop>
-; NOMERGE-NEXT:            Member: {%a,+,8}<nw><%loop>
+; NOMERGE-NEXT:            Member: {%a,+,8}<nuw><%loop>
 ; NOMERGE-EMPTY:
 ; NOMERGE-NEXT:      Non vectorizable stores to invariant address were not found in loop.
 ; NOMERGE-NEXT:      SCEV assumptions:

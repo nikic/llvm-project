@@ -3647,8 +3647,161 @@ SCEVUse ScalarEvolution::getAddRecExpr(SmallVectorImpl<SCEVUse> &Operands,
   return {getOrCreateAddRecExpr(Operands, L, ExprFlags), UseFlags};
 }
 
+/// Append the byte offsets of the indices \p IndexExprs of a GEP with source
+/// element type \p SrcElementTy to \p Offsets.
+static void appendGEPOffsets(ScalarEvolution &SE, Type *IntIdxTy,
+                             ArrayRef<SCEVUse> IndexExprs, Type *SrcElementTy,
+                             SCEVFlags OffsetWrap,
+                             SmallVectorImpl<SCEVUse> &Offsets) {
+  Type *CurTy = nullptr;
+  for (SCEVUse IndexExpr : IndexExprs) {
+    // Compute the (potentially symbolic) offset in bytes for this index.
+    if (StructType *STy = dyn_cast_or_null<StructType>(CurTy)) {
+      // For a struct, add the member offset.
+      ConstantInt *Index = cast<SCEVConstant>(IndexExpr)->getValue();
+      unsigned FieldNo = Index->getZExtValue();
+      Offsets.push_back(SE.getOffsetOfExpr(IntIdxTy, STy, FieldNo));
+
+      // Update CurTy to the type of the field at Index.
+      CurTy = STy->getTypeAtIndex(Index);
+    } else {
+      // Update CurTy to its element type. The first index of a GEP indexes
+      // the pointer.
+      CurTy = CurTy ? GetElementPtrInst::getTypeAtIndex(CurTy, (uint64_t)0)
+                    : SrcElementTy;
+      // For an array, add the element offset, explicitly scaled.
+      const SCEV *ElementSize = SE.getSizeOfExpr(IntIdxTy, CurTy);
+      // Getelementptr indices are signed.
+      IndexExpr = SE.getTruncateOrSignExtend(IndexExpr, IntIdxTy);
+
+      // Multiply the index by the element size to compute the element offset.
+      Offsets.push_back(SE.getMulExpr(IndexExpr, ElementSize, OffsetWrap));
+    }
+  }
+}
+
+/// Return the SCEV for \p BaseExpr plus the sum of \p Offsets.
+static const SCEV *getGEPExprFromOffsets(ScalarEvolution &SE, SCEVUse BaseExpr,
+                                         ArrayRef<SCEVUse> Offsets,
+                                         GEPNoWrapFlags BaseNW,
+                                         SCEVFlags OffsetWrap) {
+  // Handle degenerate case of GEP without offsets.
+  if (Offsets.empty())
+    return BaseExpr;
+
+  // Add the offsets successively, as the flags only hold for that order.
+  const SCEV *Offset = Offsets[0];
+  for (SCEVUse O : drop_begin(Offsets))
+    Offset = SE.getAddExpr(Offset, O, OffsetWrap);
+  // Add the base address and the offset. We cannot use the nsw flag, as the
+  // base address is unsigned. However, if we know that the offset is
+  // non-negative, we can use nuw.
+  bool NUW = BaseNW.hasNoUnsignedWrap() || (BaseNW.hasNoUnsignedSignedWrap() &&
+                                            SE.isKnownNonNegative(Offset));
+  SCEVFlags BaseWrap = NUW ? SCEV::FlagNUW : SCEV::FlagNone;
+  const SCEV *GEPExpr = SE.getAddExpr(BaseExpr, Offset, BaseWrap);
+  assert(BaseExpr->getType() == GEPExpr->getType() &&
+         "GEP should not change type mid-flight.");
+  return GEPExpr;
+}
+
+static SCEVFlags getGEPOffsetWrap(GEPNoWrapFlags OffsetNW) {
+  SCEVFlags OffsetWrap = SCEV::FlagNone;
+  if (OffsetNW.hasNoUnsignedSignedWrap())
+    OffsetWrap = ScalarEvolution::setFlags(OffsetWrap, SCEV::FlagNSW);
+  if (OffsetNW.hasNoUnsignedWrap())
+    OffsetWrap = ScalarEvolution::setFlags(OffsetWrap, SCEV::FlagNUW);
+  return OffsetWrap;
+}
+
+const SCEV *ScalarEvolution::getGEPChainExpr(GetElementPtrInst *GEP,
+                                             ArrayRef<SCEVUse> IndexExprs) {
+  // A chain of GEPs with common no-wrap flags, each one based on the previous
+  // one, computes Base + Off1 + ... + OffN like a single GEP with all their
+  // indices. If the last GEP is not poison, then every GEP in the chain is not
+  // poison, so the flags of the individual GEPs hold. In addition:
+  //  * With nuw, the unsigned sum of all offsets equals the unsigned
+  //    difference of the final and the base address, which does not wrap.
+  //  * With inbounds, all intermediate addresses are in bounds of the same
+  //    allocated object, whose size fits into the signed index type. So every
+  //    partial sum of the offsets is a difference of two addresses in bounds
+  //    of that object, and does not wrap in a signed sense. This does not hold
+  //    for nusw alone.
+  // Thus we can compute the whole chain like a single GEP with the common
+  // inbounds/nuw flags. This preserves no-wrap flags on the combined offset
+  // and on addrecs that would otherwise be lost when adding the offsets of the
+  // individual GEPs one at a time.
+  //
+  // Only handle chains where all GEPs have the flags of GEP, and where those
+  // flags are inbounds and/or nuw, so that no flags are lost compared to
+  // handling GEP alone.
+  GEPNoWrapFlags NW = GEP->getNoWrapFlags();
+  if (!NW.isInBounds() && NW != GEPNoWrapFlags::noUnsignedWrap())
+    return nullptr;
+
+  // Collect the chain, stopping at GEPs that do not have all the flags. Limit
+  // the length of the chain, as it is walked for every GEP in it.
+  constexpr unsigned MaxChainLength = 8;
+  SmallVector<GEPOperator *, 4> Chain;
+  Value *Base = GEP->getPointerOperand();
+  while (auto *BaseGEP = dyn_cast<GEPOperator>(Base)) {
+    if (Chain.size() + 1 == MaxChainLength ||
+        (BaseGEP->getNoWrapFlags() & NW) != NW ||
+        !BaseGEP->getSourceElementType()->isSized())
+      break;
+    Chain.push_back(BaseGEP);
+    Base = BaseGEP->getPointerOperand();
+  }
+  if (Chain.empty())
+    return nullptr;
+
+  const SCEV *BaseExpr = getSCEV(Base);
+  SmallVector<SmallVector<SCEVUse, 4>, 4> ChainIndexExprs;
+  for (GEPOperator *G : reverse(Chain)) {
+    auto &Indices = ChainIndexExprs.emplace_back();
+    for (Value *Index : G->indices())
+      Indices.push_back(getSCEV(Index));
+  }
+
+  // As in getGEPExpr, the flags must hold in the entire defining scope of the
+  // resulting expressions, so GEP must execute whenever that scope is entered.
+  // The offset expressions do not depend on the base, so check the scope of
+  // each index individually, and the scope of all operands together for the
+  // addition of the base.
+  SmallVector<SCEVUse, 8> AllOps = {BaseExpr};
+  for (ArrayRef<SCEVUse> Indices : ChainIndexExprs)
+    append_range(AllOps, Indices);
+  append_range(AllOps, IndexExprs);
+  auto IsExecutedInScope = [&](ArrayRef<SCEVUse> Ops) {
+    bool Precise;
+    const Instruction *DefI = getDefiningScopeBound(Ops, Precise);
+    return Precise && isGuaranteedToTransferExecutionTo(DefI, GEP);
+  };
+  for (SCEVUse Idx : drop_begin(AllOps))
+    if (!isa<SCEVConstant>(Idx) && !IsExecutedInScope(Idx))
+      return nullptr;
+  if (!IsExecutedInScope(AllOps))
+    return nullptr;
+  if (!programUndefinedIfPoison(GEP))
+    return nullptr;
+
+  SCEVFlags OffsetWrap = getGEPOffsetWrap(NW);
+  Type *IntIdxTy = getEffectiveSCEVType(BaseExpr->getType());
+  SmallVector<SCEVUse, 8> Offsets;
+  for (auto [G, Indices] : zip_equal(reverse(Chain), ChainIndexExprs))
+    appendGEPOffsets(*this, IntIdxTy, Indices, G->getSourceElementType(),
+                     OffsetWrap, Offsets);
+  appendGEPOffsets(*this, IntIdxTy, IndexExprs, GEP->getSourceElementType(),
+                   OffsetWrap, Offsets);
+  return getGEPExprFromOffsets(*this, BaseExpr, Offsets, NW, OffsetWrap);
+}
+
 const SCEV *ScalarEvolution::getGEPExpr(GEPOperator *GEP,
                                         ArrayRef<SCEVUse> IndexExprs) {
+  if (auto *GEPI = dyn_cast<GetElementPtrInst>(GEP))
+    if (const SCEV *S = getGEPChainExpr(GEPI, IndexExprs))
+      return S;
+
   const SCEV *BaseExpr = getSCEV(GEP->getPointerOperand());
   // getSCEV(Base)->getType() has the same address space as Base->getType()
   // because SCEV::getType() preserves the address space.
@@ -3686,66 +3839,12 @@ const SCEV *ScalarEvolution::getGEPExpr(SCEVUse BaseExpr,
                                         Type *SrcElementTy,
                                         GEPNoWrapFlags BaseNW,
                                         GEPNoWrapFlags OffsetNW) {
-  SCEVFlags OffsetWrap = SCEV::FlagNone;
-  if (OffsetNW.hasNoUnsignedSignedWrap())
-    OffsetWrap = setFlags(OffsetWrap, SCEV::FlagNSW);
-  if (OffsetNW.hasNoUnsignedWrap())
-    OffsetWrap = setFlags(OffsetWrap, SCEV::FlagNUW);
-
-  Type *CurTy = BaseExpr->getType();
+  SCEVFlags OffsetWrap = getGEPOffsetWrap(OffsetNW);
   Type *IntIdxTy = getEffectiveSCEVType(BaseExpr->getType());
-  bool FirstIter = true;
   SmallVector<SCEVUse, 4> Offsets;
-  for (SCEVUse IndexExpr : IndexExprs) {
-    // Compute the (potentially symbolic) offset in bytes for this index.
-    if (StructType *STy = dyn_cast<StructType>(CurTy)) {
-      // For a struct, add the member offset.
-      ConstantInt *Index = cast<SCEVConstant>(IndexExpr)->getValue();
-      unsigned FieldNo = Index->getZExtValue();
-      const SCEV *FieldOffset = getOffsetOfExpr(IntIdxTy, STy, FieldNo);
-      Offsets.push_back(FieldOffset);
-
-      // Update CurTy to the type of the field at Index.
-      CurTy = STy->getTypeAtIndex(Index);
-    } else {
-      // Update CurTy to its element type.
-      if (FirstIter) {
-        assert(isa<PointerType>(CurTy) &&
-               "The first index of a GEP indexes a pointer");
-        CurTy = SrcElementTy;
-        FirstIter = false;
-      } else {
-        CurTy = GetElementPtrInst::getTypeAtIndex(CurTy, (uint64_t)0);
-      }
-      // For an array, add the element offset, explicitly scaled.
-      const SCEV *ElementSize = getSizeOfExpr(IntIdxTy, CurTy);
-      // Getelementptr indices are signed.
-      IndexExpr = getTruncateOrSignExtend(IndexExpr, IntIdxTy);
-
-      // Multiply the index by the element size to compute the element offset.
-      const SCEV *LocalOffset = getMulExpr(IndexExpr, ElementSize, OffsetWrap);
-      Offsets.push_back(LocalOffset);
-    }
-  }
-
-  // Handle degenerate case of GEP without offsets.
-  if (Offsets.empty())
-    return BaseExpr;
-
-  // Add the offsets successively, as the flags only hold for that order.
-  const SCEV *Offset = Offsets[0];
-  for (SCEVUse O : drop_begin(Offsets))
-    Offset = getAddExpr(Offset, O, OffsetWrap);
-  // Add the base address and the offset. We cannot use the nsw flag, as the
-  // base address is unsigned. However, if we know that the offset is
-  // non-negative, we can use nuw.
-  bool NUW = BaseNW.hasNoUnsignedWrap() ||
-             (BaseNW.hasNoUnsignedSignedWrap() && isKnownNonNegative(Offset));
-  SCEVFlags BaseWrap = NUW ? SCEV::FlagNUW : SCEV::FlagNone;
-  const SCEV *GEPExpr = getAddExpr(BaseExpr, Offset, BaseWrap);
-  assert(BaseExpr->getType() == GEPExpr->getType() &&
-         "GEP should not change type mid-flight.");
-  return GEPExpr;
+  appendGEPOffsets(*this, IntIdxTy, IndexExprs, SrcElementTy, OffsetWrap,
+                   Offsets);
+  return getGEPExprFromOffsets(*this, BaseExpr, Offsets, BaseNW, OffsetWrap);
 }
 
 SCEV *ScalarEvolution::findExistingSCEVInCache(SCEVTypes SCEVType,

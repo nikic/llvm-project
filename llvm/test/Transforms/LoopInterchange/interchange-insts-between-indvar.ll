@@ -16,27 +16,38 @@
 define void @interchange_11(i32 %n) {
 ; CHECK-LABEL: define void @interchange_11(
 ; CHECK-SAME: i32 [[N:%.*]]) {
-; CHECK-NEXT:  [[FOR_COND1_PREHEADER_PREHEADER:.*]]:
+; CHECK-NEXT:  [[FOR_COND1_PREHEADER_PREHEADER:.*:]]
 ; CHECK-NEXT:    br label %[[FOR_COND1_PREHEADER:.*]]
 ; CHECK:       [[FOR_COND_LOOPEXIT:.*]]:
+; CHECK-NEXT:    br label %[[FOR_COND1_PREHEADER1:.*]]
+; CHECK:       [[FOR_COND_LOOPEXIT1:.*]]:
 ; CHECK-NEXT:    [[EXITCOND28:%.*]] = icmp ne i64 [[INDVARS_IV_NEXT27:%.*]], 2
-; CHECK-NEXT:    br i1 [[EXITCOND28]], label %[[FOR_COND1_PREHEADER]], label %[[FOR_BODY4_SPLIT:.*]]
-; CHECK:       [[FOR_COND1_PREHEADER]]:
-; CHECK-NEXT:    [[INDVARS_IV26:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER_PREHEADER]] ], [ [[INDVARS_IV_NEXT27]], %[[FOR_COND_LOOPEXIT]] ]
+; CHECK-NEXT:    br i1 [[EXITCOND28]], label %[[FOR_COND1_PREHEADER1]], label %[[FOR_BODY4_SPLIT1:.*]]
+; CHECK:       [[FOR_COND1_PREHEADER1]]:
+; CHECK-NEXT:    [[INDVARS_IV26:%.*]] = phi i64 [ [[INDVARS_IV_NEXT27]], %[[FOR_COND_LOOPEXIT1]] ], [ 0, %[[FOR_COND_LOOPEXIT]] ]
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT27]] = add nuw nsw i64 [[INDVARS_IV26]], 1
 ; CHECK-NEXT:    br label %[[FOR_BODY4:.*]]
-; CHECK:       [[FOR_BODY4_SPLIT]]:
+; CHECK:       [[FOR_COND1_PREHEADER]]:
+; CHECK-NEXT:    br label %[[FOR_BODY5:.*]]
+; CHECK:       [[FOR_BODY4_SPLIT:.*]]:
 ; CHECK-NEXT:    ret void
+; CHECK:       [[FOR_BODY5]]:
+; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ [[TMP4:%.*]], %[[FOR_BODY4_SPLIT1]] ], [ 0, %[[FOR_COND1_PREHEADER]] ]
+; CHECK-NEXT:    br label %[[FOR_COND_LOOPEXIT]]
 ; CHECK:       [[FOR_BODY4]]:
-; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, %[[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], %[[FOR_BODY4]] ]
 ; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [12 x i8], ptr @A10, i64 [[INDVARS_IV]]
 ; CHECK-NEXT:    [[ARRAYIDX10:%.*]] = getelementptr inbounds [4 x i8], ptr [[TMP2]], i64 [[INDVARS_IV_NEXT27]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[INDVARS_IV]] to i32
 ; CHECK-NEXT:    store i32 [[TMP1]], ptr [[ARRAYIDX10]], align 4
-; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 1
+; CHECK-NEXT:    [[INDVARS_IV_NEXT:%.*]] = add nuw nsw i64 [[INDVARS_IV]], 1
 ; CHECK-NEXT:    [[TMP0:%.*]] = zext i32 [[N]] to i64
 ; CHECK-NEXT:    [[EXITCOND:%.*]] = icmp ne i64 [[INDVARS_IV_NEXT]], [[TMP0]]
-; CHECK-NEXT:    br i1 [[EXITCOND]], label %[[FOR_BODY4]], label %[[FOR_COND_LOOPEXIT]]
+; CHECK-NEXT:    br label %[[FOR_COND_LOOPEXIT1]]
+; CHECK:       [[FOR_BODY4_SPLIT1]]:
+; CHECK-NEXT:    [[TMP5:%.*]] = zext i32 [[N]] to i64
+; CHECK-NEXT:    [[TMP4]] = add nuw nsw i64 [[INDVARS_IV]], 1
+; CHECK-NEXT:    [[TMP3:%.*]] = icmp ne i64 [[TMP4]], [[TMP5]]
+; CHECK-NEXT:    br i1 [[TMP3]], label %[[FOR_BODY5]], label %[[FOR_BODY4_SPLIT]]
 ;
 entry:
   br label %for.cond1.preheader

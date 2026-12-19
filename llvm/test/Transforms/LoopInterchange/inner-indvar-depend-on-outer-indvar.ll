@@ -10,26 +10,36 @@
 define void @interchange_04(i64 %k) {
 ; CHECK-LABEL: define void @interchange_04(
 ; CHECK-SAME: i64 [[K:%.*]]) {
-; CHECK-NEXT:  [[ENTRY:.*]]:
+; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    [[TMP0:%.*]] = load i64, ptr @N, align 4
 ; CHECK-NEXT:    br label %[[FOR2:.*]]
-; CHECK:       [[FOR2]]:
-; CHECK-NEXT:    [[I:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[FOR1_INC10:.*]] ]
+; CHECK:       [[FOR1_HEADER_PREHEADER1:.*]]:
 ; CHECK-NEXT:    br label %[[FOR1_HEADER_PREHEADER:.*]]
 ; CHECK:       [[FOR1_HEADER_PREHEADER]]:
-; CHECK-NEXT:    [[J:%.*]] = phi i64 [ [[TMP1:%.*]], %[[FOR1_HEADER_PREHEADER]] ], [ 0, %[[FOR2]] ]
+; CHECK-NEXT:    [[I:%.*]] = phi i64 [ [[I_NEXT:%.*]], %[[FOR1_INC10:.*]] ], [ 0, %[[FOR1_HEADER_PREHEADER1]] ]
+; CHECK-NEXT:    br label %[[FOR2_SPLIT1:.*]]
+; CHECK:       [[FOR2]]:
+; CHECK-NEXT:    br label %[[FOR3:.*]]
+; CHECK:       [[FOR3]]:
+; CHECK-NEXT:    [[J:%.*]] = phi i64 [ [[TMP4:%.*]], %[[FOR2_SPLIT:.*]] ], [ 0, %[[FOR2]] ]
+; CHECK-NEXT:    br label %[[FOR1_HEADER_PREHEADER1]]
+; CHECK:       [[FOR2_SPLIT1]]:
 ; CHECK-NEXT:    [[TMP3:%.*]] = getelementptr inbounds [800 x i8], ptr @A, i64 [[J]]
 ; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [8 x i8], ptr [[TMP3]], i64 [[I]]
 ; CHECK-NEXT:    [[LV:%.*]] = load i64, ptr [[ARRAYIDX5]], align 4
 ; CHECK-NEXT:    [[ADD:%.*]] = add nsw i64 [[LV]], [[K]]
 ; CHECK-NEXT:    store i64 [[ADD]], ptr [[ARRAYIDX5]], align 4
-; CHECK-NEXT:    [[TMP1]] = add nuw nsw i64 [[J]], 1
+; CHECK-NEXT:    [[TMP1:%.*]] = add nuw nsw i64 [[J]], 1
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp ne i64 [[TMP0]], [[J]]
-; CHECK-NEXT:    br i1 [[TMP2]], label %[[FOR1_HEADER_PREHEADER]], label %[[FOR1_INC10]]
+; CHECK-NEXT:    br label %[[FOR1_INC10]]
+; CHECK:       [[FOR2_SPLIT]]:
+; CHECK-NEXT:    [[TMP4]] = add nuw nsw i64 [[J]], 1
+; CHECK-NEXT:    [[TMP5:%.*]] = icmp ne i64 [[TMP0]], [[J]]
+; CHECK-NEXT:    br i1 [[TMP5]], label %[[FOR3]], label %[[FOR_END12:.*]]
 ; CHECK:       [[FOR1_INC10]]:
 ; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i64 [[I]], 1
 ; CHECK-NEXT:    [[EXITCOND26:%.*]] = icmp eq i64 [[I]], 99
-; CHECK-NEXT:    br i1 [[EXITCOND26]], label %[[FOR_END12:.*]], label %[[FOR2]]
+; CHECK-NEXT:    br i1 [[EXITCOND26]], label %[[FOR2_SPLIT]], label %[[FOR1_HEADER_PREHEADER]]
 ; CHECK:       [[FOR_END12]]:
 ; CHECK-NEXT:    ret void
 ;

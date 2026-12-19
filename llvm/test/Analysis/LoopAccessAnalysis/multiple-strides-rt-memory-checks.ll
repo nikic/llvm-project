@@ -47,8 +47,8 @@ define void @Test(ptr nocapture %obj, i64 %z) #0 {
 ; CHECK-NEXT:          %2 = getelementptr inbounds [4 x i8], ptr %1, i64 %i
 ; CHECK-NEXT:      Grouped accesses:
 ; CHECK-NEXT:        Group GRP0:
-; CHECK-NEXT:          (Low: {(256 + %obj),+,128}<nw><%.outer.preheader> High: {(256 + (4 * %z) + %obj),+,128}<nw><%.outer.preheader>)
-; CHECK-NEXT:            Member: {{\{\{}}(256 + %obj),+,128}<nw><%.outer.preheader>,+,4}<nuw><%.inner>
+; CHECK-NEXT:          (Low: {(256 + %obj)<nuw>,+,128}<nuw><%.outer.preheader> High: {(256 + (4 * %z) + %obj),+,128}<nw><%.outer.preheader>)
+; CHECK-NEXT:            Member: {{\{\{}}(256 + %obj)<nuw>,+,128}<nuw><%.outer.preheader>,+,4}<nuw><%.inner>
 ; CHECK-NEXT:        Group GRP1:
 ; CHECK-NEXT:          (Low: %obj High: ((4 * %z) + %obj))
 ; CHECK-NEXT:            Member: {%obj,+,4}<nuw><%.inner>

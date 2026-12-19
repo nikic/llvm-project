@@ -2532,6 +2532,14 @@ private:
   /// it is not okay to annotate (+ a b) with <nsw> in the above example.
   bool isSCEVExprNeverPoison(const Instruction *I);
 
+  /// Try to compute the SCEV for \p GEP with indices \p IndexExprs together
+  /// with the chain of GEPs it is based on, as if it were a single GEP with
+  /// all their indices and their common no-wrap flags. Returns nullptr if
+  /// there is no such chain, or if the flags cannot be applied to the
+  /// combined expression.
+  const SCEV *getGEPChainExpr(GetElementPtrInst *GEP,
+                              ArrayRef<SCEVUse> IndexExprs);
+
   /// This is like \c isSCEVExprNeverPoison but it specifically works for
   /// instructions that will get mapped to SCEV add recurrences.  Return true
   /// if \p I will never generate poison under the assumption that \p I is an
