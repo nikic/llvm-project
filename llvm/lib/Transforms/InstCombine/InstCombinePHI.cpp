@@ -1327,10 +1327,75 @@ static Value *simplifyUsingControlFlow(InstCombiner &Self, PHINode &PN,
   return nullptr;
 }
 
+/// Return true if \p V is llvm.vscale() or a splat of it. Such values can be
+/// rematerialized anywhere and are never poison.
+static bool isVScaleOrSplat(Value *V) {
+  return match(V, m_VScale()) ||
+         match(V, m_Shuffle(m_InsertElt(m_Value(), m_VScale(), m_ZeroInt()),
+                            m_Value(), m_ZeroMask()));
+}
+
+/// Match \p Idx as f(Iv2Next), where f is a chain of integer casts and
+/// multiplications or left shifts by constants or vscale, with f(0) == 0.
+/// The instructions of f are stored in \p Chain, outermost first, together
+/// with the number of the operand that the chain continues through.
+static bool matchDependentIVIndex(
+    Value *Idx, BinaryOperator *&Iv2Next,
+    SmallVectorImpl<std::pair<Instruction *, unsigned>> &Chain) {
+  const unsigned MaxChainLength = 3;
+  Value *V = Idx;
+  while (true) {
+    if (match(V, m_BinOp(Iv2Next))) {
+      PHINode *Phi;
+      Value *Start, *Step;
+      if (matchSimpleRecurrence(Iv2Next, Phi, Start, Step))
+        return true;
+    }
+    if (Chain.size() == MaxChainLength)
+      return false;
+
+    auto *I = dyn_cast<Instruction>(V);
+    if (!I)
+      return false;
+    unsigned OpNo = 0;
+    switch (I->getOpcode()) {
+    case Instruction::ZExt:
+    case Instruction::SExt:
+    case Instruction::Trunc:
+      break;
+    case Instruction::Mul:
+    case Instruction::Shl:
+      // f(0) must be zero, and not poison.
+      if (auto *C = dyn_cast<Constant>(I->getOperand(1))) {
+        Constant *Res = ConstantFoldBinaryInstruction(
+            I->getOpcode(), Constant::getNullValue(I->getType()), C);
+        if (!Res || !Res->isNullValue())
+          return false;
+      } else if (I->getOpcode() == Instruction::Mul &&
+                 isVScaleOrSplat(I->getOperand(1))) {
+        // mul vscale, 0 is zero.
+      } else if (I->getOpcode() == Instruction::Mul &&
+                 isVScaleOrSplat(I->getOperand(0))) {
+        OpNo = 1;
+      } else {
+        return false;
+      }
+      break;
+    default:
+      return false;
+    }
+    Chain.emplace_back(I, OpNo);
+    V = I->getOperand(OpNo);
+  }
+}
+
 // Fold  iv = phi(start, iv.next = iv2.next op start)
 // where iv2 = phi(iv2.start, iv2.next = iv2 + iv2.step)
 // and   iv2.start op start = start
 // to    iv = iv2 op start
+//
+// For op = getelementptr, the index may also be f(iv2.next), where f(0) == 0,
+// which is then folded to iv = gep start, f(iv2).
 static Value *foldDependentIVs(PHINode &PN, IRBuilderBase &Builder) {
   BasicBlock *BB = PN.getParent();
   if (PN.getNumIncomingValues() != 2)
@@ -1339,9 +1404,14 @@ static Value *foldDependentIVs(PHINode &PN, IRBuilderBase &Builder) {
   Value *Start;
   Instruction *IvNext;
   BinaryOperator *Iv2Next;
+  // The instructions computing f in the GEP case, outermost first.
+  SmallVector<std::pair<Instruction *, unsigned>, 3> IdxChain;
   auto MatchOuterIV = [&](Value *V1, Value *V2) {
+    Value *Idx;
+    IdxChain.clear();
     if (match(V2, m_c_BinOp(m_Specific(V1), m_BinOp(Iv2Next))) ||
-        match(V2, m_GEP(m_Specific(V1), m_BinOp(Iv2Next)))) {
+        (match(V2, m_GEP(m_Specific(V1), m_Value(Idx))) &&
+         matchDependentIVIndex(Idx, Iv2Next, IdxChain))) {
       Start = V1;
       IvNext = cast<Instruction>(V2);
       return true;
@@ -1368,9 +1438,26 @@ static Value *foldDependentIVs(PHINode &PN, IRBuilderBase &Builder) {
 
   Builder.SetInsertPoint(BB->getFirstInsertionPt());
   if (!BO) {
+    // Compute the index from iv2 instead of iv2.next. In the first iteration
+    // it is f(0) == 0, so iv == start. In later iterations it is the same as
+    // the index of the previous iv.next, including poison.
+    Value *Idx = Iv2;
+    for (auto [I, OpNo] : reverse(IdxChain)) {
+      Instruction *NewI = I->clone();
+      NewI->setOperand(OpNo, Idx);
+      // Rematerialize vscale, as it may be defined later in the loop.
+      if (isa<BinaryOperator>(I) && isVScaleOrSplat(I->getOperand(1 - OpNo))) {
+        Type *Ty = I->getType();
+        Value *VScale = Builder.CreateVScale(Ty->getScalarType());
+        if (auto *VecTy = dyn_cast<VectorType>(Ty))
+          VScale = Builder.CreateVectorSplat(VecTy->getElementCount(), VScale);
+        NewI->setOperand(1 - OpNo, VScale);
+      }
+      Idx = Builder.Insert(NewI);
+    }
     auto *GEP = cast<GEPOperator>(IvNext);
-    return Builder.CreateGEP(GEP->getSourceElementType(), Start, Iv2, "",
-                             cast<GEPOperator>(IvNext)->getNoWrapFlags());
+    return Builder.CreateGEP(GEP->getSourceElementType(), Start, Idx, "",
+                             GEP->getNoWrapFlags());
   }
 
   assert(BO->isCommutative() && "Must be commutative");

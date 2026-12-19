@@ -2178,17 +2178,16 @@ define <2 x ptr> @gep_canon_vscale_vec_idx_nuw(<2 x ptr> %start, <2 x i64> %step
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
-; CHECK-NEXT:    [[IV1:%.*]] = phi <2 x ptr> [ [[START:%.*]], [[ENTRY:%.*]] ], [ [[IV:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[IV2:%.*]] = phi <2 x i64> [ zeroinitializer, [[ENTRY]] ], [ [[IV2_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[IV2:%.*]] = phi <2 x i64> [ zeroinitializer, [[ENTRY:%.*]] ], [ [[IV2_NEXT:%.*]], [[LOOP]] ]
 ; CHECK-NEXT:    [[IV2_NEXT]] = add <2 x i64> [[IV2]], [[STEP:%.*]]
+; CHECK-NEXT:    br i1 [[C:%.*]], label [[LOOP]], label [[EXIT:%.*]]
+; CHECK:       exit:
 ; CHECK-NEXT:    [[TMP0:%.*]] = call i64 @llvm.vscale.i64()
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <2 x i64> poison, i64 [[TMP0]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <2 x i64> [[DOTSPLATINSERT]], <2 x i64> poison, <2 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP1:%.*]] = mul nuw <2 x i64> [[DOTSPLAT]], [[IV2_NEXT]]
-; CHECK-NEXT:    [[IV]] = getelementptr nuw [16 x i8], <2 x ptr> [[START]], <2 x i64> [[TMP1]]
-; CHECK-NEXT:    br i1 [[C:%.*]], label [[LOOP]], label [[EXIT:%.*]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret <2 x ptr> [[IV1]]
+; CHECK-NEXT:    [[TMP1:%.*]] = mul nuw <2 x i64> [[DOTSPLAT]], [[IV2]]
+; CHECK-NEXT:    [[IV:%.*]] = getelementptr nuw [16 x i8], <2 x ptr> [[START:%.*]], <2 x i64> [[TMP1]]
+; CHECK-NEXT:    ret <2 x ptr> [[IV]]
 ;
 entry:
   br label %loop
@@ -2209,17 +2208,16 @@ define <2 x ptr> @gep_canon_vscale_vec_idx_nusw(<2 x ptr> %start, <2 x i64> %ste
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
-; CHECK-NEXT:    [[IV1:%.*]] = phi <2 x ptr> [ [[START:%.*]], [[ENTRY:%.*]] ], [ [[IV:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[IV2:%.*]] = phi <2 x i64> [ zeroinitializer, [[ENTRY]] ], [ [[IV2_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[IV2:%.*]] = phi <2 x i64> [ zeroinitializer, [[ENTRY:%.*]] ], [ [[IV2_NEXT:%.*]], [[LOOP]] ]
 ; CHECK-NEXT:    [[IV2_NEXT]] = add <2 x i64> [[IV2]], [[STEP:%.*]]
+; CHECK-NEXT:    br i1 [[C:%.*]], label [[LOOP]], label [[EXIT:%.*]]
+; CHECK:       exit:
 ; CHECK-NEXT:    [[TMP0:%.*]] = call i64 @llvm.vscale.i64()
 ; CHECK-NEXT:    [[DOTSPLATINSERT:%.*]] = insertelement <2 x i64> poison, i64 [[TMP0]], i64 0
 ; CHECK-NEXT:    [[DOTSPLAT:%.*]] = shufflevector <2 x i64> [[DOTSPLATINSERT]], <2 x i64> poison, <2 x i32> zeroinitializer
-; CHECK-NEXT:    [[TMP1:%.*]] = mul nsw <2 x i64> [[DOTSPLAT]], [[IV2_NEXT]]
-; CHECK-NEXT:    [[IV]] = getelementptr nusw [16 x i8], <2 x ptr> [[START]], <2 x i64> [[TMP1]]
-; CHECK-NEXT:    br i1 [[C:%.*]], label [[LOOP]], label [[EXIT:%.*]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret <2 x ptr> [[IV1]]
+; CHECK-NEXT:    [[TMP1:%.*]] = mul nsw <2 x i64> [[DOTSPLAT]], [[IV2]]
+; CHECK-NEXT:    [[IV:%.*]] = getelementptr nusw [16 x i8], <2 x ptr> [[START:%.*]], <2 x i64> [[TMP1]]
+; CHECK-NEXT:    ret <2 x ptr> [[IV]]
 ;
 entry:
   br label %loop
