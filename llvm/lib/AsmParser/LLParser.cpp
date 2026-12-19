@@ -73,10 +73,17 @@ static cl::opt<bool> CanonicalizeGEPs(
     "irparser-canonicalize-geps", cl::init(false), cl::Hidden,
     cl::desc("Canonicalize getelementptr to ptradd during IR parsing"));
 
-/// GEPs that index into a vector with non-byte-addressable elements are
-/// invalid. Leave them alone, so that the verifier can diagnose them.
+/// GEPs that index into a vector with non-byte-addressable elements or into a
+/// struct containing scalable vectors are invalid. Leave them alone, so that
+/// the verifier can diagnose them.
 static bool isGEPCanonicalizable(const DataLayout &DL, Type *Ty,
                                  ArrayRef<Value *> Indices) {
+  Type *ElemTy = Ty;
+  while (auto *ATy = dyn_cast<ArrayType>(ElemTy))
+    ElemTy = ATy->getElementType();
+  if (isa<StructType>(ElemTy) && ElemTy->isScalableTy())
+    return false;
+
   for (auto GTI = gep_type_begin(Ty, Indices), GTE = gep_type_end(Ty, Indices);
        GTI != GTE; ++GTI)
     if (GTI.isVector() && !DL.typeSizeEqualsStoreSize(GTI.getIndexedType()))

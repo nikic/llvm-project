@@ -1,4 +1,5 @@
 ; RUN: not opt -S -passes=verify < %s 2>&1 | FileCheck %s
+; RUN: not opt -S -passes=verify -irparser-canonicalize-geps < %s 2>&1 | FileCheck %s
 
 %struct.test = type { <vscale x 1 x double>, <vscale x 1 x double> }
 
@@ -11,5 +12,7 @@ define void @gep(ptr %a) {
   %a.array = getelementptr [1 x %struct.test], ptr %a, i32 0
 ; CHECK: getelementptr cannot target structure that contains scalable vector type
   %a.array.field = getelementptr [1 x %struct.test], ptr %a, i32 0, i32 0
+; CHECK: getelementptr cannot target structure that contains scalable vector type
+  %a.field.1 = getelementptr %struct.test, ptr %a, i32 1, i32 1
   ret void
 }
