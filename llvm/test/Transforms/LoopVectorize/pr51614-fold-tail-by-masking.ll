@@ -16,56 +16,45 @@ define i16 @reverse_interleave_load_fold_mask() optsize {
 ; CHECK-NEXT:    br label [[VECTOR_BODY:%.*]]
 ; CHECK:       vector.body:
 ; CHECK-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, [[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], [[PRED_LOAD_CONTINUE4:%.*]] ]
-; CHECK-NEXT:    [[VEC_IND1:%.*]] = phi <2 x i16> [ <i16 41, i16 40>, [[VECTOR_PH]] ], [ [[VEC_IND_NEXT1:%.*]], [[PRED_LOAD_CONTINUE4]] ]
 ; CHECK-NEXT:    [[VEC_PHI:%.*]] = phi <2 x i16> [ zeroinitializer, [[VECTOR_PH]] ], [ [[TMP25:%.*]], [[PRED_LOAD_CONTINUE4]] ]
 ; CHECK-NEXT:    [[VEC_IND:%.*]] = phi <2 x i8> [ <i8 0, i8 1>, [[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], [[PRED_LOAD_CONTINUE4]] ]
 ; CHECK-NEXT:    [[TMP1:%.*]] = icmp ule <2 x i8> [[VEC_IND]], splat (i8 40)
-; CHECK-NEXT:    [[TMP3:%.*]] = add nsw <2 x i16> [[VEC_IND1]], splat (i16 -1)
-; CHECK-NEXT:    [[TMP5:%.*]] = sext <2 x i16> [[TMP3]] to <2 x i32>
+; CHECK-NEXT:    [[TMP3:%.*]] = trunc i32 [[INDEX]] to i16
+; CHECK-NEXT:    [[TMP5:%.*]] = sub i16 41, [[TMP3]]
 ; CHECK-NEXT:    [[TMP2:%.*]] = extractelement <2 x i1> [[TMP1]], i64 0
 ; CHECK-NEXT:    br i1 [[TMP2]], label [[PRED_LOAD_IF:%.*]], label [[PRED_LOAD_CONTINUE:%.*]]
 ; CHECK:       pred.load.if:
-; CHECK-NEXT:    [[TMP4:%.*]] = extractelement <2 x i32> [[TMP5]], i64 0
+; CHECK-NEXT:    [[TMP6:%.*]] = add nsw i16 [[TMP5]], -1
+; CHECK-NEXT:    [[TMP4:%.*]] = sext i16 [[TMP6]] to i32
 ; CHECK-NEXT:    [[TMP8:%.*]] = getelementptr inbounds [8 x i8], ptr @A, i32 [[TMP4]]
 ; CHECK-NEXT:    [[TMP9:%.*]] = load i16, ptr [[TMP8]], align 1
 ; CHECK-NEXT:    [[TMP10:%.*]] = insertelement <2 x i16> poison, i16 [[TMP9]], i64 0
+; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds i8, ptr [[TMP8]], i32 6
+; CHECK-NEXT:    [[TMP19:%.*]] = load i16, ptr [[TMP18]], align 1
+; CHECK-NEXT:    [[TMP20:%.*]] = insertelement <2 x i16> poison, i16 [[TMP19]], i64 0
 ; CHECK-NEXT:    br label [[PRED_LOAD_CONTINUE]]
 ; CHECK:       pred.load.continue:
 ; CHECK-NEXT:    [[TMP12:%.*]] = phi <2 x i16> [ poison, [[VECTOR_BODY]] ], [ [[TMP10]], [[PRED_LOAD_IF]] ]
+; CHECK-NEXT:    [[TMP30:%.*]] = phi <2 x i16> [ poison, [[VECTOR_BODY]] ], [ [[TMP20]], [[PRED_LOAD_IF]] ]
 ; CHECK-NEXT:    [[TMP13:%.*]] = extractelement <2 x i1> [[TMP1]], i64 1
-; CHECK-NEXT:    br i1 [[TMP13]], label [[PRED_LOAD_IF2:%.*]], label [[PRED_LOAD_CONTINUE3:%.*]]
-; CHECK:       pred.load.if2:
-; CHECK-NEXT:    [[TMP11:%.*]] = extractelement <2 x i32> [[TMP5]], i64 1
+; CHECK-NEXT:    br i1 [[TMP13]], label [[PRED_LOAD_IF1:%.*]], label [[PRED_LOAD_CONTINUE4]]
+; CHECK:       pred.load.if1:
+; CHECK-NEXT:    [[TMP15:%.*]] = add i16 [[TMP5]], -1
+; CHECK-NEXT:    [[TMP21:%.*]] = add nsw i16 [[TMP15]], -1
+; CHECK-NEXT:    [[TMP11:%.*]] = sext i16 [[TMP21]] to i32
 ; CHECK-NEXT:    [[TMP16:%.*]] = getelementptr inbounds [8 x i8], ptr @A, i32 [[TMP11]]
 ; CHECK-NEXT:    [[TMP17:%.*]] = load i16, ptr [[TMP16]], align 1
 ; CHECK-NEXT:    [[TMP14:%.*]] = insertelement <2 x i16> [[TMP12]], i16 [[TMP17]], i64 1
-; CHECK-NEXT:    br label [[PRED_LOAD_CONTINUE3]]
-; CHECK:       pred.load.continue3:
-; CHECK-NEXT:    [[TMP22:%.*]] = phi <2 x i16> [ [[TMP12]], [[PRED_LOAD_CONTINUE]] ], [ [[TMP14]], [[PRED_LOAD_IF2]] ]
-; CHECK-NEXT:    br i1 [[TMP2]], label [[PRED_LOAD_IF4:%.*]], label [[PRED_LOAD_CONTINUE5:%.*]]
-; CHECK:       pred.load.if4:
-; CHECK-NEXT:    [[TMP15:%.*]] = extractelement <2 x i32> [[TMP5]], i64 0
-; CHECK-NEXT:    [[TMP18:%.*]] = getelementptr inbounds [8 x i8], ptr @A, i32 [[TMP15]]
-; CHECK-NEXT:    [[TMP19:%.*]] = getelementptr inbounds i8, ptr [[TMP18]], i32 6
-; CHECK-NEXT:    [[TMP20:%.*]] = load i16, ptr [[TMP19]], align 1
-; CHECK-NEXT:    [[TMP29:%.*]] = insertelement <2 x i16> poison, i16 [[TMP20]], i64 0
-; CHECK-NEXT:    br label [[PRED_LOAD_CONTINUE5]]
-; CHECK:       pred.load.continue5:
-; CHECK-NEXT:    [[TMP30:%.*]] = phi <2 x i16> [ poison, [[PRED_LOAD_CONTINUE3]] ], [ [[TMP29]], [[PRED_LOAD_IF4]] ]
-; CHECK-NEXT:    br i1 [[TMP13]], label [[PRED_LOAD_IF6:%.*]], label [[PRED_LOAD_CONTINUE4]]
-; CHECK:       pred.load.if6:
-; CHECK-NEXT:    [[TMP21:%.*]] = extractelement <2 x i32> [[TMP5]], i64 1
-; CHECK-NEXT:    [[TMP31:%.*]] = getelementptr inbounds [8 x i8], ptr @A, i32 [[TMP21]]
-; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds i8, ptr [[TMP31]], i32 6
+; CHECK-NEXT:    [[TMP32:%.*]] = getelementptr inbounds i8, ptr [[TMP16]], i32 6
 ; CHECK-NEXT:    [[TMP33:%.*]] = load i16, ptr [[TMP32]], align 1
 ; CHECK-NEXT:    [[TMP34:%.*]] = insertelement <2 x i16> [[TMP30]], i16 [[TMP33]], i64 1
 ; CHECK-NEXT:    br label [[PRED_LOAD_CONTINUE4]]
-; CHECK:       pred.load.continue7:
-; CHECK-NEXT:    [[TMP23:%.*]] = phi <2 x i16> [ [[TMP30]], [[PRED_LOAD_CONTINUE5]] ], [ [[TMP34]], [[PRED_LOAD_IF6]] ]
+; CHECK:       pred.load.continue2:
+; CHECK-NEXT:    [[TMP22:%.*]] = phi <2 x i16> [ [[TMP12]], [[PRED_LOAD_CONTINUE]] ], [ [[TMP14]], [[PRED_LOAD_IF1]] ]
+; CHECK-NEXT:    [[TMP23:%.*]] = phi <2 x i16> [ [[TMP30]], [[PRED_LOAD_CONTINUE]] ], [ [[TMP34]], [[PRED_LOAD_IF1]] ]
 ; CHECK-NEXT:    [[TMP24:%.*]] = add nsw <2 x i16> [[TMP22]], [[TMP23]]
 ; CHECK-NEXT:    [[TMP25]] = add <2 x i16> [[VEC_PHI]], [[TMP24]]
 ; CHECK-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; CHECK-NEXT:    [[VEC_IND_NEXT1]] = add nsw <2 x i16> [[VEC_IND1]], splat (i16 -2)
 ; CHECK-NEXT:    [[VEC_IND_NEXT]] = add nuw <2 x i8> [[VEC_IND]], splat (i8 2)
 ; CHECK-NEXT:    [[TMP27:%.*]] = icmp eq i32 [[INDEX_NEXT]], 42
 ; CHECK-NEXT:    br i1 [[TMP27]], label [[MIDDLE_BLOCK:%.*]], label [[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]

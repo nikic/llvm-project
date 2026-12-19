@@ -6,18 +6,22 @@
 ; The predicate is taken 1 in 4 iterations (reciprocal 4): cost 10 / 4 -> 2.5.
 define void @predicated_udiv_p25(ptr %a, i32 %n) {
 ; VPLAN-LABEL: 'predicated_udiv_p25'
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 2.5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 4611686018427387903 (25%))
 ; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 2.5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 4611686018427387903 (25%))
 ; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
 ; DEFAULT-LABEL: 'predicated_udiv_p25'
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 2.5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 4611686018427387903 (25%))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 2.5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 4611686018427387903 (25%))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
@@ -49,18 +53,22 @@ exit:
 ; A less likely predicate makes the predicated udiv look cheaper than at 1/4.
 define void @predicated_udiv_p12(ptr %a, i32 %n) {
 ; VPLAN-LABEL: 'predicated_udiv_p12'
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 0.5 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 1.25 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 2305843009213693951 (12.5%))
 ; VPLAN:  Cost of 0.25 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 0.5 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 1.25 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 2305843009213693951 (12.5%))
 ; VPLAN:  Cost of 0.25 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
 ; DEFAULT-LABEL: 'predicated_udiv_p12'
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 0.5 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 1.25 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 2305843009213693951 (12.5%))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 0.5 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 1.25 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 2305843009213693951 (12.5%))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
@@ -94,18 +102,22 @@ exit:
 ; (round(1/0.625) = 2), so cost 10 / 2 -> 5.
 define void @predicated_udiv_no_profile(ptr %a, i32 %n) {
 ; VPLAN-LABEL: 'predicated_udiv_no_profile'
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 2 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 11529215046068469759 (62.5%, estimated))
 ; VPLAN:  Cost of 1 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; VPLAN:  Cost of 2 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; VPLAN:  Cost of 5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 11529215046068469759 (62.5%, estimated))
 ; VPLAN:  Cost of 1 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
 ; DEFAULT-LABEL: 'predicated_udiv_no_profile'
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 2 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6:%[0-9]+]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 11529215046068469759 (62.5%, estimated))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
+; DEFAULT:  Cost of 2 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP6]]>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
 ; DEFAULT:  Cost of 5 for VF 2: REPLICATE ir<%d> = udiv ir<%val>, ir<7> (!vplan.execution.frequency 11529215046068469759 (62.5%, estimated))
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%d>, ir<%gep>.1
 ;
@@ -137,16 +149,18 @@ exit:
 ; single replicate region. 2 branches with same condition have different probabilities.
 define void @merged_regions_use_conservative_probability(ptr noalias %a, ptr noalias %b, i32 %n, i32 %x, i32 %y) {
 ; CHECK-LABEL: 'merged_regions_use_conservative_probability'
-; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
-; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP5:%[0-9]+]]>, ir<%gep>.1
+; CHECK:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP7:%[0-9]+]]>
+; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
+; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP6:%[0-9]+]]>, ir<%gep>.1
 ; CHECK:  Cost of 2.5 for VF 2: REPLICATE ir<%d2> = sdiv ir<%val>, ir<%y>
-; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%0>
-; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP6:%[0-9]+]]>, ir<%gep.b>
-; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>
-; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP5]]>, ir<%gep>.1
+; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%0>.1
+; CHECK:  Cost of 3000000 for VF 2: REPLICATE store ir<%d2>, ir<%gep.b>
+; CHECK:  Cost of 1 for VF 2: REPLICATE ir<%0>.1 = sext vp<[[VP7]]>
+; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep>.1 = getelementptr inbounds ir<%a>, ir<%0>.1
+; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP6]]>, ir<%gep>.1
 ; CHECK:  Cost of 2.5 for VF 2: REPLICATE ir<%d2> = sdiv ir<%val>, ir<%y>
-; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%0>
-; CHECK:  Cost of 3000000 for VF 2: REPLICATE store vp<[[VP6]]>, ir<%gep.b>
+; CHECK:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%0>.1
+; CHECK:  Cost of 3000000 for VF 2: REPLICATE store ir<%d2>, ir<%gep.b>
 ;
 entry:
   br label %loop
@@ -184,19 +198,23 @@ exit:
 define void @sunk_recipe_uses_region_probability(ptr noalias %a, ptr noalias %b, i32 %n, i32 %x) {
 ; VPLAN-LABEL: 'sunk_recipe_uses_region_probability'
 ; VPLAN:  Cost of 2.5 for VF 2: REPLICATE ir<%rem> = srem ir<%val>, ir<%x>
+; VPLAN:  Cost of 1 for VF 2: REPLICATE ir<%1> = sext vp<[[VP6:%[0-9]+]]>
 ; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%1>
-; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store vp<[[VP6:%[0-9]+]]>, ir<%gep.b>
+; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store ir<%rem>, ir<%gep.b>
 ; VPLAN:  Cost of 2.5 for VF 2: REPLICATE ir<%rem> = srem ir<%val>, ir<%x>
+; VPLAN:  Cost of 1 for VF 2: REPLICATE ir<%1> = sext vp<[[VP6]]>
 ; VPLAN:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%1>
-; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store vp<[[VP6]]>, ir<%gep.b>
+; VPLAN:  Cost of 0.5 for VF 2: REPLICATE store ir<%rem>, ir<%gep.b>
 ;
 ; DEFAULT-LABEL: 'sunk_recipe_uses_region_probability'
 ; DEFAULT:  Cost of 2.5 for VF 2: REPLICATE ir<%rem> = srem ir<%val>, ir<%x>
+; DEFAULT:  Cost of 1 for VF 2: REPLICATE ir<%1> = sext vp<[[VP6:%[0-9]+]]>
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%1>
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE store vp<[[VP6:%[0-9]+]]>, ir<%gep.b>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%rem>, ir<%gep.b>
 ; DEFAULT:  Cost of 2.5 for VF 2: REPLICATE ir<%rem> = srem ir<%val>, ir<%x>
+; DEFAULT:  Cost of 1 for VF 2: REPLICATE ir<%1> = sext vp<[[VP6]]>
 ; DEFAULT:  Cost of 0 for VF 2: REPLICATE ir<%gep.b> = getelementptr inbounds ir<%b>, ir<%1>
-; DEFAULT:  Cost of 0 for VF 2: REPLICATE store vp<[[VP6]]>, ir<%gep.b>
+; DEFAULT:  Cost of 0 for VF 2: REPLICATE store ir<%rem>, ir<%gep.b>
 ;
 entry:
   br label %loop

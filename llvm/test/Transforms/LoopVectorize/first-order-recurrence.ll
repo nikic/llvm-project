@@ -2983,11 +2983,13 @@ define i32 @sink_into_replication_region_multiple(ptr %x, i32 %y) {
 ; UNROLL-NO-IC-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; UNROLL-NO-IC:       [[VECTOR_BODY]]:
 ; UNROLL-NO-IC-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE29:.*]] ]
-; UNROLL-NO-IC-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE29]] ]
 ; UNROLL-NO-IC-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i32> [ <i32 poison, i32 poison, i32 poison, i32 0>, %[[VECTOR_PH]] ], [ [[TMP43:%.*]], %[[PRED_STORE_CONTINUE29]] ]
 ; UNROLL-NO-IC-NEXT:    [[VEC_PHI:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP46:%.*]], %[[PRED_STORE_CONTINUE29]] ]
 ; UNROLL-NO-IC-NEXT:    [[VEC_PHI1:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP47:%.*]], %[[PRED_STORE_CONTINUE29]] ]
-; UNROLL-NO-IC-NEXT:    [[STEP_ADD:%.*]] = add nuw <4 x i32> [[VEC_IND]], splat (i32 4)
+; UNROLL-NO-IC-NEXT:    [[BROADCAST_SPLATINSERT3:%.*]] = insertelement <4 x i32> poison, i32 [[INDEX]], i64 0
+; UNROLL-NO-IC-NEXT:    [[BROADCAST_SPLAT4:%.*]] = shufflevector <4 x i32> [[BROADCAST_SPLATINSERT3]], <4 x i32> poison, <4 x i32> zeroinitializer
+; UNROLL-NO-IC-NEXT:    [[VEC_IND:%.*]] = add nuw <4 x i32> [[BROADCAST_SPLAT4]], <i32 0, i32 1, i32 2, i32 3>
+; UNROLL-NO-IC-NEXT:    [[STEP_ADD:%.*]] = add nuw <4 x i32> [[BROADCAST_SPLAT4]], <i32 4, i32 5, i32 6, i32 7>
 ; UNROLL-NO-IC-NEXT:    [[TMP10:%.*]] = icmp ule <4 x i32> [[VEC_IND]], [[BROADCAST_SPLAT3]]
 ; UNROLL-NO-IC-NEXT:    [[TMP11:%.*]] = icmp ule <4 x i32> [[STEP_ADD]], [[BROADCAST_SPLAT3]]
 ; UNROLL-NO-IC-NEXT:    [[OFFSET_IDX:%.*]] = sub i32 [[Y]], [[INDEX]]
@@ -2998,8 +3000,6 @@ define i32 @sink_into_replication_region_multiple(ptr %x, i32 %y) {
 ; UNROLL-NO-IC-NEXT:    [[TMP7:%.*]] = add i32 [[OFFSET_IDX]], -5
 ; UNROLL-NO-IC-NEXT:    [[TMP8:%.*]] = add i32 [[OFFSET_IDX]], -6
 ; UNROLL-NO-IC-NEXT:    [[TMP9:%.*]] = add i32 [[OFFSET_IDX]], -7
-; UNROLL-NO-IC-NEXT:    [[TMP48:%.*]] = sext <4 x i32> [[VEC_IND]] to <4 x i64>
-; UNROLL-NO-IC-NEXT:    [[TMP49:%.*]] = sext <4 x i32> [[STEP_ADD]] to <4 x i64>
 ; UNROLL-NO-IC-NEXT:    [[TMP12:%.*]] = extractelement <4 x i1> [[TMP10]], i64 0
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP12]], label %[[PRED_UDIV_IF:.*]], label %[[PRED_UDIV_CONTINUE:.*]]
 ; UNROLL-NO-IC:       [[PRED_UDIV_IF]]:
@@ -3070,62 +3070,68 @@ define i32 @sink_into_replication_region_multiple(ptr %x, i32 %y) {
 ; UNROLL-NO-IC-NEXT:    [[TMP47]] = add <4 x i32> [[VEC_PHI1]], [[TMP45]]
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP12]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF]]:
-; UNROLL-NO-IC-NEXT:    [[TMP52:%.*]] = extractelement <4 x i64> [[TMP48]], i64 0
+; UNROLL-NO-IC-NEXT:    [[TMP52:%.*]] = sext i32 [[INDEX]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP50:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP52]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[OFFSET_IDX]], ptr [[TMP50]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP16]], label %[[PRED_STORE_IF16:.*]], label %[[PRED_STORE_CONTINUE17:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF16]]:
-; UNROLL-NO-IC-NEXT:    [[TMP54:%.*]] = extractelement <4 x i64> [[TMP48]], i64 1
+; UNROLL-NO-IC-NEXT:    [[TMP69:%.*]] = add i32 [[INDEX]], 1
+; UNROLL-NO-IC-NEXT:    [[TMP54:%.*]] = sext i32 [[TMP69]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP53:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP54]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP3]], ptr [[TMP53]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE17]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE17]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP20]], label %[[PRED_STORE_IF18:.*]], label %[[PRED_STORE_CONTINUE19:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF18]]:
-; UNROLL-NO-IC-NEXT:    [[TMP57:%.*]] = extractelement <4 x i64> [[TMP48]], i64 2
+; UNROLL-NO-IC-NEXT:    [[TMP55:%.*]] = add i32 [[INDEX]], 2
+; UNROLL-NO-IC-NEXT:    [[TMP57:%.*]] = sext i32 [[TMP55]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP56:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP57]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP4]], ptr [[TMP56]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE19]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE19]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP24]], label %[[PRED_STORE_IF20:.*]], label %[[PRED_STORE_CONTINUE21:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF20]]:
-; UNROLL-NO-IC-NEXT:    [[TMP58:%.*]] = extractelement <4 x i64> [[TMP48]], i64 3
+; UNROLL-NO-IC-NEXT:    [[TMP76:%.*]] = add i32 [[INDEX]], 3
+; UNROLL-NO-IC-NEXT:    [[TMP58:%.*]] = sext i32 [[TMP76]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP59:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP58]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP5]], ptr [[TMP59]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE21]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE21]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP28]], label %[[PRED_STORE_IF22:.*]], label %[[PRED_STORE_CONTINUE23:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF22]]:
-; UNROLL-NO-IC-NEXT:    [[TMP60:%.*]] = extractelement <4 x i64> [[TMP49]], i64 0
+; UNROLL-NO-IC-NEXT:    [[TMP61:%.*]] = add i32 [[INDEX]], 4
+; UNROLL-NO-IC-NEXT:    [[TMP60:%.*]] = sext i32 [[TMP61]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP62:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP60]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP6]], ptr [[TMP62]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE23]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE23]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP32]], label %[[PRED_STORE_IF24:.*]], label %[[PRED_STORE_CONTINUE25:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF24]]:
-; UNROLL-NO-IC-NEXT:    [[TMP63:%.*]] = extractelement <4 x i64> [[TMP49]], i64 1
+; UNROLL-NO-IC-NEXT:    [[TMP77:%.*]] = add i32 [[INDEX]], 5
+; UNROLL-NO-IC-NEXT:    [[TMP63:%.*]] = sext i32 [[TMP77]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP65:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP63]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP7]], ptr [[TMP65]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE25]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE25]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP36]], label %[[PRED_STORE_IF26:.*]], label %[[PRED_STORE_CONTINUE27:.*]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF26]]:
-; UNROLL-NO-IC-NEXT:    [[TMP64:%.*]] = extractelement <4 x i64> [[TMP49]], i64 2
+; UNROLL-NO-IC-NEXT:    [[TMP67:%.*]] = add i32 [[INDEX]], 6
+; UNROLL-NO-IC-NEXT:    [[TMP64:%.*]] = sext i32 [[TMP67]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP68:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP64]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP8]], ptr [[TMP68]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE27]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE27]]:
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP40]], label %[[PRED_STORE_IF28:.*]], label %[[PRED_STORE_CONTINUE29]]
 ; UNROLL-NO-IC:       [[PRED_STORE_IF28]]:
-; UNROLL-NO-IC-NEXT:    [[TMP66:%.*]] = extractelement <4 x i64> [[TMP49]], i64 3
+; UNROLL-NO-IC-NEXT:    [[TMP70:%.*]] = add i32 [[INDEX]], 7
+; UNROLL-NO-IC-NEXT:    [[TMP66:%.*]] = sext i32 [[TMP70]] to i64
 ; UNROLL-NO-IC-NEXT:    [[TMP71:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP66]]
 ; UNROLL-NO-IC-NEXT:    store i32 [[TMP9]], ptr [[TMP71]], align 4
 ; UNROLL-NO-IC-NEXT:    br label %[[PRED_STORE_CONTINUE29]]
 ; UNROLL-NO-IC:       [[PRED_STORE_CONTINUE29]]:
 ; UNROLL-NO-IC-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 8
-; UNROLL-NO-IC-NEXT:    [[VEC_IND_NEXT]] = add <4 x i32> [[STEP_ADD]], splat (i32 4)
 ; UNROLL-NO-IC-NEXT:    [[TMP74:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; UNROLL-NO-IC-NEXT:    br i1 [[TMP74]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !prof [[PROF27]], !llvm.loop [[LOOP30:![0-9]+]]
 ; UNROLL-NO-IC:       [[MIDDLE_BLOCK]]:
@@ -3217,15 +3223,14 @@ define i32 @sink_into_replication_region_multiple(ptr %x, i32 %y) {
 ; SINK-AFTER-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; SINK-AFTER:       [[VECTOR_BODY]]:
 ; SINK-AFTER-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE12:.*]] ]
-; SINK-AFTER-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE12]] ]
 ; SINK-AFTER-NEXT:    [[VECTOR_RECUR:%.*]] = phi <4 x i32> [ <i32 poison, i32 poison, i32 poison, i32 0>, %[[VECTOR_PH]] ], [ [[TMP22:%.*]], %[[PRED_STORE_CONTINUE12]] ]
 ; SINK-AFTER-NEXT:    [[VEC_PHI:%.*]] = phi <4 x i32> [ zeroinitializer, %[[VECTOR_PH]] ], [ [[TMP24:%.*]], %[[PRED_STORE_CONTINUE12]] ]
+; SINK-AFTER-NEXT:    [[VEC_IND:%.*]] = phi <4 x i32> [ <i32 0, i32 1, i32 2, i32 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE12]] ]
 ; SINK-AFTER-NEXT:    [[TMP6:%.*]] = icmp ule <4 x i32> [[VEC_IND]], [[BROADCAST_SPLAT]]
 ; SINK-AFTER-NEXT:    [[OFFSET_IDX:%.*]] = sub i32 [[Y]], [[INDEX]]
 ; SINK-AFTER-NEXT:    [[TMP3:%.*]] = add i32 [[OFFSET_IDX]], -1
 ; SINK-AFTER-NEXT:    [[TMP4:%.*]] = add i32 [[OFFSET_IDX]], -2
 ; SINK-AFTER-NEXT:    [[TMP5:%.*]] = add i32 [[OFFSET_IDX]], -3
-; SINK-AFTER-NEXT:    [[TMP25:%.*]] = sext <4 x i32> [[VEC_IND]] to <4 x i64>
 ; SINK-AFTER-NEXT:    [[TMP7:%.*]] = extractelement <4 x i1> [[TMP6]], i64 0
 ; SINK-AFTER-NEXT:    br i1 [[TMP7]], label %[[PRED_UDIV_IF:.*]], label %[[PRED_UDIV_CONTINUE:.*]]
 ; SINK-AFTER:       [[PRED_UDIV_IF]]:
@@ -3262,34 +3267,37 @@ define i32 @sink_into_replication_region_multiple(ptr %x, i32 %y) {
 ; SINK-AFTER-NEXT:    [[TMP24]] = add <4 x i32> [[VEC_PHI]], [[TMP23]]
 ; SINK-AFTER-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; SINK-AFTER:       [[PRED_STORE_IF]]:
-; SINK-AFTER-NEXT:    [[TMP28:%.*]] = extractelement <4 x i64> [[TMP25]], i64 0
+; SINK-AFTER-NEXT:    [[TMP28:%.*]] = sext i32 [[INDEX]] to i64
 ; SINK-AFTER-NEXT:    [[TMP27:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP28]]
 ; SINK-AFTER-NEXT:    store i32 [[OFFSET_IDX]], ptr [[TMP27]], align 4
 ; SINK-AFTER-NEXT:    br label %[[PRED_STORE_CONTINUE]]
 ; SINK-AFTER:       [[PRED_STORE_CONTINUE]]:
 ; SINK-AFTER-NEXT:    br i1 [[TMP11]], label %[[PRED_STORE_IF7:.*]], label %[[PRED_STORE_CONTINUE8:.*]]
 ; SINK-AFTER:       [[PRED_STORE_IF7]]:
-; SINK-AFTER-NEXT:    [[TMP31:%.*]] = extractelement <4 x i64> [[TMP25]], i64 1
+; SINK-AFTER-NEXT:    [[TMP29:%.*]] = add i32 [[INDEX]], 1
+; SINK-AFTER-NEXT:    [[TMP31:%.*]] = sext i32 [[TMP29]] to i64
 ; SINK-AFTER-NEXT:    [[TMP30:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP31]]
 ; SINK-AFTER-NEXT:    store i32 [[TMP3]], ptr [[TMP30]], align 4
 ; SINK-AFTER-NEXT:    br label %[[PRED_STORE_CONTINUE8]]
 ; SINK-AFTER:       [[PRED_STORE_CONTINUE8]]:
 ; SINK-AFTER-NEXT:    br i1 [[TMP15]], label %[[PRED_STORE_IF9:.*]], label %[[PRED_STORE_CONTINUE10:.*]]
 ; SINK-AFTER:       [[PRED_STORE_IF9]]:
-; SINK-AFTER-NEXT:    [[TMP32:%.*]] = extractelement <4 x i64> [[TMP25]], i64 2
+; SINK-AFTER-NEXT:    [[TMP40:%.*]] = add i32 [[INDEX]], 2
+; SINK-AFTER-NEXT:    [[TMP32:%.*]] = sext i32 [[TMP40]] to i64
 ; SINK-AFTER-NEXT:    [[TMP33:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP32]]
 ; SINK-AFTER-NEXT:    store i32 [[TMP4]], ptr [[TMP33]], align 4
 ; SINK-AFTER-NEXT:    br label %[[PRED_STORE_CONTINUE10]]
 ; SINK-AFTER:       [[PRED_STORE_CONTINUE10]]:
 ; SINK-AFTER-NEXT:    br i1 [[TMP19]], label %[[PRED_STORE_IF11:.*]], label %[[PRED_STORE_CONTINUE12]]
 ; SINK-AFTER:       [[PRED_STORE_IF11]]:
-; SINK-AFTER-NEXT:    [[TMP34:%.*]] = extractelement <4 x i64> [[TMP25]], i64 3
+; SINK-AFTER-NEXT:    [[TMP35:%.*]] = add i32 [[INDEX]], 3
+; SINK-AFTER-NEXT:    [[TMP34:%.*]] = sext i32 [[TMP35]] to i64
 ; SINK-AFTER-NEXT:    [[TMP36:%.*]] = getelementptr inbounds [4 x i8], ptr [[X]], i64 [[TMP34]]
 ; SINK-AFTER-NEXT:    store i32 [[TMP5]], ptr [[TMP36]], align 4
 ; SINK-AFTER-NEXT:    br label %[[PRED_STORE_CONTINUE12]]
 ; SINK-AFTER:       [[PRED_STORE_CONTINUE12]]:
 ; SINK-AFTER-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
-; SINK-AFTER-NEXT:    [[VEC_IND_NEXT]] = add <4 x i32> [[VEC_IND]], splat (i32 4)
+; SINK-AFTER-NEXT:    [[VEC_IND_NEXT]] = add nuw <4 x i32> [[VEC_IND]], splat (i32 4)
 ; SINK-AFTER-NEXT:    [[TMP38:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; SINK-AFTER-NEXT:    br i1 [[TMP38]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !prof [[PROF27]], !llvm.loop [[LOOP30:![0-9]+]]
 ; SINK-AFTER:       [[MIDDLE_BLOCK]]:

@@ -1836,9 +1836,50 @@ void LoopVectorizationCostModel::collectLoopScalars(ElementCount VF) {
   // instructions we've already identified as scalar. This is similar to the
   // expansion step in collectLoopUniforms(); however, here we're only
   // expanding to include additional bitcasts and getelementptr instructions.
+  //
+  // Also include integer extensions and truncations of the indices of scalar
+  // GEPs, e.g. the sext in `gep i8, ptr %p, (sext i32 %iv to i64)`, if all of
+  // their users are scalar and their source does not need to be extracted from
+  // a vector. In particular, this allows an induction variable that is only
+  // used through such a cast to remain scalar below.
+  auto IsIndexCast = [&](Value *V) {
+    return isa<SExtInst, ZExtInst, TruncInst>(V) &&
+           TheLoop->contains(cast<Instruction>(V));
+  };
+  auto IsScalarCastSource = [&](Value *V) {
+    while (IsIndexCast(V))
+      V = cast<Instruction>(V)->getOperand(0);
+    auto *I = dyn_cast<Instruction>(V);
+    if (!I || !TheLoop->contains(I) || Worklist.contains(I))
+      return true;
+    // Computations of loop-invariant values are narrowed to single scalars.
+    if (!isa<PHINode>(I) && !I->mayReadOrWriteMemory() &&
+        TheLoop->hasLoopInvariantOperands(I))
+      return true;
+    return any_of(Legal->getInductionVars(), [&](const auto &Induction) {
+      PHINode *Ind = Induction.first;
+      return I == Ind || I == Ind->getIncomingValueForBlock(Latch);
+    });
+  };
   unsigned Idx = 0;
   while (Idx != Worklist.size()) {
     Instruction *Dst = Worklist[Idx++];
+    if (isa<GetElementPtrInst>(Dst) || IsIndexCast(Dst)) {
+      for (Value *Op : Dst->operand_values()) {
+        if (!IsIndexCast(Op) || Worklist.contains(cast<Instruction>(Op)) ||
+            !IsScalarCastSource(Op))
+          continue;
+        auto *Cast = cast<Instruction>(Op);
+        if (all_of(Cast->users(), [&](User *U) {
+              auto *J = cast<Instruction>(U);
+              return !TheLoop->contains(J) || Worklist.contains(J);
+            })) {
+          Worklist.insert(Cast);
+          LLVM_DEBUG(dbgs() << "LV: Found scalar instruction: " << *Cast
+                            << "\n");
+        }
+      }
+    }
     if (!IsLoopVaryingGEP(Dst->getOperand(0)))
       continue;
     auto *Src = cast<Instruction>(Dst->getOperand(0));

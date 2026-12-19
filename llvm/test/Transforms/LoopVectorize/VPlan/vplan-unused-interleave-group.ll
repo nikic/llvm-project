@@ -25,7 +25,11 @@ define void @test_unused_interleave(ptr %src, i32 %length) {
 ; CHECK-NEXT:  LV: Found uniform instruction: %cond = icmp eq i32 %iv.next, %length
 ; CHECK-NEXT:  LV: Found scalar instruction: %next19.i.i = getelementptr inbounds [16 x i8], ptr %src, i64 %0
 ; CHECK-NEXT:  LV: Found scalar instruction: %val.i.i = getelementptr inbounds i8, ptr %arrayidx15.i.i1427, i64 8
+; CHECK-NEXT:  LV: Found scalar instruction: %0 = sext i32 %iv to i64
 ; CHECK-NEXT:  LV: Found scalar instruction: %arrayidx15.i.i1427 = getelementptr inbounds [16 x i8], ptr %src, i64 %1
+; CHECK-NEXT:  LV: Found scalar instruction: %1 = sext i32 %iv to i64
+; CHECK-NEXT:  LV: Found scalar instruction: %iv = phi i32 [ %iv.next, %for.body ], [ 0, %entry ]
+; CHECK-NEXT:  LV: Found scalar instruction: %iv.next = add nuw nsw i32 %iv, 1
 ; CHECK-NEXT:  LV: Loop does not require scalar epilogue
 ; CHECK-NEXT:  Precomputed costs for VF 4: 0
 ; CHECK-NEXT:  Cost of 0 for VF 4: EMIT vp<%index.next> = add nuw vp<[[VP2:%[0-9]+]]>, vp<[[VP0:%[0-9]+]]>

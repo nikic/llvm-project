@@ -9,32 +9,19 @@ define void @narrow_select_to_single_scalar(i1 %invar.cond, ptr noalias %A, ptr 
 ; VF4IC1-NEXT:    br label %[[VECTOR_PH:.*]]
 ; VF4IC1:       [[VECTOR_PH]]:
 ; VF4IC1-NEXT:    [[TMP0:%.*]] = select i1 [[INVAR_COND]], i16 0, i16 1
-; VF4IC1-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <4 x i16> poison, i16 [[TMP0]], i64 0
-; VF4IC1-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <4 x i16> [[BROADCAST_SPLATINSERT]], <4 x i16> poison, <4 x i32> zeroinitializer
-; VF4IC1-NEXT:    [[TMP3:%.*]] = sext <4 x i16> [[BROADCAST_SPLAT]] to <4 x i64>
-; VF4IC1-NEXT:    [[TMP2:%.*]] = extractelement <4 x i64> [[TMP3]], i64 0
-; VF4IC1-NEXT:    [[TMP1:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP2]]
-; VF4IC1-NEXT:    [[TMP4:%.*]] = extractelement <4 x i64> [[TMP3]], i64 1
-; VF4IC1-NEXT:    [[TMP5:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP4]]
-; VF4IC1-NEXT:    [[TMP12:%.*]] = extractelement <4 x i64> [[TMP3]], i64 2
-; VF4IC1-NEXT:    [[TMP13:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP12]]
-; VF4IC1-NEXT:    [[TMP14:%.*]] = extractelement <4 x i64> [[TMP3]], i64 3
+; VF4IC1-NEXT:    [[TMP14:%.*]] = sext i16 [[TMP0]] to i64
 ; VF4IC1-NEXT:    [[TMP9:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP14]]
 ; VF4IC1-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; VF4IC1:       [[VECTOR_BODY]]:
 ; VF4IC1-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4IC1-NEXT:    [[VEC_IND:%.*]] = phi <4 x i16> [ <i16 0, i16 1, i16 2, i16 3>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF4IC1-NEXT:    [[TMP10:%.*]] = sext <4 x i16> [[VEC_IND]] to <4 x i64>
-; VF4IC1-NEXT:    [[TMP11:%.*]] = extractelement <4 x i64> [[TMP10]], i64 3
+; VF4IC1-NEXT:    [[TMP3:%.*]] = trunc i32 [[INDEX]] to i16
+; VF4IC1-NEXT:    [[TMP4:%.*]] = add i16 [[TMP3]], 3
+; VF4IC1-NEXT:    [[TMP11:%.*]] = sext i16 [[TMP4]] to i64
 ; VF4IC1-NEXT:    [[TMP6:%.*]] = getelementptr i8, ptr [[A]], i64 [[TMP11]]
 ; VF4IC1-NEXT:    [[TMP7:%.*]] = load i16, ptr [[TMP6]], align 1
 ; VF4IC1-NEXT:    store i16 [[TMP7]], ptr [[B]], align 1
-; VF4IC1-NEXT:    store i16 0, ptr [[TMP1]], align 1
-; VF4IC1-NEXT:    store i16 0, ptr [[TMP5]], align 1
-; VF4IC1-NEXT:    store i16 0, ptr [[TMP13]], align 1
 ; VF4IC1-NEXT:    store i16 0, ptr [[TMP9]], align 1
 ; VF4IC1-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
-; VF4IC1-NEXT:    [[VEC_IND_NEXT]] = add <4 x i16> [[VEC_IND]], splat (i16 4)
 ; VF4IC1-NEXT:    [[TMP8:%.*]] = icmp eq i32 [[INDEX_NEXT]], 1024
 ; VF4IC1-NEXT:    br i1 [[TMP8]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
 ; VF4IC1:       [[MIDDLE_BLOCK]]:
@@ -48,27 +35,19 @@ define void @narrow_select_to_single_scalar(i1 %invar.cond, ptr noalias %A, ptr 
 ; VF2IC2-NEXT:    br label %[[VECTOR_PH:.*]]
 ; VF2IC2:       [[VECTOR_PH]]:
 ; VF2IC2-NEXT:    [[TMP0:%.*]] = select i1 [[INVAR_COND]], i16 0, i16 1
-; VF2IC2-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <2 x i16> poison, i16 [[TMP0]], i64 0
-; VF2IC2-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <2 x i16> [[BROADCAST_SPLATINSERT]], <2 x i16> poison, <2 x i32> zeroinitializer
-; VF2IC2-NEXT:    [[TMP3:%.*]] = sext <2 x i16> [[BROADCAST_SPLAT]] to <2 x i64>
-; VF2IC2-NEXT:    [[TMP2:%.*]] = extractelement <2 x i64> [[TMP3]], i64 0
-; VF2IC2-NEXT:    [[TMP1:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP2]]
-; VF2IC2-NEXT:    [[TMP8:%.*]] = extractelement <2 x i64> [[TMP3]], i64 1
+; VF2IC2-NEXT:    [[TMP8:%.*]] = sext i16 [[TMP0]] to i64
 ; VF2IC2-NEXT:    [[TMP9:%.*]] = getelementptr [2 x i8], ptr [[C]], i64 [[TMP8]]
 ; VF2IC2-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; VF2IC2:       [[VECTOR_BODY]]:
 ; VF2IC2-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF2IC2-NEXT:    [[VEC_IND:%.*]] = phi <2 x i16> [ <i16 0, i16 1>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VF2IC2-NEXT:    [[STEP_ADD:%.*]] = add <2 x i16> [[VEC_IND]], splat (i16 2)
-; VF2IC2-NEXT:    [[TMP10:%.*]] = sext <2 x i16> [[STEP_ADD]] to <2 x i64>
-; VF2IC2-NEXT:    [[TMP7:%.*]] = extractelement <2 x i64> [[TMP10]], i64 1
+; VF2IC2-NEXT:    [[TMP3:%.*]] = trunc i32 [[INDEX]] to i16
+; VF2IC2-NEXT:    [[TMP10:%.*]] = add i16 [[TMP3]], 3
+; VF2IC2-NEXT:    [[TMP7:%.*]] = sext i16 [[TMP10]] to i64
 ; VF2IC2-NEXT:    [[TMP4:%.*]] = getelementptr i8, ptr [[A]], i64 [[TMP7]]
 ; VF2IC2-NEXT:    [[TMP5:%.*]] = load i16, ptr [[TMP4]], align 1
 ; VF2IC2-NEXT:    store i16 [[TMP5]], ptr [[B]], align 1
-; VF2IC2-NEXT:    store i16 0, ptr [[TMP1]], align 1
 ; VF2IC2-NEXT:    store i16 0, ptr [[TMP9]], align 1
 ; VF2IC2-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 4
-; VF2IC2-NEXT:    [[VEC_IND_NEXT]] = add <2 x i16> [[STEP_ADD]], splat (i16 2)
 ; VF2IC2-NEXT:    [[TMP6:%.*]] = icmp eq i32 [[INDEX_NEXT]], 1024
 ; VF2IC2-NEXT:    br i1 [[TMP6]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP0:![0-9]+]]
 ; VF2IC2:       [[MIDDLE_BLOCK]]:

@@ -97,16 +97,14 @@ define void @test_replicating_store_x86_fp80_cost(i32 %n, ptr %dst) #0 {
 ; FORCED-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; FORCED:       [[VECTOR_BODY]]:
 ; FORCED-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; FORCED-NEXT:    [[VEC_IND:%.*]] = phi <2 x i32> [ <i32 0, i32 1>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; FORCED-NEXT:    [[TMP4:%.*]] = zext <2 x i32> [[VEC_IND]] to <2 x i64>
-; FORCED-NEXT:    [[TMP5:%.*]] = extractelement <2 x i64> [[TMP4]], i64 0
+; FORCED-NEXT:    [[TMP10:%.*]] = add i32 [[INDEX]], 1
+; FORCED-NEXT:    [[TMP5:%.*]] = zext i32 [[INDEX]] to i64
+; FORCED-NEXT:    [[TMP7:%.*]] = zext i32 [[TMP10]] to i64
 ; FORCED-NEXT:    [[TMP6:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP5]]
-; FORCED-NEXT:    [[TMP7:%.*]] = extractelement <2 x i64> [[TMP4]], i64 1
 ; FORCED-NEXT:    [[TMP8:%.*]] = getelementptr [16 x i8], ptr [[DST]], i64 [[TMP7]]
 ; FORCED-NEXT:    store x86_fp80 0.000000e+00, ptr [[TMP6]], align 16
 ; FORCED-NEXT:    store x86_fp80 0.000000e+00, ptr [[TMP8]], align 16
 ; FORCED-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; FORCED-NEXT:    [[VEC_IND_NEXT]] = add <2 x i32> [[VEC_IND]], splat (i32 2)
 ; FORCED-NEXT:    [[TMP9:%.*]] = icmp eq i32 [[INDEX_NEXT]], [[N_VEC]]
 ; FORCED-NEXT:    br i1 [[TMP9]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], !llvm.loop [[LOOP3:![0-9]+]]
 ; FORCED:       [[MIDDLE_BLOCK]]:

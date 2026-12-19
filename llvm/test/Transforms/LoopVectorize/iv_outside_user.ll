@@ -1741,85 +1741,31 @@ e.exit:
 }
 
 define i32 @test_iv_uniform_with_outside_use_scev_simplification_2(ptr %dst) {
-; VEC-LABEL: define i32 @test_iv_uniform_with_outside_use_scev_simplification_2(
-; VEC-SAME: ptr [[DST:%.*]]) {
-; VEC-NEXT:  [[ENTRY:.*:]]
-; VEC-NEXT:    [[STEP_1:%.*]] = sext i8 0 to i32
-; VEC-NEXT:    [[STEP_2:%.*]] = add nsw i32 [[STEP_1]], 1
-; VEC-NEXT:    br label %[[VECTOR_PH:.*]]
-; VEC:       [[VECTOR_PH]]:
-; VEC-NEXT:    br label %[[VECTOR_BODY:.*]]
-; VEC:       [[VECTOR_BODY]]:
-; VEC-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VEC-NEXT:    [[VEC_IND:%.*]] = phi <2 x i32> [ <i32 0, i32 2>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; VEC-NEXT:    [[TMP0:%.*]] = sext <2 x i32> [[VEC_IND]] to <2 x i64>
-; VEC-NEXT:    [[TMP1:%.*]] = extractelement <2 x i64> [[TMP0]], i64 0
-; VEC-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP1]]
-; VEC-NEXT:    [[TMP3:%.*]] = extractelement <2 x i64> [[TMP0]], i64 1
-; VEC-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP3]]
-; VEC-NEXT:    store i16 0, ptr [[TMP2]], align 2
-; VEC-NEXT:    store i16 0, ptr [[TMP4]], align 2
-; VEC-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; VEC-NEXT:    [[VEC_IND_NEXT]] = add <2 x i32> [[VEC_IND]], splat (i32 4)
-; VEC-NEXT:    [[TMP5:%.*]] = icmp eq i32 [[INDEX_NEXT]], 4
-; VEC-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], {{!llvm.loop ![0-9]+}}
-; VEC:       [[MIDDLE_BLOCK]]:
-; VEC-NEXT:    br label %[[E_EXIT:.*]]
-; VEC:       [[E_EXIT]]:
-; VEC-NEXT:    ret i32 8
-;
-; INTERLEAVE-LABEL: define i32 @test_iv_uniform_with_outside_use_scev_simplification_2(
-; INTERLEAVE-SAME: ptr [[DST:%.*]]) {
-; INTERLEAVE-NEXT:  [[ENTRY:.*:]]
-; INTERLEAVE-NEXT:    [[STEP_1:%.*]] = sext i8 0 to i32
-; INTERLEAVE-NEXT:    [[STEP_2:%.*]] = add nsw i32 [[STEP_1]], 1
-; INTERLEAVE-NEXT:    br label %[[VECTOR_PH:.*]]
-; INTERLEAVE:       [[VECTOR_PH]]:
-; INTERLEAVE-NEXT:    br label %[[VECTOR_BODY:.*]]
-; INTERLEAVE:       [[VECTOR_BODY]]:
-; INTERLEAVE-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; INTERLEAVE-NEXT:    [[TMP0:%.*]] = shl i32 [[INDEX]], 1
-; INTERLEAVE-NEXT:    [[TMP1:%.*]] = add i32 [[TMP0]], 2
-; INTERLEAVE-NEXT:    [[TMP2:%.*]] = sext i32 [[TMP0]] to i64
-; INTERLEAVE-NEXT:    [[TMP3:%.*]] = sext i32 [[TMP1]] to i64
-; INTERLEAVE-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP2]]
-; INTERLEAVE-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP3]]
-; INTERLEAVE-NEXT:    store i16 0, ptr [[TMP4]], align 2
-; INTERLEAVE-NEXT:    store i16 0, ptr [[TMP5]], align 2
-; INTERLEAVE-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; INTERLEAVE-NEXT:    [[TMP6:%.*]] = icmp eq i32 [[INDEX_NEXT]], 4
-; INTERLEAVE-NEXT:    br i1 [[TMP6]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], {{!llvm.loop ![0-9]+}}
-; INTERLEAVE:       [[MIDDLE_BLOCK]]:
-; INTERLEAVE-NEXT:    br label %[[E_EXIT:.*]]
-; INTERLEAVE:       [[E_EXIT]]:
-; INTERLEAVE-NEXT:    ret i32 8
-;
-; TAILFOLD-LABEL: define i32 @test_iv_uniform_with_outside_use_scev_simplification_2(
-; TAILFOLD-SAME: ptr [[DST:%.*]]) {
-; TAILFOLD-NEXT:  [[ENTRY:.*:]]
-; TAILFOLD-NEXT:    [[STEP_1:%.*]] = sext i8 0 to i32
-; TAILFOLD-NEXT:    [[STEP_2:%.*]] = add nsw i32 [[STEP_1]], 1
-; TAILFOLD-NEXT:    br label %[[VECTOR_PH:.*]]
-; TAILFOLD:       [[VECTOR_PH]]:
-; TAILFOLD-NEXT:    br label %[[VECTOR_BODY:.*]]
-; TAILFOLD:       [[VECTOR_BODY]]:
-; TAILFOLD-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; TAILFOLD-NEXT:    [[VEC_IND:%.*]] = phi <2 x i32> [ <i32 0, i32 2>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[VECTOR_BODY]] ]
-; TAILFOLD-NEXT:    [[TMP0:%.*]] = sext <2 x i32> [[VEC_IND]] to <2 x i64>
-; TAILFOLD-NEXT:    [[TMP1:%.*]] = extractelement <2 x i64> [[TMP0]], i64 0
-; TAILFOLD-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP1]]
-; TAILFOLD-NEXT:    [[TMP3:%.*]] = extractelement <2 x i64> [[TMP0]], i64 1
-; TAILFOLD-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP3]]
-; TAILFOLD-NEXT:    store i16 0, ptr [[TMP2]], align 2
-; TAILFOLD-NEXT:    store i16 0, ptr [[TMP4]], align 2
-; TAILFOLD-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; TAILFOLD-NEXT:    [[VEC_IND_NEXT]] = add <2 x i32> [[VEC_IND]], splat (i32 4)
-; TAILFOLD-NEXT:    [[TMP5:%.*]] = icmp eq i32 [[INDEX_NEXT]], 4
-; TAILFOLD-NEXT:    br i1 [[TMP5]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], {{!llvm.loop ![0-9]+}}
-; TAILFOLD:       [[MIDDLE_BLOCK]]:
-; TAILFOLD-NEXT:    br label %[[E_EXIT:.*]]
-; TAILFOLD:       [[E_EXIT]]:
-; TAILFOLD-NEXT:    ret i32 8
+; COMMON-LABEL: define i32 @test_iv_uniform_with_outside_use_scev_simplification_2(
+; COMMON-SAME: ptr [[DST:%.*]]) {
+; COMMON-NEXT:  [[ENTRY:.*:]]
+; COMMON-NEXT:    [[STEP_1:%.*]] = sext i8 0 to i32
+; COMMON-NEXT:    [[STEP_2:%.*]] = add nsw i32 [[STEP_1]], 1
+; COMMON-NEXT:    br label %[[VECTOR_PH:.*]]
+; COMMON:       [[VECTOR_PH]]:
+; COMMON-NEXT:    br label %[[VECTOR_BODY:.*]]
+; COMMON:       [[VECTOR_BODY]]:
+; COMMON-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[VECTOR_BODY]] ]
+; COMMON-NEXT:    [[TMP0:%.*]] = shl i32 [[INDEX]], 1
+; COMMON-NEXT:    [[TMP1:%.*]] = add i32 [[TMP0]], 2
+; COMMON-NEXT:    [[TMP2:%.*]] = sext i32 [[TMP0]] to i64
+; COMMON-NEXT:    [[TMP3:%.*]] = sext i32 [[TMP1]] to i64
+; COMMON-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP2]]
+; COMMON-NEXT:    [[TMP5:%.*]] = getelementptr inbounds [2 x i8], ptr [[DST]], i64 [[TMP3]]
+; COMMON-NEXT:    store i16 0, ptr [[TMP4]], align 2
+; COMMON-NEXT:    store i16 0, ptr [[TMP5]], align 2
+; COMMON-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
+; COMMON-NEXT:    [[TMP6:%.*]] = icmp eq i32 [[INDEX_NEXT]], 4
+; COMMON-NEXT:    br i1 [[TMP6]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], {{!llvm.loop ![0-9]+}}
+; COMMON:       [[MIDDLE_BLOCK]]:
+; COMMON-NEXT:    br label %[[E_EXIT:.*]]
+; COMMON:       [[E_EXIT]]:
+; COMMON-NEXT:    ret i32 8
 ;
 entry:
   %step.1 = sext i8 0 to i32
@@ -1924,13 +1870,12 @@ define i32 @iv_ext_used_outside( ptr %dst) {
 ; TAILFOLD-NEXT:    br label %[[VECTOR_BODY:.*]]
 ; TAILFOLD:       [[VECTOR_BODY]]:
 ; TAILFOLD-NEXT:    [[INDEX:%.*]] = phi i32 [ 0, %[[VECTOR_PH]] ], [ [[INDEX_NEXT:%.*]], %[[PRED_STORE_CONTINUE2:.*]] ]
-; TAILFOLD-NEXT:    [[VEC_IND:%.*]] = phi <2 x i16> [ <i16 0, i16 1>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE2]] ]
 ; TAILFOLD-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <2 x i1> @llvm.get.active.lane.mask.v2i1.i32(i32 [[INDEX]], i32 129)
-; TAILFOLD-NEXT:    [[TMP0:%.*]] = zext nneg <2 x i16> [[VEC_IND]] to <2 x i64>
+; TAILFOLD-NEXT:    [[TMP0:%.*]] = trunc i32 [[INDEX]] to i16
 ; TAILFOLD-NEXT:    [[TMP1:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 0
 ; TAILFOLD-NEXT:    br i1 [[TMP1]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; TAILFOLD:       [[PRED_STORE_IF]]:
-; TAILFOLD-NEXT:    [[TMP4:%.*]] = extractelement <2 x i64> [[TMP0]], i64 0
+; TAILFOLD-NEXT:    [[TMP4:%.*]] = zext nneg i16 [[TMP0]] to i64
 ; TAILFOLD-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[DST]], i64 [[TMP4]]
 ; TAILFOLD-NEXT:    store i32 0, ptr [[TMP2]], align 4
 ; TAILFOLD-NEXT:    br label %[[PRED_STORE_CONTINUE]]
@@ -1938,13 +1883,13 @@ define i32 @iv_ext_used_outside( ptr %dst) {
 ; TAILFOLD-NEXT:    [[TMP3:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 1
 ; TAILFOLD-NEXT:    br i1 [[TMP3]], label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2]]
 ; TAILFOLD:       [[PRED_STORE_IF1]]:
-; TAILFOLD-NEXT:    [[TMP7:%.*]] = extractelement <2 x i64> [[TMP0]], i64 1
+; TAILFOLD-NEXT:    [[TMP8:%.*]] = add i16 [[TMP0]], 1
+; TAILFOLD-NEXT:    [[TMP7:%.*]] = zext nneg i16 [[TMP8]] to i64
 ; TAILFOLD-NEXT:    [[TMP5:%.*]] = getelementptr inbounds nuw [4 x i8], ptr [[DST]], i64 [[TMP7]]
 ; TAILFOLD-NEXT:    store i32 0, ptr [[TMP5]], align 4
 ; TAILFOLD-NEXT:    br label %[[PRED_STORE_CONTINUE2]]
 ; TAILFOLD:       [[PRED_STORE_CONTINUE2]]:
 ; TAILFOLD-NEXT:    [[INDEX_NEXT]] = add nuw i32 [[INDEX]], 2
-; TAILFOLD-NEXT:    [[VEC_IND_NEXT]] = add nuw nsw <2 x i16> [[VEC_IND]], splat (i16 2)
 ; TAILFOLD-NEXT:    [[TMP6:%.*]] = icmp eq i32 [[INDEX_NEXT]], 130
 ; TAILFOLD-NEXT:    br i1 [[TMP6]], label %[[MIDDLE_BLOCK:.*]], label %[[VECTOR_BODY]], {{!llvm.loop ![0-9]+}}
 ; TAILFOLD:       [[MIDDLE_BLOCK]]:
@@ -2313,11 +2258,10 @@ define i32 @added_step(i32 %n, i32 %step_base, ptr %p) {
 ; TAILFOLD-NEXT:    [[VEC_IND:%.*]] = phi <2 x i32> [ <i32 0, i32 1>, %[[VECTOR_PH]] ], [ [[VEC_IND_NEXT:%.*]], %[[PRED_STORE_CONTINUE2]] ]
 ; TAILFOLD-NEXT:    [[ACTIVE_LANE_MASK:%.*]] = call <2 x i1> @llvm.get.active.lane.mask.v2i1.i32(i32 [[INDEX]], i32 [[TMP0]])
 ; TAILFOLD-NEXT:    [[TMP3:%.*]] = mul <2 x i32> [[VEC_IND]], [[BROADCAST_SPLAT]]
-; TAILFOLD-NEXT:    [[TMP8:%.*]] = sext <2 x i32> [[VEC_IND]] to <2 x i64>
 ; TAILFOLD-NEXT:    [[TMP4:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 0
 ; TAILFOLD-NEXT:    br i1 [[TMP4]], label %[[PRED_STORE_IF:.*]], label %[[PRED_STORE_CONTINUE:.*]]
 ; TAILFOLD:       [[PRED_STORE_IF]]:
-; TAILFOLD-NEXT:    [[TMP14:%.*]] = extractelement <2 x i64> [[TMP8]], i64 0
+; TAILFOLD-NEXT:    [[TMP14:%.*]] = sext i32 [[INDEX]] to i64
 ; TAILFOLD-NEXT:    [[TMP5:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP14]]
 ; TAILFOLD-NEXT:    [[TMP6:%.*]] = extractelement <2 x i32> [[TMP3]], i64 0
 ; TAILFOLD-NEXT:    store i32 [[TMP6]], ptr [[TMP5]], align 4
@@ -2326,7 +2270,8 @@ define i32 @added_step(i32 %n, i32 %step_base, ptr %p) {
 ; TAILFOLD-NEXT:    [[TMP7:%.*]] = extractelement <2 x i1> [[ACTIVE_LANE_MASK]], i64 1
 ; TAILFOLD-NEXT:    br i1 [[TMP7]], label %[[PRED_STORE_IF1:.*]], label %[[PRED_STORE_CONTINUE2]]
 ; TAILFOLD:       [[PRED_STORE_IF1]]:
-; TAILFOLD-NEXT:    [[TMP15:%.*]] = extractelement <2 x i64> [[TMP8]], i64 1
+; TAILFOLD-NEXT:    [[TMP16:%.*]] = add i32 [[INDEX]], 1
+; TAILFOLD-NEXT:    [[TMP15:%.*]] = sext i32 [[TMP16]] to i64
 ; TAILFOLD-NEXT:    [[TMP9:%.*]] = getelementptr [4 x i8], ptr [[P]], i64 [[TMP15]]
 ; TAILFOLD-NEXT:    [[TMP10:%.*]] = extractelement <2 x i32> [[TMP3]], i64 1
 ; TAILFOLD-NEXT:    store i32 [[TMP10]], ptr [[TMP9]], align 4
