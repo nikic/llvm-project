@@ -2041,11 +2041,17 @@ TEST(InstructionsTest, StripAndAccumulateConstantOffset) {
   DataLayout DL;
   std::unique_ptr<Module> M = parseIR(C, R"(
   define void @foo(ptr %ptr, i64 %offset) {
-    %gep = getelementptr inbounds [1 x i8], ptr %ptr, i64 4, i64 %offset
     ret void
   })");
   ASSERT_TRUE(M);
-  Value *GEP = &M->getFunction("foo")->getEntryBlock().front();
+  // Create the GEP directly, as the IR parser would canonicalize it into
+  // separate constant and variable offset GEPs.
+  Function *F = M->getFunction("foo");
+  Type *I64Ty = Type::getInt64Ty(C);
+  Value *GEP = GetElementPtrInst::CreateInBounds(
+      ArrayType::get(Type::getInt8Ty(C), 1), F->getArg(0),
+      {ConstantInt::get(I64Ty, 4), F->getArg(1)}, "gep",
+      F->getEntryBlock().getTerminator()->getIterator());
   APInt Offset(DL.getIndexTypeSizeInBits(GEP->getType()), 0);
   Value *Stripped = GEP->stripAndAccumulateConstantOffsets(
       DL, Offset, /*AllowNonInBounds=*/true);

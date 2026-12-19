@@ -70,7 +70,7 @@ static cl::opt<bool> AllowIncompleteIR(
         "metadata will be dropped)"));
 
 static cl::opt<bool> CanonicalizeGEPs(
-    "irparser-canonicalize-geps", cl::init(false), cl::Hidden,
+    "irparser-canonicalize-geps", cl::init(true), cl::Hidden,
     cl::desc("Canonicalize getelementptr to ptradd during IR parsing"));
 
 /// GEPs that index into a vector with non-byte-addressable elements or into a
