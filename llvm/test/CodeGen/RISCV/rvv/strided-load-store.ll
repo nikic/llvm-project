@@ -622,7 +622,7 @@ define void @scatter_loopless_underaligned(<vscale x 1 x i64> %x, ptr %p, i64 %s
 ; We previously crashed expecting a constant to be fixed length.
 define void @constant_stride(<vscale x 1 x i64> %x, ptr %p, i64 %stride) {
 ; CHECK-LABEL: @constant_stride(
-; CHECK-NEXT:    [[PTRS:%.*]] = getelementptr [4 x i8], ptr [[P:%.*]], <vscale x 1 x i64> zeroinitializer
+; CHECK-NEXT:    [[PTRS:%.*]] = getelementptr i8, ptr [[P:%.*]], <vscale x 1 x i64> zeroinitializer
 ; CHECK-NEXT:    call void @llvm.masked.scatter.nxv1i64.nxv1p0(<vscale x 1 x i64> [[X:%.*]], <vscale x 1 x ptr> align 8 [[PTRS]], <vscale x 1 x i1> splat (i1 true))
 ; CHECK-NEXT:    ret void
 ;

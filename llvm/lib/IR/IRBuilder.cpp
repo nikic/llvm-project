@@ -1525,7 +1525,11 @@ Value *IRBuilderBase::CreateGEP(Type *Ty, Value *OrigPtr,
     }
 
     TypeSize Stride = GTI.getSequentialElementStride(DL);
+    // Also fold splat vector indices (ConstantInt splat, ConstantDataVector
+    // or ConstantVector with equal elements), producing a splat offset.
     auto *OpC = dyn_cast<ConstantInt>(Op);
+    if (!OpC && isa<Constant>(Op) && Op->getType()->isVectorTy())
+      OpC = dyn_cast_or_null<ConstantInt>(cast<Constant>(Op)->getSplatValue());
     if (OpC && !Stride.isScalable()) {
       APInt StrideInt(IdxSize, Stride.getFixedValue(), /*IsSigned=*/false,
                       /*ImplicitTrunc=*/true);

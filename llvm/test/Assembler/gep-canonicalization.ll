@@ -77,6 +77,77 @@ define ptr @test_scalable(ptr %p, i64 %idx) {
 }
 
 declare i64 @llvm.vscale.i64()
+
+define <2 x ptr> @test_splat_idx(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[P]], <2 x i64> splat (i64 12)
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, ptr %p, <2 x i64> splat (i64 3)
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_splat_idx_all_equal(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx_all_equal(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[P]], <2 x i64> splat (i64 12)
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, ptr %p, <2 x i64> <i64 3, i64 3>
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_splat_idx_sext(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx_sext(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, ptr [[P]], <2 x i64> splat (i64 -4)
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, ptr %p, <2 x i32> splat (i32 -1)
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_splat_idx_vector_base(<2 x ptr> %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx_vector_base(
+; CHECK-SAME: <2 x ptr> [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, <2 x ptr> [[P]], <2 x i64> splat (i64 12)
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, <2 x ptr> %p, <2 x i64> splat (i64 3)
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_splat_idx_struct(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx_struct(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i8, ptr [[P]], <2 x i64> splat (i64 16)
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr i8, <2 x ptr> [[TMP1]], i64 4
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr %S, ptr %p, <2 x i64> splat (i64 2), i32 1
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_non_splat_idx(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_non_splat_idx(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], <2 x i64> <i64 1, i64 2>
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, ptr %p, <2 x i64> <i64 1, i64 2>
+  ret <2 x ptr> %gep
+}
+
+define <2 x ptr> @test_splat_idx_poison_elt(ptr %p) {
+; CHECK-LABEL: define <2 x ptr> @test_splat_idx_poison_elt(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[GEP:%.*]] = getelementptr [4 x i8], ptr [[P]], <2 x i64> <i64 3, i64 poison>
+; CHECK-NEXT:    ret <2 x ptr> [[GEP]]
+;
+  %gep = getelementptr i32, ptr %p, <2 x i64> <i64 3, i64 poison>
+  ret <2 x ptr> %gep
+}
 ;.
 ; CHECK: attributes #[[ATTR0:[0-9]+]] = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
 ;.

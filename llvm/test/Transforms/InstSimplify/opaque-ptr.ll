@@ -29,7 +29,7 @@ define ptr @gep_non_zero_indices2(ptr %p) {
 
 define <2 x ptr> @scalar_base_vector_index(ptr %p) {
 ; CHECK-LABEL: @scalar_base_vector_index(
-; CHECK-NEXT:    [[G:%.*]] = getelementptr [16 x i8], ptr [[P:%.*]], <2 x i64> zeroinitializer
+; CHECK-NEXT:    [[G:%.*]] = getelementptr i8, ptr [[P:%.*]], <2 x i64> zeroinitializer
 ; CHECK-NEXT:    ret <2 x ptr> [[G]]
 ;
   %g = getelementptr { i64, i64 }, ptr %p, <2 x i64> zeroinitializer, i32 0
