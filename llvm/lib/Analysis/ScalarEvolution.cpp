@@ -2836,7 +2836,7 @@ SCEVUse ScalarEvolution::getAddExpr(SmallVectorImpl<SCEVUse> &Ops,
           Ops[i] = NewRec;
           break;
         }
-      return getAddExpr(Ops, SCEV::FlagNone, Depth + 1);
+      return getAddExpr(Ops, ExprFlags, Depth + 1);
     }
 
     // Okay, if there weren't any loop invariants to be folded, check to see if
