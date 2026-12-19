@@ -179,6 +179,21 @@ struct FlattenInfo {
     return true;
   }
 
+  /// If \p U is a GEP of the form gep (gep ptr, ext(i*M)), ext(j), with a
+  /// single index each, return the extension used as index of \p U.
+  static CastInst *getLinearIVGEPIndexExt(Value *U) {
+    auto *GEP = dyn_cast<GetElementPtrInst>(U);
+    if (!GEP || GEP->getNumIndices() != 1)
+      return nullptr;
+    auto *InnerGEP = dyn_cast<GetElementPtrInst>(GEP->getPointerOperand());
+    if (!InnerGEP || InnerGEP->getNumIndices() != 1)
+      return nullptr;
+    auto *IdxExt = dyn_cast<CastInst>(GEP->getOperand(1));
+    if (!IdxExt || (!isa<ZExtInst>(IdxExt) && !isa<SExtInst>(IdxExt)))
+      return nullptr;
+    return IdxExt;
+  }
+
   bool matchLinearIVUser(User *U, Value *InnerTripCount,
                          SmallPtrSet<Value *, 4> &ValidOuterPHIUses) {
     LLVM_DEBUG(dbgs() << "Checking linear i*M+j expression for: "; U->dump());
@@ -204,18 +219,59 @@ struct FlattenInfo {
                  match(MatchedMul, m_c_Mul(m_Specific(OuterInductionPHI),
                                            m_Value(MatchedItCount)));
 
+    // Matches the same pattern as above, except that both GEP indices are
+    // extended to the index type with the same kind of extension, which is
+    // the case for IVs narrower than the index type before widening. When
+    // flattening, the extension is applied to the flattened IV instead.
+    bool IsGEPExt = false;
+    Value *MulExt = nullptr;
+    if (!IsAdd && !IsAddTrunc && !IsGEP && !Widened) {
+      if (CastInst *IdxExt = getLinearIVGEPIndexExt(U)) {
+        MulExt = cast<GetElementPtrInst>(
+                     cast<GetElementPtrInst>(U)->getPointerOperand())
+                     ->getOperand(1);
+        auto *MulExtI = dyn_cast<CastInst>(MulExt);
+        IsGEPExt = IdxExt->getOperand(0) == InnerInductionPHI && MulExtI &&
+                   MulExtI->getOpcode() == IdxExt->getOpcode() &&
+                   match(MulExtI->getOperand(0),
+                         m_CombineAnd(m_Value(MatchedMul),
+                                      m_c_Mul(m_Specific(OuterInductionPHI),
+                                              m_Value(MatchedItCount))));
+      }
+    }
+
     if (!MatchedItCount)
       return false;
 
     LLVM_DEBUG(dbgs() << "Matched multiplication: "; MatchedMul->dump());
     LLVM_DEBUG(dbgs() << "Matched iteration count: "; MatchedItCount->dump());
 
-    // The mul should not have any other uses. Widening may leave trivially dead
-    // uses, which can be ignored.
-    if (count_if(MatchedMul->users(), [](User *U) {
-          return !isInstructionTriviallyDead(cast<Instruction>(U));
-        }) > 1) {
+    // The mul, and the extension and GEP using it, should not have any uses
+    // other than the ones forming i*M+j, as those would see the flattened IV
+    // instead of i. Widening may leave trivially dead uses, which can be
+    // ignored.
+    auto HasOtherUses = [](Value *V, Value *ExpectedUser) {
+      return any_of(V->users(), [&](User *U) {
+        return U != ExpectedUser &&
+               !isInstructionTriviallyDead(cast<Instruction>(U));
+      });
+    };
+    Value *RowGEP = (IsGEP || IsGEPExt)
+                        ? cast<GetElementPtrInst>(U)->getPointerOperand()
+                        : nullptr;
+    Value *MulUser = IsGEPExt ? MulExt : IsGEP ? RowGEP : U;
+    if (HasOtherUses(MatchedMul, MulUser) ||
+        (IsGEPExt && HasOtherUses(MulExt, RowGEP)) ||
+        (RowGEP && HasOtherUses(RowGEP, U))) {
       LLVM_DEBUG(dbgs() << "Multiply has more than one use\n");
+      return false;
+    }
+
+    // Both GEPs must scale their index by the same element size, so that the
+    // flattened IV can be used as index of a single GEP.
+    if (RowGEP && cast<GetElementPtrInst>(RowGEP)->getSourceElementType() !=
+                      cast<GetElementPtrInst>(U)->getSourceElementType()) {
+      LLVM_DEBUG(dbgs() << "GEP source element types differ\n");
       return false;
     }
 
@@ -233,7 +289,8 @@ struct FlattenInfo {
     LLVM_DEBUG(dbgs() << "Looking for inner trip count: ";
                InnerTripCount->dump());
 
-    if ((IsAdd || IsAddTrunc || IsGEP) && MatchedItCount == InnerTripCount) {
+    if ((IsAdd || IsAddTrunc || IsGEP || IsGEPExt) &&
+        MatchedItCount == InnerTripCount) {
       LLVM_DEBUG(dbgs() << "Found. This sse is optimisable\n");
       ValidOuterPHIUses.insert(MatchedMul);
       LinearIVUses.insert(U);
@@ -263,6 +320,21 @@ struct FlattenInfo {
         if (!U->hasOneUse())
           return false;
         U = *U->user_begin();
+      }
+
+      // A narrow IV used as a GEP index is extended to the index type. Before
+      // widening, look through the extension, which must only be used by GEPs
+      // matching the ptr+i*M+j pattern.
+      if (!Widened && (isa<ZExtInst>(U) || isa<SExtInst>(U))) {
+        for (User *ExtU : U->users()) {
+          if (getLinearIVGEPIndexExt(ExtU) != U ||
+              !matchLinearIVUser(ExtU, SExtInnerTripCount, ValidOuterPHIUses)) {
+            LLVM_DEBUG(dbgs() << "Not a linear IV user\n");
+            return false;
+          }
+        }
+        LLVM_DEBUG(dbgs() << "Linear IV users found!\n");
+        continue;
       }
 
       // If the use is in the compare (which is also the condition of the inner
@@ -605,6 +677,7 @@ static bool checkIVUsers(FlattenInfo &FI) {
   // Check that all uses of the inner loop's induction variable match the
   // expected pattern, recording the uses of the outer IV.
   SmallPtrSet<Value *, 4> ValidOuterPHIUses;
+  FI.LinearIVUses.clear();
   if (!FI.checkInnerInductionPhiUsers(ValidOuterPHIUses))
     return false;
 
@@ -669,9 +742,15 @@ static OverflowResult checkOverflow(FlattenInfo &FI, DominatorTree *DT,
   // Check if any IV user is, or is used by, a GEP that would cause UB if the
   // multiply overflows.
   for (Value *V : FI.LinearIVUses) {
-    if (auto *GEP = dyn_cast<GetElementPtrInst>(V))
-      if (GEP->getNumIndices() == 1 && CheckGEP(GEP, GEP->getOperand(1)))
+    if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+      // For an extended index, the narrow linear IV may wrap even if the
+      // extended index can't.
+      Value *Idx = GEP->getOperand(1);
+      if (CastInst *IdxExt = FlattenInfo::getLinearIVGEPIndexExt(GEP))
+        Idx = IdxExt->getOperand(0);
+      if (GEP->getNumIndices() == 1 && CheckGEP(GEP, Idx))
         return OverflowResult::NeverOverflows;
+    }
     for (Value *U : V->users())
       if (auto *GEP = dyn_cast<GetElementPtrInst>(U))
         if (CheckGEP(GEP, V))
@@ -781,10 +860,6 @@ static bool DoFlattenLoopPair(FlattenInfo &FI, DominatorTree *DT, LoopInfo *LI,
   IRBuilder<> Builder(FI.OuterInductionPHI->getParent()->getTerminator());
   for (Value *V : FI.LinearIVUses) {
     Value *OuterValue = FI.OuterInductionPHI;
-    if (FI.Widened)
-      OuterValue = Builder.CreateTrunc(FI.OuterInductionPHI, V->getType(),
-                                       "flatten.trunciv");
-
     if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
       // Replace the GEP with one that uses OuterValue as the offset.
       auto *InnerGEP = cast<GetElementPtrInst>(GEP->getOperand(0));
@@ -793,10 +868,22 @@ static bool DoFlattenLoopPair(FlattenInfo &FI, DominatorTree *DT, LoopInfo *LI,
       // we need to insert the new GEP where the old GEP was.
       if (!DT->dominates(Base, &*Builder.GetInsertPoint()))
         Builder.SetInsertPoint(cast<Instruction>(V));
+      // If the indices are extended, extend the flattened IV the same way.
+      // checkIVUsers only looks through extensions before widening.
+      Type *IdxTy = GEP->getOperand(1)->getType();
+      if (CastInst *IdxExt = FlattenInfo::getLinearIVGEPIndexExt(GEP);
+          IdxExt && !FI.Widened)
+        OuterValue = Builder.CreateCast(IdxExt->getOpcode(), OuterValue, IdxTy,
+                                        "flatten.extiv");
+      else
+        OuterValue = Builder.CreateTrunc(OuterValue, IdxTy, "flatten.trunciv");
       OuterValue =
           Builder.CreateGEP(GEP->getSourceElementType(), Base, OuterValue,
                             "flatten." + V->getName(),
                             GEP->isInBounds() && InnerGEP->isInBounds());
+    } else if (FI.Widened) {
+      OuterValue = Builder.CreateTrunc(FI.OuterInductionPHI, V->getType(),
+                                       "flatten.trunciv");
     }
 
     LLVM_DEBUG(dbgs() << "Replacing: "; V->dump(); dbgs() << "with:      ";
@@ -919,6 +1006,17 @@ static bool FlattenLoopPair(FlattenInfo &FI, DominatorTree *DT, LoopInfo *LI,
   // If we have widened and can perform the transformation, do that here.
   if (CanFlatten)
     return DoFlattenLoopPair(FI, DT, LI, SE, AC, TTI, U, MSSAU);
+
+  // If a GEP index is a sext of i*M+j, replacing it by a sext of the flattened
+  // IV requires i*M+j to not overflow signed, which is not checked below.
+  if (any_of(FI.LinearIVUses, [](Value *V) {
+        return isa_and_nonnull<SExtInst>(
+            FlattenInfo::getLinearIVGEPIndexExt(V));
+      })) {
+    LLVM_DEBUG(dbgs() << "Sign-extended GEP index might overflow, not "
+                         "flattening\n");
+    return false;
+  }
 
   // Otherwise, if we haven't widened the IV, check if the new iteration
   // variable might overflow. In this case, we need to version the loop, and
