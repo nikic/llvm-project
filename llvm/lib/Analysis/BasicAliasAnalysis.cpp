@@ -361,6 +361,48 @@ struct CastedValue {
     return CastedValue(NewV, ZExtBits, SExtBits + ExtendBy, 0, IsNonNegative);
   }
 
+  /// Replace V with trunc(NewV), where the trunc has the given nowrap flags.
+  /// Returns std::nullopt if the result cannot be represented.
+  ///
+  /// Note that a CastedValue never has both TruncBits and extension bits:
+  /// zext/sext do not distribute over an operation on the truncated value
+  /// without nowrap flags in the narrow type, which we do not know.
+  std::optional<CastedValue> withTruncOfValue(const Value *NewV, bool TruncNUW,
+                                              bool TruncNSW) const {
+    unsigned TruncBy = NewV->getType()->getPrimitiveSizeInBits() -
+                       V->getType()->getPrimitiveSizeInBits();
+    // trunc nuw nsw implies that V is non-negative. This only carries over
+    // to trunc(V) if V is not truncated further.
+    bool NonNeg = IsNonNegative || (TruncBits == 0 && TruncNUW && TruncNSW);
+
+    // trunc(trunc(NewV)) == trunc(NewV)
+    if (!ZExtBits && !SExtBits)
+      return CastedValue(NewV, 0, 0, TruncBits + TruncBy, NonNeg);
+
+    assert(!TruncBits && "Cannot have both extension and truncation");
+    // zext(sext(trunc nsw NewV)) == zext(sext(NewV)), or sext(trunc nsw NewV)
+    // == trunc(NewV) if the sext is narrower than the trunc. In all cases
+    // the value being extended keeps its sign, so the non-negative flag is
+    // preserved.
+    if (SExtBits && TruncNSW) {
+      if (SExtBits >= TruncBy)
+        return CastedValue(NewV, ZExtBits, SExtBits - TruncBy, 0, NonNeg);
+      if (!ZExtBits)
+        return CastedValue(NewV, 0, 0, TruncBy - SExtBits, NonNeg);
+      return std::nullopt;
+    }
+
+    // zext(trunc nuw NewV) == zext(NewV), or trunc(NewV) if the zext is
+    // narrower than the trunc.
+    if (!SExtBits && TruncNUW) {
+      if (ZExtBits >= TruncBy)
+        return CastedValue(NewV, ZExtBits - TruncBy, 0, 0, NonNeg);
+      return CastedValue(NewV, 0, 0, TruncBy - ZExtBits, NonNeg);
+    }
+
+    return std::nullopt;
+  }
+
   APInt evaluateWith(APInt N) const {
     assert(N.getBitWidth() == V->getType()->getPrimitiveSizeInBits() &&
            "Incompatible bit width");
@@ -560,6 +602,12 @@ static LinearExpression GetLinearExpression(
     return GetLinearExpression(
         Val.withSExtOfValue(cast<CastInst>(Val.V)->getOperand(0)),
         DL, Depth + 1, AC, DT);
+
+  if (const auto *Trunc = dyn_cast<TruncInst>(Val.V))
+    if (std::optional<CastedValue> NewVal = Val.withTruncOfValue(
+            Trunc->getOperand(0), Trunc->hasNoUnsignedWrap(),
+            Trunc->hasNoSignedWrap()))
+      return GetLinearExpression(*NewVal, DL, Depth + 1, AC, DT);
 
   return Val;
 }

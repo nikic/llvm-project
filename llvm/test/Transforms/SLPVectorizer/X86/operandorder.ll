@@ -348,35 +348,23 @@ define void @good_load_order() {
 ; CHECK-NEXT:    [[TMP1:%.*]] = phi float [ [[TMP0]], [[FOR_COND1_PREHEADER]] ], [ [[TMP13:%.*]], [[FOR_BODY3]] ]
 ; CHECK-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY3]] ]
 ; CHECK-NEXT:    [[TMP2:%.*]] = add nsw i64 [[INDVARS_IV]], 1
-; CHECK-NEXT:    [[TMP12:%.*]] = trunc nsw i64 [[TMP2]] to i32
-; CHECK-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP12]]
-; CHECK-NEXT:    [[TMP4:%.*]] = load float, ptr [[ARRAYIDX]], align 4
-; CHECK-NEXT:    [[TMP5:%.*]] = trunc nsw i64 [[INDVARS_IV]] to i32
-; CHECK-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP5]]
-; CHECK-NEXT:    [[MUL6:%.*]] = fmul float [[TMP4]], [[TMP1]]
-; CHECK-NEXT:    store float [[MUL6]], ptr [[ARRAYIDX5]], align 4
-; CHECK-NEXT:    [[TMP6:%.*]] = add nsw i64 [[INDVARS_IV]], 2
-; CHECK-NEXT:    [[TMP16:%.*]] = trunc nsw i64 [[TMP6]] to i32
+; CHECK-NEXT:    [[TMP16:%.*]] = trunc nsw i64 [[TMP2]] to i32
 ; CHECK-NEXT:    [[ARRAYIDX11:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP16]]
-; CHECK-NEXT:    [[TMP8:%.*]] = load float, ptr [[ARRAYIDX11]], align 4
-; CHECK-NEXT:    [[MUL15:%.*]] = fmul float [[TMP8]], [[TMP4]]
-; CHECK-NEXT:    store float [[MUL15]], ptr [[ARRAYIDX]], align 4
-; CHECK-NEXT:    [[TMP9:%.*]] = add nsw i64 [[INDVARS_IV]], 3
-; CHECK-NEXT:    [[TMP10:%.*]] = trunc nsw i64 [[TMP9]] to i32
+; CHECK-NEXT:    [[TMP10:%.*]] = trunc nsw i64 [[INDVARS_IV]] to i32
 ; CHECK-NEXT:    [[ARRAYIDX21:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP10]]
-; CHECK-NEXT:    [[TMP11:%.*]] = load float, ptr [[ARRAYIDX21]], align 4
-; CHECK-NEXT:    [[MUL25:%.*]] = fmul float [[TMP11]], [[TMP8]]
-; CHECK-NEXT:    store float [[MUL25]], ptr [[ARRAYIDX11]], align 4
 ; CHECK-NEXT:    [[TMP3:%.*]] = add nsw i64 [[INDVARS_IV]], 4
 ; CHECK-NEXT:    [[TMP17:%.*]] = trunc nsw i64 [[TMP3]] to i32
 ; CHECK-NEXT:    [[ARRAYIDX31:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP17]]
-; CHECK-NEXT:    [[TMP7:%.*]] = load float, ptr [[ARRAYIDX31]], align 4
-; CHECK-NEXT:    [[MUL35:%.*]] = fmul float [[TMP7]], [[TMP11]]
-; CHECK-NEXT:    store float [[MUL35]], ptr [[ARRAYIDX21]], align 4
+; CHECK-NEXT:    [[TMP15:%.*]] = load <4 x float>, ptr [[ARRAYIDX11]], align 4
+; CHECK-NEXT:    [[TMP8:%.*]] = shufflevector <4 x float> [[TMP15]], <4 x float> poison, <4 x i32> <i32 poison, i32 0, i32 1, i32 2>
+; CHECK-NEXT:    [[TMP9:%.*]] = insertelement <4 x float> poison, float [[TMP1]], i64 0
+; CHECK-NEXT:    [[TMP18:%.*]] = shufflevector <4 x float> [[TMP8]], <4 x float> [[TMP9]], <4 x i32> <i32 4, i32 1, i32 2, i32 3>
+; CHECK-NEXT:    [[TMP11:%.*]] = fmul <4 x float> [[TMP15]], [[TMP18]]
+; CHECK-NEXT:    store <4 x float> [[TMP11]], ptr [[ARRAYIDX21]], align 4
 ; CHECK-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 5
-; CHECK-NEXT:    [[TMP15:%.*]] = trunc nsw i64 [[INDVARS_IV_NEXT]] to i32
-; CHECK-NEXT:    [[ARRAYIDX41:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP15]]
-; CHECK-NEXT:    [[TMP13]] = load float, ptr [[ARRAYIDX41]], align 4
+; CHECK-NEXT:    [[TMP12:%.*]] = load <2 x float>, ptr [[ARRAYIDX31]], align 4
+; CHECK-NEXT:    [[TMP7:%.*]] = extractelement <2 x float> [[TMP12]], i64 0
+; CHECK-NEXT:    [[TMP13]] = extractelement <2 x float> [[TMP12]], i64 1
 ; CHECK-NEXT:    [[MUL45:%.*]] = fmul float [[TMP13]], [[TMP7]]
 ; CHECK-NEXT:    store float [[MUL45]], ptr [[ARRAYIDX31]], align 4
 ; CHECK-NEXT:    [[TMP14:%.*]] = trunc i64 [[INDVARS_IV_NEXT]] to i32
@@ -395,35 +383,23 @@ define void @good_load_order() {
 ; SSE2-NEXT:    [[TMP1:%.*]] = phi float [ [[TMP0]], [[FOR_COND1_PREHEADER]] ], [ [[TMP13:%.*]], [[FOR_BODY3]] ]
 ; SSE2-NEXT:    [[INDVARS_IV:%.*]] = phi i64 [ 0, [[FOR_COND1_PREHEADER]] ], [ [[INDVARS_IV_NEXT:%.*]], [[FOR_BODY3]] ]
 ; SSE2-NEXT:    [[TMP2:%.*]] = add nsw i64 [[INDVARS_IV]], 1
-; SSE2-NEXT:    [[TMP12:%.*]] = trunc nsw i64 [[TMP2]] to i32
-; SSE2-NEXT:    [[ARRAYIDX:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP12]]
-; SSE2-NEXT:    [[TMP4:%.*]] = load float, ptr [[ARRAYIDX]], align 4
-; SSE2-NEXT:    [[TMP5:%.*]] = trunc nsw i64 [[INDVARS_IV]] to i32
-; SSE2-NEXT:    [[ARRAYIDX5:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP5]]
-; SSE2-NEXT:    [[MUL6:%.*]] = fmul float [[TMP4]], [[TMP1]]
-; SSE2-NEXT:    store float [[MUL6]], ptr [[ARRAYIDX5]], align 4
-; SSE2-NEXT:    [[TMP6:%.*]] = add nsw i64 [[INDVARS_IV]], 2
-; SSE2-NEXT:    [[TMP16:%.*]] = trunc nsw i64 [[TMP6]] to i32
+; SSE2-NEXT:    [[TMP16:%.*]] = trunc nsw i64 [[TMP2]] to i32
 ; SSE2-NEXT:    [[ARRAYIDX11:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP16]]
-; SSE2-NEXT:    [[TMP8:%.*]] = load float, ptr [[ARRAYIDX11]], align 4
-; SSE2-NEXT:    [[MUL15:%.*]] = fmul float [[TMP8]], [[TMP4]]
-; SSE2-NEXT:    store float [[MUL15]], ptr [[ARRAYIDX]], align 4
-; SSE2-NEXT:    [[TMP9:%.*]] = add nsw i64 [[INDVARS_IV]], 3
-; SSE2-NEXT:    [[TMP10:%.*]] = trunc nsw i64 [[TMP9]] to i32
+; SSE2-NEXT:    [[TMP10:%.*]] = trunc nsw i64 [[INDVARS_IV]] to i32
 ; SSE2-NEXT:    [[ARRAYIDX21:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP10]]
-; SSE2-NEXT:    [[TMP11:%.*]] = load float, ptr [[ARRAYIDX21]], align 4
-; SSE2-NEXT:    [[MUL25:%.*]] = fmul float [[TMP11]], [[TMP8]]
-; SSE2-NEXT:    store float [[MUL25]], ptr [[ARRAYIDX11]], align 4
 ; SSE2-NEXT:    [[TMP3:%.*]] = add nsw i64 [[INDVARS_IV]], 4
 ; SSE2-NEXT:    [[TMP17:%.*]] = trunc nsw i64 [[TMP3]] to i32
 ; SSE2-NEXT:    [[ARRAYIDX31:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP17]]
-; SSE2-NEXT:    [[TMP7:%.*]] = load float, ptr [[ARRAYIDX31]], align 4
-; SSE2-NEXT:    [[MUL35:%.*]] = fmul float [[TMP7]], [[TMP11]]
-; SSE2-NEXT:    store float [[MUL35]], ptr [[ARRAYIDX21]], align 4
+; SSE2-NEXT:    [[TMP15:%.*]] = load <4 x float>, ptr [[ARRAYIDX11]], align 4
+; SSE2-NEXT:    [[TMP8:%.*]] = shufflevector <4 x float> [[TMP15]], <4 x float> poison, <4 x i32> <i32 poison, i32 0, i32 1, i32 2>
+; SSE2-NEXT:    [[TMP9:%.*]] = insertelement <4 x float> poison, float [[TMP1]], i64 0
+; SSE2-NEXT:    [[TMP18:%.*]] = shufflevector <4 x float> [[TMP8]], <4 x float> [[TMP9]], <4 x i32> <i32 4, i32 1, i32 2, i32 3>
+; SSE2-NEXT:    [[TMP11:%.*]] = fmul <4 x float> [[TMP15]], [[TMP18]]
+; SSE2-NEXT:    store <4 x float> [[TMP11]], ptr [[ARRAYIDX21]], align 4
 ; SSE2-NEXT:    [[INDVARS_IV_NEXT]] = add nuw nsw i64 [[INDVARS_IV]], 5
-; SSE2-NEXT:    [[TMP15:%.*]] = trunc nsw i64 [[INDVARS_IV_NEXT]] to i32
-; SSE2-NEXT:    [[ARRAYIDX41:%.*]] = getelementptr inbounds [4 x i8], ptr @a, i32 [[TMP15]]
-; SSE2-NEXT:    [[TMP13]] = load float, ptr [[ARRAYIDX41]], align 4
+; SSE2-NEXT:    [[TMP12:%.*]] = load <2 x float>, ptr [[ARRAYIDX31]], align 4
+; SSE2-NEXT:    [[TMP7:%.*]] = extractelement <2 x float> [[TMP12]], i64 0
+; SSE2-NEXT:    [[TMP13]] = extractelement <2 x float> [[TMP12]], i64 1
 ; SSE2-NEXT:    [[MUL45:%.*]] = fmul float [[TMP13]], [[TMP7]]
 ; SSE2-NEXT:    store float [[MUL45]], ptr [[ARRAYIDX31]], align 4
 ; SSE2-NEXT:    [[TMP14:%.*]] = trunc i64 [[INDVARS_IV_NEXT]] to i32
