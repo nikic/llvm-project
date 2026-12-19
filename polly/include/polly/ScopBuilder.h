@@ -20,6 +20,7 @@
 #include "polly/Support/ScopHelper.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SetVector.h"
+#include "llvm/ADT/SmallPtrSet.h"
 
 namespace polly {
 using llvm::SmallSetVector;
@@ -58,6 +59,15 @@ class ScopBuilder final {
 
   /// Set of all accessed array base pointers.
   SmallSetVector<Value *, 16> ArrayBasePointers;
+
+  /// The shapes of fixed-size arrays inferred from the constant strides of
+  /// their access functions (see collectFixedSizeArrayShapes), by base
+  /// pointer (see getArrayShapeKey). These are the sizes of the inner
+  /// dimensions, with the innermost one in bytes.
+  DenseMap<const void *, SmallVector<uint64_t, 4>> StrideShapes;
+
+  /// The accesses that were delinearized with a shape inferred from strides.
+  llvm::SmallPtrSet<MemoryAccess *, 8> StrideShapeAccesses;
 
   // The Scop
   std::unique_ptr<Scop> scop;
@@ -287,6 +297,75 @@ class ScopBuilder final {
   ///
   /// @returns True if the access could be built, False otherwise.
   bool buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt);
+
+  /// Get the subscripts and the sizes of the inner dimensions of a fixed-size
+  /// array access, as described by the type of the GEP that computes the
+  /// accessed address.
+  ///
+  /// @returns The base pointer the subscripts are relative to, or nullptr if
+  ///          no multi-dimensional shape was found.
+  const SCEVUnknown *
+  getFixedSizeShapeFromGEP(MemAccInst Inst,
+                           SmallVectorImpl<const SCEV *> &Subscripts,
+                           SmallVectorImpl<const SCEV *> &Sizes);
+
+  /// Get the base pointer and the offset from it of the access @p Inst, for
+  /// the delinearization with shapes inferred from strides.
+  ///
+  /// @returns The base pointer, or nullptr if the access is not suitable.
+  const SCEVUnknown *getOffsetForStrideShape(MemAccInst Inst,
+                                             const SCEV *&Offset);
+
+  /// Infer the shape of the fixed-size array accessed by @p Inst from the
+  /// constant strides of its access function, using
+  /// llvm::findFixedSizeArrayDimensions. Only the strides of loops in the SCoP
+  /// are considered.
+  ///
+  /// @param ByteSizes Set to the sizes of the inner dimensions, with the
+  ///                  innermost one in bytes.
+  ///
+  /// @returns The base pointer of the array, or nullptr if no
+  ///          multi-dimensional shape was found.
+  const SCEVUnknown *
+  inferFixedSizeArrayShape(MemAccInst Inst,
+                           SmallVectorImpl<uint64_t> &ByteSizes);
+
+  /// Get the subscripts and the sizes of the inner dimensions of a fixed-size
+  /// array access, using the shape in StrideShapes for the accessed array.
+  ///
+  /// @returns The base pointer the subscripts are relative to, or nullptr if
+  ///          no multi-dimensional shape was found.
+  const SCEVUnknown *
+  getFixedSizeShapeFromStrides(MemAccInst Inst,
+                               SmallVectorImpl<const SCEV *> &Subscripts,
+                               SmallVectorImpl<const SCEV *> &Sizes);
+
+  /// Infer the shapes of the fixed-size arrays from the strides of the
+  /// accesses to them, and fill StrideShapes.
+  ///
+  /// The shape is inferred for each access separately. Different accesses to
+  /// the same array can yield different shapes (e.g. A[i][j] and A[2*i][j]),
+  /// and mismatching shapes would invalidate the whole SCoP. An inferred
+  /// shape is therefore only used for an array if the shapes of all accesses
+  /// agree with each other and with the shapes taken from GEP types, and if
+  /// the array has no parametric shape.
+  void collectFixedSizeArrayShapes();
+
+  /// Get the key of the array with base pointer @p BasePointer in
+  /// StrideShapes. Required invariant loads from the same address have the
+  /// same key.
+  const void *getArrayShapeKey(const SCEVUnknown *BasePointer);
+
+  /// Model the accesses in StrideShapeAccesses as one-dimensional accesses if
+  /// all of their executions are outside of the inferred array dimensions.
+  ///
+  /// Must be called after the domains of the statements are built, and before
+  /// the access relations are built.
+  void linearizeOutOfBoundsStrideShapes();
+
+  /// Model @p Access as a one-dimensional access if all of its executions are
+  /// outside of the array dimensions it was delinearized for.
+  void linearizeIfOutOfBounds(MemoryAccess *Access);
 
   /// Try to build a multi-dimensional parametric sized MemoryAccess.
   ///        from the Load/Store instruction.
@@ -536,11 +615,12 @@ class ScopBuilder final {
   /// @param AccessValue Value read or written.
   ///
   /// @see MemoryKind
-  void addArrayAccess(ScopStmt *Stmt, MemAccInst MemAccInst,
-                      MemoryAccess::AccessType AccType, Value *BaseAddress,
-                      Type *ElemType, bool IsAffine,
-                      ArrayRef<const SCEV *> Subscripts,
-                      ArrayRef<const SCEV *> Sizes, Value *AccessValue);
+  MemoryAccess *addArrayAccess(ScopStmt *Stmt, MemAccInst MemAccInst,
+                               MemoryAccess::AccessType AccType,
+                               Value *BaseAddress, Type *ElemType,
+                               bool IsAffine, ArrayRef<const SCEV *> Subscripts,
+                               ArrayRef<const SCEV *> Sizes,
+                               Value *AccessValue);
 
   /// Create a MemoryAccess for writing an llvm::Instruction.
   ///

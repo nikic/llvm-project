@@ -1548,20 +1548,18 @@ void ScopBuilder::addUserAssumptions(
   }
 }
 
-bool ScopBuilder::buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt) {
-  // Memory builtins are not considered in this function.
-  if (!Inst.isLoad() && !Inst.isStore())
-    return false;
-
-  Value *Val = Inst.getValueOperand();
-  Type *ElementType = Val->getType();
+const SCEVUnknown *
+ScopBuilder::getFixedSizeShapeFromGEP(MemAccInst Inst,
+                                      SmallVectorImpl<const SCEV *> &Subscripts,
+                                      SmallVectorImpl<const SCEV *> &Sizes) {
+  Type *ElementType = Inst.getValueOperand()->getType();
   Value *Address = Inst.getPointerOperand();
   const SCEV *AccessFunction =
       SE.getSCEVAtScope(Address, LI.getLoopFor(Inst->getParent()));
   const SCEVUnknown *BasePointer =
       dyn_cast<SCEVUnknown>(SE.getPointerBase(AccessFunction));
-  enum MemoryAccess::AccessType AccType =
-      isa<LoadInst>(Inst) ? MemoryAccess::READ : MemoryAccess::MUST_WRITE;
+  if (!BasePointer)
+    return nullptr;
 
   if (auto *BitCast = dyn_cast<BitCastInst>(Address))
     Address = BitCast->getOperand(0);
@@ -1569,10 +1567,8 @@ bool ScopBuilder::buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt) {
   auto *GEP = dyn_cast<GetElementPtrInst>(Address);
   if (!GEP || DL.getTypeAllocSize(GEP->getResultElementType()) !=
                   DL.getTypeAllocSize(ElementType))
-    return false;
+    return nullptr;
 
-  SmallVector<const SCEV *, 4> Subscripts;
-  SmallVector<const SCEV *, 4> Sizes;
   getIndexExpressionsFromGEP(SE, GEP, Subscripts, Sizes);
   auto *BasePtr = GEP->getOperand(0);
 
@@ -1581,8 +1577,222 @@ bool ScopBuilder::buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt) {
 
   // Check for identical base pointers to ensure that we do not miss index
   // offsets that have been added before this GEP is applied.
-  if (BasePtr != BasePointer->getValue())
+  if (BasePtr != BasePointer->getValue() || Sizes.empty()) {
+    Subscripts.clear();
+    Sizes.clear();
+    return nullptr;
+  }
+
+  return BasePointer;
+}
+
+/// Replace the loop-invariant start of the chain of affine add recurrences
+/// over loops of @p R in @p Expr by zero. Add recurrences over loops outside of
+/// @p R are invariant in the SCoP and are part of the start.
+static const SCEV *stripLoopInvariantStart(ScalarEvolution &SE, Region &R,
+                                           const SCEV *Expr) {
+  auto *AR = dyn_cast<SCEVAddRecExpr>(Expr);
+  if (!AR || !AR->isAffine() || !R.contains(AR->getLoop()))
+    return SE.getZero(Expr->getType());
+  return SE.getAddRecExpr(stripLoopInvariantStart(SE, R, AR->getStart()),
+                          AR->getStepRecurrence(SE), AR->getLoop(),
+                          SCEV::FlagNone);
+}
+
+/// Get the size of the elements accessed by @p Inst, or 0 if it is unknown.
+static uint64_t getFixedElementSize(const DataLayout &DL, MemAccInst Inst) {
+  TypeSize ElementSize = DL.getTypeAllocSize(Inst.getValueOperand()->getType());
+  return ElementSize.isScalable() ? 0 : ElementSize.getFixedValue();
+}
+
+const SCEVUnknown *ScopBuilder::getOffsetForStrideShape(MemAccInst Inst,
+                                                        const SCEV *&Offset) {
+  // Accesses that ScopDetection delinearized with parametric sizes are
+  // handled by buildAccessMultiDimParam.
+  if (scop->getInsnToMemAccMap().count(Inst))
+    return nullptr;
+
+  const SCEV *AccessFunction = SE.getSCEVAtScope(
+      Inst.getPointerOperand(), LI.getLoopFor(Inst->getParent()));
+  const SCEVUnknown *BasePointer =
+      dyn_cast<SCEVUnknown>(SE.getPointerBase(AccessFunction));
+  if (!BasePointer)
+    return nullptr;
+
+  Offset = SE.getMinusSCEV(AccessFunction, BasePointer);
+  return BasePointer;
+}
+
+const SCEVUnknown *
+ScopBuilder::inferFixedSizeArrayShape(MemAccInst Inst,
+                                      SmallVectorImpl<uint64_t> &ByteSizes) {
+  uint64_t ElementSize = getFixedElementSize(DL, Inst);
+  const SCEV *Offset;
+  const SCEVUnknown *BasePointer = getOffsetForStrideShape(Inst, Offset);
+  if (ElementSize == 0 || !BasePointer)
+    return nullptr;
+
+  // findFixedSizeArrayDimensions only accepts a constant start, so infer the
+  // sizes from the access function with the loop-invariant start replaced by
+  // zero. This allows offsets such as A[i + n][j].
+  SmallVector<uint64_t, 4> Sizes;
+  if (!findFixedSizeArrayDimensions(
+          SE, stripLoopInvariantStart(SE, scop->getRegion(), Offset), Sizes,
+          SE.getConstant(Offset->getType(), ElementSize)) ||
+      Sizes.size() < 2)
+    return nullptr;
+
+  // Drop the element size, and state the innermost size in bytes.
+  Sizes.pop_back();
+  bool Overflow = false;
+  Sizes.back() = SaturatingMultiply(Sizes.back(), ElementSize, &Overflow);
+  if (Overflow)
+    return nullptr;
+
+  ByteSizes.assign(Sizes.begin(), Sizes.end());
+  return BasePointer;
+}
+
+const SCEVUnknown *ScopBuilder::getFixedSizeShapeFromStrides(
+    MemAccInst Inst, SmallVectorImpl<const SCEV *> &Subscripts,
+    SmallVectorImpl<const SCEV *> &Sizes) {
+  uint64_t ElementSize = getFixedElementSize(DL, Inst);
+  const SCEV *Offset;
+  const SCEVUnknown *BasePointer = getOffsetForStrideShape(Inst, Offset);
+  if (ElementSize == 0 || !BasePointer)
+    return nullptr;
+
+  auto It = StrideShapes.find(getArrayShapeKey(BasePointer));
+  if (It == StrideShapes.end() || It->second.back() % ElementSize != 0)
+    return nullptr;
+
+  // The sizes were inferred from the strides of all accesses to the array.
+  // They are only a guess: the outer subscripts need not be in range of the
+  // inner dimensions. computeAccessFunctions computes the subscripts such that
+  // they address exactly the element of the original access function for
+  // these sizes, and assumeNoOutOfBounds takes the assumption that they are in
+  // range with a run-time check, as for the shapes taken from GEP types.
+  Type *Ty = Offset->getType();
+  for (uint64_t Size : drop_end(It->second))
+    Sizes.push_back(SE.getConstant(Ty, Size));
+  Sizes.push_back(SE.getConstant(Ty, It->second.back() / ElementSize));
+  Sizes.push_back(SE.getConstant(Ty, ElementSize));
+  computeAccessFunctions(SE, Offset, Subscripts, Sizes);
+  if (Subscripts.size() < 2) {
+    Subscripts.clear();
+    Sizes.clear();
+    return nullptr;
+  }
+
+  // Drop the element size.
+  assert(Sizes.size() == Subscripts.size());
+  Sizes.pop_back();
+  return BasePointer;
+}
+
+const void *ScopBuilder::getArrayShapeKey(const SCEVUnknown *BasePointer) {
+  // Base pointers loaded from the same address are the same array.
+  if (auto *Load = dyn_cast<LoadInst>(BasePointer->getValue()))
+    if (scop->getRequiredInvariantLoads().count(Load))
+      return SE.getSCEV(Load->getPointerOperand());
+  return BasePointer->getValue();
+}
+
+void ScopBuilder::collectFixedSizeArrayShapes() {
+  if (!PollyDelinearize)
+    return;
+
+  struct ShapeInfo {
+    /// The sizes of the inner dimensions. The innermost one is in bytes, so
+    /// that accesses with different element sizes can be compared.
+    SmallVector<uint64_t, 4> ByteSizes;
+    bool HasStrideShape = false;
+    bool Consistent = true;
+  };
+  DenseMap<const void *, ShapeInfo> Shapes;
+
+  auto Merge = [](ShapeInfo &Info, ArrayRef<uint64_t> ByteSizes) {
+    // As in ScopArrayInfo::updateSizes, the shapes must agree in the inner
+    // dimensions they share. Keep the one with more dimensions.
+    for (auto [Old, New] : zip(reverse(Info.ByteSizes), reverse(ByteSizes)))
+      if (Old != New)
+        Info.Consistent = false;
+    if (ByteSizes.size() > Info.ByteSizes.size())
+      Info.ByteSizes.assign(ByteSizes.begin(), ByteSizes.end());
+  };
+
+  for (const auto &[Insn, Acc] : scop->getInsnToMemAccMap())
+    if (Acc.Shape->DelinearizedSizes.size() > 1)
+      Shapes[getArrayShapeKey(Acc.Shape->BasePointer)].Consistent = false;
+
+  for (BasicBlock *BB : scop->getRegion().blocks()) {
+    if (SD.isErrorBlock(*BB, scop->getRegion()))
+      continue;
+
+    for (Instruction &I : *BB) {
+      MemAccInst Inst = MemAccInst::dyn_cast(I);
+      if (!Inst || (!Inst.isLoad() && !Inst.isStore()))
+        continue;
+
+      uint64_t ElementSize = getFixedElementSize(DL, Inst);
+      if (ElementSize == 0)
+        continue;
+
+      SmallVector<const SCEV *, 4> Subscripts, Sizes;
+      if (const SCEVUnknown *Base =
+              getFixedSizeShapeFromGEP(Inst, Subscripts, Sizes)) {
+        ShapeInfo &Info = Shapes[getArrayShapeKey(Base)];
+        SmallVector<uint64_t, 4> ByteSizes;
+        for (const SCEV *Size : Sizes) {
+          std::optional<uint64_t> Val =
+              cast<SCEVConstant>(Size)->getAPInt().tryZExtValue();
+          ByteSizes.push_back(Val.value_or(0));
+        }
+        bool Overflow = false;
+        ByteSizes.back() =
+            SaturatingMultiply(ByteSizes.back(), ElementSize, &Overflow);
+        if (Overflow || is_contained(ByteSizes, 0))
+          Info.Consistent = false;
+        else
+          Merge(Info, ByteSizes);
+        continue;
+      }
+
+      SmallVector<uint64_t, 4> ByteSizes;
+      if (const SCEVUnknown *Base = inferFixedSizeArrayShape(Inst, ByteSizes)) {
+        ShapeInfo &Info = Shapes[getArrayShapeKey(Base)];
+        Info.HasStrideShape = true;
+        Merge(Info, ByteSizes);
+      }
+    }
+  }
+
+  for (const auto &[Base, Info] : Shapes)
+    if (Info.HasStrideShape && Info.Consistent)
+      StrideShapes[Base] = Info.ByteSizes;
+}
+
+bool ScopBuilder::buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt) {
+  // Memory builtins are not considered in this function.
+  if (!Inst.isLoad() && !Inst.isStore())
     return false;
+
+  Value *Val = Inst.getValueOperand();
+  Type *ElementType = Val->getType();
+  enum MemoryAccess::AccessType AccType =
+      isa<LoadInst>(Inst) ? MemoryAccess::READ : MemoryAccess::MUST_WRITE;
+
+  SmallVector<const SCEV *, 4> Subscripts;
+  SmallVector<const SCEV *, 4> Sizes;
+  const SCEVUnknown *BasePointer =
+      getFixedSizeShapeFromGEP(Inst, Subscripts, Sizes);
+  bool FromStrides = false;
+  if (!BasePointer) {
+    BasePointer = getFixedSizeShapeFromStrides(Inst, Subscripts, Sizes);
+    if (!BasePointer)
+      return false;
+    FromStrides = true;
+  }
 
   const InvariantLoadsSetTy &ScopRIL = scop->getRequiredInvariantLoads();
 
@@ -1598,16 +1808,67 @@ bool ScopBuilder::buildAccessMultiDimFixed(MemAccInst Inst, ScopStmt *Stmt) {
         return false;
   }
 
-  if (Sizes.empty())
-    return false;
-
   std::vector<const SCEV *> SizesSCEV;
   SizesSCEV.push_back(nullptr);
   SizesSCEV.insert(SizesSCEV.end(), Sizes.begin(), Sizes.end());
 
-  addArrayAccess(Stmt, Inst, AccType, BasePointer->getValue(), ElementType,
-                 true, Subscripts, SizesSCEV, Val);
+  MemoryAccess *Access =
+      addArrayAccess(Stmt, Inst, AccType, BasePointer->getValue(), ElementType,
+                     true, Subscripts, SizesSCEV, Val);
+  if (FromStrides)
+    StrideShapeAccesses.insert(Access);
   return true;
+}
+
+void ScopBuilder::linearizeOutOfBoundsStrideShapes() {
+  // Statements may have been removed since the accesses were built, so look
+  // the accesses up from the remaining statements.
+  for (ScopStmt &Stmt : *scop)
+    for (MemoryAccess *Access : Stmt)
+      if (StrideShapeAccesses.count(Access))
+        linearizeIfOutOfBounds(Access);
+  StrideShapeAccesses.clear();
+}
+
+void ScopBuilder::linearizeIfOutOfBounds(MemoryAccess *Access) {
+  ScopStmt *Stmt = Access->getStatement();
+  isl::set Domain = Stmt->getDomain();
+
+  // The iterations in which a subscript of an inner dimension is outside of
+  // the dimension, as in MemoryAccess::assumeNoOutOfBound.
+  isl::set Outside = isl::set::empty(Domain.get_space());
+  for (unsigned I = 1; I < Access->Subscripts.size(); ++I) {
+    isl::pw_aff Subscript =
+        scop->getPwAff(Access->Subscripts[I], Stmt->getEntryBlock(), false,
+                       &RecordedAssumptions)
+            .first;
+    isl::local_space LS(Subscript.get_domain_space());
+    isl::val SizeVal =
+        valFromAPInt(scop->getIslCtx().get(),
+                     cast<SCEVConstant>(Access->Sizes[I])->getAPInt(), false);
+    isl::set DimOutside =
+        Subscript.lt_set(isl::pw_aff(LS))
+            .unite(Subscript.ge_set(isl::pw_aff(isl::aff(LS, SizeVal))));
+    Outside = Outside.unite(DimOutside.set_tuple_id(Domain.get_tuple_id()));
+  }
+
+  // If every execution of the statement accesses outside of the inferred
+  // dimensions, the in-bounds assumption for the access would be false and
+  // the SCoP would be discarded. The access is then likely a linearized one,
+  // such as A[i + 2 * j] with 0 <= i < 100 that was delinearized as A[j][i]
+  // with A[*][2]. Model it as a one-dimensional access instead, as
+  // buildAccessSingleDim would.
+  isl::set DomainParams = Domain.params();
+  isl::set OutsideParams = Outside.intersect(Domain).params();
+  if (!DomainParams.is_subset(OutsideParams))
+    return;
+
+  MemAccInst Inst(Access->getAccessInstruction());
+  const SCEV *AccessFunction = SE.getSCEVAtScope(
+      Inst.getPointerOperand(), LI.getLoopFor(Inst->getParent()));
+  const SCEV *BasePointer = SE.getPointerBase(AccessFunction);
+  Access->Subscripts.assign({SE.getMinusSCEV(AccessFunction, BasePointer)});
+  Access->Sizes.assign({nullptr});
 }
 
 bool ScopBuilder::buildAccessMultiDimParam(MemAccInst Inst, ScopStmt *Stmt) {
@@ -2253,16 +2514,17 @@ MemoryAccess *ScopBuilder::addMemoryAccess(
   return Access;
 }
 
-void ScopBuilder::addArrayAccess(ScopStmt *Stmt, MemAccInst MemAccInst,
-                                 MemoryAccess::AccessType AccType,
-                                 Value *BaseAddress, Type *ElementType,
-                                 bool IsAffine,
-                                 ArrayRef<const SCEV *> Subscripts,
-                                 ArrayRef<const SCEV *> Sizes,
-                                 Value *AccessValue) {
+MemoryAccess *ScopBuilder::addArrayAccess(ScopStmt *Stmt, MemAccInst MemAccInst,
+                                          MemoryAccess::AccessType AccType,
+                                          Value *BaseAddress, Type *ElementType,
+                                          bool IsAffine,
+                                          ArrayRef<const SCEV *> Subscripts,
+                                          ArrayRef<const SCEV *> Sizes,
+                                          Value *AccessValue) {
   ArrayBasePointers.insert(BaseAddress);
-  addMemoryAccess(Stmt, MemAccInst, AccType, BaseAddress, ElementType, IsAffine,
-                  AccessValue, Subscripts, Sizes, MemoryKind::Array);
+  return addMemoryAccess(Stmt, MemAccInst, AccType, BaseAddress, ElementType,
+                         IsAffine, AccessValue, Subscripts, Sizes,
+                         MemoryKind::Array);
 }
 
 /// Check if @p Expr is divisible by @p Size.
@@ -3730,6 +3992,8 @@ void ScopBuilder::buildScop(Region &R, AssumptionCache &AC) {
 
   buildStmts(R);
 
+  collectFixedSizeArrayShapes();
+
   // Create all invariant load instructions first. These are categorized as
   // 'synthesizable', therefore are not part of any ScopStmt but need to be
   // created somewhere.
@@ -3818,8 +4082,12 @@ void ScopBuilder::buildScop(Region &R, AssumptionCache &AC) {
   // The ScopStmts now have enough information to initialize themselves.
   for (ScopStmt &Stmt : *scop) {
     collectSurroundingLoops(Stmt);
-
     buildDomain(Stmt);
+  }
+
+  linearizeOutOfBoundsStrideShapes();
+
+  for (ScopStmt &Stmt : *scop) {
     buildAccessRelations(Stmt);
 
     if (DetectReductions)
