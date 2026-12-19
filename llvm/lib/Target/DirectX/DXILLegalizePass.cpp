@@ -209,6 +209,86 @@ static bool legalizeFreeze(Instruction &I,
   return true;
 }
 
+/// Returns the type of all loads and stores that access memory through \p Ptr,
+/// or nullptr if \p Ptr has other users or the accessed types differ.
+static Type *getUniformAccessType(Value *Ptr) {
+  Type *AccessTy = nullptr;
+  for (User *U : Ptr->users()) {
+    Type *Ty;
+    if (auto *LI = dyn_cast<LoadInst>(U))
+      Ty = LI->getType();
+    else if (auto *SI = dyn_cast<StoreInst>(U);
+             SI && SI->getPointerOperand() == Ptr)
+      Ty = SI->getValueOperand()->getType();
+    else
+      return nullptr;
+    if (AccessTy && AccessTy != Ty)
+      return nullptr;
+    AccessTy = Ty;
+  }
+  return AccessTy;
+}
+
+/// Creates a GEP that computes the same address as
+/// `getelementptr i8, ptr \p BasePtr, \p Offset` without using i8 as the
+/// source element type. If \p BasePtr is an alloca or a global, the GEP indexes
+/// into its type. Otherwise, \p AccessTy (the type of the memory accessed
+/// through the GEP, if known) is used as the source element type. Returns
+/// nullptr if no such GEP can be formed, i.e. if the offset is not a constant
+/// multiple of the element size.
+static Value *createTypedByteGEP(Value *BasePtr, Value *Offset, Type *AccessTy,
+                                 GEPNoWrapFlags NW, const Twine &Name,
+                                 InsertPosition InsertBefore,
+                                 const DataLayout &DL) {
+  auto *OffsetC = dyn_cast<ConstantInt>(Offset);
+  if (!OffsetC || OffsetC->getBitWidth() > 64)
+    return nullptr;
+  int64_t ByteOffset = OffsetC->getSExtValue();
+  IntegerType *IdxTy = OffsetC->getIntegerType();
+
+  Type *BaseTy = nullptr;
+  if (auto *AI = dyn_cast<AllocaInst>(BasePtr))
+    BaseTy = AI->getAllocatedType();
+  else if (auto *GV = dyn_cast<GlobalVariable>(BasePtr))
+    BaseTy = GV->getValueType();
+
+  // Returns true if Ty has a fixed, non-zero size that divides ByteOffset.
+  auto DividesOffset = [&](Type *Ty) {
+    if (!Ty->isSized())
+      return false;
+    TypeSize Size = DL.getTypeAllocSize(Ty);
+    return !Size.isScalable() && Size.getFixedValue() != 0 &&
+           ByteOffset % (int64_t)Size.getFixedValue() == 0;
+  };
+
+  if (BaseTy) {
+    // Index into the array (or the scalar treated as a one-element array).
+    auto *ArrTy = dyn_cast<ArrayType>(BaseTy);
+    Type *ElemTy = ArrTy ? ArrTy->getElementType() : BaseTy;
+    if (DividesOffset(ElemTy)) {
+      if (!ArrTy)
+        ArrTy = ArrayType::get(BaseTy, 1);
+      int64_t ElemSize = DL.getTypeAllocSize(ElemTy).getFixedValue();
+      return GetElementPtrInst::Create(
+          ArrTy, BasePtr,
+          {ConstantInt::get(IdxTy, 0),
+           ConstantInt::getSigned(IdxTy, ByteOffset / ElemSize)},
+          NW, Name, InsertBefore);
+    }
+  }
+
+  // Fall back to indexing by the accessed type. An i8 access type would just
+  // reproduce the i8 GEP.
+  if (AccessTy && !AccessTy->isIntegerTy(8) && DividesOffset(AccessTy)) {
+    int64_t AccessSize = DL.getTypeAllocSize(AccessTy).getFixedValue();
+    return GetElementPtrInst::Create(
+        AccessTy, BasePtr,
+        {ConstantInt::getSigned(IdxTy, ByteOffset / AccessSize)}, NW, Name,
+        InsertBefore);
+  }
+  return nullptr;
+}
+
 static bool legalizeI8Memory(Instruction &I,
                              SmallVectorImpl<Instruction *> &ToRemove,
                              DenseMap<Value *, Value *> &ReplacedValues) {
@@ -273,27 +353,12 @@ static bool legalizeI8Memory(Instruction &I,
       return false;
 
     Type *ElementType = Load->getType();
-    ConstantInt *Offset = dyn_cast<ConstantInt>(GEP->getOperand(1));
-    uint32_t ByteOffset = Offset->getZExtValue();
-    uint32_t ElemSize = Load->getDataLayout().getTypeAllocSize(ElementType);
-    uint32_t Index = ByteOffset / ElemSize;
-
-    Value *PtrOperand = GEP->getPointerOperand();
-    Type *GEPType = GEP->getPointerOperandType();
-
-    if (auto *GV = dyn_cast<GlobalVariable>(PtrOperand))
-      GEPType = GV->getValueType();
-    if (auto *AI = dyn_cast<AllocaInst>(PtrOperand))
-      GEPType = AI->getAllocatedType();
-
-    if (auto *ArrTy = dyn_cast<ArrayType>(GEPType))
-      GEPType = ArrTy;
-    else
-      GEPType = ArrayType::get(ElementType, 1); // its a scalar
-
-    Value *NewGEP = GetElementPtrInst::Create(
-        GEPType, PtrOperand, {Builder.getInt32(0), Builder.getInt32(Index)},
-        GEP->getNoWrapFlags(), GEP->getName(), I.getIterator());
+    Value *NewGEP =
+        createTypedByteGEP(GEP->getPointerOperand(), GEP->getOperand(1),
+                           ElementType, GEP->getNoWrapFlags(), GEP->getName(),
+                           I.getIterator(), Load->getDataLayout());
+    if (!NewGEP)
+      return false;
 
     LoadInst *NewLoad = Builder.CreateLoad(ElementType, NewGEP);
     ReplacedValues[Load] = NewLoad;
@@ -311,32 +376,12 @@ static bool legalizeI8Memory(Instruction &I,
     if (ReplacedValues.count(BasePtr))
       BasePtr = ReplacedValues[BasePtr];
 
-    Type *ElementType = BasePtr->getType();
-
-    if (auto *AI = dyn_cast<AllocaInst>(BasePtr))
-      ElementType = AI->getAllocatedType();
-    if (auto *GV = dyn_cast<GlobalVariable>(BasePtr))
-      ElementType = GV->getValueType();
-
-    Type *GEPType = ElementType;
-    if (auto *ArrTy = dyn_cast<ArrayType>(ElementType))
-      ElementType = ArrTy->getArrayElementType();
-    else
-      GEPType = ArrayType::get(ElementType, 1); // its a scalar
-
-    ConstantInt *Offset = dyn_cast<ConstantInt>(GEP->getOperand(1));
-    // Note: i8 to i32 offset conversion without emitting IR requires constant
-    // ints. Since offset conversion is common, we can safely assume Offset is
-    // always a ConstantInt, so no need to have a conditional bail out on
-    // nullptr, instead assert this is the case.
-    assert(Offset && "Offset is expected to be a ConstantInt");
-    uint32_t ByteOffset = Offset->getZExtValue();
-    uint32_t ElemSize = GEP->getDataLayout().getTypeAllocSize(ElementType);
-    assert(ElemSize > 0 && "ElementSize must be set");
-    uint32_t Index = ByteOffset / ElemSize;
-    Value *NewGEP = GetElementPtrInst::Create(
-        GEPType, BasePtr, {Builder.getInt32(0), Builder.getInt32(Index)},
-        GEP->getNoWrapFlags(), GEP->getName(), GEP->getIterator());
+    Value *NewGEP = createTypedByteGEP(
+        BasePtr, GEP->getOperand(1), getUniformAccessType(GEP),
+        GEP->getNoWrapFlags(), GEP->getName(), GEP->getIterator(),
+        GEP->getDataLayout());
+    if (!NewGEP)
+      return false;
     ReplacedValues[GEP] = NewGEP;
     GEP->replaceAllUsesWith(NewGEP);
     ToRemove.push_back(GEP);

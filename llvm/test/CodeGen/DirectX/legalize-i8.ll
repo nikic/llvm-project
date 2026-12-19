@@ -226,3 +226,98 @@ define float @i8_gep_global_constexpr() {
   %1 = load float, ptr addrspace(3) getelementptr inbounds nuw (i8, ptr addrspace(3) @g, i32 4), align 4
   ret float %1
 }
+
+; The byte offset is not a multiple of the array element size, so the GEP
+; must not be turned into an index into the array. Use the accessed type.
+define i16 @i8_gep_misaligned_alloca() {
+; CHECK-LABEL: define i16 @i8_gep_misaligned_alloca() {
+; CHECK-NEXT:    [[TMP1:%.*]] = alloca [2 x i32], align 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds nuw i16, ptr [[TMP1]], i32 1
+; CHECK-NEXT:    store i16 1, ptr [[TMP2]], align 2
+; CHECK-NEXT:    [[TMP3:%.*]] = load i16, ptr [[TMP2]], align 2
+; CHECK-NEXT:    ret i16 [[TMP3]]
+;
+  %1 = alloca [2 x i32], align 4
+  %2 = getelementptr inbounds nuw i8, ptr %1, i32 2
+  store i16 1, ptr %2, align 2
+  %3 = load i16, ptr %2, align 2
+  ret i16 %3
+}
+
+define i16 @i8_gep_misaligned_global_constexpr() {
+; CHECK-LABEL: define i16 @i8_gep_misaligned_global_constexpr() {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds nuw i16, ptr addrspace(3) @g, i32 1
+; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr addrspace(3) [[TMP1]], align 2
+; CHECK-NEXT:    ret i16 [[TMP2]]
+;
+  %1 = load i16, ptr addrspace(3) getelementptr inbounds nuw (i8, ptr addrspace(3) @g, i32 2), align 2
+  ret i16 %1
+}
+
+; The base pointer's type is unknown. Use the accessed type.
+define i32 @i8_gep_argument(ptr %p) {
+; CHECK-LABEL: define i32 @i8_gep_argument(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 4
+; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
+; CHECK-NEXT:    ret i32 [[TMP2]]
+;
+  %1 = getelementptr inbounds i8, ptr %p, i32 16
+  %2 = load i32, ptr %1, align 4
+  ret i32 %2
+}
+
+define i32 @i8_gep_argument_negative(ptr %p) {
+; CHECK-LABEL: define i32 @i8_gep_argument_negative(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr i32, ptr [[P]], i32 -2
+; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
+; CHECK-NEXT:    ret i32 [[TMP2]]
+;
+  %1 = getelementptr i8, ptr %p, i32 -8
+  %2 = load i32, ptr %1, align 4
+  ret i32 %2
+}
+
+; No type evenly divides the offset. Leave the GEP alone.
+define i16 @i8_gep_argument_odd_offset(ptr %p) {
+; CHECK-LABEL: define i16 @i8_gep_argument_odd_offset(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 3
+; CHECK-NEXT:    [[TMP2:%.*]] = load i16, ptr [[TMP1]], align 1
+; CHECK-NEXT:    ret i16 [[TMP2]]
+;
+  %1 = getelementptr inbounds i8, ptr %p, i32 3
+  %2 = load i16, ptr %1, align 1
+  ret i16 %2
+}
+
+; Accesses of different types. Leave the GEP alone.
+define i32 @i8_gep_argument_mixed_access(ptr %p) {
+; CHECK-LABEL: define i32 @i8_gep_argument_mixed_access(
+; CHECK-SAME: ptr [[P:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = getelementptr inbounds i8, ptr [[P]], i32 4
+; CHECK-NEXT:    store i16 0, ptr [[TMP1]], align 2
+; CHECK-NEXT:    [[TMP2:%.*]] = load i32, ptr [[TMP1]], align 4
+; CHECK-NEXT:    ret i32 [[TMP2]]
+;
+  %1 = getelementptr inbounds i8, ptr %p, i32 4
+  store i16 0, ptr %1, align 2
+  %2 = load i32, ptr %1, align 4
+  ret i32 %2
+}
+
+; Variable offsets can't be converted to an element index. Leave the GEP alone.
+define i32 @i8_gep_variable_offset(i32 %off) {
+; CHECK-LABEL: define i32 @i8_gep_variable_offset(
+; CHECK-SAME: i32 [[OFF:%.*]]) {
+; CHECK-NEXT:    [[TMP1:%.*]] = alloca [2 x i32], align 4
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds i8, ptr [[TMP1]], i32 [[OFF]]
+; CHECK-NEXT:    [[TMP3:%.*]] = load i32, ptr [[TMP2]], align 4
+; CHECK-NEXT:    ret i32 [[TMP3]]
+;
+  %1 = alloca [2 x i32], align 4
+  %2 = getelementptr inbounds i8, ptr %1, i32 %off
+  %3 = load i32, ptr %2, align 4
+  ret i32 %3
+}

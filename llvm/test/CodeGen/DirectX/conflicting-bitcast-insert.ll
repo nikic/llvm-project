@@ -1,4 +1,4 @@
-; RUN: llc %s -o - | FileCheck %s
+; RUN: llc -irparser-canonicalize-geps=false %s -o - | FileCheck %s
 target triple = "dxil-unknown-shadermodel6.7-library"
 
 define i64 @test(ptr %p) #0 {
@@ -23,6 +23,6 @@ attributes #0 = { convergent norecurse nounwind "hlsl.export"}
 
 ; CHECK: define i64 @testGEP(ptr %p) #0 {
 ; CHECK-NEXT:   %1 = bitcast ptr %p to ptr
-; CHECK-NEXT:   %ptr1 = getelementptr [1 x ptr], ptr %1, i32 0, i32 4
+; CHECK-NEXT:   %ptr = getelementptr i32, ptr %1, i32 4
 ; CHECK-NEXT:   %2 = bitcast ptr %p to ptr
 ; CHECK-NEXT:   %3 = load i64, ptr %2, align 8
