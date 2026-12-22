@@ -1302,8 +1302,8 @@ private:
       // catch loop carried dependences.
       if (!IsGuaranteedLoopInvariant(CurrentElem.Loc.Ptr)) {
         // TODO: We should be using MayBeCrossIteration here as well.
-        CurrentElem.Loc = CurrentElem.Loc.getWithNewSize(
-            LocationSize::beforeOrAfterPointer());
+        /*CurrentElem.Loc = CurrentElem.Loc.getWithNewSize(
+            LocationSize::beforeOrAfterPointer());*/
         CurrentElem.MayBeCrossIteration = true;
       }
     } else {
