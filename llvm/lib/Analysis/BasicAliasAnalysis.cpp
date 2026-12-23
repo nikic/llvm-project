@@ -1227,12 +1227,6 @@ AliasResult BasicAAResult::aliasGEP(
       isBaseOfObject(DecompGEP1.Base))
     return AliasResult::NoAlias;
 
-  // For GEPs with identical offsets, we can preserve the size and AAInfo
-  // when performing the alias check on the underlying objects.
-  if (DecompGEP1.Offset == 0 && DecompGEP1.VarIndices.empty())
-    return AAQI.AAR.alias(MemoryLocation(DecompGEP1.Base, V1Size),
-                          MemoryLocation(DecompGEP2.Base, V2Size), AAQI);
-
   // Do the base pointers alias?
   AliasResult BaseAlias =
       AAQI.AAR.alias(MemoryLocation::getBeforeOrAfter(DecompGEP1.Base),
@@ -1252,6 +1246,8 @@ AliasResult BasicAAResult::aliasGEP(
   // greater, we know they do not overlap.
   if (DecompGEP1.VarIndices.empty()) {
     APInt &Off = DecompGEP1.Offset;
+    if (Off.isZero())
+      return AliasResult::MustAlias;
 
     // Initialize for Off >= 0 (V2 <= GEP1) case.
     LocationSize VLeftSize = V2Size;
