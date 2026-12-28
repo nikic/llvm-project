@@ -423,16 +423,22 @@ public:
   }
 };
 
-/// The enum function attributes available in an AttributeListImpl, so that
-/// AttributeList can query them inline.
+/// Summary attribute data stored in AttributeListImpl for inline queries.
 class AttributeListImplBase {
 protected:
   AttributeBitSet AvailableFunctionAttrs;
+  /// Union of enum attributes available at any index.
+  AttributeBitSet AvailableSomewhereAttrs;
 
 public:
   /// Return true if the function has an enum attribute of the given kind.
   bool hasFnAttribute(Attribute::AttrKind Kind) const {
     return AvailableFunctionAttrs.hasAttribute(Kind);
+  }
+
+  /// Return true if any index has an enum attribute of the given kind.
+  bool hasAttributeSomewhere(Attribute::AttrKind Kind) const {
+    return AvailableSomewhereAttrs.hasAttribute(Kind);
   }
 };
 
@@ -1011,10 +1017,16 @@ public:
   bool hasFnAttrs() const { return hasAttributesAtIndex(FunctionIndex); }
 
   /// Return true if the specified attribute is set for at least one
+  /// parameter or for the return value.
+  bool hasAttrSomewhere(Attribute::AttrKind Kind) const {
+    return pImpl && pImpl->hasAttributeSomewhere(Kind);
+  }
+
+  /// Return true if the specified attribute is set for at least one
   /// parameter or for the return value. If Index is not nullptr, the index
   /// of a parameter with the specified attribute is provided.
   LLVM_ABI bool hasAttrSomewhere(Attribute::AttrKind Kind,
-                                 unsigned *Index = nullptr) const;
+                                 unsigned *Index) const;
 
   /// Return the attribute object that exists at the given index.
   LLVM_ABI Attribute getAttributeAtIndex(unsigned Index,
