@@ -983,7 +983,8 @@ public:
 
   /// Return true if the attribute exists for the given argument
   bool hasParamAttr(unsigned ArgNo, Attribute::AttrKind Kind) const {
-    return hasAttributeAtIndex(ArgNo + FirstArgIndex, Kind);
+    return hasAttrSomewhere(Kind) &&
+           hasAttributeAtIndex(ArgNo + FirstArgIndex, Kind);
   }
 
   /// Return true if the attribute exists for the given argument
@@ -998,7 +999,7 @@ public:
 
   /// Return true if the attribute exists for the return value.
   bool hasRetAttr(Attribute::AttrKind Kind) const {
-    return hasAttributeAtIndex(ReturnIndex, Kind);
+    return hasAttrSomewhere(Kind) && hasAttributeAtIndex(ReturnIndex, Kind);
   }
 
   /// Return true if the attribute exists for the return value.
