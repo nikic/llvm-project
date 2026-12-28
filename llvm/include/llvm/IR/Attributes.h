@@ -429,6 +429,7 @@ protected:
   AttributeBitSet AvailableFunctionAttrs;
   /// Union of enum attributes available at any index.
   AttributeBitSet AvailableSomewhereAttrs;
+  MemoryEffects FunctionMemoryEffects = MemoryEffects::unknown();
 
 public:
   /// Return true if the function has an enum attribute of the given kind.
@@ -440,6 +441,9 @@ public:
   bool hasAttributeSomewhere(Attribute::AttrKind Kind) const {
     return AvailableSomewhereAttrs.hasAttribute(Kind);
   }
+
+  /// Return the memory effects of the function attributes.
+  MemoryEffects getFnMemoryEffects() const { return FunctionMemoryEffects; }
 };
 
 //===----------------------------------------------------------------------===//
@@ -1126,7 +1130,9 @@ public:
   LLVM_ABI AllocFnKind getAllocKind() const;
 
   /// Returns memory effects of the function.
-  LLVM_ABI MemoryEffects getMemoryEffects() const;
+  MemoryEffects getMemoryEffects() const {
+    return pImpl ? pImpl->getFnMemoryEffects() : MemoryEffects::unknown();
+  }
 
   /// Return the attributes at the index as a string.
   LLVM_ABI std::string getAsString(unsigned Index,
