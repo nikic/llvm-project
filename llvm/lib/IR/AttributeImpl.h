@@ -22,6 +22,7 @@
 #include "llvm/IR/Attributes.h"
 #include "llvm/IR/ConstantRange.h"
 #include "llvm/IR/ConstantRangeList.h"
+#include "llvm/Support/AlignOf.h"
 #include "llvm/Support/TrailingObjects.h"
 #include <cassert>
 #include <cstddef>
@@ -253,33 +254,55 @@ public:
 /// \class
 /// This class represents a group of attributes that apply to one
 /// element: function, return type, or parameter.
+///
+/// AttributeSetNodeBase must be the first base class, see
+/// detail::EmptyAttributeSetNode.
 class AttributeSetNode final
-    : public FoldingSetNode,
-      public AttributeSetNodeBase,
+    : public AttributeSetNodeBase,
+      public FoldingSetNode,
       private TrailingObjects<AttributeSetNode, Attribute> {
   friend TrailingObjects;
 
-  unsigned NumAttrs; ///< Number of attributes in this node.
+  using StringAttrMap = DenseMap<StringRef, Attribute>;
 
-  DenseMap<StringRef, Attribute> StringAttrs;
+  unsigned NumAttrs = 0;       ///< Number of attributes in this node.
+  unsigned NumStringAttrs = 0; ///< Number of string attributes in this node.
+
+  /// Storage for a StringAttrMap, which is only constructed if there are string
+  /// attributes. This allows the empty node to be constant-initialized and not
+  /// require a global destructor.
+  AlignedCharArrayUnion<StringAttrMap> StringAttrStorage = {};
 
   AttributeSetNode(ArrayRef<Attribute> Attrs);
+
+  const StringAttrMap &getStringAttrs() const {
+    assert(NumStringAttrs != 0 && "Map not constructed");
+    return *reinterpret_cast<const StringAttrMap *>(&StringAttrStorage);
+  }
 
   std::optional<Attribute> findEnumAttribute(Attribute::AttrKind Kind) const;
 
 public:
+  /// Create an empty node. Only used for detail::EmptyAttributeSetNode.
+  constexpr AttributeSetNode() = default;
+
   // AttributesSetNode is uniqued, these should not be available.
   AttributeSetNode(const AttributeSetNode &) = delete;
   AttributeSetNode &operator=(const AttributeSetNode &) = delete;
 
-  void operator delete(void *p) { ::operator delete(p); }
+  /// Destroy and deallocate this node.
+  void destroy() {
+    if (NumStringAttrs != 0)
+      reinterpret_cast<StringAttrMap *>(&StringAttrStorage)->~StringAttrMap();
+    ::operator delete(this);
+  }
 
-  static AttributeSetNode *get(LLVMContext &C, const AttrBuilder &B);
+  static const AttributeSetNode *get(LLVMContext &C, const AttrBuilder &B);
 
-  static AttributeSetNode *get(LLVMContext &C, ArrayRef<Attribute> Attrs);
+  static const AttributeSetNode *get(LLVMContext &C, ArrayRef<Attribute> Attrs);
 
-  static AttributeSetNode *getSorted(LLVMContext &C,
-                                     ArrayRef<Attribute> SortedAttrs);
+  static const AttributeSetNode *getSorted(LLVMContext &C,
+                                           ArrayRef<Attribute> SortedAttrs);
 
   /// Return the number of attributes this AttributeList contains.
   unsigned getNumAttributes() const { return NumAttrs; }
@@ -320,17 +343,26 @@ public:
 /// \class
 /// This class represents a set of attributes that apply to the function,
 /// return type, and parameters.
+///
+/// AttributeListImplBase must be the first base class, see
+/// detail::EmptyAttributeList.
+///
+/// There is always at least one trailing AttributeSet, for the function
+/// attributes. This includes the empty list, for which NumAttrSets is zero.
 class AttributeListImpl final
-    : public FoldingSetNode,
-      public AttributeListImplBase,
+    : public AttributeListImplBase,
+      public FoldingSetNode,
       private TrailingObjects<AttributeListImpl, AttributeSet> {
   friend class AttributeList;
   friend TrailingObjects;
 
 private:
-  unsigned NumAttrSets; ///< Number of entries in this set.
+  unsigned NumAttrSets = 0; ///< Number of entries in this set.
 
 public:
+  /// Create an empty list. Only used for detail::EmptyAttributeList.
+  constexpr AttributeListImpl() = default;
+
   AttributeListImpl(ArrayRef<AttributeSet> Sets);
 
   // AttributesSetImpt is uniqued, these should not be available.
@@ -348,6 +380,9 @@ public:
   iterator begin() const { return getTrailingObjects(); }
   iterator end() const { return begin() + NumAttrSets; }
 
+  /// Return the function attributes. Also valid for the empty list.
+  AttributeSet getFnAttrs() const { return *begin(); }
+
   ArrayRef<AttributeSet> getKey() const {
     return getTrailingObjects(NumAttrSets);
   }
@@ -357,6 +392,8 @@ public:
 
 static_assert(std::is_trivially_destructible<AttributeListImpl>::value,
               "AttributeListImpl should be trivially destructible");
+static_assert(std::is_trivially_destructible<AttributeSetNode>::value,
+              "AttributeSetNode should be trivially destructible");
 
 } // end namespace llvm
 

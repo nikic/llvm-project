@@ -85,7 +85,7 @@ private:
   static constexpr uint32_t BitsPerLoc = 2;
   static constexpr uint32_t LocMask = (1 << BitsPerLoc) - 1;
 
-  static uint32_t getLocationPos(Location Loc) {
+  static constexpr uint32_t getLocationPos(Location Loc) {
     return (uint32_t)Loc * BitsPerLoc;
   }
 
@@ -114,13 +114,15 @@ public:
 
   /// Create MemoryEffectsBase that can access any location with the given
   /// ModRefInfo.
-  explicit MemoryEffectsBase(ModRefInfo MR) {
-    for (Location Loc : locations())
-      setModRef(Loc, MR);
+  explicit constexpr MemoryEffectsBase(ModRefInfo MR) {
+    for (uint32_t Loc = static_cast<uint32_t>(Location::First);
+         Loc <= static_cast<uint32_t>(Location::Last); ++Loc)
+      Data |= static_cast<uint32_t>(MR)
+              << getLocationPos(static_cast<Location>(Loc));
   }
 
   /// Create MemoryEffectsBase that can read and write any memory.
-  static MemoryEffectsBase unknown() {
+  static constexpr MemoryEffectsBase unknown() {
     return MemoryEffectsBase(ModRefInfo::ModRef);
   }
 

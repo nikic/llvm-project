@@ -141,7 +141,7 @@ LLVMContextImpl::~LLVMContextImpl() {
   for (FoldingSetIterator<AttributeSetNode> I = AttrsSetNodes.begin(),
          E = AttrsSetNodes.end(); I != E; ) {
     FoldingSetIterator<AttributeSetNode> Elem = I++;
-    delete &*Elem;
+    Elem->destroy();
   }
 
   // Destroy MetadataAsValues.

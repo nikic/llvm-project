@@ -446,6 +446,18 @@ public:
   MemoryEffects getFnMemoryEffects() const { return FunctionMemoryEffects; }
 };
 
+namespace detail {
+struct EmptyAttributeListStorage;
+
+/// The unique empty attribute set and list. These are constant-initialized and
+/// shared between all LLVMContexts. They are never part of a uniquing set.
+///
+/// The types are incomplete here, but AttributeSetNodeBase and
+/// AttributeListImplBase are guaranteed to be located at offset zero.
+LLVM_ABI extern const AttributeSetNode EmptyAttributeSetNode;
+LLVM_ABI extern const EmptyAttributeListStorage EmptyAttributeList;
+} // namespace detail
+
 //===----------------------------------------------------------------------===//
 /// \class
 /// This class holds the attributes for a particular argument, parameter,
@@ -454,24 +466,32 @@ public:
 /// and removing string or integer attributes involves a FoldingSet lookup.
 class AttributeSet {
   friend AttributeListImpl;
+  friend detail::EmptyAttributeListStorage;
   template <typename Ty, typename Enable> friend struct DenseMapInfo;
 
   // TODO: Extract AvailableAttrs from AttributeSetNode and store them here.
   // This will allow an efficient implementation of addAttribute and
   // removeAttribute for enum attrs.
 
-  /// Private implementation pointer.
-  AttributeSetNodeBase *SetNode = nullptr;
+  /// Private implementation pointer. This is never null, the empty set is
+  /// represented by detail::EmptyAttributeSetNode.
+  const AttributeSetNodeBase *SetNode;
 
 private:
-  LLVM_ABI explicit AttributeSet(AttributeSetNode *ASN);
+  explicit constexpr AttributeSet(const AttributeSetNodeBase *ASN)
+      : SetNode(ASN) {}
+
+  static const AttributeSetNodeBase *getEmptyNode() {
+    return reinterpret_cast<const AttributeSetNodeBase *>(
+        &detail::EmptyAttributeSetNode);
+  }
 
   /// Return the implementation of this set.
-  AttributeSetNode *getNode() const;
+  const AttributeSetNode *getNode() const;
 
 public:
   /// AttributeSet is a trivially copyable value type.
-  AttributeSet() = default;
+  AttributeSet() : SetNode(getEmptyNode()) {}
   AttributeSet(const AttributeSet &) = default;
   ~AttributeSet() = default;
 
@@ -533,11 +553,11 @@ public:
   LLVM_ABI unsigned getNumAttributes() const;
 
   /// Return true if attributes exists in this set.
-  bool hasAttributes() const { return SetNode != nullptr; }
+  bool hasAttributes() const { return SetNode != getEmptyNode(); }
 
   /// Return true if the attribute exists in this set.
   bool hasAttribute(Attribute::AttrKind Kind) const {
-    return SetNode && SetNode->hasAttribute(Kind);
+    return SetNode->hasAttribute(Kind);
   }
 
   /// Return true if the attribute exists in this set.
@@ -628,12 +648,17 @@ private:
   friend class AttributeSetNode;
   template <typename Ty, typename Enable> friend struct DenseMapInfo;
 
-  /// The attributes that we are managing. This can be null to represent
-  /// the empty attributes list.
-  AttributeListImplBase *pImpl = nullptr;
+  /// The attributes that we are managing. This is never null, the empty list is
+  /// represented by detail::EmptyAttributeList.
+  const AttributeListImplBase *pImpl;
+
+  static const AttributeListImplBase *getEmptyImpl() {
+    return reinterpret_cast<const AttributeListImplBase *>(
+        &detail::EmptyAttributeList);
+  }
 
   /// Return the implementation of this list.
-  AttributeListImpl *getListImpl() const;
+  const AttributeListImpl *getListImpl() const;
 
 public:
   /// Create an AttributeList with the specified parameters in it.
@@ -649,12 +674,12 @@ public:
                                     ArrayRef<AttributeSet> ArgAttrs);
 
 private:
-  LLVM_ABI explicit AttributeList(AttributeListImpl *LI);
+  explicit AttributeList(const AttributeListImplBase *LI) : pImpl(LI) {}
 
   static AttributeList getImpl(LLVMContext &C, ArrayRef<AttributeSet> AttrSets);
 
 public:
-  AttributeList() = default;
+  AttributeList() : pImpl(getEmptyImpl()) {}
 
   //===--------------------------------------------------------------------===//
   // AttributeList Construction and Mutation
@@ -1012,7 +1037,7 @@ public:
 
   /// Return true if the attribute exists for the function.
   bool hasFnAttr(Attribute::AttrKind Kind) const {
-    return pImpl && pImpl->hasFnAttribute(Kind);
+    return pImpl->hasFnAttribute(Kind);
   }
 
   /// Return true if the attribute exists for the function.
@@ -1024,7 +1049,7 @@ public:
   /// Return true if the specified attribute is set for at least one
   /// parameter or for the return value.
   bool hasAttrSomewhere(Attribute::AttrKind Kind) const {
-    return pImpl && pImpl->hasAttributeSomewhere(Kind);
+    return pImpl->hasAttributeSomewhere(Kind);
   }
 
   /// Return true if the specified attribute is set for at least one
@@ -1131,9 +1156,7 @@ public:
   LLVM_ABI AllocFnKind getAllocKind() const;
 
   /// Returns memory effects of the function.
-  MemoryEffects getMemoryEffects() const {
-    return pImpl ? pImpl->getFnMemoryEffects() : MemoryEffects::unknown();
-  }
+  MemoryEffects getMemoryEffects() const { return pImpl->getFnMemoryEffects(); }
 
   /// Return the attributes at the index as a string.
   LLVM_ABI std::string getAsString(unsigned Index,
@@ -1185,12 +1208,10 @@ public:
   bool operator!=(const AttributeList &RHS) const { return pImpl != RHS.pImpl; }
 
   /// Return a raw pointer that uniquely identifies this attribute list.
-  void *getRawPointer() const {
-    return pImpl;
-  }
+  const void *getRawPointer() const { return pImpl; }
 
   /// Return true if there are no attributes.
-  bool isEmpty() const { return pImpl == nullptr; }
+  bool isEmpty() const { return pImpl == getEmptyImpl(); }
 
   LLVM_ABI void print(raw_ostream &O) const;
 

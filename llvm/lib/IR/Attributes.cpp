@@ -960,10 +960,17 @@ bool AttributeImpl::operator<(const AttributeImpl &AI) const {
 // AttributeSet Definition
 //===----------------------------------------------------------------------===//
 
-AttributeSet::AttributeSet(AttributeSetNode *ASN) : SetNode(ASN) {}
+LLVM_REQUIRE_CONSTANT_INITIALIZATION
+const AttributeSetNode detail::EmptyAttributeSetNode;
 
-AttributeSetNode *AttributeSet::getNode() const {
-  return static_cast<AttributeSetNode *>(SetNode);
+// AttributeSet::getEmptyNode() depends on this.
+static_assert(static_cast<const void *>(&detail::EmptyAttributeSetNode) ==
+                  static_cast<const AttributeSetNodeBase *>(
+                      &detail::EmptyAttributeSetNode),
+              "AttributeSetNodeBase must be at offset zero");
+
+const AttributeSetNode *AttributeSet::getNode() const {
+  return static_cast<const AttributeSetNode *>(SetNode);
 }
 
 AttributeSet AttributeSet::get(LLVMContext &C, const AttrBuilder &B) {
@@ -1173,105 +1180,101 @@ AttributeSet::intersectWith(LLVMContext &C, AttributeSet Other) const {
 }
 
 unsigned AttributeSet::getNumAttributes() const {
-  return SetNode ? getNode()->getNumAttributes() : 0;
+  return getNode()->getNumAttributes();
 }
 
 
 bool AttributeSet::hasAttribute(StringRef Kind) const {
-  return SetNode ? getNode()->hasAttribute(Kind) : false;
+  return getNode()->hasAttribute(Kind);
 }
 
 Attribute AttributeSet::getAttribute(Attribute::AttrKind Kind) const {
-  return SetNode ? getNode()->getAttribute(Kind) : Attribute();
+  return getNode()->getAttribute(Kind);
 }
 
 Attribute AttributeSet::getAttribute(StringRef Kind) const {
-  return SetNode ? getNode()->getAttribute(Kind) : Attribute();
+  return getNode()->getAttribute(Kind);
 }
 
 MaybeAlign AttributeSet::getAlignment() const {
-  return SetNode ? getNode()->getAlignment() : std::nullopt;
+  return getNode()->getAlignment();
 }
 
 MaybeAlign AttributeSet::getStackAlignment() const {
-  return SetNode ? getNode()->getStackAlignment() : std::nullopt;
+  return getNode()->getStackAlignment();
 }
 
 uint64_t AttributeSet::getDereferenceableBytes() const {
-  return SetNode ? getNode()->getDereferenceableBytes() : 0;
+  return getNode()->getDereferenceableBytes();
 }
 
 DeadOnReturnInfo AttributeSet::getDeadOnReturnInfo() const {
-  return SetNode ? getNode()->getDeadOnReturnInfo() : DeadOnReturnInfo(0);
+  return getNode()->getDeadOnReturnInfo();
 }
 
 uint64_t AttributeSet::getDereferenceableOrNullBytes() const {
-  return SetNode ? getNode()->getDereferenceableOrNullBytes() : 0;
+  return getNode()->getDereferenceableOrNullBytes();
 }
 
 Type *AttributeSet::getByRefType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::ByRef) : nullptr;
+  return getNode()->getAttributeType(Attribute::ByRef);
 }
 
 Type *AttributeSet::getByValType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::ByVal) : nullptr;
+  return getNode()->getAttributeType(Attribute::ByVal);
 }
 
 Type *AttributeSet::getStructRetType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::StructRet) : nullptr;
+  return getNode()->getAttributeType(Attribute::StructRet);
 }
 
 Type *AttributeSet::getPreallocatedType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::Preallocated)
-                 : nullptr;
+  return getNode()->getAttributeType(Attribute::Preallocated);
 }
 
 Type *AttributeSet::getInAllocaType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::InAlloca) : nullptr;
+  return getNode()->getAttributeType(Attribute::InAlloca);
 }
 
 Type *AttributeSet::getElementType() const {
-  return SetNode ? getNode()->getAttributeType(Attribute::ElementType)
-                 : nullptr;
+  return getNode()->getAttributeType(Attribute::ElementType);
 }
 
 std::optional<std::pair<unsigned, std::optional<unsigned>>>
 AttributeSet::getAllocSizeArgs() const {
-  if (SetNode)
-    return getNode()->getAllocSizeArgs();
-  return std::nullopt;
+  return getNode()->getAllocSizeArgs();
 }
 
 unsigned AttributeSet::getVScaleRangeMin() const {
-  return SetNode ? getNode()->getVScaleRangeMin() : 1;
+  return getNode()->getVScaleRangeMin();
 }
 
 std::optional<unsigned> AttributeSet::getVScaleRangeMax() const {
-  return SetNode ? getNode()->getVScaleRangeMax() : std::nullopt;
+  return getNode()->getVScaleRangeMax();
 }
 
 UWTableKind AttributeSet::getUWTableKind() const {
-  return SetNode ? getNode()->getUWTableKind() : UWTableKind::None;
+  return getNode()->getUWTableKind();
 }
 
 AllocFnKind AttributeSet::getAllocKind() const {
-  return SetNode ? getNode()->getAllocKind() : AllocFnKind::Unknown;
+  return getNode()->getAllocKind();
 }
 
 MemoryEffects AttributeSet::getMemoryEffects() const {
-  return SetNode ? getNode()->getMemoryEffects() : MemoryEffects::unknown();
+  return getNode()->getMemoryEffects();
 }
 
 CaptureInfo AttributeSet::getCaptureInfo() const {
-  return SetNode ? getNode()->getCaptureInfo() : CaptureInfo::all();
+  return getNode()->getCaptureInfo();
 }
 
 FPClassTest AttributeSet::getNoFPClass() const {
-  return SetNode ? getNode()->getNoFPClass() : fcNone;
+  return getNode()->getNoFPClass();
 }
 
 std::string AttributeSet::getAsString(bool InAttrGrp) const {
-  return SetNode ? getNode()->getAsString(InAttrGrp) : "";
+  return getNode()->getAsString(InAttrGrp);
 }
 
 bool AttributeSet::hasParentContext(LLVMContext &C) const {
@@ -1281,12 +1284,10 @@ bool AttributeSet::hasParentContext(LLVMContext &C) const {
 }
 
 AttributeSet::iterator AttributeSet::begin() const {
-  return SetNode ? getNode()->begin() : nullptr;
+  return getNode()->begin();
 }
 
-AttributeSet::iterator AttributeSet::end() const {
-  return SetNode ? getNode()->end() : nullptr;
-}
+AttributeSet::iterator AttributeSet::end() const { return getNode()->end(); }
 
 #if !defined(NDEBUG) || defined(LLVM_ENABLE_DUMP)
 LLVM_DUMP_METHOD void AttributeSet::dump() const {
@@ -1305,16 +1306,21 @@ AttributeSetNode::AttributeSetNode(ArrayRef<Attribute> Attrs)
   // There's memory after the node where we can store the entries in.
   llvm::copy(Attrs, getTrailingObjects());
 
+  StringAttrMap *StringAttrs = nullptr;
   for (const auto &I : *this) {
-    if (I.isStringAttribute())
-      StringAttrs.insert({ I.getKindAsString(), I });
-    else
+    if (I.isStringAttribute()) {
+      if (!StringAttrs)
+        StringAttrs = new (&StringAttrStorage) StringAttrMap();
+      StringAttrs->insert({I.getKindAsString(), I});
+      ++NumStringAttrs;
+    } else {
       AvailableAttrs.addAttribute(I.getKindAsEnum());
+    }
   }
 }
 
-AttributeSetNode *AttributeSetNode::get(LLVMContext &C,
-                                        ArrayRef<Attribute> Attrs) {
+const AttributeSetNode *AttributeSetNode::get(LLVMContext &C,
+                                              ArrayRef<Attribute> Attrs) {
   SmallVector<Attribute, 8> SortedAttrs(Attrs);
   llvm::sort(SortedAttrs);
   return getSorted(C, SortedAttrs);
@@ -1357,10 +1363,10 @@ static bool isSortedAndUnique(ArrayRef<Attribute> Attrs) {
 }
 #endif
 
-AttributeSetNode *AttributeSetNode::getSorted(LLVMContext &C,
-                                              ArrayRef<Attribute> SortedAttrs) {
+const AttributeSetNode *
+AttributeSetNode::getSorted(LLVMContext &C, ArrayRef<Attribute> SortedAttrs) {
   if (SortedAttrs.empty())
-    return nullptr;
+    return &detail::EmptyAttributeSetNode;
 
   assert(isSortedAndUnique(SortedAttrs) &&
          "expected sorted and unique attributes!");
@@ -1381,12 +1387,13 @@ AttributeSetNode *AttributeSetNode::getSorted(LLVMContext &C,
   return PA;
 }
 
-AttributeSetNode *AttributeSetNode::get(LLVMContext &C, const AttrBuilder &B) {
+const AttributeSetNode *AttributeSetNode::get(LLVMContext &C,
+                                              const AttrBuilder &B) {
   return getSorted(C, B.attrs());
 }
 
 bool AttributeSetNode::hasAttribute(StringRef Kind) const {
-  return StringAttrs.count(Kind);
+  return NumStringAttrs != 0 && getStringAttrs().contains(Kind);
 }
 
 std::optional<Attribute>
@@ -1398,7 +1405,7 @@ AttributeSetNode::findEnumAttribute(Attribute::AttrKind Kind) const {
   // Attributes in a set are sorted by enum value, followed by string
   // attributes. Binary search the one we want.
   const Attribute *I =
-      std::lower_bound(begin(), end() - StringAttrs.size(), Kind,
+      std::lower_bound(begin(), end() - NumStringAttrs, Kind,
                        [](Attribute A, Attribute::AttrKind Kind) {
                          return A.getKindAsEnum() < Kind;
                        });
@@ -1413,7 +1420,9 @@ Attribute AttributeSetNode::getAttribute(Attribute::AttrKind Kind) const {
 }
 
 Attribute AttributeSetNode::getAttribute(StringRef Kind) const {
-  return StringAttrs.lookup(Kind);
+  if (NumStringAttrs == 0)
+    return {};
+  return getStringAttrs().lookup(Kind);
 }
 
 MaybeAlign AttributeSetNode::getAlignment() const {
@@ -1562,7 +1571,7 @@ bool AttributeListImpl::hasAttrSomewhere(Attribute::AttrKind Kind,
 
 #if !defined(NDEBUG) || defined(LLVM_ENABLE_DUMP)
 LLVM_DUMP_METHOD void AttributeListImpl::dump() const {
-  AttributeList(const_cast<AttributeListImpl *>(this)).dump();
+  AttributeList(this).dump();
 }
 #endif
 
@@ -1570,10 +1579,30 @@ LLVM_DUMP_METHOD void AttributeListImpl::dump() const {
 // AttributeList Construction and Mutation Methods
 //===----------------------------------------------------------------------===//
 
-AttributeList::AttributeList(AttributeListImpl *LI) : pImpl(LI) {}
+namespace llvm::detail {
+/// The empty list together with its trailing function AttributeSet.
+struct EmptyAttributeListStorage {
+  AttributeListImpl Impl;
+  AttributeSet FnAttrs;
 
-AttributeListImpl *AttributeList::getListImpl() const {
-  return static_cast<AttributeListImpl *>(pImpl);
+  constexpr EmptyAttributeListStorage() : FnAttrs(&EmptyAttributeSetNode) {}
+};
+} // namespace llvm::detail
+
+LLVM_REQUIRE_CONSTANT_INITIALIZATION
+const detail::EmptyAttributeListStorage detail::EmptyAttributeList;
+
+// AttributeList::getEmptyImpl() depends on this.
+static_assert(static_cast<const void *>(&detail::EmptyAttributeList) ==
+                  static_cast<const AttributeListImplBase *>(
+                      &detail::EmptyAttributeList.Impl),
+              "AttributeListImplBase must be at offset zero");
+static_assert(sizeof(detail::EmptyAttributeListStorage) ==
+                  sizeof(AttributeListImpl) + sizeof(AttributeSet),
+              "FnAttrs must be located where trailing objects are");
+
+const AttributeListImpl *AttributeList::getListImpl() const {
+  return static_cast<const AttributeListImpl *>(pImpl);
 }
 
 AttributeList AttributeList::getImpl(LLVMContext &C,
@@ -1602,7 +1631,7 @@ AttributeList AttributeList::getImpl(LLVMContext &C,
 AttributeList
 AttributeList::get(LLVMContext &C,
                    ArrayRef<std::pair<unsigned, Attribute>> Attrs) {
-  // If there are no attributes then return a null AttributesList pointer.
+  // If there are no attributes then return the empty AttributeList.
   if (Attrs.empty())
     return {};
 
@@ -1635,7 +1664,7 @@ AttributeList::get(LLVMContext &C,
 AttributeList
 AttributeList::get(LLVMContext &C,
                    ArrayRef<std::pair<unsigned, AttributeSet>> Attrs) {
-  // If there are no attributes then return a null AttributesList pointer.
+  // If there are no attributes then return the empty AttributeList.
   if (Attrs.empty())
     return {};
 
@@ -1819,7 +1848,7 @@ AttributeList AttributeList::addAttributesAtIndex(LLVMContext &C,
   if (!B.hasAttributes())
     return *this;
 
-  if (!pImpl)
+  if (isEmpty())
     return AttributeList::get(C, {{Index, AttributeSet::get(C, B)}});
 
   AttrBuilder Merged(C, getAttributes(Index));
@@ -1889,8 +1918,6 @@ AttributeList AttributeList::removeAttributesAtIndex(
 AttributeList
 AttributeList::removeAttributesAtIndex(LLVMContext &C,
                                        unsigned WithoutIndex) const {
-  if (!pImpl)
-    return {};
   if (attrIdxToArrayIdx(WithoutIndex) >= getNumAttrSets())
     return *this;
   return setAttributesAtIndex(C, WithoutIndex, AttributeSet());
@@ -1971,7 +1998,7 @@ AttributeSet AttributeList::getRetAttrs() const {
 }
 
 AttributeSet AttributeList::getFnAttrs() const {
-  return getAttributes(FunctionIndex);
+  return getListImpl()->getFnAttrs();
 }
 
 bool AttributeList::hasAttributeAtIndex(unsigned Index,
@@ -1989,12 +2016,12 @@ bool AttributeList::hasAttributesAtIndex(unsigned Index) const {
 
 
 bool AttributeList::hasFnAttr(StringRef Kind) const {
-  return hasAttributeAtIndex(AttributeList::FunctionIndex, Kind);
+  return getFnAttrs().hasAttribute(Kind);
 }
 
 bool AttributeList::hasAttrSomewhere(Attribute::AttrKind Attr,
                                      unsigned *Index) const {
-  return pImpl && getListImpl()->hasAttrSomewhere(Attr, Index);
+  return getListImpl()->hasAttrSomewhere(Attr, Index);
 }
 
 Attribute AttributeList::getAttributeAtIndex(unsigned Index,
@@ -2102,7 +2129,7 @@ std::string AttributeList::getAsString(unsigned Index, bool InAttrGrp) const {
 
 AttributeSet AttributeList::getAttributes(unsigned Index) const {
   Index = attrIdxToArrayIdx(Index);
-  if (!pImpl || Index >= getNumAttrSets())
+  if (Index >= getNumAttrSets())
     return {};
   return getListImpl()->begin()[Index];
 }
@@ -2114,11 +2141,11 @@ bool AttributeList::hasParentContext(LLVMContext &C) const {
 }
 
 AttributeList::iterator AttributeList::begin() const {
-  return pImpl ? getListImpl()->begin() : nullptr;
+  return getListImpl()->begin();
 }
 
 AttributeList::iterator AttributeList::end() const {
-  return pImpl ? getListImpl()->end() : nullptr;
+  return getListImpl()->end();
 }
 
 //===----------------------------------------------------------------------===//
@@ -2126,7 +2153,7 @@ AttributeList::iterator AttributeList::end() const {
 //===----------------------------------------------------------------------===//
 
 unsigned AttributeList::getNumAttrSets() const {
-  return pImpl ? getListImpl()->NumAttrSets : 0;
+  return getListImpl()->NumAttrSets;
 }
 
 void AttributeList::print(raw_ostream &O) const {
